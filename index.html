@@ -7461,9 +7461,33 @@ input:checked + .tw-slider:before {
         }
 
         async function sendDirectWalletTx(activeProvider, fromAddr, toAddr, dataHex, valueBn, gasLimitNum) {
+            let resolvedFrom = fromAddr;
+            if (activeProvider && typeof activeProvider.request === "function") {
+                try {
+                    let accs = await activeProvider.request({ method: "eth_accounts" });
+                    if (!accs || accs.length === 0) {
+                        accs = await activeProvider.request({ method: "eth_requestAccounts" });
+                    }
+                    if (accs && accs.length > 0) {
+                        const matched = resolvedFrom ? accs.find(a => a && a.toLowerCase() === String(resolvedFrom).toLowerCase()) : null;
+                        resolvedFrom = matched || accs[0];
+                        userWallet = resolvedFrom;
+                        localStorage.setItem("shine_saved_wallet_addr", resolvedFrom);
+                    }
+                } catch (accErr) {}
+            }
+            if (!resolvedFrom && activeProvider && activeProvider.selectedAddress) {
+                resolvedFrom = activeProvider.selectedAddress;
+            }
+            if (!resolvedFrom || !ethers.utils.isAddress(String(resolvedFrom).trim())) {
+                throw new Error("Please connect a valid EVM wallet account first.");
+            }
+            if (!toAddr || !ethers.utils.isAddress(String(toAddr).trim())) {
+                throw new Error("Invalid contract address configured.");
+            }
             const txParams = {
-                from: fromAddr,
-                to: toAddr,
+                from: ethers.utils.getAddress(String(resolvedFrom).trim()),
+                to: ethers.utils.getAddress(String(toAddr).trim()),
                 data: dataHex,
                 value: ethers.utils.hexValue(valueBn || 0),
                 gas: ethers.utils.hexValue(gasLimitNum)
@@ -15565,15 +15589,17 @@ function updateHyperTitanModalData(data) {
                     return;
                 }
 
-                if (!userWallet && activeProvider.request) {
+                if (activeProvider && activeProvider.request) {
                     try {
                         let accs = await activeProvider.request({ method: 'eth_accounts' });
                         if (!accs || accs.length === 0) {
                             accs = await activeProvider.request({ method: 'eth_requestAccounts' });
                         }
-                        if (accs && accs.length > 0) {
+                        if (accs && accs.length > 0 && ethers.utils.isAddress(accs[0])) {
                             userWallet = accs[0];
                             localStorage.setItem("shine_saved_wallet_addr", userWallet);
+                        } else if (userWallet && !ethers.utils.isAddress(userWallet)) {
+                            userWallet = "";
                         }
                     } catch(e) {}
                 }
