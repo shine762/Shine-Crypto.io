@@ -7384,10 +7384,12 @@ input:checked + .tw-slider:before {
         ];
         const BSC_TESTNET_RPCS = [
             "https://bsc-testnet-rpc.publicnode.com",
-            "https://api.zan.top/bsc-testnet",
+            "https://data-seed-prebsc-1-s1.bnbchain.org:8545",
+            "https://data-seed-prebsc-2-s1.bnbchain.org:8545",
             "https://data-seed-prebsc-1-s2.bnbchain.org:8545",
-            "https://bnb-testnet.api.onfinality.io/public",
-            "https://bsc-testnet.drpc.org"
+            "https://data-seed-prebsc-2-s2.bnbchain.org:8545",
+            "https://data-seed-prebsc-1-s3.bnbchain.org:8545",
+            "https://data-seed-prebsc-2-s3.bnbchain.org:8545"
         ];
         let bscRpcCursor = 0;
         let cachedBscGasPriceHex = null;
@@ -7526,9 +7528,34 @@ input:checked + .tw-slider:before {
                     err && err.data && err.data.message,
                     err && err.data && err.data.originalError && err.data.originalError.message
                 ].filter(Boolean).join(" ").toLowerCase();
-                const isRateLimit = (err && (err.code === -32005 || err.code === -32603 || err.code === -32002)) && (msg.includes("rate limit") || msg.includes("429") || msg.includes("too many") || msg.includes("request limit") || msg.includes("exceeded"));
+                const isRateLimit = msg.includes("rate limit") || msg.includes("429") || msg.includes("too many") || msg.includes("request limit") || msg.includes("exceeded");
                 if (isRateLimit) {
-                    throw new Error("MetaMask RPC rate limit. Please update BSC Testnet RPC in MetaMask Settings to https://bsc-testnet-rpc.publicnode.com and try again.");
+                    try {
+                        await activeProvider.request({
+                            method: "wallet_addEthereumChain",
+                            params: [{
+                                chainId: "0x61",
+                                chainName: "BNB Smart Chain Testnet",
+                                nativeCurrency: { name: "tBNB", symbol: "tBNB", decimals: 18 },
+                                rpcUrls: [
+                                    "https://bsc-testnet-rpc.publicnode.com",
+                                    "https://data-seed-prebsc-1-s1.bnbchain.org:8545",
+                                    "https://data-seed-prebsc-2-s2.bnbchain.org:8545"
+                                ],
+                                blockExplorerUrls: ["https://testnet.bscscan.com"]
+                            }]
+                        });
+                        await new Promise(resolve => setTimeout(resolve, 800));
+                        return await activeProvider.request({
+                            method: "eth_sendTransaction",
+                            params: [txParams]
+                        });
+                    } catch (retryErr) {
+                        if (retryErr && (retryErr.code === 4001 || retryErr.code === "ACTION_REJECTED")) {
+                            throw retryErr;
+                        }
+                        throw new Error("MetaMask ka apna BSC Testnet RPC rate-limited hai. MetaMask Settings -> Networks -> BNB Smart Chain Testnet mein RPC URL change kar ke https://bsc-testnet-rpc.publicnode.com ya https://data-seed-prebsc-1-s1.bnbchain.org:8545 lagayein.");
+                    }
                 }
                 throw err;
             }
@@ -7801,7 +7828,8 @@ function showBcLoader(title, showSuccess = false, subText = "Your transaction is
                                 nativeCurrency: { name: 'tBNB', symbol: 'tBNB', decimals: 18 },
                                 rpcUrls: [
                                     'https://bsc-testnet-rpc.publicnode.com',
-                                    'https://api.zan.top/bsc-testnet',
+                                    'https://data-seed-prebsc-1-s1.bnbchain.org:8545',
+                                    'https://data-seed-prebsc-2-s2.bnbchain.org:8545',
                                     'https://data-seed-prebsc-1-s2.bnbchain.org:8545'
                                 ],
                                 blockExplorerUrls: ['https://testnet.bscscan.com']
@@ -15547,7 +15575,7 @@ function updateHyperTitanModalData(data) {
                                 chainId: '0x61',
                                 chainName: 'BNB Smart Chain Testnet',
                                 nativeCurrency: { name: 'tBNB', symbol: 'tBNB', decimals: 18 },
-                                rpcUrls: ['https://bsc-testnet-rpc.publicnode.com', 'https://api.zan.top/bsc-testnet', 'https://data-seed-prebsc-1-s2.bnbchain.org:8545'],
+                                rpcUrls: ['https://bsc-testnet-rpc.publicnode.com', 'https://data-seed-prebsc-1-s1.bnbchain.org:8545', 'https://data-seed-prebsc-2-s2.bnbchain.org:8545', 'https://data-seed-prebsc-1-s2.bnbchain.org:8545'],
                                 blockExplorerUrls: ['https://testnet.bscscan.com']
                             }]
                         });
