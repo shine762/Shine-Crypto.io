@@ -11,7 +11,6 @@
     <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/ethers/5.7.2/ethers.umd.min.js"></script>
-<script src="https://unpkg.com/@solana/web3.js@1.91.4/lib/index.iife.min.js"></script>
 <script src="https://unpkg.com/lightweight-charts@4.1.1/dist/lightweight-charts.standalone.production.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -110,378 +109,6 @@
             background-position: center;
             overflow: hidden;
             cursor: pointer;
-        }
-        .avatar-top-stars-svg {
-            position: absolute;
-            top: -16px;
-            left: -16px;
-            width: 124px;
-            height: 124px;
-            pointer-events: none;
-            z-index: 6;
-            overflow: visible;
-        }
-        
-        @keyframes shineStageLife {
-            0% { opacity: 0; }
-            8% { opacity: 1; }
-            87% { opacity: 1; transform: scale(1); }
-            100% { opacity: 0; transform: scale(1.03); }
-        }
-        @keyframes shineCoinEnterAndSpin {
-            0% { transform: rotateX(22deg) rotateY(-120deg) rotateZ(-14deg) scale(0.45); opacity: 0; }
-            16% { transform: rotateX(12deg) rotateY(-28deg) rotateZ(-8deg) scale(1.04); opacity: 1; }
-            42% { transform: rotateX(10deg) rotateY(22deg) rotateZ(-6deg) scale(1); opacity: 1; }
-            70% { transform: rotateX(14deg) rotateY(38deg) rotateZ(-9deg) scale(1.03); opacity: 1; }
-            88% { transform: rotateX(10deg) rotateY(-18deg) rotateZ(-7deg) scale(1); opacity: 1; }
-            100% { transform: rotateX(6deg) rotateY(-32deg) rotateZ(-4deg) scale(0.95); opacity: 0; }
-        }
-        @keyframes shineRingOrbitA {
-            0% { transform: rotateX(68deg) rotateY(-28deg) rotateZ(0deg) scale(0.7); opacity: 0; }
-            14% { opacity: 1; }
-            88% { opacity: 1; }
-            100% { transform: rotateX(68deg) rotateY(-28deg) rotateZ(360deg) scale(1.02); opacity: 0; }
-        }
-        @keyframes shineRingOrbitB {
-            0% { transform: rotateX(72deg) rotateY(30deg) rotateZ(360deg) scale(0.7); opacity: 0; }
-            14% { opacity: 1; }
-            88% { opacity: 1; }
-            100% { transform: rotateX(72deg) rotateY(30deg) rotateZ(0deg) scale(1.02); opacity: 0; }
-        }
-        @keyframes shineRingOrbitC {
-            0% { transform: rotateX(54deg) rotateY(-14deg) rotateZ(-90deg) scale(0.75); opacity: 0; }
-            16% { opacity: 0.95; }
-            88% { opacity: 0.95; }
-            100% { transform: rotateX(54deg) rotateY(-14deg) rotateZ(270deg) scale(1.03); opacity: 0; }
-        }
-        @keyframes shineSpecSweep {
-            0% { transform: translateX(-160%) rotate(25deg); opacity: 0; }
-            20% { opacity: 0.9; }
-            50% { transform: translateX(180%) rotate(25deg); opacity: 0; }
-            100% { transform: translateX(180%) rotate(25deg); opacity: 0; }
-        }
-        @keyframes shineRayRotate {
-            0% { transform: translate(-50%, -50%) rotate(0deg) scale(0.9); opacity: 0.35; }
-            50% { transform: translate(-50%, -50%) rotate(18deg) scale(1.08); opacity: 0.72; }
-            100% { transform: translate(-50%, -50%) rotate(36deg) scale(0.95); opacity: 0.2; }
-        }
-        @keyframes shineRimGlint {
-            0%, 18% { opacity: 0; transform: translateZ(18px) scale(0.4) rotate(0deg); }
-            32% { opacity: 1; transform: translateZ(18px) scale(1.15) rotate(22deg); }
-            48% { opacity: 0.35; transform: translateZ(18px) scale(0.75) rotate(45deg); }
-            68% { opacity: 1; transform: translateZ(18px) scale(1.2) rotate(70deg); }
-            88%, 100% { opacity: 0; transform: translateZ(18px) scale(0.5) rotate(95deg); }
-        }
-        @keyframes shineTitleReveal {
-            0% { opacity: 0; transform: translateY(22px) scale(0.96); filter: blur(4px); }
-            18% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0px); }
-            84% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0px); }
-            100% { opacity: 0; transform: translateY(-10px) scale(0.98); filter: blur(2px); }
-        }
-        @keyframes shineProgressDrain {
-            0% { transform: scaleX(0); }
-            100% { transform: scaleX(1); }
-        }
-        .vip-entrance-overlay {
-            position: fixed;
-            inset: 0;
-            width: 100vw;
-            height: 100vh;
-            z-index: 95000;
-            display: none;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            overflow: hidden;
-            pointer-events: none;
-            background: radial-gradient(circle at 50% 42%, #171329 0%, #090c17 48%, #03050a 100%);
-        }
-        .vip-entrance-overlay.active {
-            display: flex;
-            pointer-events: auto;
-            animation: shineStageLife 6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-        }
-        .shine-stardust-canvas {
-            position: absolute;
-            inset: 0;
-            z-index: 2;
-            pointer-events: none;
-        }
-        .shine-rays {
-            position: absolute;
-            left: 50%;
-            top: 44%;
-            width: 680px;
-            height: 680px;
-            border-radius: 50%;
-            opacity: 0.6;
-            pointer-events: none;
-            z-index: 1;
-            background: repeating-conic-gradient(
-                from 0deg,
-                rgba(255, 224, 160, 0.14) 0deg 4deg,
-                transparent 4deg 18deg,
-                rgba(255, 75, 216, 0.11) 18deg 22deg,
-                transparent 22deg 36deg
-            );
-            -webkit-mask-image: radial-gradient(circle, rgba(0, 0, 0, 1) 10%, rgba(0, 0, 0, 0) 70%);
-            mask-image: radial-gradient(circle, rgba(0, 0, 0, 1) 10%, rgba(0, 0, 0, 0) 70%);
-            animation: shineRayRotate 6s ease-in-out forwards;
-        }
-        .shine-ambient-glow {
-            position: absolute;
-            left: 50%;
-            top: 44%;
-            width: 360px;
-            height: 360px;
-            transform: translate(-50%, -50%);
-            border-radius: 50%;
-            filter: blur(48px);
-            pointer-events: none;
-            z-index: 1;
-            background: radial-gradient(
-                circle,
-                rgba(255, 62, 158, 0.36) 0%,
-                rgba(241, 203, 125, 0.16) 52%,
-                transparent 74%
-            );
-        }
-        .shine-skip-btn {
-            position: absolute;
-            right: 20px;
-            top: 20px;
-            z-index: 30;
-            min-height: 40px;
-            cursor: pointer;
-            border-radius: 9999px;
-            border: 1px solid rgba(255, 255, 255, 0.25);
-            background: rgba(255, 255, 255, 0.1);
-            padding: 6px 20px;
-            font-size: 14px;
-            font-weight: 500;
-            color: rgba(255, 255, 255, 0.92);
-            backdrop-filter: blur(12px);
-            pointer-events: auto;
-        }
-        .shine-perspective {
-            position: relative;
-            z-index: 20;
-            margin-top: -28px;
-            width: min(86vw, 370px);
-            height: min(86vw, 370px);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            perspective: 1100px;
-        }
-        .shine-3d-world {
-            position: relative;
-            width: 100%;
-            height: 100%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            transform-style: preserve-3d;
-        }
-        .shine-ring-a,
-        .shine-ring-b,
-        .shine-ring-c {
-            position: absolute;
-            border-radius: 50%;
-            pointer-events: none;
-            transform-style: preserve-3d;
-        }
-        .shine-ring-a {
-            width: min(76vw, 336px);
-            height: min(76vw, 336px);
-            border: 2px solid rgba(243, 208, 130, 0.9);
-            box-shadow: 0 0 18px rgba(243, 208, 130, 0.6), inset 0 0 14px rgba(243, 208, 130, 0.35);
-            animation: shineRingOrbitA 6s linear forwards;
-        }
-        .shine-ring-b {
-            width: min(70vw, 310px);
-            height: min(70vw, 310px);
-            border: 2.5px solid rgba(255, 72, 218, 0.94);
-            box-shadow: 0 0 24px rgba(255, 72, 218, 0.78), inset 0 0 14px rgba(255, 72, 218, 0.48);
-            animation: shineRingOrbitB 6s linear forwards;
-        }
-        .shine-ring-c {
-            width: min(83vw, 364px);
-            height: min(83vw, 364px);
-            border: 1.5px solid rgba(246, 212, 138, 0.68);
-            box-shadow: 0 0 14px rgba(246, 212, 138, 0.45);
-            animation: shineRingOrbitC 6s linear forwards;
-        }
-        .shine-ring-node {
-            position: absolute;
-            top: -4px;
-            left: 50%;
-            width: 8px;
-            height: 8px;
-            margin-left: -4px;
-            border-radius: 9999px;
-            background: #ffffff;
-            box-shadow: 0 0 14px 4px rgba(255, 232, 179, 0.95);
-        }
-        .shine-ring-node-pink {
-            background: #ffd6f8;
-            box-shadow: 0 0 16px 5px rgba(255, 72, 218, 0.98);
-        }
-        .shine-coin-3d {
-            position: relative;
-            width: min(55vw, 236px);
-            height: min(55vw, 236px);
-            transform-style: preserve-3d;
-            animation: shineCoinEnterAndSpin 6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-        }
-        .shine-coin-slice {
-            position: absolute;
-            inset: 0;
-            border-radius: 50%;
-            backface-visibility: hidden;
-            background: repeating-conic-gradient(
-                from 0deg,
-                #f6d48a 0deg 2.2deg,
-                #9c6b27 2.2deg 4.4deg,
-                #fff1c2 4.4deg 5.2deg,
-                #b77d32 5.2deg 6.8deg
-            );
-            box-shadow: inset 0 0 6px rgba(0, 0, 0, 0.55);
-        }
-        .shine-coin-face {
-            position: absolute;
-            inset: 0;
-            border-radius: 50%;
-            backface-visibility: hidden;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            overflow: hidden;
-            padding: 12px;
-            box-sizing: border-box;
-            background:
-                radial-gradient(circle at 32% 28%, rgba(255, 195, 226, 0.48) 0%, transparent 42%),
-                conic-gradient(
-                    from 35deg,
-                    #ff5ea8 0deg,
-                    #b5125b 55deg,
-                    #f2388d 125deg,
-                    #7c073b 195deg,
-                    #e82c81 265deg,
-                    #ff76b7 325deg,
-                    #ff5ea8 360deg
-                );
-            box-shadow:
-                inset 0 0 0 6px #d6a24b,
-                inset 0 0 0 9px rgba(86, 5, 42, 0.72),
-                inset 0 0 0 13px #f3d284,
-                inset 0 0 28px rgba(45, 0, 20, 0.75),
-                0 0 42px rgba(255, 62, 158, 0.42);
-        }
-        .shine-coin-face-back {
-            transform: rotateY(180deg) translateZ(16px);
-        }
-        .shine-coin-face-front {
-            transform: translateZ(16px);
-        }
-        .shine-coin-sheen {
-            position: absolute;
-            inset: -10%;
-            background: linear-gradient(
-                90deg,
-                transparent 0%,
-                rgba(255, 255, 255, 0) 35%,
-                rgba(255, 240, 250, 0.52) 50%,
-                rgba(255, 255, 255, 0) 65%,
-                transparent 100%
-            );
-            animation: shineSpecSweep 3s ease-in-out infinite;
-            pointer-events: none;
-        }
-        .shine-rim-glint {
-            position: absolute;
-            top: 10%;
-            right: 11%;
-            width: 34px;
-            height: 34px;
-            pointer-events: none;
-            animation: shineRimGlint 6s ease-in-out forwards;
-        }
-        .shine-rim-glint::before,
-        .shine-rim-glint::after {
-            content: "";
-            position: absolute;
-            left: 50%;
-            top: 50%;
-            transform: translate(-50%, -50%);
-            border-radius: 9999px;
-            background: linear-gradient(90deg, transparent, #ffffff, transparent);
-        }
-        .shine-rim-glint::before {
-            width: 34px;
-            height: 3px;
-            box-shadow: 0 0 14px 3px rgba(255, 240, 200, 0.95);
-        }
-        .shine-rim-glint::after {
-            width: 3px;
-            height: 34px;
-            background: linear-gradient(180deg, transparent, #ffffff, transparent);
-            box-shadow: 0 0 14px 3px rgba(255, 240, 200, 0.95);
-        }
-        .shine-title-block {
-            position: relative;
-            z-index: 20;
-            margin-top: 14px;
-            padding: 0 24px;
-            text-align: center;
-            animation: shineTitleReveal 6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-        }
-        .shine-serif {
-            font-family: 'Cinzel', Georgia, serif;
-        }
-        .shine-gold-text {
-            background: linear-gradient(180deg, #fff5d6 0%, #f1cb7d 52%, #b68436 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            filter: drop-shadow(0 2px 14px rgba(241, 203, 125, 0.35));
-        }
-        .shine-welcome-sub {
-            margin: 0;
-            font-size: 13px;
-            font-weight: 600;
-            letter-spacing: 0.28em;
-        }
-        .shine-welcome-main {
-            margin: 8px 0 0 0;
-            font-size: clamp(22px, 5.5vw, 30px);
-            font-weight: 600;
-            letter-spacing: 0.12em;
-        }
-        .shine-welcome-uid {
-            margin: 4px 0 0 0;
-            font-size: clamp(18px, 4.2vw, 22px);
-            font-weight: 500;
-            letter-spacing: 0.18em;
-        }
-        .shine-progress-wrap {
-            position: absolute;
-            bottom: 22px;
-            left: 50%;
-            transform: translateX(-50%);
-            z-index: 20;
-            width: 176px;
-            height: 2px;
-            overflow: hidden;
-            border-radius: 9999px;
-            background: rgba(255, 255, 255, 0.12);
-            pointer-events: none;
-        }
-        .shine-progress-bar {
-            width: 100%;
-            height: 100%;
-            background: linear-gradient(90deg, #ff48da, #f6d48a, #ffffff);
-            transform-origin: left center;
-            animation: shineProgressDrain 6s linear forwards;
         }
         
         .profile-info {
@@ -1089,10 +716,7 @@
     margin: 24px 16px;
     color: var(--text-secondary);
 }
-.rewards-title {
-    font-size: 18px;
-    margin-bottom: 16px;
-}
+
 .reward-card {
     background-color: var(--secondary-bg);
     border-radius: 16px;
@@ -1132,9 +756,7 @@
             60% { transform: scale(1.3); box-shadow: 0 0 0 6px rgba(0, 230, 118, 0); }
             100% { transform: scale(0.9); box-shadow: 0 0 0 0 rgba(0, 230, 118, 0); }
         }
-        .c-green { transform-origin: center; animation: realCandleGreen 1.4s ease-in-out infinite; }
         
-        .c-red { transform-origin: center; animation: realCandleRed 1.4s ease-in-out infinite; }
         .live-vibe-dot {
             width: 7px;
             height: 7px;
@@ -3681,18 +3303,7 @@ input:checked + .tw-slider:before {
                 <span id="recentBadge-TRUST" class="wallet-recent-tag" style="display: none;">RECENT</span>
             </div>
 
-            <div class="wallet-option-pro" onclick="connectSpecificWalletProvider('PHANTOM')">
-                <div style="display: flex; align-items: center; gap: 12px;">
-                    <div class="wallet-icon-wrap" style="background: #ab9ff2;">
-                        <img src="https://cryptologos.cc/logos/solana-sol-logo.png?v=024" alt="Phantom" style="width: 26px; height: 26px; object-fit: contain;">
-                    </div>
-                    <div>
-                        <div style="font-size: 15px; font-weight: 800; color: #ffffff;">Phantom</div>
-                        <div style="font-size: 11px; color: #718096;">Solana & Multi-Chain Standard</div>
-                    </div>
-                </div>
-                <span id="recentBadge-PHANTOM" class="wallet-recent-tag" style="display: none;">RECENT</span>
-            </div>
+            
 
             <div class="wallet-option-pro" onclick="connectSpecificWalletProvider('BINANCE_OKX')">
                 <div style="display: flex; align-items: center; gap: 12px;">
@@ -3818,7 +3429,6 @@ input:checked + .tw-slider:before {
                             <div id="posterAvatarBorder" class="avatar-gradient-border" style="width: 100%; height: 100%;">
                                 <div id="posterUserAvatar" class="avatar" style="width: 100%; height: 100%;"></div>
                             </div>
-                            <svg id="posterTopStarsSvg" viewBox="0 0 120 120" style="position: absolute; top: -12px; left: -12px; width: 90px; height: 90px; pointer-events: none; z-index: 6; overflow: visible; display: none;"></svg>
                         </div>
                         <div style="min-width: 0; flex: 1;">
                             <div style="display: flex; align-items: center; gap: 6px;">
@@ -3904,7 +3514,6 @@ input:checked + .tw-slider:before {
                         <div class="avatar" id="profileAvatar" onclick="handleProfileAvatarClick()" style="cursor:pointer;"></div>
                         <input type="file" id="avatarInput" style="position:fixed; left:-9999px; top:-9999px; width:1px; height:1px; opacity:0.001;" accept="image/*" onchange="uploadAvatar(event)">
                     </div>
-                    <svg class="avatar-top-stars-svg" id="avatarTopStarsSvg" viewBox="0 0 120 120" style="display:none; pointer-events:none;"></svg>
                 </div>
                 <div class="profile-info">
                     <div class="profile-name-wrapper">
@@ -3942,7 +3551,7 @@ input:checked + .tw-slider:before {
                
             </section>
             <section class="stats-grid">
-<button class="pro-bot-btn" type="button" onclick="toggleTrading()" style='--shine-vip-coin: url("data:image/webp;base64,UklGRk4cAABXRUJQVlA4WAoAAAAQAAAAnwAAnwAAQUxQSAgHAAANoHbbtqPE2ufeglIRpY2YOyfw5ZzTX+/cPcx2MOesNJIKqs75ICIUde/7GhETgP/VShMBHLBtuIlkT6Kjw40pIkAgXPMqlVIhX6iYr7N/IJVylbAATAABEBIhAqCkmstdnBaN5Q6NDiTAYCICSBTqktYxCAQQEQKofHp8WDZPYnziFgUCBSg0Me66nV3dyZ4OgQiY6PPB7meTuJN3UuKDoNBqN5XqG4iTCEMVdjdLhhh8NCKBKIS3Z3AorcAMfbKxG3367sPuKhNCnx4Zj4kI1TZWq5EWf/iAfBChLdMTowRmtf2xHFnO4weoabSxM3W7m5jVzvtKJNH9LKpKoc2H7w6QsNpc4uhJfx/zSCECUw+GiUUtr0dM4vuBEhEisvfRkDCVFs6i5GHGE0KE9j/tEaa9+cjo/KW7rBSidSJLzHh3Fg0TP5QDjeidHqNAby9FgPp2Mk+I5P4vY8Lea6/dEn+pkkZUZ0eI9cxxew3/UmCN6E5nKXA2Vtrp7pc5QqTHv00wnc+0zxd3cw6iPpMWrr6Q9qDvhgoOon/yHvn0zG8H+qW3oGHCgYz29XMvfPRbV8mBGZNfK995WQkb/dZZ0jCl+4MK9EsvZD93Fx2Y0/kZgfPcD9XXAwUHJlU/K18/kxA9mco5MKvzgwrwIjwT2QsN07pfK782E5Zbv5w4MG8yQ3y2Go74f6caJh64z2rtJAz0u8cw82SaY++qIXgyeAlTZxKB86p1t74/iRkL3xKXPrRK/3uqYO54FmrtokXfOB5Mnh7l2JvWDD09h9mzsUAWWuH8daIMhy+BrVwLMjEfpu8fZz3bvMQ3547xMC3Ibzft65rAAqc5Ns9NSmUuYIMTPSwfmvTrhVgBnopaqTZlaLwIO+wfYr3cDPrxArb4CNj0mjAwVrKG3rSoD034Ng97fCC04d8oNXVpEalBptUbZcuwybugtZu4T/JWMdyF4vENRl3fKnBXYp9ukCkou5hifeA1lLibg106Y6y2GpoEWwYmoTYboUwOtplWlCs20DVRsA5MMO02MM6BfYzA2WngcU7ZR1rowrvGHS/CQkdYjq/pi9dsZBh6/5rRGtnIINNpPbqTh432xFGo1IkNl60EA4KzOsl4YCf9ok7r9InYSQp0USddJksRytUZrsBOXRflGgCnr2wp6BEuAoi7YitJQQFAh8O2kiC6BNAFsRZx8gBcBVvtBMoAEoG1uKAKgA4maxHyAMQIthqH1AA4EFuBJma7cXBFWYyCCKDEXggQWLCArEXqBKSshUEAfDjW4kPV0WQvV2uCuKVUqY5H1uKRXCkp6bQVwdWKwFbKVI/RZSkl8JVyoGylUK9apYSlXBKu1gpO0lLypK7Iiet2WIlXIdQ9diVlJTnF9U4c6bMTXPs5oFtWcn5dJR+zk1OSeryTiPVaSN4jXLvr8rCFnKCBY1GDFnJMcl0p5wxZyGEjstLDo9ZxyAoNbsZpxDoO0HCuoO1jj7iRYKVbj1jGYVWj4dU4Ji1jh9D4ed5JO1bh71PQGC/18B2r2BLCDbeYblvFJm58eeR0DlvEUUHdCAtd/MAi1qUJ+yV9K2UNuVPFN5OZpDy0hhVRaOJ2hYZ6LeHzEUkzgrmEPLaEj6LQ1PUqBvut4OxYSXOCtz2csYJlKDR5J+d0T1jAzqXiZsnbTv7CAhZFoeknB5qnjbcAhRa+i/N4v+HO9lpTXHb5K8PNiUZLP1bEyRpt0Vdo8fOuYCxtsMMDaVlhoTOYjhurusgOWr52rvCtsd5BIYSvdZDIGGqpLKGoverg9KSRto9YI5Tn72N8f8BAp2uiEdKNQ8XZpHEul0QjtHNloa9dw3gzrBHiF/D1D45R/NesEWZ55tTUz8og/AJEoYL/3Anws2MM/wWJRsi9lzpQP7iG8F5DNEJfeen46uukES5nhBTa0HuufZ0ZMMDpEitCW/rPqKbuTUbe9ppotKu8qPlIZyJu6Ug02ngmJ5z4Nh5h1Xdl1mjrT9sqoGw6sg4XIRptfjivAjWSjajFAyGFtq+8qQYS+7I/gs7mfNGIxKVdCmhsOnIW9gCNiDyZQQBkJyJlZ5FEIULnD5gp+bQ/Ms6WLwGNSD1drDDT4KPeSPj88QRQiNy1DyoQGn6QarvcyhFEEyI4WN4GCw3cHW6ro/VTgBQiuvRxD8wqcXvKaRN/a7MoUIQIL67sUMAKoxPpNjjc2QcrRYh4b22DA7ByxkbSoTo82PMFpGHE7a0zFTAU0kODPaHInxwfgqEUzFnY3i0LixDF+/tSKbcFXi53flYFEzTBsBf7B5cQFiFCR7K7u6vTdeMNVD2vXCoULiskAiIFM5eOjk89YoEIQCCB4yiCsO+DBBCAQApmL5xd5HI+QURAAsFVAgkICtZYuiwUS5WKV4P1+gFL9ABWUDggIBUAAJBUAJ0BKqAAoAA+MRaJQyIhIRR6TeAgAwSyAGUaNujX6P8dfyx+Zq5v4D8Cfjv1Uxv+zf8l9zHzy9Ff3Ve4T+kn9n/r/4190HzE/q1/1P7V7wv/G9bn+I/YD3AP6Z/d+tZ9Az9a/S2/ZX4Tv7F/pP3B+BP9gv/F7AH//9QDgO/wz3t/Oh8e9vuXI1n/Tflt7dd+/rF9Qv2h/nt/ztl6BHs39S/3fpY/Ueav2j+gD7AvzB45L8J/s/+L7g/83/uX/Q+6r5Hv/H/Uflp7gPqD/2f6r4Dv53/af+v2DP23///ux/sq1nzSIeHojB1uHh/ol/vYU8d3jaaidDCBj9ombjl4NXrT63I9l8vDNiQtSQVuiqUXDUn93zB+medp5nQwWDWaVh1xWY2Jphg+CIFJPeVZjZ9uIEfFilTBTYbydL+cKu2JyLAGsVmuPBx+B4O1aW+0PrK/KuBshqpPRHTLaEymG5VucvDsZ1832u5XAXrnKd7Vr23s331rHbTRh/X/zA7iK1uN9WUAOqBgVyJC2h8x+BoQqFTItniZgP+wILm3mQ4rZwArIE2EeoQTm/1YdU5sP1tWxDNEfHj/Smfa6EVHsNRHGOJwCy1OMaWkyNKPbehRz5mQFK6r2S5BY+/4QsKmxffUn5Pi5JiALjCEilaD2LdoQ0cSV21w804b9w1WFlnO6z9fUIXJlzNlEfm/BEBk5ohi+oyKlksdAxsViJKLnH0RVz2F/tbdstnWhksl8bNO/1rd2+TqWBkcn70ZiliMDFjagPj3JKzxYqPJPVJdqL6OPveJETvqZ0g1Yo01sX2t/qCrbzXsyxoMTVUM3r88duVLiNMbXQr9aHyN6A/A6F5CJPLw48fCkmBjUryaza39rMaN1ljMHrbezHr6Oi/znu1G2Ikm+6aZNMAA/v9gGAh//HIPUhEXmvegDNqvgPQun0TSNUl7FIzFqpV+XPE7DTU7ywqbIOKLvpnXfU+AcT6/5FIAKHsM+uawvW+j4yViNGdgIDfKrH4zF+a9puidDZ/+eSE1aQ+lCfzdrYS+tL4jw3/Y7rSAgeItzlCoS2+zxOoI5wCNuWyfPUsFwRPWYeN7SICyKTc0bqEx8ZPToi9NXJmVIoPo0AFtXRtRqohMd9cny9SYv9pAh41sW3mks/hI03iez2HWkL3JkYfEZ7j3MGjKK+s1+L0KDUupk+HzXij9Ehvshw7AemBfD5+8l3vrRmdjkBIyV3TckplGKaZAw1pOzWClQ85fswjZiaqz9FDEchY7H9oSPRmCj0Vy+yB5lpZEd6e8iyeQWFgQ/ypYxnjoPSbQAVUSveha6m9lLjYNg34SIlVXUrkWcytf/jzywSp40q5fopu6NVNhvcJ9jXnjAC1LhCTK/pHP6e7S/HPMklKX6BQR78aU1xSkzUGDMXYNFl8F/4ADqb4Cc/yQxFRSNmUJ+Echw2W2TgQ3VWkNv/lKmxJbTjFcQ0zlrXjf9n7gGmBBM5CAoRpICZ4NwnQXTdgncMQrmgRStj7E2pQXVz/+JZrIR7IRF3/3cDh9lmZHhTfYFSc0Z7EaiIfoHDPsI5M6DTbJiEmhCADSJGi10M0JTmF1d5iXOswVFEZJwn1adxkZwbRZIvq+sJ41mTD3Wl7ysgRiBmymRHzEYHAkWvICyxm/jiA8XlWTd2/LatQ/nMx4RrGAsCJpnEUr+cmMsoS2pW67XFVTIRLp3Ok9768h64nQHH3Wf1lwDtFZ4hylgQxZNMbTsiWyDw3ULoZnuqTTt0vRe2SZD45MQcAtp/of6z4Dtgwlw9ABTiUCYIzoAU6OVmDrzwHNH79oyoTaj8VE9Sx8eyka1zdmpc6SeOcORBxHOR4f98jXE9bjghNvf6p2WG1HQexwt1nXTdNGispKQP6pYdvK+C5plT28JWIJ1kWfvW16CXos7MbPRqa6OjoN5dZdk8PKGh2EKyvYFAujEQIeEHqwKZyy+CuaeyPajQ//wt7fVdIeSWhTfn1uKU+Js0Epo7bJ1/Gg3s/w+F2Khscyb8BeglFm9uh6xlZTqcKlBB5Qnf/NSV9+gVz2OmsxTOvPpxjo9DbHnxQv9XnNcwnDotDJAJXERZwl3wC9F4RHLnNear3uAlyhFYeZOhEtYSYKxhKDDn8ZL3y27pijEnuwMMvIaaLYlT5l/pm2i0xTouATv5ds96qw8Px3baaHlSDIgI3T4HwnmTNfisqHF2bhTWlTtkYOAFnZphST3umAu60f10yqZTmi97eWilgZlW+OOrIQLcX89FAzF//e+BafgQAAvEBWe1lbcQ5MWyvqo++JEhVMtfaFFwF9h3WqI0/0tZCYwfx4ueKr3IaXQtR0s9Db9u5TlYasTWRhyC/a9Nh5cQGOtNBZ15zPh84Olqo7ejDO//OdjPkzVLMC5J6EtHVE5Q8veIW8rIeltsgf/gOTBlQoDtwxvQrxkG35yMJon1mH79jNVW94v2+069G+73Pa8FgRiP43bMGWw3gHcWngBwn2j9S8uDGW69SltuMzye9Q+6I/ZMGfL9igkWl3Dlv/Y9C5MewOvgqMozjPxznubsxiOfkgAyCtmq1dNj0btRx7dj+nkAPM7E6u+GIzEI2V//FVNZ83nxyjXSPfm7SrOXpCYKJafnaWa0DUYoQZSmhhAd95FnIlIUmtFcWvhpNyAWeieEZX6xxi+Cp8bKOcpVsAxst97Rf28epsEfm0YATB5ohm8jdJ/9zMm4JjMJwSCqO1pm1oNvEmrMv+6fGphwqkiviFdH3GFIYx5wsq/D/0a6Vr5gjQXRewGYEzSUV56EjEuVourb/Jz9qCZisORwk+fFu9kiDZcjHR42lFqmidJFsCOjkQVCytR1mFkM7a7+ijy+UWUYEDW0+f/o0QJRzRrwy4+RxX51tmBcJUWQz5Y1kGnAqVve6SITCp6JiReWTG+IWdk3y9xbIVcQxf77i5Xx6iOmYjnGuCwzGL0y67wa0/ayuOJuh0HW36qmN9954ABzYEZw/yf5iv8jJKhqw/wy6MN8dr/zxnbTKUlnC+kIdlRaJzuPvGEd2pls7dxNhX/sXO6+H0p9bd7vTaj7qKdSMi52fCId0H1l/zCaILmAg+iNW5yRdrEHT1uKcOInJINkyGJBipL2QGUqK3CZeq2nWi1//4IREItnlRL/VkeP2CD+SflPefiktrll0A8u6zavRAbHpgsXTPv1ImtWXxBBLqmkZlvsbdlv8xEMGaKFyNr9Cn/ZeJS8mEkUL8vQOfkafyE1fKSwSkrli5J8alNXSSMqNsTv3nt+ChVlWKL4aerk/GhZLoxJE1l93W1N0hcMjKLSQl/UHUUX/vRmBKHfLZRCSmfiby6E/dDYT4aPP9IReoOPuE/Y2GKl17X7LRVcEQw6T/fL9tRx5in9QWDAumZ1m237e3wmX9cNk4Njf18LxbnlVYBQuO/kDY19k3A8nqRdSJKEgq/YR7dpFeMCeaivgpI5nP92PESP3YpDNPOf4EvRIXwX/Q5HBHtD65OyE/Q+5cKH6T45g8PEnXlYW/w644SWjAusDwHHzl0nshvJQJlIyGX5nI5JgcFAWEt91ZYIdpOiRw3nLKiqB7M+TWtOCBsxe9r4YyhkyuQH/HpfEs5vgV+H6Uh5MkwEzq2H5oGKQv/jc7sj0wbtxQzicmaaYRzhKBdulyI/4QPoKlvPdHB+JtPEH97+qWsZLXtuUs9ZSGWd1mwlu6KQW894HfwX+TaRqmfdPkPr4ghgIGlkO+HjajCX/enH5cpP/BvJ5/bbtYkduGzVucX5cbBoclk8c1Pxg3/U0leiKuGm+ODZfg/bVkwq1rVjwB6ISOey3gq/m14kwL1enqjR8TbV/E8H9B/teu+ES3+MXCWEBC9/LcgcxRBlYtdSj6j7NHYV/UwPqECg2IL858aP3+SYJbvN4uq330oh0lqZ3m7POAqghY+Xu5oyyamhv0qlnPJ5Jb//lKBvt/wIIOofjcH+T6HSmlSU7E3pbg74b9OdFMpSgBDfxLBcwtltC1fkZ2w9UfFJs5Qd3NzJuUGlrBgfCNryPO9Rnkok+DWYN03L+zXjQd8D4SolQ5r2LmH8W0gVS97FPghWNHxSkn8IIJguz+mIfrj8W43EUQcAayTZWgFoX6UkAiEmokys/NcRMXQnNdXmGFbfNg7a6bYVxPH7QvB+fg5k8NfqmgNo8TpRTz/5TPBkLU2dTxPDwRrtAW4J7vvGMsWdyqK2W7hxJVvTFXM64+c1a0oBfoEsVeGtl85JUwQYSlv9pMPOxKOrsITNbvrUwN8rDdkf+mhJl7H/Ymg8lLIDaH3NBESKqp6DZRbz596BiiJO0I++ZFcbNqBiDC+pgnOE+T3k2NJn/Bz7xR/L+bEngkgMk+gcaAvOIzALzfgGsHYQSxu8lvK8zfVpK0GHrB/qW2m0Tj1dxEu0oTAz4hT7FA/h5tv48rv8KQ3AgCZhSBdYDXAX+d28drIO6O5u0/8GsU9BTdBIQTWlAsJdlOpTy1CxHoStZwRdpTY1fOysIpfhRuewVcFqvcEsK8kip25UiCIWqpFJ0TYVlx80x1hhAtLKvPM4NHnNlv8WXk56HxAq8/VbaY+4p5f291nxhPgToqlOXHx4HO8Ew94ULh8m0BDnpD6ohGNCMvUpidL//r/n7AeKRmqNGEdZAxxWQAo/3bOByIIGjM8nRut6h/wPsRPp2BQ2f7MvyHlOOGx5s6sEeU7W6Wj1kFDeYCnPan+cO/einCJRlpsPNGmF3dpgTpN8avzq7fjQ2F3oRlYP65MWATUb5KU/yguOHHIxEm31Jfi/qFWueL8KPifpmfLodp0lV/wHkJMpc0XQazF/+vI/jf3r9ScfnrpBvA0LRYCwAGLHzxSJSKex2KVl8zU82wsFnHlFNfXk38IKQPvafMRsd7ZhbQDha8XdajMTX6eY3hFJZgPkRMEHmSCsAHdMfOf2pqBWXIvghRUQgeoG82Cv9AU+AKyJhKZENFGJiptjL6IHMVpZG6QoSL+KnEX+PwpdO4bQCMxNcDeoKaIe33G4yTsovh/xSsNG5pki+M1D7Ma/zGxTZ+/kZ7lByED1M6XmhK1IrjZVoJFnBGDuONiHkVUN5FRv/v5VkUclfevetTkrtv1lmmMH7Uscpd66H+fmjrbqmh21EQG7+5FsUqqHIUOy4hArHrHmreFeN2CLzeN/QHhWmHn03pOH+7a4pYjCId5CMtBJXPg3ZmAgsipNv4XogqPvGAZao39bjSpoqOwWrI0F/eUOTvjYUBsiyzRQ/cI8p9J1yY6Q4J1d0kErUUTXx/+o0Pb0TxRpN4PY9eyv/8SG+nXRF96+cMiTI6DMW+f5J9WuE4sVKRVunenFN974JzUmC4FZpOJkCUtiK1vqGEuJbeTYYr4FaYmkdKAI/xgyTOXx55as7NKmx+dmv0XaQ4U8WVyDglWeHphEasJDX/9xDxE2sbMdVj4lg/1A3nHH/DAfoPnY9saiMigLIbH9NWIWGhwNrxWqPnNU2UMzWdOi0WmFP44OvCFUpiWe/mMeDBR9cy3r8KWdHSxXqLmhiynA2c8cN5lGR4Wn/lzr0uNX80hooIiGi7zEDLb77XKWE1sZT1cXumLM2FxTnX/Iiw/Txe/txtaKUA5vriZbDiYXxdzL0tKrrYmfXTgrpEfDbmH91NL/66i3zmivD9RsX11KxQmwDUK6Zylc/mxXqMz9nrGAvZLot1uyeOFl11Xv075wJufN97v8hp/XJLmULucQD0MHkvVTpK4Q7YoL11/RUMYKmaGTVgd7u2jrZuxV5ue3d95EmDmOgCT65C/Mha4vYnMulNvKBD+ntijQy+5ba4QpZssrtnaUsXtwr1qfRw3KBT1sxiK7LdLqMEtDJRRkmLHI9Lymiq5bmGvI62Yde2yavDZnEgPOwWgGltg4NX1xG7Cfx5xEy+eqJORFAMyWxcS6aD11xGyxIVYHGsQinQmWuNOUkGChI+IIPR9JbUv61zYh8crvR5UKzU6zDI8iuwN073ifcZsv4NKlPhhxc56UppmiB1JGOlujSWFCPqaQ5MxWkimk8Piqb0wYYywH1fWwCvIc72iZqx3vlM/4Tho+tvCXRDZDNmu5t/Tr1oFp8Rw+VFbbwq8LP5WkjmMRSvCG/6rvDlRjfu0K/1tDtcqZmX3tx1hkV5UUfwl6Nqgau4MUJ1YIZQB4Nuu+l9eimSMSM+NuyES4S6uv9fQlSU5sZB7btrlrDM9/u+ui8AoqdtVwC6yoMdMcwQbm48x7h2esiJ2HpNY/8NsH6aKDArQpKgx8p9CW7DGJWp3RKS6Ro09v5lbE+VBBEVJjzT8LLR8voBo+gxq5jEduGHSI5Y6ilGuqVwj7wQgeCuSk+Rrk8kudjJNfk/vV9a2ATTeXg8g8FURZw7ah9DaOxATfK3Tbz84WEyicNOd5/3fTMOYKbQX16CkXrmfL4Wxtx9Pz/WEWOoeqSRdBDHVXOtax0s64JMjmkZb6xHj/1t2BGXBOaOWJnczi+Abalzbb4lsbBfs1KJsICUeD1/TM5M9NVCiI7b16pKkapKAufpbbQINN+BbKxAaaZit9R7Y5Zfd1NAXgvLtQzGg/GYP5RHj8D2pH8xP5HYw6JMiIjm4T1PJJ/pGynxAsZMSCU6i/C2b0B/2VLCbwoDGWC5o7Sd7J14MSrtu6UAX9hwSEZQWfwfu/dz//DTf//VG4/BzACwWZdPQBzZ2csazSUTDFkvd3NSCdaWqZam0W98B7D3+Ii7vY8noRmPuruvaHFMvsKP4ljIrk2sJFs4QL5O+laFp850GHI9Dz8P5U671EuynpDMQ8ltV7YLpOKADzD1XicGH7lPymHniSJSCJNQ00+T8+WoEVtiPnxGQmYTqomkXMMGUafM2tKyH2F0neN8+HPdIC6+MiCnAY0+DjozVcmVTXudMjLL2TxBXacT19r/0+wUnV2Hu7QDOuVdhv7BM2aafrTCCtkWBADs4ZqUddORISEusIAFksqqpoBcE4aWxJhR3YACkuB37uGz8wrkraMCUtrUlfPIy17FrSzPHy2sBdRmAyp7xh2jtSPeo+xylK31WM+xxLtGwpz/MjNuClHaCSl7vIzMdGLIH4C+DI8frWKTnAzDXpZ+bPJD6i66cyxIxDeUBxBNz7Jb96r9IpnmfCjv1j5sf0irWYL/tyOkg3k5qGLA89G7DLGZsU+3/gHn//+Edq6k8NncQHTQAAAA");'>
+<button class="pro-bot-btn" type="button" onclick="toggleTrading()">
                     <div class="pro-bot-stage">
                         <div class="pro-bot-holo-glow"></div>
                         <div class="pro-bot-body-rig">
@@ -4157,27 +3766,7 @@ input:checked + .tw-slider:before {
                         <img class="shine-vip-chest-img" src="data:image/webp;base64,UklGRioyAABXRUJQVlA4WAoAAAAQAAAA5QAA5QAAQUxQSH8QAAABHAVt20gxf9i7l0FETAAVtGoj35tsT/u/trHzlR2vYwg5Zjux43DWYVwnacgO8zLzdhndw+RTbl2mw+Qyqdf+A3RXUhk07a0uO6MyfGekn36SvZJOLyMCgiTJbZvZQ2AQiIJw0IH2C7zW2ptn27Zt4he/irkKOPhewM63AtJAuAsw97iwuApQAeIqQNx8GyNWHDuRc/3fd0RAlG0naHSxNChQFhGS4P4A/IMM/+8//2VHsFDIXz+7d/Z6vlCUVchr4q33Wj+fYoll2dIrxeIrJbbMySorvaDpFXW/CtctnL2UBVEU64lOOJtbIq2tTaLAc2VFHCFekMVzXLlUsO5EKiFKdSBT4/L39rR1JFGRJEmMqGhuelruA9EVofxKpZCeVizkrYYN/946LgkKvCBKxLV3EP8iSZCO+Tv7kuGAGxqS82sncuPHBI59hRg9XUOq8jS1q1mLXxVx/QkydqToz8qE8TuJngkSIUSiKgq8esHQHlKOU74dSvcsxa8yWz0CyDSgloJAJg2Q2hx1SL+3iwlRFqV3ar/SmGPrPkSZ9PyJIIUy4i8xqUoyWKF6X1fWjja/QKBlHPsKdY6t+RBdL7zCcoKEZHJeRi0BAfH5CumbR+mQINR3MgAyeqYaz6v5xvcfom2hhYt0X6lGgZbeRmJaEWAVlPUjZnK88vtHyzQ/fgS7bgsucrxQVnsAQI80qvXNiyKtPkAyqvShUQ8xxFMCD1AJIi8gl3yr5CUocupk15opXyUAAif925ckr65JlUT8/CbvrWjCSQIHI3yN9gWoYUVVCmmOym9klNRDDEwTBKMEXTKgh/5vKf7dBpUgiXwZeIQqZYUaXuEF4qmTwOgZEBdAh0QAoMoAgFE4qMU64i1RgEqR09D6YJzis3xd+V0plzmAHB15SvxYigNckLTXK9A1hMtBxIe3RSDp1A0IJx1l0SL5QqEAUCqrIwplsSP2AgB7qpGhBRiLoMu8iB9ByUPiQk109H2oyEqrtTo6LLMsWyq9UgSADGoLVNjCNAL/wM8fVmYc+Lpb4qgb2i/9fJFVRlQeoCFKLPwsGQprJvuFF3L7SGHodfzTkjQKAM1YBY1/LR328sViqcyLFBxAKHDrSxyNLcTTxIJ/BKugma/1AycTaFNIAJml/QzUZ0+RzCOe+IDkAPgZIj7G4h0AoN/kRx3qBIA3ES2vGNirbC8IJJQF3UMjRAnYWrqibf1T2WOPPq/raVUoyiolK9oL2gFSyphWtlmgdmlCc34I1dgsfo3TIkdZLywn9JCjmgJ4XF4ggD5WtYlsOk1pFaBeZlJOjw8QJOv4SB2vB6cy8cm3FlVN+g4s5AklTgcoQwZXUBUqCymt5Aklhy4m3Qo1APaqYYEhCasNQ75+8Fe1boUhiUOH0duE94+iyOmo2moQkSEGGoxflIWc3qCjololGIMxppcZp4U2MECnjF7UtsyZBVdJnE56A4TZbLSMYoZGgVksdpFab72H2guWAYax16iNYRhqYWAIgPWr5RMXry/sd2s0wDicbqeNIZONUaSyWpfHwCDHTtaFUjG/R6OBurqGhgMOm4LdrpiNIWE8dUZ9BCNkFCWIS0OsMxn30bCXeCYaDNbX1jAM2BxOh91uJ7Gj3ePDVkO2YsoFgIX2yPQc7Ig3US/yoqunI1hXa7fZ7E6v2+k4UGMnLiI6AtiG2G2wO5yXWREACQPjDXUN9XfGG+lgfKw90OA64Kj1Njd53C53rVwB8KADFaWNhTIwm1GBjBivYI1DhcvfMZoZ6YqribSPiogzM6lIo9ftaUYM+PzY5JGXQZtBPyYEQFYFAUop4Tjg8oJKiZHFuZGOoKqBALuzjDi5PZAINTUhVU6X3Zi4+qRau1ww/8ZbuXz1HpdCbCS7OtvfEiQJH8KbiDiGvRgydiR5bsBBSqgm7TLjFm/likV8DQrx4c2j+/N9CZJY+hriQ8T0LKbMQjp9MbByioa7OdmRiAZ8AMnhrfOnD8/0pGIKqZnjSGjSwPfWCmegKiVwl93PxsPlS/T1diQj0Xj70Nbl2xd3pg/29rQD9C+eu2Xo3avrw35kDAA7qu/4iPZQrG9ypLe7s7t7ZPXKo6euHVuYGp+czMxuXMSikREgYjVrlzyCLdKvCxGJdM/MjA0NDvaPLZx5pvjczePZ7KoorksX8GvGBgqJeSOvnt5CQhCLS1NybGEhMzo6NrV8+knET1w9somKriAamPOIqQYip8NERANTFxlc3l9ZnJ2bWz/zCGVdPXZe4bqh37f4Sa6wqQCI1t4eTlwA+nPnT+2vrq9vn8krPH3tEmoqY9DXSglFhBm09hzFkUnNnr957tjxw0eQyBDzGhh4d5eARcVH7ZxYaPzJzJn7T907d/L8+bskL5uBqpwBSM6ZlXzp0Im5Ex/Cj927gvhB1K9dKiPjBjGnQ5p79ZEFk1umTxclR2Ri6eg1RHwGq6Zpw5wicC/nC2DO2w/AT2L1aIniKXS5KNFI78zyCeXMl6tHzjCnBBFETbr70uQPi2ImuOrkLZAqfh7KSYhPownltEli4dJ9R49dBZX2IDRGwj6FxljP5BaaVVUICjL3PS+osRToplhrLBYAWYPzq7um5eRFk9KjiLMgKAreULI91RqNAowu7iOa1+jgwsBLbAqBqPUle9L96e7uvtHF44+P3xujQWSV8um+CM0AjGEWak+4czAzPT6Rmcode3z8yxANErEqpy50hBJHHWlsG8hks8vLy2sUTNqgv9xNEACVh9URR61bjTvQPZzdP3Jkc3UHTW3CgNR7Moo4jxOVh6eB+iZfvUvVcKJvfuvcudOnj5ueAky4eUgEEfBpH6nXF4qEmxvIl7/Rzsza2Tv3bqG55XYriDg3frOIEBBh+nnYiRZuaU3EQ82NDQDBxODisZsvvGByqhFCQX9qQ2WCxuO7TYFYItXV1RENBALhlu6J1QvPfFaFqSOvDOROJVIqUIjK07h94VRXur+/v7M90drSNZg5kf+C2fmaFKdHl4OCGSBj2QI48Vu6h4bGMpMj6XRvb3o4d+ETpqcqOk8iHce+71H2Z+pDyb6h8Zns/Mxo/8DwSGbz4VfNXzBCRuZ2bAAYY6/N1RRJDUwsZDfXluYPjWUyubMfpxSm3y2Qf9M5yr5pY7hnaDa7I0ciW9n5+dyRa2gBRgAkKmWDPR3Xo1gIrb3juZ3Dpy+dP3Vsa2Pv9NPftoRTyKqt7CftP2F051j3RHb/4tUbN86dO3vy3LWPWcEpBlHFdBBpz7Q+0jm5dOzi9Yf37t28duXKA7QAU1AVDPiWRsfI4tHrDwuFF5+8d+9W3vxmZm4bI6ctmpO7bXTz6v2Xi5/5RPHjzz33abMXp11FBiw53HtxbWP79z/65bff/vj9ixfNEyybWZ0p1ILkaPhSU6s7l178kbncXkR05nDF470y5gjtmW9xAziYtRrCfbG8hOZD7vivHcMtDPlC8RWWE8wIE/H8F+1Brr1SYssc8Rf2gBkLkVlqjOi3yJZ5QZRM/EoCwLpUU2HudUQ1oRCaZeJ0XzNro1UZc8rlfMurUoicf0ERSdVYBlePLwdRLv9KEgmAncAK9gdwDvuectp+QrAfqGUZlIup/CfIr6JI+Z8eqzATKjmlPZimlYkQRFRk8pPXlRCWtMP+G4VPiRclJLaRVuMypkyEcY5CWdCBVThPMxEwUNW8HizEeTiFochJuoaSdJ73EwplnfA88HwFU7jWVaa//AkUoRVRXZaSP3+CAVU9cO/vRy/afgHdjkWkBImuWyrL3AtANTDAECvkWZEcSl3uUClwENBi6AB5+xPqKAn0oaziR00BbmLi7xlQKYnFeom8RVMu6TO2es24RDgAxHrjiVIsihwdXc1PDewngQEAHJ3AodH1vKha4zVKOWeUWleEGZjj4kdhl5QyqdW3jia3Jqzn1gaAHUjOBy9/2msiIQDoUNXZPb+AYlGZLjZKhNqru3f+mVEu2x9wB2l0hrvxshnnqfk5zV/UzoiI+xfBCzdTkUWY7uwHozZSEJHAU6uJKHHLoH29gV8AGOCuzm7zuOoBALSvWltrRYDowDh3+2FVbujGNvzFJoV2RtSPkVLoONFuFTMgNmj/84rAgQt1AgBRpbxvn23LwE5pJzpozSV4lWiq68Bcca0TCBGm7eO9gSgXcH5HpEV+R3t03Ckz5lL2s32zYxtvLtEeIhrKIvltqK2DWgQwjgmX/cr/LOYBYefHh48HJSpRtP3qE8N+GwH4nPnjXtLsQUCIhCXntLep4szvmUV2om7TyarLeNHx/gcc7DaVPrCnbYO0O1xF3qBVp6iw24yPGW1o00zbvVMdf8EOkAoRY4G8I7O1ZotUZQGx7qDsEdIVM8FDtpI55bjbDEZkbuqyMJTMItXfgbNNdB04BSOL+zOdvn57HVN2r7WOt24zTdU/SCoMCGqnEXMaOPHZyVkl0ri9jilcm3R0dLm57vL5jM+G5oFab69jitqQwRaZIBDrakDRTnR7HVN8J9pUqxLwgmRxp02FjyDa14L9hDjeeQ/x/ZrIgglIXFvwL/mkQmLhcfPPipz9Wj60daYLOK50jj5+bh5lSotZGOpxFV378i/wfXUvXi9Y73SPtKeCDFMoA7BdZFEBQj+RDDAVlgPlPDycAus8Jdc3vA+znSpyOlcDc8lIYi/GL7B2u3Hg2bh8EIQA6KwOOv254YOYN/7qC/G3Dcem2QvggiOoqRtqvuNNmaA4zi8Uv1C0k9WbASJp9Vg9DbdqwugTztf5TiQe+0wkVJx/DEC6N6U2q7TVfUQA8EoAncfC3HLTh9nNdmND79US9bz43hNMpYXxdnYyViKg9wEObopqdfNDd8zN2UKvcvrbgDkG1+1p3LzxLnQTvYX2SoPulb2Lk3/lUSRHo6f6f92aS6IDY+ZauZ/m/Kc8imJkP7C5hVZsEK9iLROMU2zQ6RMTrzesQ9XyientPiWwDDK99PppIthBe1xqUxMFIvEehdHG5quLRtwFvBqfolOjoTpbV60uGq1jDFUBKIVYrL49v4lkXDhvkrWT9xQLmCWWmJswQXGWuZixgOpCGG4A4QRsD/2o7UOIdKCCxLISWiBg2FJBkpFL1VnmR3ATQ0FSq6sgGWKGbc/lVO1gVgYARCJe4ERtgdOJoNWOzg3VDhCgFWfRZ4/b7KgBFpkDTZmwFPBmRK3BAc+KgstF6Kb6+ACo+rrWzPB1J5gFwkeq0upaVqituKlGiObUWWs3cTgdde0e1iJj8612fH4Hibp2x1uuJk2pnpR9pvVPTAytZ6M7pPhL922OtKeppoyj0jpT4DymCg+qKef8JbkpfV3hjqrV7do8lsspAQP51606DLU177J83rv53yl7z03s3E5znTmwczA0CbxbdrOmppjN4+wqAas3TQLLz4CD+piNAx1OxuMRXa1XLyXc7CattfYBYDnoSi8r1FpvAcR9etLbCTfy/V6VuZBeWbjrt7rSPzDh25PeVHhSelPB+1VfRQrsV23Fo0uvonKGlV5I5RxeoW+R3nYKHORKen+hsNZhXbMqlx3+UYRMWoeidhYT/AMJO4rVa6yV2uAfStgupvn5H/kHMM3fK738uv06PpawW+pM+ICP5Y1VzrRv8A8y/L///P8OAABWUDgghCEAABB0AJ0BKuYA5gA+USaPRSOiIRNKdbA4BQSm78fJjdwAM2ipezHj2hr5h7S/lr5PlLyven/O1/x/VN/VP857BX69eet63P3N9Uf7Q/th7wP/b/3ftT/tfqAf0z+8///2t/Ve/dz2F/219OD9uPht/sf/N/c72pP/znM39H9D/hp+e8GfJR8P/eOIv175s/ZpHK/1/8h46/Lj/Y9RT2j/t/Fl3RFmvQI9s/q3/K/uv5O/Cb+L5ueID5h/8fxEPwv/O9gb9O+hb/4/7f0B/U//x/0HwFfzr+5/+L/He2h///dF+6n//92X9uP/maHsUUt/qAgH3FJm5cFGdEVQIkUu2pxWpRX0lTq4KjXX48WH8HufsfWF0obl8kJTrzSaLlZvXmOM91jNF+d70OBltSnSG0Rh2nsvZS9mIowGItGA8xB3PI9IIrp3aa4LzcsOoPD0Td6gbNtnkF9NV6xj+Y/BYRP8RwYy9au6jAbG0FN+Oa43ZglGl0MAAmbZp4ey/usWupb1eQOaiK4ORDcRxNsrIGZp2RCovAQwWKmZaRV2yracYOXwAf/DEK/yPzJiThWIcNhAa8B3TgRiWZ7W5/7/uol4gZKMJmsCvS0D1E+07ce903t+hjJx2hPybb93j3JiL4YgjcfR49tnt1RRP58AvqLb+0iPx8lQQiVTbuceY9/jHl4q9O8nrn3fd9lAJlArk5Hd2cYuntv0DwNe4xe8t4Izo+RLlG+MpW5+Sg1kyBWKnBu7rD+nsd5Hp2pRGjDa3WKwPE32LypRECpviuy1wQFlAtZPl+o5s1C9bMvq1JkvQ3oxR5bAfEbXni1ipgQF8aqfSS0IQzx/qQpYvl1/MQ27vfyqx4CxDjtsmc+9i4GZNgG1++G7QJDHlGkO9kdcCGZUR3SuKnK+Huyj9pBkHv/W/scywml+PazUQoR30wlYOsPZcvfU5o4mMBhnZ7FQ6pcVpxzzw3/zErCDzkaqZn1mYut+BFntqQl86srtgH5j52q+gfTHGU6lSfr0kSNufL+1vH2nTvVol0Fu29sCvGdwwBXIcaz/hQS8Tlw7zxit8Di0LqyGam3JU4PEn5Uzw8wM9/3UYjDQGIt+Q77E8DaC5rptWET5AqvregdVLdo1+sMS4vf1gv1oOf3/I9I+XT9Nf/CbGr/hoW2oprGigIS9NAjR528TqtnbepHi/d61Hhbr4Jd9pqQPoK64PqKW/1ARrJ1pD41i7zrEY13Y3J7ilv9QEA+4pGAA/vp1UARvzhmRzZOzKpFK2Wbxn9Gndiz123/rQ8BBou9ezDrDiwbRNWQwDui8b67IEqMUMn9LiVVTHTdONkfazuEBMTCn1PZfLMcOedkjHCXLj56867gX5eknAV1wgSOPbT999eEDAD3lD/1npwI+esBdXSQQwIVF/FV4ZkCj+hh5EJKa0SyE2S7FXR6XXZyAwiha+fPZ0edEmL7mGE8etdvZfZ1JNbGq8l5YixfWQ+gzyhujHYQnkvVziOkSWzsFhBpiJI/T5LsjoEYSWZTNsyg9FLAVtVsgRZ2T+q5/RA4ydBLALwCKgiJm6W0ZA3CMpD5Od+E9LoybsJEWY0oGb+D8QqdgPKn+IIRZRS1K39YL1Uyj83phKKIreMvCXoFnGytEiUWrHhIImCoS1q3bcrcKjS5JbrEae/bsSQ2TwKcSy0dRH6KTAE1L7ad5vSUEV2dggvj4O0QoV+q7Ix6F1q7JVhVJzdyZlmzhOWWET9LeMK06Y17rrASwLN3eo3LPLIxJD7fF0dLXZqcPHPrE8O8/8U+ZpG8Co/sxc+X/XWj9SUnCtrxnxoEIZLWmx6hlZ2BSch5t2KlNP6QdxoLCRrFGfc3vrWW1hPtmAX01cDk9J4iB2/MCOv9Iuz3qYyFwO95Z6hu1cwMzmVmqbcLdie+BL+s5NlG7myiO3EyON+udjY2GFXl9CxKvCnkgdiqDPRdJkuCpyyjU7JcJgDOJz86aIPlm90EknC6RjRZlmmXEnny0EVfIlNYsKm4QAgbZk3y8ECFuzgtREO8yOvbov1lWBphEe7XIBzpP7POIj4zAzsvYj2JcQ2iTTz9LFnxD2EMcaWw8D+FyPDDtCArsHwpOOfv+oyo8xuB1/lhqJY9JJsw5Pl3CumDBqSaJ+iCsOmtMi/V+lLokmzFGCXabdrvvwMr+X53gT9thKC007ZQ3AJl6DXPcVI2/4zdL0qoT3c4ovWNBTyklQVows3t9+jdiy/rA3E9N92m6pYT+3HYMK81lWLGbMSPIf7sWhsOcFYx09qgb/6Z7bqj8RJHTELRUbWnda/uAildk8nitwsuYnY/qBGFILfpQ2bL8UL5n7GUqDKFEysuLqJKwlLzAj+nExAtqxw5JOo+MtrAlSlu+0I/v8kp7Zvus1EZdDt4DJujyqtZpsA2SLm2WrGr7aPzBIV0XuVZXdilzpulfgkFz89/FAM+r6Glw76ehRVoNq1xeypHXXp+vOoMnt7P1T3ls+kUwHuKmEnaadMFXN1qAEbK1o/xGpmLUa8D0paBqWFt78PbtFE9vcDwt2YxSdnEbsFAx70DR7JFVHMPgRPBo+pfq/QvBS0bvW7G/BxYfs3dUqQTIlf7Iro44PawhCrGlHJPKhd5fbQ24ji8fjLDEVm6Qsvazl3lbi8I95UPNwG4n+30ooviHn4GgzKmSqVH1sV34beTcKXVzPSWD84mxpwuIr0gj0RdKK3DZuxvAUPz2dCuUrBcVMw+BjkrAKjSvFr+Q+bWilnLPpOdB9Ph5peTb1+ICXjvKSET0P9bIBV9ZabzUtyen2No9sbz+4Ywiq0zMB0u4Fhk+i8iYYjAGMNe+b818MIEw0iac6rfTM1NSE2P347Tr/WiHNvGvqPR3msvLQkqO9+J0nqD2SDHFtpQ71W8FRFXiEzkdROEV+HKJ1Ixe9TPlNlZ6lYG5qgrib99xgkD7gkIh/obbBlHrYcyza/GTWsTTE2qz1W+nbwSaqJk0U0afbqW83jb2CUwZm67Y9Vwh5wR8zHkXXS5EOmfelIQJEBuEurbLhv9d3MzTkDf768qdBlV6I3VCKXJubtHR/zRSfvEij5kOL6lbh/dk5FTsiaBag6I6g8HcD697EoANxd/3NcblD+rDsai1dYIaylp68eAosEh5laNETfNh06u2bwNiCy0oE1HwDj9aPWXGHEV1T1z3kzg98gNDOaQdj3oc5fKjK7ImeSEMs/fKsJLmoQ9S1HexGz4DzdNPb9TLKRreZxvtGoVZjtZIN8RJS82p5P+HY2Be8QaYpOXkxqN9lMTu6lZHBWcBSSZs4CuVJD0M42VYie3VE8M3kQGQ/UHkrA2gaD1MKv/833NpyKES9CZGgf8cIi+sPXr564z5l+lhiyIKhvRIDCDO3+3JxGdruMnTdqSsg9tEnFcfS6yt0gjtPypzm+vZ3JNO1NIe9M3Aa7EacAcW965tXJuOnZWCmgu0i9ok9ZAzp0CYVnIBUSApjoesa109Ycaw+36zj8pKKyBQ2AK+95FlLafJyu4MPGqhfIxgP2E3iOLYhlqsqU8m+Wd75b9wMw5UZ/yeVsIGwam2txYjf3e71kvFDsFo73jizP9490LfK9stC2UzSsVyEINyVDFhLxJj///vtqeOAjV//TEU9iI5k1cy50GyIZ69Ruj4geOjmJtk5d8BvM50HSPQRZktMh40lSn4Lv836uuA+CJ3PL5Y9dQ84yMc6TILe4jiCn9o62mXIFs7mhbF0UmXb8V6rf1DauL3WgnYypys0jT7iRO5//2ITGLWCxbDU8adpcnnPP1r4y9uggUN3l9KfyKePFcJzYpJE5Nof39dUhSPCPm6GFIEPcSCQE31C16o5Vcw8l0gV7VP7LFeXm1U9bA85JLjM3GEwGaTujgEXVxekhc6YN0GfXvTzSgIs7sGPFcAK2FAtvmEu7yqKi92KFwyk/gaCxu0WHvw50hO6tSREMM2k3HwgOiTiHigGjR9Oy73/8VXA43Gg5wq/ksdZKX+rDs2wwfW68Be6+HVLngsif1HMiLl+oBjpu+mogdOnUl/8fcrTqqjL7YjvagJQkh3ZbK89zP1hFvwBlarjic9l0yBbGY9Mc6++fGK+GcHuIPDq7dqK3ilF/UyuR1gy2p1GjFUpmH3xnPtLDm1sAW/mxOZQ5BNHYU3pAUr4V9dTe4DWJI0oijdKbG2ZP07muLdBxsCGiy5Fh7S6IxiytnrdwWtL4NcTz2zTzHqN8bru6230RGgMs+7MVtOfa2BnD9kcK9t4tQmwuLvNLKn4IKucmzXlkmmaFjHcTEx1jOmkBu/gIWdfhEgIASXH3wBRQLr0OBosSNBxWmCVyK/0HwxAuengQc1P/jblQTwxo9yGM/wH4uZfBVCnpSo9CybnvtrIwyROy29EHyRqSGkryRuVA4F4GFw83W+r8IGjpH7hFwFT4dkeHKajMURJP0hgj2CsEPWwi1/Vh3FUaL0p+YGCTZCj9ZmqqQppKNTV13SvuM1Mu33wKKFM9SNFol+22aQVesggzGevMYQ7qMlM/1/k64nSxwByKyX/T0Ll6yDJMHpBLVOiAHymSJWVCz93IYd3gqJCJTIQbbrG2nscSWnOg1UfQ7dM1gmag2jVdV9Ytt6E9DDmTNh4ptg1eJS5+KjXGDo3CDa4En4rVC2p7eU/8GmPLKvnSyqaFdjhR9ph28IRxtwFSG+EhhqFvEZ7jCbxrUGMnQ7gezRpNIbHZJw5XK4Pf6tPus305dT03+vQPFYYSiHXO0BW+A5bR/U1k3Ws5NF93YJUqEGB0tu4PpKIH7kWft/f9FpfQnCNf0+SeSuNf/KjfecWwvk0xy+zkNYcVZs8hID5gWCXK2mBuO8a9Y0oA6tDK4AFLpWipvFRyup+bBTHJ4f8n7YafOYTcef4cyT92ILVMTqy4VhTvCd0Q5kjeEirKLFxwDf3/sjTC3gBPnrNoxJKT/YkJ+wGzonQ4jeO6YeAMxDvU9CLYtT9GEHKicpyMCLDDnSk0DFYBDL/x0ZIcEBLe8N91qKxVGP/LbMl/hh8okUjyTOhfMJEzztZUNFHRM+5F6giL5sbLZdnbRvAjlDR0FeLX9gMKORy8ZBdSr8WToql5LL879RUdG2ouJTLKzIlpm/BN5WKuIjf6jJ+FkgTk7fUI+FLU2j/Mh+o7xQ1KcOj2l0fw483/H5ZyNSD6ICEZ7FwUrmoAvYjgJ5LmJfdQ3vyCxw3gmL9Zbth9WQxhy1BYrBQ2ry5eFF9Oix3RoAt+g60YgGWZZjUe4fnhuQkXeLKkRiXoOT9+Mcj7nDRNyqwxfibFBx9705d2D1P4NgMCA0SSfZFEWRKlUf73oTOm9lj3gl9o4om1kb7jtEVK6k8QSPEjqURR3hTn85x8HmRETQcvIRKPUoBkxxadp10IhIfbjtIP4EGNJ1HvuwnP7u6dvxGvVfEQoNPb/+qW/h6diXmZ0/8V6wGPvSzjlsHaHhEiOuGMc8DXN4KvrkIohlSY9sqGOsQyZJTrNe1SCO1jpvMK5wxHbPXRNN6U8Bha/cssJJmypyeSbGvAUYA+6bVKtGAtlgmPKY/NKO9dnYwJRkzu7PENFD/tprYYQcqn8VrPAb0doG8zJ4cAi9GrD8h4WFcReYP024vrNtiY8t/dO5XIxx5k+lZ0g7GOhwEnrWHaZGhxScr6ROhcT83M+2YpwIxqen8aPHivBp45nPrHSBfYjoESQS0vas+Kg7IqQ3J4A3+VkNrIoEf14qvU0XfmH1qV/8ENiqqjiWLknYJB6WJ/iP1NjIsOSo39j8dArIiHvoRRuSHlX+GSspG+5zp5Vd/RH9GwyrcksY0g6HNj7yx9mlALd4wFCXHEPUNnAoSlnQMcwo4YisUN4NAQg+ftM2eiv8wb87znQ37RH24t771TqMIiImrhFylOX+mTY7GupwzXp0Y3SEnT/9Ec3TYRR6Q8htif4lz9Ni5jJpNcuOn0Aa/ZlLLOmsLHQZIoRbLUC4zdfjM9bqs8BpTiVJuwYCOtnyN9J+3U6/2p9f1KWi/lQcRqDvQ76+KckxbSZbZxqncHhKVvl9m2psZEtXaUUqCXJLSrAM0HBwdxo/HUco/MoJZ9T0G9gRfrgsCrxEEFW4Xl7shUxRS+ROKhFy312s3n2L4dZ2JkH4xP/6OkYJMde3PzlvpEi6PXp7bipNjCC1axR3C8qsf14VTtwFKWSgzFeNjnn1zaJ/MVgswy4CTj3Nk2/f0ISmOVjZ3QsyDsOYCVO5xY6ztl0UahZ+kWXWriMFdyKDH+IDOv3t8O9oDMDTJ69HjyHjzkKn8m2yGueSWX+rqKXVaoklD2P52yRv2zqb2V1rQL6CBlAPfDIYLOly7KLvPIf9mhm/qf/NrPVsRzHQChbekK74UzGPBA1zsyltlJkh3flgnQfdJL1lpNsPOU3y4nenB8SlywfKsJVXRbv8tFgZfGIX41rA79/G0NhlMdl4LK4l947HBJaZ+mPe5uia8LK4Tpt5L5m7USf0VM9aYIQOOdGFzHjxl3LN5mdO9cs41l7hvJwZPcKMUUyei94gQ2eO2eiP6etpISxGHpnMUNfqNRTINlwByhvn8XHa0Ah4WST0ncSrpOjKo54bkSQcc+Cq4svUBuxgDi0T1z+yx44OlcSDeEhuNx9Swnk6WbJJDW9d+5fRLvQ7vzDK6b4tYmlm+LH6ezn8ceXpydbxwcswT/uqNDdWEi4wGeAM6/qhwMNYVjeS2KyzIDwuDyk5oFfgdbotpdFSzWu5alRvr5zdW0SasFveVLhBCu2AemUvHikSaMByw2os3gaTBYpTxzyCiqelVjrO7Wg5FCO8cZQjKiO9w3AmA/EqkgxJtiNcg1UeSX5gTBnrwd89Z4x9Smg9BpXgN0FhoPx41rcIMze5lApJNL/1XA1gh+obiJIz0yUq/7fVQtA648dog7eQ+Em4jtc+byWY1Jo/K2ydI3CNfaGH2KAnxpVYh01TxF7ZT6M644BBthyr8CdtYS+ENwRPTWq5DNyTvkR1H8mOA5Vcghw2icfYoUj1gWdWrh0e9Bj+cl8JfqMfQJAU40p1PA+vdn74D5yOIm1jx++u+kya/SsSUq8E3+BUA6fa6L/lVB8qiocY9vNPT/tvF0fEBoPncD/1u+bmzC/cdqz+dNHRrT+CfpPoOiFVl9H3m9xxBmR1FW5+g9GaCwciKYhoXmqXKq31fiuZdxCtoH1UmZJRdObA/sMKZGCKuYdcwG3f6hkh7z7aaEIOokxSOAapImKyE/0qN9XAJ5I9xMdS7YVzXBxvoB5cR0wJ/79TiGChsS2uGreAG4F1d5XQr7Mm2h5eMRVoC1y2/hDdQnHTlDq6d5gYuypGCRbwcyVTwWpvQnuZWFQlE6DgcKrTjLt/EhBQTEBlY6xNovLJK/PPNDYf9gBBADfNQjZ90FV/TIbnl4LyCGlfRywZgJ/RGP0JpY7g71E8/9a56/zEH1/ZT3FvlDfdmaURafVcwCuRV1mUeHVXBxLKFW3jotZFTKiB/+RXMBNmW4A5Jy5c6vs7N+CBLVRuFqhB9G+kVAtM8Cvp94R3cYzrCBSblfi7xSWfkN/mBv4VtPfZ0WVtNM5xwCJKA178OizTUkATtOFS5YlZl9+JLInA/V/sQlg7bj+dDD6zcj4cT4br03qmu3KDHo+fH6E0xVgmAI1YwoJ123VPFvcBYuVGYRb1G1rWKSZNldeXKRivM8Xc+HGvDj0k6jk3tuNPDAFdb19/7NeeWbhOl/iHW0rSDLaaYqZQpoaHtSIBmS0hmZw7D8RcBH9nsZ8jDeF/Jscuyfddx+cpNtZ78AJ+cVV0hcQr7Nozx3sVYx7H83wz4KDLFNmLOVQnk/BxMnbkLQ7fajHrRIuGJ2lzm1EqiSxm3nbWzCHf49W/l2/73EtdRRllwUa5gU4dEUngpwKRr7l75k8Uyn/+LuEo33kEJv5aaxf+mry1RxccfkOmLUlpi5t4H6j+3AWUI/K4O+buBAMNrG4knSjB9xpUb1vL+KorMetj5GlLhDuDH6X4nA5jPW5/MGeflp6pwCbJbtpXmWOlw0F1PwhT1hpNy0fuT2fFEF52GhHyzR73IxfeNhLb2c41+Dk7d13Cj5MzRr4BeC73xO6dyRG9SoEtc0kbqN+GsUBEmhlA28JgJyk1/JBaodh6eH50ByEqfnXUkYZDDwYnk35Ll+OSGbheYNJ8iCu3tlJKujxzWZLo3qU2hE9f28vIk9u3HLv4e5d7X4TMDJT+VQ66jZ3bMlU/SiwBcTWDJ8OJBs+TiBlDJXtxDYYLTtQC+Relb9eK1J313JifGe+7aPnRTv45DfNm4bmY/CjEgRO8wlJdLCPzuhMCpa3rGj5LvjIZ6qIEwuJ6UQ8zSmaqwey/5n/Vjvg8q8/UskK9Js/8vPqHLjTss5jR2vk9n5M0GRR+bp1iPRIqZitjS9Ky6Z5bR2+C+37ylIW4u2y3kmrMLzPJD9Ll7FIxuQR8Eal/10neEnAJu4ZnC0Tb2MpersAFLzY2/RVbkzXOvh6BynHkmi16Hd6PXh6EFPXYy/UGWEKQbuVEAU42IOgEeH0S435cJZ1+9uoBCuoZoLzW/vjpSaSWkNV9VWUdo5/IDJ5fu4LP2g74tTwOvCSirFOX1GUIYrVGb7C6xXh/TYsNQE8Ytxkry8vthplbojWKjrwtBDniRfkN9IY85twomkyFsJxRwuwSgkQ42f+spVD/QCedE7i/904SEa4XIShPEAgNnZHQbqvujU6nNsJlUMcAClbwOvLlz2R3MG5MqhaUM9haGUUgeRBouU5F0c6NF1NNfb8fWVltsfUXqAR84xKJdmUFdNxJPRxz08okwyMemQ2x0B+uj59zIIcEyOHbByC4wWNNR/kiXLe/UWWzPYv0uM+BbkMeTVcSaTflj875i8g1eMuFS4FcUZb8w1kdMcf7CprThLCU6tiBhAGF6KusNgPjiWrTebSYAL9tXvbpLQ9ojO2Z1Fyr/1buenUL9ynOZinZ2O7UgKOqkEewxl/9uF1buHkICHqFOZAEpybn1J9l7f5X+8snkh27rEWGHbq8jTk6OtbfA2pY0ypt5vZlhtB9vbaYkOa/7A6U3WcTCNahkYP0R7aIxoOtfJv2WqLNRstll+UGBkFH0f+Lr1zuQR2maE2s8JKjVlzf8VJbRacaTKXkeJdyLYJrwdIvAPgjtIK1yLb2FSCt2QngVctogiOfwmrkzmIyF4NmnGUvQ+78A8F2Lohf9/8NXmuvL+5jVJCaIGGvmFvfULMNEmniGVCnvH1w+AAo1AE7LI2ZArPDpvFifnu6FgEdvhf6uoFzq89u7xxFpDCLuK5cf++PTtvIjfM6JIeSrovJHOCQq+YzJOV2pvzCyTr/pbaTd+0k/n0VpxMBIr7yDBnlODW9zhej6rNk2Bls3/3BtqEd3rWWye7UZCHnaDd+2XIAvxHUmVDQy4yhj0Vd+ViF53kBfKu4joHynWFyllVX+mJ10b5ZrCntKOMGi3LfvWAPEQc7ugrqoG5QhOhN25yWoGCC1sfVWhhh9qaiQBdJLMnK3UlcQ8IJEry1/DL2r9qW7wmjUFUd7Nlsat2zn8YZlEZ6Dic46DwTGyyWHiySOX+cELY8OIMuBz0jayiEfrIssT0C5hC34oPw0qrmVZOdrSkMy6JVcXmwFZ8ulNR5hBlPYXQhahlkxGmE3UZVBELhW09j5cWHTydjPcDPT2flkzq+LSRXeb0nsXmD6jiyK2cOttppUUhayeYd7niqRxDUZexO5O741NDXOpytIrjbhrk9SObE20LMGznUdPVIrPJutzoroWnUk0paiYDpniNtfmPeFTIu6kAyo6Wo567ArhCPanQoCA4gLizfKKNZ0kkRsqRg86DI2WQ0oUzocHAu9+TFAO9TSdSIPA1glMIAnB5eruNFeKox7A6pDhdblJKMa59yv2ySVPoua6gFWTu1SrWbVpxu19bS7ezfK7yNKWeF7mw50GYSsETc06gBL7KwgM22onq5nmlCyqxMKOZjTUZ3D8LDlHzyCGfIKrB+8CWwijvZN7d/kymhULmCtjKqGoo58YuU26kv8xYqxDFp4RXiPokT0hsEPAhTyIMLYHtXCb6lz5z0dD+M1uz21OUQBavk1COrYl5GYqR5cxt75PMaW/q6zNVtGw7u7LN1QBRKDTJpGfZ0OMg8AZP7Z2vckLxKZ3GIBjKJz3g25IQlR9Vre5zeyrae2oTWmgc/g9bnWw5q/pvlIbVU7PliPCG7YP3um6XpzmzkjUw/Vycu1PwhVqyElJisyUk+V+IpWpLv93J9qkGrP7AETCLqU5uWa0DS6CeIIjwfBEox1QJ/I7aeKsZp4jKq0eGZGQPGXrxgsfqT9NGhi2+BL1sjK9pbC9SRUcDAkQXGcCAweDqUhoAqa8Op6i2iKs2/Vi37cx18520y4AOzWFMDnxY4s85KlkqIoc2miawLFLXt0ZMA8mCSkyz/U1oTInYV1hWLKfXiLkVnIk/y6Ynm3HgMv9p9LrU+kV2g6PXuZp8rs/262vKVfOT/jk2PFE1YvFLt2+PeVDMR5hJS7mJiUH51KaL7k5cypSbDi/bpRHDKRUARj4pI30xpblN8yD6nWyfOpTdw9xeU4YC7VgwO+NDUm623iNDpakwFyHot1lp64m4472BpQJisuv6Jm/z/JXNaerw02l5+Mu6zsLEAIbukoZd146XPpMyE+gKm0M6i04PSp1Pe7WEzpP1g19W94ULZzoMSEj7Y4rmLl3SQgNzeR8+wau/SfXEu5FehptKMwd1zk1qEr4xUgoIlOllsaFBFzhZVx6ZRYLXRS6vUlsi94aKJOLYThc24AHcbK0vIfx/FBHtXmrdqoWZkIGtdu2FoNfMrZefVdjhBfvFODlBKAiDn9QhsGwK3qH5kmEzOnAoxGSNgaCto7BKpW5yUSKz0r48tKceg80BEHRyBPnYilGYEfre9sXtInn5BtL9r9KWp7/oT0F33ht9Z1L0pjwoK3ZMBdJfRxiFw7ruFp+Zqzmmi+JIIwJonvvDM/UyPcW2yWAomaGXU7FFIwbmLX6t0yvNQLucZUGlIWCnsABKPKcEogszjk4q4jkCuBSN3YSWq9mXSdCn1rF/m//6cUwmj6bj5qOcv3AT0kEf4G/xnnqbNGhyoly4G/IN2gxs3DlB0EaOVHn6wLPLsVeJilOYxrAzee8f63FOXCBSDzX7wYuqVuj0VZV59IOhnt9qBK4NrDzokcMZtK2/9blNg3L/ZH3XnY78//DGYz737FiL/zMPC+w7NUb1Ci4DvqlljjvUmOMZZNDGVGAnOIJVezbGjDX1mmKpq0BYvKHQqJ7uDjrSfbpv5m8R+yrpBuvqhMjqTiz0OCZVL+go5XEzHEolGoNfgngm/PH9qCPDF8P3/Pv8Af/83JlIsSHUAAADZu8FjlEAVvcevJ431TAwTFAAAAAAAAA==" alt="Airdrop Chest"/>
                     </div>
                 </div>
-                <div class="attached-stats-card" onclick="openLifeRoadmapModal()" style="cursor: pointer;">
-                    <div class="attached-half-left" style="padding-right: 14px;">
-                        <div class="stat-header">
-                            <div class="stat-title" style="font-size: 11.5px; color: #FFD700; font-weight: 800; white-space: nowrap;"><span>LIFE OPPORTUNITY</span></div>
-                            <i class="material-icons" style="font-size: 19px; color: #FFD700;">auto_awesome</i>
-                        </div>
-                        <div style="font-size: 16px; font-weight: 900; color: #ffffff; margin-top: 6px; line-height: 1.2;">Wealth Roadmap</div>
-                        <div style="font-size: 10.5px; color: #a0aec0; margin-top: 6px;">Job · Home · Car · Legend</div>
-                    </div>
-                    <div class="attached-half-right" style="padding-left: 14px;">
-                        <div class="stat-header">
-                            <div class="stat-title" style="font-size: 11.5px; white-space: nowrap;"><span>Your Progress</span></div>
-                            <i class="material-icons" style="font-size: 19px; color: #00e676;">rocket_launch</i>
-                        </div>
-                        <div class="stat-value" id="homeRoadmapSlotsProgress" style="font-size: 20px; color: #ffffff; margin-top: 6px;">0 / 120</div>
-                        <div class="stat-24h-pill active" style="margin-top: 8px;">
-                            <span class="stat-24h-count" style="font-size: 10.5px;">EXPLORE PATH ›</span>
-                            <div class="stat-green-radar"></div>
-                        </div>
-                    </div>
-                </div>
+                
                 <div class="stat-card" onclick="openTeamDetailsModal('PARTNERS')" style="cursor: pointer;">
                     <div class="stat-header">
                         <div class="stat-title"><span>Partners</span></div>
@@ -5629,185 +5218,7 @@ input:checked + .tw-slider:before {
                 </table>
                 <button id="btn-phase-1" onclick="showNextPhase(1)" style="width: 100%; background: #212121; color: white; border: 1px solid #333; border-radius: 8px; padding: 12px; margin-top: 15px; cursor: pointer; font-weight: bold;">See More (Phase 2)</button>
             </div>
-
-            <div class="martingale-section" id="phase-2-section" style="display: none; opacity: 0.5; border: 1px solid #1a1a1a;">
-                <div class="martingale-header"><h3>PHASE 2 (DYNAMIC GRID)</h3><span>500 - 250 SOL</span></div>
-                <table class="m-table" id="table-phase-2">
-                    <thead><tr><th>RND</th><th>STATUS</th><th>ALLOC</th><th style="text-align: right;">PRICE RANGE</th></tr></thead>
-                    <tbody>
-                        <tr><td class="m-rnd">1</td><td><span class="m-status">PENDING</span></td><td class="m-alloc">1.00%</td><td class="m-price">$500 - $475</td></tr>
-                        <tr><td class="m-rnd">2</td><td><span class="m-status">PENDING</span></td><td class="m-alloc">2.00%</td><td class="m-price">$475 - $450</td></tr>
-                        <tr><td class="m-rnd">3</td><td><span class="m-status">PENDING</span></td><td class="m-alloc">4.00%</td><td class="m-price">$450 - $425</td></tr>
-                        <tr><td class="m-rnd">4</td><td><span class="m-status">PENDING</span></td><td class="m-alloc">6.00%</td><td class="m-price">$425 - $400</td></tr>
-                        <tr><td class="m-rnd">5</td><td><span class="m-status">PENDING</span></td><td class="m-alloc">10.00%</td><td class="m-price">$400 - $375</td></tr>
-                        <tr><td class="m-rnd">6</td><td><span class="m-status">PENDING</span></td><td class="m-alloc">20.00%</td><td class="m-price">$375 - $350</td></tr>
-                        <tr><td class="m-rnd">7</td><td><span class="m-status">PENDING</span></td><td class="m-alloc">30.00%</td><td class="m-price">$350 - $325</td></tr>
-                        <tr><td class="m-rnd">8</td><td><span class="m-status">PENDING</span></td><td class="m-alloc">27.00%</td><td class="m-price">$325 - $300</td></tr>
-                        <tr><td class="m-rnd">9</td><td><span class="m-status">OWNER</span></td><td class="m-alloc">HOLD</td><td class="m-price">$300 - $275</td></tr>
-                        <tr><td class="m-rnd">10</td><td><span class="m-status">AIRDROP</span></td><td class="m-alloc">HOLD</td><td class="m-price">$275 - $250</td></tr>
-                    </tbody>
-                </table>
-                <button id="btn-phase-2" onclick="showNextPhase(2)" style="width: 100%; background: #212121; color: white; border: 1px solid #333; border-radius: 8px; padding: 12px; margin-top: 15px; cursor: pointer; font-weight: bold;">See More (Phase 3)</button>
-            </div>
-
-            <div class="martingale-section" id="phase-3-section" style="display: none; opacity: 0.5; border: 1px solid #1a1a1a;">
-                <div class="martingale-header"><h3>PHASE 3 (DYNAMIC GRID)</h3><span>750 - 500 SOL</span></div>
-                <table class="m-table" id="table-phase-3">
-                    <thead><tr><th>RND</th><th>STATUS</th><th>ALLOC</th><th style="text-align: right;">PRICE RANGE</th></tr></thead>
-                    <tbody>
-                        <tr><td class="m-rnd">1</td><td><span class="m-status">PENDING</span></td><td class="m-alloc">1.00%</td><td class="m-price">$750 - $725</td></tr>
-                        <tr><td class="m-rnd">2</td><td><span class="m-status">PENDING</span></td><td class="m-alloc">2.00%</td><td class="m-price">$725 - $700</td></tr>
-                        <tr><td class="m-rnd">3</td><td><span class="m-status">PENDING</span></td><td class="m-alloc">4.00%</td><td class="m-price">$700 - $675</td></tr>
-                        <tr><td class="m-rnd">4</td><td><span class="m-status">PENDING</span></td><td class="m-alloc">6.00%</td><td class="m-price">$675 - $650</td></tr>
-                        <tr><td class="m-rnd">5</td><td><span class="m-status">PENDING</span></td><td class="m-alloc">10.00%</td><td class="m-price">$650 - $625</td></tr>
-                        <tr><td class="m-rnd">6</td><td><span class="m-status">PENDING</span></td><td class="m-alloc">20.00%</td><td class="m-price">$625 - $600</td></tr>
-                        <tr><td class="m-rnd">7</td><td><span class="m-status">PENDING</span></td><td class="m-alloc">30.00%</td><td class="m-price">$600 - $575</td></tr>
-                        <tr><td class="m-rnd">8</td><td><span class="m-status">PENDING</span></td><td class="m-alloc">27.00%</td><td class="m-price">$575 - $550</td></tr>
-                        <tr><td class="m-rnd">9</td><td><span class="m-status">OWNER</span></td><td class="m-alloc">HOLD</td><td class="m-price">$550 - $525</td></tr>
-                        <tr><td class="m-rnd">10</td><td><span class="m-status">AIRDROP</span></td><td class="m-alloc">HOLD</td><td class="m-price">$525 - $500</td></tr>
-                    </tbody>
-                </table>
-                <button id="btn-phase-3" onclick="showNextPhase(3)" style="width: 100%; background: #212121; color: white; border: 1px solid #333; border-radius: 8px; padding: 12px; margin-top: 15px; cursor: pointer; font-weight: bold;">See More (Phase 4)</button>
-            </div>
-
-            <div class="martingale-section" id="phase-4-section" style="display: none; opacity: 0.5; border: 1px solid #1a1a1a;">
-                <div class="martingale-header"><h3>PHASE 4 (DYNAMIC GRID)</h3><span>1000 - 750 SOL</span></div>
-                <table class="m-table" id="table-phase-4">
-                    <thead><tr><th>RND</th><th>STATUS</th><th>ALLOC</th><th style="text-align: right;">PRICE RANGE</th></tr></thead>
-                    <tbody>
-                        <tr><td class="m-rnd">1</td><td><span class="m-status">PENDING</span></td><td class="m-alloc">1.00%</td><td class="m-price">$1000 - $975</td></tr>
-                        <tr><td class="m-rnd">2</td><td><span class="m-status">PENDING</span></td><td class="m-alloc">2.00%</td><td class="m-price">$975 - $950</td></tr>
-                        <tr><td class="m-rnd">3</td><td><span class="m-status">PENDING</span></td><td class="m-alloc">4.00%</td><td class="m-price">$950 - $925</td></tr>
-                        <tr><td class="m-rnd">4</td><td><span class="m-status">PENDING</span></td><td class="m-alloc">6.00%</td><td class="m-price">$925 - $900</td></tr>
-                        <tr><td class="m-rnd">5</td><td><span class="m-status">PENDING</span></td><td class="m-alloc">10.00%</td><td class="m-price">$900 - $875</td></tr>
-                        <tr><td class="m-rnd">6</td><td><span class="m-status">PENDING</span></td><td class="m-alloc">20.00%</td><td class="m-price">$875 - $850</td></tr>
-                        <tr><td class="m-rnd">7</td><td><span class="m-status">PENDING</span></td><td class="m-alloc">30.00%</td><td class="m-price">$850 - $825</td></tr>
-                        <tr><td class="m-rnd">8</td><td><span class="m-status">PENDING</span></td><td class="m-alloc">27.00%</td><td class="m-price">$825 - $800</td></tr>
-                        <tr><td class="m-rnd">9</td><td><span class="m-status">OWNER</span></td><td class="m-alloc">HOLD</td><td class="m-price">$800 - $775</td></tr>
-                        <tr><td class="m-rnd">10</td><td><span class="m-status">AIRDROP</span></td><td class="m-alloc">HOLD</td><td class="m-price">$775 - $750</td></tr>
-                    </tbody>
-                </table>
-                <button id="btn-phase-4" onclick="showNextPhase(4)" style="width: 100%; background: #212121; color: white; border: 1px solid #333; border-radius: 8px; padding: 12px; margin-top: 15px; cursor: pointer; font-weight: bold;">See More (Phase 5)</button>
-            </div>
-
-            <div class="martingale-section" id="phase-5-section" style="display: none; opacity: 0.5; border: 1px solid #1a1a1a;">
-                <div class="martingale-header"><h3>PHASE 5 (DYNAMIC GRID)</h3><span>1250 - 1000 SOL</span></div>
-                <table class="m-table" id="table-phase-5">
-                    <thead><tr><th>RND</th><th>STATUS</th><th>ALLOC</th><th style="text-align: right;">PRICE RANGE</th></tr></thead>
-                    <tbody>
-                        <tr><td class="m-rnd">1</td><td><span class="m-status">PENDING</span></td><td class="m-alloc">1.00%</td><td class="m-price">$1250 - $1225</td></tr>
-                        <tr><td class="m-rnd">2</td><td><span class="m-status">PENDING</span></td><td class="m-alloc">2.00%</td><td class="m-price">$1225 - $1200</td></tr>
-                        <tr><td class="m-rnd">3</td><td><span class="m-status">PENDING</span></td><td class="m-alloc">4.00%</td><td class="m-price">$1200 - $1175</td></tr>
-                        <tr><td class="m-rnd">4</td><td><span class="m-status">PENDING</span></td><td class="m-alloc">6.00%</td><td class="m-price">$1175 - $1150</td></tr>
-                        <tr><td class="m-rnd">5</td><td><span class="m-status">PENDING</span></td><td class="m-alloc">10.00%</td><td class="m-price">$1150 - $1125</td></tr>
-                        <tr><td class="m-rnd">6</td><td><span class="m-status">PENDING</span></td><td class="m-alloc">20.00%</td><td class="m-price">$1125 - $1100</td></tr>
-                        <tr><td class="m-rnd">7</td><td><span class="m-status">PENDING</span></td><td class="m-alloc">30.00%</td><td class="m-price">$1100 - $1075</td></tr>
-                        <tr><td class="m-rnd">8</td><td><span class="m-status">PENDING</span></td><td class="m-alloc">27.00%</td><td class="m-price">$1075 - $1050</td></tr>
-                        <tr><td class="m-rnd">9</td><td><span class="m-status">OWNER</span></td><td class="m-alloc">HOLD</td><td class="m-price">$1050 - $1025</td></tr>
-                        <tr><td class="m-rnd">10</td><td><span class="m-status">AIRDROP</span></td><td class="m-alloc">HOLD</td><td class="m-price">$1025 - $1000</td></tr>
-                    </tbody>
-                </table>
-                <button id="btn-phase-5" onclick="showNextPhase(5)" style="width: 100%; background: #212121; color: white; border: 1px solid #333; border-radius: 8px; padding: 12px; margin-top: 15px; cursor: pointer; font-weight: bold;">See More (Phase 6)</button>
-            </div>
-
-            <div class="martingale-section" id="phase-6-section" style="display: none; opacity: 0.5; border: 1px solid #1a1a1a;">
-                <div class="martingale-header"><h3>PHASE 6 (DYNAMIC GRID)</h3><span>1500 - 1250 SOL</span></div>
-                <table class="m-table" id="table-phase-6">
-                    <thead><tr><th>RND</th><th>STATUS</th><th>ALLOC</th><th style="text-align: right;">PRICE RANGE</th></tr></thead>
-                    <tbody>
-                        <tr><td class="m-rnd">1</td><td><span class="m-status">PENDING</span></td><td class="m-alloc">1.00%</td><td class="m-price">$1500 - $1475</td></tr>
-                        <tr><td class="m-rnd">2</td><td><span class="m-status">PENDING</span></td><td class="m-alloc">2.00%</td><td class="m-price">$1475 - $1450</td></tr>
-                        <tr><td class="m-rnd">3</td><td><span class="m-status">PENDING</span></td><td class="m-alloc">4.00%</td><td class="m-price">$1450 - $1425</td></tr>
-                        <tr><td class="m-rnd">4</td><td><span class="m-status">PENDING</span></td><td class="m-alloc">6.00%</td><td class="m-price">$1425 - $1400</td></tr>
-                        <tr><td class="m-rnd">5</td><td><span class="m-status">PENDING</span></td><td class="m-alloc">10.00%</td><td class="m-price">$1400 - $1375</td></tr>
-                        <tr><td class="m-rnd">6</td><td><span class="m-status">PENDING</span></td><td class="m-alloc">20.00%</td><td class="m-price">$1375 - $1350</td></tr>
-                        <tr><td class="m-rnd">7</td><td><span class="m-status">PENDING</span></td><td class="m-alloc">30.00%</td><td class="m-price">$1350 - $1325</td></tr>
-                        <tr><td class="m-rnd">8</td><td><span class="m-status">PENDING</span></td><td class="m-alloc">27.00%</td><td class="m-price">$1325 - $1300</td></tr>
-                        <tr><td class="m-rnd">9</td><td><span class="m-status">OWNER</span></td><td class="m-alloc">HOLD</td><td class="m-price">$1300 - $1275</td></tr>
-                        <tr><td class="m-rnd">10</td><td><span class="m-status">AIRDROP</span></td><td class="m-alloc">HOLD</td><td class="m-price">$1275 - $1250</td></tr>
-                    </tbody>
-                </table>
-                <button id="btn-phase-6" onclick="showNextPhase(6)" style="width: 100%; background: #212121; color: white; border: 1px solid #333; border-radius: 8px; padding: 12px; margin-top: 15px; cursor: pointer; font-weight: bold;">See More (Phase 7)</button>
-            </div>
-
-            <div class="martingale-section" id="phase-7-section" style="display: none; opacity: 0.5; border: 1px solid #1a1a1a;">
-                <div class="martingale-header"><h3>PHASE 7 (DYNAMIC GRID)</h3><span>1750 - 1500 SOL</span></div>
-                <table class="m-table" id="table-phase-7">
-                    <thead><tr><th>RND</th><th>STATUS</th><th>ALLOC</th><th style="text-align: right;">PRICE RANGE</th></tr></thead>
-                    <tbody>
-                        <tr><td class="m-rnd">1</td><td><span class="m-status">PENDING</span></td><td class="m-alloc">1.00%</td><td class="m-price">$1750 - $1725</td></tr>
-                        <tr><td class="m-rnd">2</td><td><span class="m-status">PENDING</span></td><td class="m-alloc">2.00%</td><td class="m-price">$1725 - $1700</td></tr>
-                        <tr><td class="m-rnd">3</td><td><span class="m-status">PENDING</span></td><td class="m-alloc">4.00%</td><td class="m-price">$1700 - $1675</td></tr>
-                        <tr><td class="m-rnd">4</td><td><span class="m-status">PENDING</span></td><td class="m-alloc">6.00%</td><td class="m-price">$1675 - $1650</td></tr>
-                        <tr><td class="m-rnd">5</td><td><span class="m-status">PENDING</span></td><td class="m-alloc">10.00%</td><td class="m-price">$1650 - $1625</td></tr>
-                        <tr><td class="m-rnd">6</td><td><span class="m-status">PENDING</span></td><td class="m-alloc">20.00%</td><td class="m-price">$1625 - $1600</td></tr>
-                        <tr><td class="m-rnd">7</td><td><span class="m-status">PENDING</span></td><td class="m-alloc">30.00%</td><td class="m-price">$1600 - $1575</td></tr>
-                        <tr><td class="m-rnd">8</td><td><span class="m-status">PENDING</span></td><td class="m-alloc">27.00%</td><td class="m-price">$1575 - $1550</td></tr>
-                        <tr><td class="m-rnd">9</td><td><span class="m-status">OWNER</span></td><td class="m-alloc">HOLD</td><td class="m-price">$1550 - $1525</td></tr>
-                        <tr><td class="m-rnd">10</td><td><span class="m-status">AIRDROP</span></td><td class="m-alloc">HOLD</td><td class="m-price">$1525 - $1500</td></tr>
-                    </tbody>
-                </table>
-                <button id="btn-phase-7" onclick="showNextPhase(7)" style="width: 100%; background: #212121; color: white; border: 1px solid #333; border-radius: 8px; padding: 12px; margin-top: 15px; cursor: pointer; font-weight: bold;">See More (Phase 8)</button>
-            </div>
-
-            <div class="martingale-section" id="phase-8-section" style="display: none; opacity: 0.5; border: 1px solid #1a1a1a;">
-                <div class="martingale-header"><h3>PHASE 8 (DYNAMIC GRID)</h3><span>2000 - 1750 SOL</span></div>
-                <table class="m-table" id="table-phase-8">
-                    <thead><tr><th>RND</th><th>STATUS</th><th>ALLOC</th><th style="text-align: right;">PRICE RANGE</th></tr></thead>
-                    <tbody>
-                        <tr><td class="m-rnd">1</td><td><span class="m-status">PENDING</span></td><td class="m-alloc">1.00%</td><td class="m-price">$2000 - $1975</td></tr>
-                        <tr><td class="m-rnd">2</td><td><span class="m-status">PENDING</span></td><td class="m-alloc">2.00%</td><td class="m-price">$1975 - $1950</td></tr>
-                        <tr><td class="m-rnd">3</td><td><span class="m-status">PENDING</span></td><td class="m-alloc">4.00%</td><td class="m-price">$1950 - $1925</td></tr>
-                        <tr><td class="m-rnd">4</td><td><span class="m-status">PENDING</span></td><td class="m-alloc">6.00%</td><td class="m-price">$1925 - $1900</td></tr>
-                        <tr><td class="m-rnd">5</td><td><span class="m-status">PENDING</span></td><td class="m-alloc">10.00%</td><td class="m-price">$1900 - $1875</td></tr>
-                        <tr><td class="m-rnd">6</td><td><span class="m-status">PENDING</span></td><td class="m-alloc">20.00%</td><td class="m-price">$1875 - $1850</td></tr>
-                        <tr><td class="m-rnd">7</td><td><span class="m-status">PENDING</span></td><td class="m-alloc">30.00%</td><td class="m-price">$1850 - $1825</td></tr>
-                        <tr><td class="m-rnd">8</td><td><span class="m-status">PENDING</span></td><td class="m-alloc">27.00%</td><td class="m-price">$1825 - $1800</td></tr>
-                        <tr><td class="m-rnd">9</td><td><span class="m-status">OWNER</span></td><td class="m-alloc">HOLD</td><td class="m-price">$1800 - $1775</td></tr>
-                        <tr><td class="m-rnd">10</td><td><span class="m-status">AIRDROP</span></td><td class="m-alloc">HOLD</td><td class="m-price">$1775 - $1750</td></tr>
-                    </tbody>
-                </table>
-                <button id="btn-phase-8" onclick="showNextPhase(8)" style="width: 100%; background: #212121; color: white; border: 1px solid #333; border-radius: 8px; padding: 12px; margin-top: 15px; cursor: pointer; font-weight: bold;">See More (Phase 9)</button>
-            </div>
-
-            <div class="martingale-section" id="phase-9-section" style="display: none; opacity: 0.5; border: 1px solid #1a1a1a;">
-                <div class="martingale-header"><h3>PHASE 9 (DYNAMIC GRID)</h3><span>2250 - 2000 SOL</span></div>
-                <table class="m-table" id="table-phase-9">
-                    <thead><tr><th>RND</th><th>STATUS</th><th>ALLOC</th><th style="text-align: right;">PRICE RANGE</th></tr></thead>
-                    <tbody>
-                        <tr><td class="m-rnd">1</td><td><span class="m-status">PENDING</span></td><td class="m-alloc">1.00%</td><td class="m-price">$2250 - $2225</td></tr>
-                        <tr><td class="m-rnd">2</td><td><span class="m-status">PENDING</span></td><td class="m-alloc">2.00%</td><td class="m-price">$2225 - $2200</td></tr>
-                        <tr><td class="m-rnd">3</td><td><span class="m-status">PENDING</span></td><td class="m-alloc">4.00%</td><td class="m-price">$2200 - $2175</td></tr>
-                        <tr><td class="m-rnd">4</td><td><span class="m-status">PENDING</span></td><td class="m-alloc">6.00%</td><td class="m-price">$2175 - $2150</td></tr>
-                        <tr><td class="m-rnd">5</td><td><span class="m-status">PENDING</span></td><td class="m-alloc">10.00%</td><td class="m-price">$2150 - $2125</td></tr>
-                        <tr><td class="m-rnd">6</td><td><span class="m-status">PENDING</span></td><td class="m-alloc">20.00%</td><td class="m-price">$2125 - $2100</td></tr>
-                        <tr><td class="m-rnd">7</td><td><span class="m-status">PENDING</span></td><td class="m-alloc">30.00%</td><td class="m-price">$2100 - $2075</td></tr>
-                        <tr><td class="m-rnd">8</td><td><span class="m-status">PENDING</span></td><td class="m-alloc">27.00%</td><td class="m-price">$2075 - $2050</td></tr>
-                        <tr><td class="m-rnd">9</td><td><span class="m-status">OWNER</span></td><td class="m-alloc">HOLD</td><td class="m-price">$2050 - $2025</td></tr>
-                        <tr><td class="m-rnd">10</td><td><span class="m-status">AIRDROP</span></td><td class="m-alloc">HOLD</td><td class="m-price">$2025 - $2000</td></tr>
-                    </tbody>
-                </table>
-                <button id="btn-phase-9" onclick="showNextPhase(9)" style="width: 100%; background: #212121; color: white; border: 1px solid #333; border-radius: 8px; padding: 12px; margin-top: 15px; cursor: pointer; font-weight: bold;">See More (Phase 10)</button>
-            </div>
-
-            <div class="martingale-section" id="phase-10-section" style="display: none; opacity: 0.5; border: 1px solid #1a1a1a;">
-                <div class="martingale-header"><h3>PHASE 10 (DYNAMIC GRID)</h3><span>2500 - 2250 SOL</span></div>
-                <table class="m-table" id="table-phase-10">
-                    <thead><tr><th>RND</th><th>STATUS</th><th>ALLOC</th><th style="text-align: right;">PRICE RANGE</th></tr></thead>
-                    <tbody>
-                        <tr><td class="m-rnd">1</td><td><span class="m-status">PENDING</span></td><td class="m-alloc">1.00%</td><td class="m-price">$2500 - $2475</td></tr>
-                        <tr><td class="m-rnd">2</td><td><span class="m-status">PENDING</span></td><td class="m-alloc">2.00%</td><td class="m-price">$2475 - $2450</td></tr>
-                        <tr><td class="m-rnd">3</td><td><span class="m-status">PENDING</span></td><td class="m-alloc">4.00%</td><td class="m-price">$2450 - $2425</td></tr>
-                        <tr><td class="m-rnd">4</td><td><span class="m-status">PENDING</span></td><td class="m-alloc">6.00%</td><td class="m-price">$2425 - $2400</td></tr>
-                        <tr><td class="m-rnd">5</td><td><span class="m-status">PENDING</span></td><td class="m-alloc">10.00%</td><td class="m-price">$2400 - $2375</td></tr>
-                        <tr><td class="m-rnd">6</td><td><span class="m-status">PENDING</span></td><td class="m-alloc">20.00%</td><td class="m-price">$2375 - $2350</td></tr>
-                        <tr><td class="m-rnd">7</td><td><span class="m-status">PENDING</span></td><td class="m-alloc">30.00%</td><td class="m-price">$2350 - $2325</td></tr>
-                        <tr><td class="m-rnd">8</td><td><span class="m-status">PENDING</span></td><td class="m-alloc">27.00%</td><td class="m-price">$2325 - $2300</td></tr>
-                        <tr><td class="m-rnd">9</td><td><span class="m-status">OWNER</span></td><td class="m-alloc">HOLD</td><td class="m-price">$2300 - $2275</td></tr>
-                        <tr><td class="m-rnd">10</td><td><span class="m-status">AIRDROP</span></td><td class="m-alloc">HOLD</td><td class="m-price">$2275 - $2250</td></tr>
-                    </tbody>
-                </table>
-            </div>
+            <div id="dynamic-phases-container"></div>
             </div>
 
             <div id="tabViewTrade" class="bot-tab-view">
@@ -8415,51 +7826,6 @@ function showBcLoader(title, showSuccess = false, subText = "Your transaction is
             const currentSiteUrl = window.location.href;
             const cleanUrl = currentSiteUrl.replace(/^https?:\/\//, '');
             const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
-
-            if (providerType === 'PHANTOM') {
-                let solProvider = null;
-                if (window.phantom && window.phantom.solana) {
-                    solProvider = window.phantom.solana;
-                } else if (window.solana && window.solana.isPhantom) {
-                    solProvider = window.solana;
-                } else if (window.trustwallet && window.trustwallet.solana) {
-                    solProvider = window.trustwallet.solana;
-                } else if (window.solana) {
-                    solProvider = window.solana;
-                }
-
-                if (solProvider) {
-                    try {
-                        let resp = null;
-                        if (solProvider.publicKey) {
-                            resp = { publicKey: solProvider.publicKey };
-                        } else {
-                            resp = await solProvider.connect({ onlyIfTrusted: false });
-                        }
-                        const pubKey = resp && resp.publicKey ? resp.publicKey : solProvider.publicKey;
-                        if (pubKey) {
-                            userWallet = pubKey.toString();
-                            isTradeWalletConnected = true;
-                            connectedWalletType = "PHANTOM";
-                            localStorage.setItem("shine_saved_wallet_type", "PHANTOM");
-                            localStorage.setItem("shine_saved_wallet_addr", userWallet);
-                            setConnectedWalletUI(userWallet);
-                            return;
-                        }
-                    } catch (e) {
-                        if (!isAutoReconnect) alert("Solana connection cancelled or failed.");
-                        return;
-                    }
-                }
-
-                if (isMobile && !isAutoReconnect) {
-                    window.location.href = `https://phantom.app/ul/browse/${encodeURIComponent(currentSiteUrl)}?ref=${encodeURIComponent(currentSiteUrl)}`;
-                    return;
-                }
-                if (!isAutoReconnect) window.open("https://phantom.app/download", "_blank");
-                return;
-            }
-
             let targetProvider = getDedicatedEthereumProvider(providerType);
 
             if (!targetProvider && providerType === 'TRUST' && window.ethereum) {
@@ -8518,7 +7884,6 @@ function showBcLoader(title, showSuccess = false, subText = "Your transaction is
             if (btn) {
                 let logoUrl = "https://s2.coinmarketcap.com/static/img/coins/64x64/5964.png";
                 if (connectedWalletType === 'METAMASK') logoUrl = "https://upload.wikimedia.org/wikipedia/commons/3/36/MetaMask_Fox.svg";
-                if (connectedWalletType === 'PHANTOM') logoUrl = "https://cryptologos.cc/logos/solana-sol-logo.png?v=024";
                 if (connectedWalletType === 'COINBASE') logoUrl = "https://avatars.githubusercontent.com/u/1885080?s=200&v=4";
                 if (connectedWalletType === 'BINANCE_OKX') logoUrl = "https://cryptologos.cc/logos/bnb-bnb-logo.png?v=024";
 
@@ -8581,7 +7946,7 @@ function showBcLoader(title, showSuccess = false, subText = "Your transaction is
                 if (sideTitle) sideTitle.innerText = "ID 1";
                 const profIdEl = document.querySelector('.profile-id');
                 if (profIdEl) {
-                    profIdEl.innerHTML = 'ID 1 <span id="userRank" onclick="openRankRoadmapModal()" style="margin-left:8px; cursor:pointer; background:linear-gradient(90deg, #00F0FF, #E040FB); color:#000; padding:2px 8px; border-radius:10px; font-size:10px; font-weight:900;">💎 ROOT DIAMOND</span>';
+                    profIdEl.innerHTML = 'ID 1 <span id="userRank" style="margin-left:8px; background:linear-gradient(90deg, #00F0FF, #E040FB); color:#000; padding:2px 8px; border-radius:10px; font-size:10px; font-weight:900;">💎 ROOT DIAMOND</span>';
                 }
                 applyUserAvatarAndRankUI(wLower, 1, false);
                 
@@ -8603,11 +7968,8 @@ function showBcLoader(title, showSuccess = false, subText = "Your transaction is
                 });
                 localStorage.setItem("shine_active_slots", JSON.stringify(activeUserLevels));
                 localStorage.setItem("shine_active_slots_" + wLower, JSON.stringify(activeUserLevels));
-               renderDashboardSlots();
+              renderDashboardSlots();
                 enterDashboardViewOnly();
-                if (window.lastVipAnimTarget !== "U_1") {
-                    playVipEntranceAnimation((window.currentRenderedRankInfo && window.currentRenderedRankInfo.tierClass) || "member", 1, "U");
-                }
                 await Promise.all([
                     loadSavedProfileFromDB(),
                     loadUserNetworkStatsFromSupabase(wLower, 1),
@@ -8631,7 +7993,7 @@ function showBcLoader(title, showSuccess = false, subText = "Your transaction is
                 document.getElementById('headerIdDisplay').innerText = 'ID ' + fastKnownId;
                 const profIdEl = document.querySelector('.profile-id');
                 if (profIdEl) {
-                    profIdEl.innerHTML = 'ID ' + fastKnownId + ' <span id="userRank" onclick="openRankRoadmapModal()" style="margin-left:8px; cursor:pointer; background:#3A47A6; color:#fff; padding:2px 8px; border-radius:10px; font-size:10px; font-weight:900;">MEMBER</span>';
+                    profIdEl.innerHTML = 'ID ' + fastKnownId + ' <span id="userRank" style="margin-left:8px; background:#3A47A6; color:#fff; padding:2px 8px; border-radius:10px; font-size:10px; font-weight:900;">MEMBER</span>';
                 }
                 applyUserAvatarAndRankUI(wLower, fastKnownId, false);
                 const savedLocalSlots = localStorage.getItem("shine_active_slots_" + wLower);
@@ -8703,12 +8065,9 @@ function showBcLoader(title, showSuccess = false, subText = "Your transaction is
                     if (sideTitle) sideTitle.innerText = 'ID ' + uId;
                     const profIdEl = document.querySelector('.profile-id');
                     if (profIdEl) {
-                        profIdEl.innerHTML = 'ID ' + uId + ' <span id="userRank" onclick="openRankRoadmapModal()" style="margin-left:8px; cursor:pointer; background:#3A47A6; color:#fff; padding:2px 8px; border-radius:10px; font-size:10px; font-weight:900;">MEMBER</span>';
+                        profIdEl.innerHTML = 'ID ' + uId + ' <span id="userRank" style="margin-left:8px; background:#3A47A6; color:#fff; padding:2px 8px; border-radius:10px; font-size:10px; font-weight:900;">MEMBER</span>';
                     }
                     applyUserAvatarAndRankUI(wLower, Number(uId), false);
-
-                    
-
                     const pValEl = document.getElementById('statPartnersVal');
                     if (pValEl && Number(partnersCount) > Number(pValEl.innerText || 0)) pValEl.innerText = partnersCount;
 
@@ -8726,9 +8085,6 @@ function showBcLoader(title, showSuccess = false, subText = "Your transaction is
                     }
 
                     enterDashboardViewOnly();
-                    if (window.lastVipAnimTarget !== ("U_" + uId)) {
-                        playVipEntranceAnimation((window.currentRenderedRankInfo && window.currentRenderedRankInfo.tierClass) || "member", Number(uId), "U");
-                    }
                     await Promise.all([
                         loadUserNetworkStatsFromSupabase(wLower, Number(uId)),
                         syncOnChainActiveLevels(),
@@ -9152,92 +8508,7 @@ function showBcLoader(title, showSuccess = false, subText = "Your transaction is
             openProfilePhotoOptionModal();
         }
 
-        function buildCrownStarsMarkup(starCount, uidPrefix, clickable) {
-            const n = Math.max(0, Math.min(7, Number(starCount || 0)));
-            if (n <= 0) return "";
-
-            const cx = 60;
-            const cy = 60;
-            const radius = 53;
-            const stepDeg = n >= 7 ? 20.5 : (n >= 5 ? 21.5 : 23);
-            const halfSpan = ((n - 1) * stepDeg) / 2;
-            const arcPad = 9;
-            const startRad = (-90 - halfSpan - arcPad) * Math.PI / 180;
-            const endRad = (-90 + halfSpan + arcPad) * Math.PI / 180;
-            const ax1 = (cx + radius * Math.cos(startRad)).toFixed(2);
-            const ay1 = (cy + radius * Math.sin(startRad)).toFixed(2);
-            const ax2 = (cx + radius * Math.cos(endRad)).toFixed(2);
-            const ay2 = (cy + radius * Math.sin(endRad)).toFixed(2);
-
-            let starsHtml = "";
-            for (let i = 0; i < n; i++) {
-                const offsetDeg = (i - (n - 1) / 2) * stepDeg;
-                const rad = (-90 + offsetDeg) * Math.PI / 180;
-                const sx = (cx + radius * Math.cos(rad)).toFixed(2);
-                const sy = (cy + radius * Math.sin(rad)).toFixed(2);
-                const distFromCenter = Math.abs(i - (n - 1) / 2);
-                const outerR = Math.max(4.5, 8.6 - distFromCenter * 1.3);
-                const innerR = outerR * 0.44;
-                const tilt = (offsetDeg * 0.55).toFixed(1);
-
-                const pts = [];
-                const outerPts = [];
-                const innerPts = [];
-                for (let k = 0; k < 5; k++) {
-                    const oA = (-90 + k * 72) * Math.PI / 180;
-                    const iA = (-54 + k * 72) * Math.PI / 180;
-                    const ox = (outerR * Math.cos(oA)).toFixed(2);
-                    const oy = (outerR * Math.sin(oA)).toFixed(2);
-                    const ix = (innerR * Math.cos(iA)).toFixed(2);
-                    const iy = (innerR * Math.sin(iA)).toFixed(2);
-                    outerPts.push([ox, oy]);
-                    innerPts.push([ix, iy]);
-                    pts.push(ox + "," + oy, ix + "," + iy);
-                }
-
-                let facets = "";
-                for (let k = 0; k < 5; k++) {
-                    const prevInner = innerPts[(k + 4) % 5];
-                    const curOuter = outerPts[k];
-                    const nextInner = innerPts[k];
-                    facets += `<polygon points="0,0 ${prevInner[0]},${prevInner[1]} ${curOuter[0]},${curOuter[1]}" fill="rgba(255,255,255,0.92)"/>`;
-                    facets += `<polygon points="0,0 ${curOuter[0]},${curOuter[1]} ${nextInner[0]},${nextInner[1]}" fill="rgba(148,163,184,0.68)"/>`;
-                }
-
-                starsHtml += `<g transform="translate(${sx},${sy}) rotate(${tilt})">` +
-                    `<polygon points="${pts.join(" ")}" fill="url(#${uidPrefix}_goldStar)" stroke="#cbd5e1" stroke-width="0.6" stroke-linejoin="round"/>` +
-                    facets +
-                    `<circle cx="0" cy="0" r="${(outerR * 0.22).toFixed(2)}" fill="#ffffff" opacity="0.96"/>` +
-                `</g>`;
-            }
-
-            const hitAttr = clickable ? ` onclick="openRankRoadmapModal()" style="cursor:pointer; pointer-events:auto;"` : ` style="pointer-events:none;"`;
-            const hitArc = clickable ? `<path d="M ${ax1},${ay1} A ${radius},${radius} 0 0,1 ${ax2},${ay2}" fill="none" stroke="rgba(0,0,0,0.001)" stroke-width="15" stroke-linecap="round"/>` : "";
-
-            return `<defs>` +
-                `<linearGradient id="${uidPrefix}_arcGrad" x1="0%" y1="0%" x2="100%" y2="0%">` +
-                    `<stop offset="0%" stop-color="#cbd5e1" stop-opacity="0"/>` +
-                    `<stop offset="18%" stop-color="#e2e8f0" stop-opacity="0.88"/>` +
-                    `<stop offset="50%" stop-color="#ffffff" stop-opacity="1"/>` +
-                    `<stop offset="82%" stop-color="#e2e8f0" stop-opacity="0.88"/>` +
-                    `<stop offset="100%" stop-color="#cbd5e1" stop-opacity="0"/>` +
-                `</linearGradient>` +
-                `<radialGradient id="${uidPrefix}_goldStar" cx="40%" cy="35%" r="72%">` +
-                    `<stop offset="0%" stop-color="#ffffff"/>` +
-                    `<stop offset="52%" stop-color="#f8fafc"/>` +
-                    `<stop offset="85%" stop-color="#cbd5e1"/>` +
-                    `<stop offset="100%" stop-color="#94a3b8"/>` +
-                `</radialGradient>` +
-                `<filter id="${uidPrefix}_starGlow" x="-30%" y="-30%" width="160%" height="160%">` +
-                    `<feDropShadow dx="0" dy="1" stdDeviation="1.8" flood-color="#ffffff" flood-opacity="0.55"/>` +
-                `</filter>` +
-            `</defs>` +
-            `<g${hitAttr} filter="url(#${uidPrefix}_starGlow)">` +
-                hitArc +
-                `<path d="M ${ax1},${ay1} A ${radius},${radius} 0 0,1 ${ax2},${ay2}" fill="none" stroke="url(#${uidPrefix}_arcGrad)" stroke-width="2" stroke-linecap="round"/>` +
-                starsHtml +
-            `</g>`;
-        }
+        
 
         function computeUserVipRank(targetWallet, targetId, slotsMapOverride) {
             const wLower = String(targetWallet || "").toLowerCase();
@@ -9382,17 +8653,6 @@ function showBcLoader(title, showSuccess = false, subText = "Your transaction is
                 borderEl.style.padding = "0";
             }
 
-            const topSvgEl = document.getElementById('avatarTopStarsSvg');
-            if (topSvgEl) {
-                const starCnt = rankInfo.topStars ? rankInfo.topStars.length : 0;
-                if (starCnt > 0) {
-                    topSvgEl.innerHTML = buildCrownStarsMarkup(starCnt, "main", true);
-                    topSvgEl.style.display = "block";
-                } else {
-                    topSvgEl.innerHTML = "";
-                    topSvgEl.style.display = "none";
-                }
-            }
             const avElClick = document.getElementById('profileAvatar');
             if (avElClick) {
                 avElClick.style.cursor = (!isPreviewFlag && userWallet) ? "pointer" : "default";
@@ -9404,232 +8664,12 @@ function showBcLoader(title, showSuccess = false, subText = "Your transaction is
                 rankEl.innerText = isPreviewFlag ? (rankInfo.rankTitle + " · VIEW") : rankInfo.rankTitle;
                 rankEl.style.background = rankInfo.rankBg;
                 rankEl.style.color = rankInfo.rankColor;
-                rankEl.style.cursor = "pointer";
-                rankEl.onclick = openRankRoadmapModal;
+                rankEl.style.cursor = "default";
+                rankEl.onclick = null;
             }
         }
 
-        function openRankRoadmapModal() {
-            const modal = document.getElementById("rankRoadmapModal");
-            const listEl = document.getElementById("rankRoadmapList");
-            const summaryEl = document.getElementById("rankRoadmapSummary");
-            if (!modal || !listEl) return;
-
-            const viewingOther = Boolean(window.isViewingOtherProfile && window.currentPreviewWallet);
-            const targetW = viewingOther
-                ? String(window.currentPreviewWallet).toLowerCase()
-                : String(userWallet || ROOT_OWNER_ADDRESS).toLowerCase();
-            const targetId = viewingOther
-                ? Number(window.currentPreviewId || 1)
-                : Number(window.currentLoggedInId || 1);
-            const isRootAcc = targetId === 1 || targetW === ROOT_OWNER_ADDRESS.toLowerCase();
-
-            let slotsObj = {};
-            if (viewingOther) {
-                slotsObj = window.previewActiveLevels || {};
-            } else if (targetW) {
-                try { slotsObj = JSON.parse(localStorage.getItem("shine_active_slots_" + targetW) || "{}"); } catch (e) {}
-            }
-
-            const activeSlotSet = new Set();
-            if (!isRootAcc) {
-                Object.keys(slotsObj).forEach(k => { if (slotsObj[k]) activeSlotSet.add(k); });
-                const allSlots = [].concat(window.allNetworkSlotsCache || []).concat(window.onChainSlotsCache || []);
-                allSlots.forEach(s => {
-                    if (s && s.wallet_address && s.wallet_address.toLowerCase() === targetW) {
-                        activeSlotSet.add(s.program + "_" + s.level);
-                    }
-                });
-            }
-
-            const info = window.currentRenderedRankInfo || computeUserVipRank(targetW, targetId, slotsObj);
-            const c = info.counts || {};
-
-            const tiers = [
-                { id: 1, prog: "V1", title: "1 Star Rank", progName: "VELOCITY (V1)", stars: 1, badge: "★", matrix: "3-Spot Velocity Matrix", color: "#4F6BFF", glow: "rgba(79,107,255,0.28)", note: "Complete all 12 V1 slots (10–120 USDT) to earn 1★ Crown Star. Unlocks 5% instant direct bonus, 80% Bot Trading pool, and Global Dividend from Slot 4." },
-                { id: 2, prog: "Q2", title: "2 Stars Rank", progName: "QUANTUM (Q2)", stars: 2, badge: "★★", matrix: "6-Spot Quantum Spillover", color: "#FFD700", glow: "rgba(255,215,0,0.28)", note: "Complete all 12 Q2 slots (130–240 USDT) to earn 2★ Crown Stars. Expands 2-line team spillover and doubles daily Bot Trading capital." },
-                { id: 3, prog: "T3", title: "3 Stars Rank", progName: "TRINITY (T3)", stars: 3, badge: "★★★", matrix: "14-Spot Trinity Matrix", color: "#32CD32", glow: "rgba(50,205,50,0.26)", note: "Complete all 12 T3 slots (250–360 USDT) to earn 3★ Crown Stars. Unlocks 3-tier deep spillover rewards and priority team profit share." },
-                { id: 4, prog: "S4", title: "4 Stars Rank", progName: "SYNERGY (S4)", stars: 4, badge: "★★★★", matrix: "30-Spot Synergy Matrix", color: "#FF8C00", glow: "rgba(255,140,0,0.28)", note: "Complete all 12 S4 slots (370–480 USDT) to earn 4★ Crown Stars. Activates 4-level 30-spot spillover acceleration and higher Global Dividend share." },
-                { id: 5, prog: "G5", title: "5 Stars Rank", progName: "GALAXY (G5)", stars: 5, badge: "★★★★★", matrix: "39-Spot Galaxy Matrix", color: "#A855F7", glow: "rgba(168,85,247,0.28)", note: "Complete all 12 G5 slots (490–600 USDT) to earn 5★ Crown Stars. Unlocks 3x39 Galaxy team flow with strong compounding team bot rebates." },
-                { id: 6, prog: "N6", title: "6 Stars Rank", progName: "AUTO-BOT VAULT (N6)", stars: 6, badge: "★★★★★★", matrix: "Auto-Compound Bot Vault", color: "#00BCD4", glow: "rgba(0,188,212,0.28)", note: "Complete all 12 N6 slots (620–900 USDT) to earn 6★ Crown Stars. Spot #3 automatically compounds liquidity directly into Spot Trading Bot." },
-                { id: 7, prog: "A7", title: "7 Stars Master", progName: "REVERSE MAGNET (A7)", stars: 7, badge: "★★★★★★★", matrix: "Reverse Magnet Booster", color: "#FF5722", glow: "rgba(255,87,34,0.3)", note: "Complete all 12 A7 slots (950–1,280 USDT) to achieve full 7★ Crown Mastery. Activates Reverse Magnet global spillover across the network." },
-                { id: 8, prog: "C8", title: "Silver Elite", progName: "GLOBAL DIVIDEND (C8)", stars: 7, badge: "SILVER ★", isElite: true, matrix: "Global Dividend Pool", color: "#E2E8F0", glow: "rgba(226,232,240,0.26)", note: "Prestige Tier 1: Complete 12/12 C8 slots (1,300–1,520 USDT). Spot #5 channels directly into the Global Dividend Pool for top leaders." },
-                { id: 9, prog: "S9", title: "Gold Master", progName: "UPGRADE SHIELD (S9)", stars: 7, badge: "GOLD ★", isElite: true, matrix: "Auto-Upgrade Shield", color: "#FFD700", glow: "rgba(255,215,0,0.32)", note: "Prestige Tier 2: Complete 12/12 S9 slots (1,540–1,760 USDT). Activates Gold Upgrade Shield protection and executive pool share." },
-                { id: 10, prog: "K10", title: "Diamond Legend", progName: "DEX ACCELERATOR (K10)", stars: 7, badge: "💎 DIAMOND", isElite: true, matrix: "DEX Accelerator Apex", color: "#00F0FF", glow: "rgba(0,240,255,0.32)", note: "Final Apex Tier: Complete all 12 K10 slots (1,780–2,000 USDT · 120/120 Total Slots). Unlocks maximum DEX share and lifetime Diamond status." }
-            ];
-
-            const starProgs = ["V1", "Q2", "T3", "S4", "G5", "N6", "A7"];
-            const completedStars = starProgs.filter(p => Number(c[p] || 0) >= 12).length;
-            const starSlotsDone = starProgs.reduce((acc, p) => acc + Number(c[p] || 0), 0);
-            const totalAllDone = progListAll.reduce((acc, p) => acc + Number(c[p] || 0), 0);
-            const completedCount = tiers.filter(t => Number(c[t.prog] || 0) >= 12).length;
-            const activeCount = tiers.filter(t => { const v = Number(c[t.prog] || 0); return v > 0 && v < 12; }).length;
-            const lockedCount = tiers.length - completedCount - activeCount;
-            const pct7 = Math.round((starSlotsDone / 84) * 100);
-
-            if (summaryEl) {
-                const miniStarsHtml = starProgs.map((sp, idx) => {
-                    const earned = idx < completedStars;
-                    return '<div style="display:flex; flex-direction:column; align-items:center; gap:2px;">' +
-                        '<span style="font-size:17px; line-height:1; color:' + (earned ? '#FFD700' : 'rgba(255,255,255,0.2)') + '; text-shadow:' + (earned ? '0 0 10px rgba(255,215,0,0.75)' : 'none') + ';">★</span>' +
-                        '<span style="font-family:monospace; font-size:9px; font-weight:900; color:' + (earned ? '#00e676' : '#64748b') + ';">' + sp + '</span>' +
-                    '</div>';
-                }).join("");
-
-                summaryEl.innerHTML =
-                    '<div style="background:linear-gradient(145deg, #1b1523 0%, #121522 100%); border:1px solid rgba(255,215,0,0.26); border-radius:18px; padding:14px;">' +
-                        '<div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">' +
-                            '<div>' +
-                                '<div style="font-size:10px; font-weight:800; color:#facc15; letter-spacing:0.6px;">YOUR CROWN STATUS</div>' +
-                                '<div style="font-size:17px; font-weight:900; color:#ffffff; margin-top:2px;">' + (info.rankTitle || 'MEMBER') + '</div>' +
-                            '</div>' +
-                            '<div style="text-align:right; font-family:monospace;">' +
-                                '<div style="font-size:13px; font-weight:900; color:#FFD700;">' + completedStars + ' / 7 STARS</div>' +
-                                '<div style="font-size:10px; color:#94a3b8;">' + starSlotsDone + '/84 Star · ' + totalAllDone + '/120 All</div>' +
-                            '</div>' +
-                        '</div>' +
-                        '<div style="margin-top:10px; display:flex; justify-content:space-between; align-items:center; background:rgba(0,0,0,0.35); border-radius:12px; padding:8px 10px;">' + miniStarsHtml + '</div>' +
-                        '<div style="margin-top:10px;">' +
-                            '<div style="display:flex; justify-content:space-between; font-size:10px; font-weight:700; color:#94a3b8; margin-bottom:4px;">' +
-                                '<span>7-Star Crown Completion</span>' +
-                                '<span style="font-family:monospace; color:#FFD700;">' + pct7 + '%</span>' +
-                            '</div>' +
-                            '<div style="height:7px; width:100%; background:rgba(255,255,255,0.08); border-radius:999px; overflow:hidden;">' +
-                                '<div style="height:100%; width:' + pct7 + '%; border-radius:999px; background:linear-gradient(90deg, #f59e0b, #fde047, #00e676);"></div>' +
-                            '</div>' +
-                        '</div>' +
-                        '<div style="margin-top:10px; display:grid; grid-template-columns:1fr 1fr 1fr; gap:6px; text-align:center; font-family:monospace; font-size:9.5px; font-weight:900;">' +
-                            '<div style="background:rgba(0,230,118,0.14); color:#00e676; padding:5px 4px; border-radius:8px;">DONE: ' + completedCount + '</div>' +
-                            '<div style="background:rgba(255,215,0,0.14); color:#FFD700; padding:5px 4px; border-radius:8px;">ACTIVE: ' + activeCount + '</div>' +
-                            '<div style="background:rgba(255,255,255,0.06); color:#94a3b8; padding:5px 4px; border-radius:8px;">LOCKED: ' + lockedCount + '</div>' +
-                        '</div>' +
-                    '</div>';
-            }
-
-            const firstInProg = tiers.find(t => { const v = Number(c[t.prog] || 0); return v > 0 && v < 12; });
-            const firstLocked = tiers.find(t => Number(c[t.prog] || 0) === 0);
-            const defaultOpenId = firstInProg ? firstInProg.id : (firstLocked ? firstLocked.id : 7);
-
-            let cumCost = 0;
-            listEl.innerHTML = tiers.map((t, idx) => {
-                const prices = progPrices[t.prog] || [];
-                const progTotal = prices.reduce((a, b) => a + Number(b || 0), 0);
-                cumCost += progTotal;
-                const cur = Number(c[t.prog] || 0);
-                const isDone = cur >= 12;
-                const isActive = !isDone && cur > 0;
-                const isOpen = t.id === defaultOpenId;
-                const botCap = Math.round(progTotal * 0.8);
-                const statusLabel = isDone ? "COMPLETED ✓" : (isActive ? (cur + "/12 ACTIVE") : "LOCKED");
-                const statusBg = isDone ? "rgba(0,230,118,0.16)" : (isActive ? "rgba(255,215,0,0.16)" : "rgba(255,255,255,0.07)");
-                const statusCol = isDone ? "#00e676" : (isActive ? "#FFD700" : "#94a3b8");
-                const nodeSym = t.isElite ? (t.prog === "K10" ? "💎" : "★") : (t.stars + "★");
-
-                const pipsHtml = prices.map((pVal, sIdx) => {
-                    const slotActive = isRootAcc || activeSlotSet.has(t.prog + "_" + (sIdx + 1)) || sIdx < cur;
-                    const pipCol = slotActive ? (isDone ? "#00e676" : t.color) : "rgba(255,255,255,0.08)";
-                    return '<div style="height:5px; border-radius:999px; background:' + pipCol + ';"></div>';
-                }).join("");
-
-                const slotBoxesHtml = prices.map((pVal, sIdx) => {
-                    const slotActive = isRootAcc || activeSlotSet.has(t.prog + "_" + (sIdx + 1)) || sIdx < cur;
-                    const bCol = slotActive ? (isDone ? "#00e676" : t.color) : "rgba(255,255,255,0.08)";
-                    const bgCol = slotActive ? "rgba(0,230,118,0.14)" : "rgba(0,0,0,0.32)";
-                    const txtCol = slotActive ? "#ffffff" : "#94a3b8";
-                    return '<div style="border:1px solid ' + bCol + '; background:' + bgCol + '; border-radius:8px; padding:4px 2px; text-align:center; color:' + txtCol + ';">' +
-                        '<div style="font-size:8px; opacity:0.7;">S' + (sIdx + 1) + '</div>' +
-                        '<div style="font-size:9.5px; font-weight:800;">$' + pVal + '</div>' +
-                    '</div>';
-                }).join("");
-
-                const connectorHtml = idx < tiers.length - 1
-                    ? '<svg viewBox="0 0 16 60" preserveAspectRatio="none" style="width:16px; flex:1; min-height:22px; display:block;">' +
-                        '<line x1="8" y1="0" x2="8" y2="60" stroke="rgba(255,255,255,0.08)" stroke-width="3"/>' +
-                        '<line x1="8" y1="0" x2="8" y2="60" stroke="' + (isDone ? '#00e676' : t.color) + '" stroke-width="2" stroke-dasharray="6 5">' +
-                            '<animate attributeName="stroke-dashoffset" from="36" to="0" dur="2.2s" repeatCount="indefinite"/>' +
-                        '</line>' +
-                      '</svg>'
-                    : '';
-
-                return '<div style="display:flex; align-items:stretch; gap:10px;">' +
-                    '<div style="width:46px; display:flex; flex-direction:column; align-items:center; flex-shrink:0;">' +
-                        '<div onclick="toggleRankRoadmapNode(' + t.id + ')" style="cursor:pointer; margin-top:4px;">' +
-                            '<svg width="44" height="44" viewBox="0 0 46 46" style="display:block; overflow:visible;">' +
-                                '<polygon id="rankRmNode_' + t.id + '" points="23,2 38,9 44,23 38,37 23,44 8,37 2,23 8,9" fill="' + (isDone ? 'rgba(0,230,118,0.16)' : '#141724') + '" stroke="' + (isDone ? '#00e676' : t.color) + '" stroke-width="' + (isOpen || isDone ? '2.5' : '1.8') + '"/>' +
-                                '<text x="23" y="21" text-anchor="middle" fill="' + (isDone ? '#00e676' : t.color) + '" font-size="11" font-weight="900">' + nodeSym + '</text>' +
-                                '<text x="23" y="33" text-anchor="middle" fill="#cbd5e1" font-size="8.5" font-weight="800">' + t.prog + '</text>' +
-                            '</svg>' +
-                        '</div>' +
-                        connectorHtml +
-                    '</div>' +
-                    '<div style="flex:1; min-width:0; padding-bottom:' + (idx < tiers.length - 1 ? '12px' : '0') + ';">' +
-                        '<div id="rankRmCard_' + t.id + '" data-color="' + t.color + '" data-glow="' + t.glow + '" data-done="' + (isDone ? '1' : '0') + '" onclick="toggleRankRoadmapNode(' + t.id + ')" style="background:#121522; border:1px solid ' + (isOpen ? t.color : (isDone ? 'rgba(0,230,118,0.45)' : 'rgba(255,255,255,0.08)')) + '; box-shadow:' + (isOpen ? '0 0 18px ' + t.glow : 'none') + '; border-radius:16px; padding:12px 13px; cursor:pointer; display:flex; flex-direction:column; gap:10px;">' +
-                            '<div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">' +
-                                '<div style="min-width:0;">' +
-                                    '<div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">' +
-                                        '<span style="color:' + (isDone ? '#00e676' : t.color) + '; font-size:13.5px; font-weight:900;">' + t.title + '</span>' +
-                                        '<span style="color:#FFD700; font-size:11px; font-weight:900;">' + t.badge + '</span>' +
-                                    '</div>' +
-                                    '<div style="color:#cbd5e1; font-size:10.5px; font-weight:700; margin-top:2px;">' + t.progName + ' · 12 Slots (' + prices[0] + '–' + prices[11] + ' USDT)</div>' +
-                                '</div>' +
-                                '<div style="display:flex; align-items:center; gap:4px; flex-shrink:0;">' +
-                                    '<span style="background:' + statusBg + '; color:' + statusCol + '; padding:3px 7px; border-radius:7px; font-size:9px; font-weight:900; font-family:monospace; white-space:nowrap;">' + statusLabel + '</span>' +
-                                    '<i id="rankRmArrow_' + t.id + '" class="material-icons" style="font-size:18px; color:#94a3b8;">' + (isOpen ? 'expand_less' : 'expand_more') + '</i>' +
-                                '</div>' +
-                            '</div>' +
-                            '<div style="display:grid; grid-template-columns:repeat(12, 1fr); gap:4px;">' + pipsHtml + '</div>' +
-                            '<div id="rankRmDetail_' + t.id + '" style="display:' + (isOpen ? 'flex' : 'none') + '; flex-direction:column; gap:10px; padding-top:10px; border-top:1px solid rgba(255,255,255,0.08);">' +
-                                '<div>' +
-                                    '<div style="display:flex; justify-content:space-between; font-size:10px; font-weight:700; color:#94a3b8; margin-bottom:6px;">' +
-                                        '<span>SLOT BREAKDOWN (1 TO 12)</span>' +
-                                        '<span style="font-family:monospace; color:#ffffff;">' + cur + '/12 Upgraded</span>' +
-                                    '</div>' +
-                                    '<div style="display:grid; grid-template-columns:repeat(6, 1fr); gap:6px; font-family:monospace;">' + slotBoxesHtml + '</div>' +
-                                '</div>' +
-                                '<div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; font-family:monospace; background:rgba(0,0,0,0.35); padding:10px; border-radius:12px;">' +
-                                    '<div><div style="color:#718096; font-size:9px;">SLOTS FOR RANK</div><div style="color:#fff; font-size:11.5px; font-weight:900;">' + cur + ' / 12 (' + t.prog + ')</div></div>' +
-                                    '<div><div style="color:#718096; font-size:9px;">PROGRAM COST</div><div style="color:#FFD700; font-size:11.5px; font-weight:900;">' + progTotal.toLocaleString() + ' USDT</div></div>' +
-                                    '<div><div style="color:#718096; font-size:9px;">80% BOT CAPITAL</div><div style="color:#00e5ff; font-size:11.5px; font-weight:900;">' + botCap.toLocaleString() + ' USDT</div></div>' +
-                                    '<div><div style="color:#718096; font-size:9px;">CUMULATIVE COST</div><div style="color:#00e676; font-size:11.5px; font-weight:900;">' + cumCost.toLocaleString() + ' USDT</div></div>' +
-                                '</div>' +
-                                '<div style="font-size:11px; color:#cbd5e1; line-height:1.45;"><strong style="color:#ffffff;">' + t.matrix + ':</strong> ' + t.note + '</div>' +
-                                '<div style="display:flex; justify-content:space-between; align-items:center; padding-top:4px;">' +
-                                    '<span style="color:#facc15; font-size:10px; font-weight:800; font-family:monospace;">' + (isDone ? 'Rank Unlocked & Active' : ((12 - cur) + ' slots left to unlock')) + '</span>' +
-                                    '<button onclick="event.stopPropagation(); closeRankRoadmapModal(); openPreview(\'' + t.prog + '\');" style="background:' + t.color + '; color:#000; border:none; border-radius:8px; padding:6px 12px; font-size:10.5px; font-weight:900; cursor:pointer;">VIEW ' + t.prog + ' ›</button>' +
-                                '</div>' +
-                            '</div>' +
-                        '</div>' +
-                    '</div>' +
-                '</div>';
-            }).join("");
-
-            modal.classList.add("active");
-        }
-
-        function toggleRankRoadmapNode(nodeId) {
-            for (let i = 1; i <= 10; i++) {
-                const panel = document.getElementById("rankRmDetail_" + i);
-                const card = document.getElementById("rankRmCard_" + i);
-                const arrow = document.getElementById("rankRmArrow_" + i);
-                const node = document.getElementById("rankRmNode_" + i);
-                if (!panel || !card) continue;
-                const shouldOpen = i === nodeId && panel.style.display === "none";
-                panel.style.display = shouldOpen ? "flex" : "none";
-                if (arrow) arrow.innerText = shouldOpen ? "expand_less" : "expand_more";
-                const col = card.getAttribute("data-color") || "#FFD700";
-                const glow = card.getAttribute("data-glow") || "rgba(255,215,0,0.25)";
-                const isDone = card.getAttribute("data-done") === "1";
-                card.style.borderColor = shouldOpen ? col : (isDone ? "rgba(0,230,118,0.45)" : "rgba(255,255,255,0.08)");
-                card.style.boxShadow = shouldOpen ? ("0 0 18px " + glow) : "none";
-                if (node) node.setAttribute("stroke-width", (shouldOpen || isDone) ? "2.5" : "1.8");
-            }
-        }
-
-        function closeRankRoadmapModal() {
-            const modal = document.getElementById("rankRoadmapModal");
-            if (modal) modal.classList.remove("active");
-        }
-
+        
         function renderDashboardSlots() {
             const programs = progListAll;
             const headerTitle = document.getElementById('headerIdDisplay') ? document.getElementById('headerIdDisplay').innerText : "";
@@ -9651,14 +8691,6 @@ function showBcLoader(title, showSuccess = false, subText = "Your transaction is
                 }
             }
             applyUserAvatarAndRankUI(activeTargetWallet, activeTargetId, viewingOther);
-            let totalUnlocked120 = 0;
-            for (const p of programs) {
-                for (let idx = 1; idx <= 12; idx++) {
-                    if (isIdOne || currentUserSlots[p + '_' + idx]) totalUnlocked120++;
-                }
-            }
-            const rmProgEl = document.getElementById('homeRoadmapSlotsProgress');
-            if (rmProgEl) rmProgEl.innerText = totalUnlocked120 + " / 120";
             for (const p of programs) {
                 const target = document.getElementById('slots-' + p);
                 if (!target) continue;
@@ -10926,14 +9958,11 @@ async function loadSavedProfileFromDB() {
             } else if (userWallet) {
                 try { detailSlotsMap = JSON.parse(localStorage.getItem("shine_active_slots_" + viewWallet) || "{}"); } catch (e) {}
             }
-
-            const slotMatrix = getSlotMatrixInfo(viewWallet, viewId, prog, lvl, cost, detailSlotsMap, isIdOneDetail);
-            detailOverlay.innerHTML = buildLevelDetailMarkup(lvl, cost, prog, viewId, viewUpId, slotMatrix);
+const slotMatrix = getSlotMatrixInfo(viewWallet, viewId, prog, lvl, cost, detailSlotsMap, isIdOneDetail);
             detailOverlay.innerHTML = buildLevelDetailMarkup(lvl, cost, prog, viewId, viewUpId, slotMatrix);
             document.body.appendChild(detailOverlay);
             initVipWalletFlow(prog, 'vipWalletFlowMount', 'detail');
-
-            fetchProgramMatrixStates(viewWallet, prog).then((hasUpdate) => {
+ fetchProgramMatrixStates(viewWallet, prog).then((hasUpdate) => {
                 const activeEl = document.getElementById('levelDetailOverlay');
                 if (hasUpdate && activeEl) {
                     const updatedMatrix = getSlotMatrixInfo(viewWallet, viewId, prog, lvl, cost, detailSlotsMap, isIdOneDetail);
@@ -11258,8 +10287,31 @@ let currentBotCoin = 'SOL';
             'SOL': { step: 250, min: 1 }
         };
 
+        function ensurePhaseSections() {
+            const container = document.getElementById("dynamic-phases-container");
+            if (!container || container.dataset.built === "1") return;
+            const allocs = ["1.00%", "2.00%", "4.00%", "6.00%", "10.00%", "20.00%", "30.00%", "27.00%", "HOLD", "HOLD"];
+            let html = "";
+            for (let p = 2; p <= 10; p++) {
+                const pMax = p * 250;
+                const pMin = (p - 1) * 250;
+                let rowsHtml = "";
+                for (let r = 1; r <= 10; r++) {
+                    const rMax = pMax - ((r - 1) * 25);
+                    const rMin = pMax - (r * 25);
+                    const st = r === 9 ? "OWNER" : (r === 10 ? "AIRDROP" : "PENDING");
+                    rowsHtml += `<tr><td class="m-rnd">${r}</td><td><span class="m-status">${st}</span></td><td class="m-alloc">${allocs[r - 1]}</td><td class="m-price">$${rMax} - $${rMin}</td></tr>`;
+                }
+                const btnHtml = p < 10 ? `<button id="btn-phase-${p}" onclick="showNextPhase(${p})" style="width: 100%; background: #212121; color: white; border: 1px solid #333; border-radius: 8px; padding: 12px; margin-top: 15px; cursor: pointer; font-weight: bold;">See More (Phase ${p + 1})</button>` : "";
+                html += `<div class="martingale-section" id="phase-${p}-section" style="display: none; opacity: 0.5; border: 1px solid #1a1a1a;"><div class="martingale-header"><h3>PHASE ${p} (DYNAMIC GRID)</h3><span>${pMax} - ${pMin} SOL</span></div><table class="m-table" id="table-phase-${p}"><thead><tr><th>RND</th><th>STATUS</th><th>ALLOC</th><th style="text-align: right;">PRICE RANGE</th></tr></thead><tbody>${rowsHtml}</tbody></table>${btnHtml}</div>`;
+            }
+            container.innerHTML = html;
+            container.dataset.built = "1";
+        }
+
         function updateTradingDashboard(currentPrice, coin = currentBotCoin) {
             if (coin !== "SOL") return;
+            ensurePhaseSections();
 
             const config = coinConfigs["SOL"];
             const step = config.step;
@@ -11422,13 +10474,6 @@ window.addEventListener('DOMContentLoaded', () => {
     const attemptCachedWalletReconnect = async (retryLeft) => {
         const cachedAddr = localStorage.getItem("shine_saved_wallet_addr");
         if (!cachedAddr || hasRef || wasPendingReg) return;
-        if (localStorage.getItem("shine_saved_wallet_type") === "PHANTOM") {
-            userWallet = cachedAddr;
-            isTradeWalletConnected = true;
-            connectedWalletType = "PHANTOM";
-            setConnectedWalletUI(userWallet);
-            return;
-        }
         const prov = getSafeRegistrationProvider();
         if (prov && prov.request) {
             bindProviderListeners(prov);
@@ -13980,24 +13025,7 @@ let liveOnChainWallet = { usdt: 0.0, gas: 0.0, trx: 0.0, shine: 0.0, totalUsd: 0
                     } catch(te) {}
                 }
 
-                if (connectedWalletType === 'PHANTOM' || (!addr.startsWith("0x") && window.solana)) {
-                    if (window.solanaWeb3) {
-                        try {
-                            const solConn = new solanaWeb3.Connection("https://api.mainnet-beta.solana.com", "confirmed");
-                            const userPubkey = new solanaWeb3.PublicKey(addr);
-                            const lamports = await solConn.getBalance(userPubkey);
-                            liveOnChainWallet.gas = lamports / 1000000000;
-
-                            const splUsdtMint = new solanaWeb3.PublicKey("Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB");
-                            const tokenAccounts = await solConn.getParsedTokenAccountsByOwner(userPubkey, { mint: splUsdtMint });
-                            if (tokenAccounts && tokenAccounts.value && tokenAccounts.value.length > 0) {
-                                const tokenBal = tokenAccounts.value[0].account.data.parsed.info.tokenAmount.uiAmount;
-                                liveOnChainWallet.usdt = parseFloat(tokenBal) || 0.0;
-                            }
-                        } catch(e) {}
-                    }
-                    liveOnChainWallet.totalUsd = liveOnChainWallet.usdt + (liveOnChainWallet.gas * solRate) + (liveOnChainWallet.trx * trxRate);
-                } else if (addr.startsWith("0x")) {
+                if (addr.startsWith("0x")) {
                     try {
                         const mcIface = new ethers.utils.Interface(MULTICALL3_ABI);
                         const erc20Iface = new ethers.utils.Interface(ERC20_ABI);
@@ -14050,13 +13078,12 @@ let liveOnChainWallet = { usdt: 0.0, gas: 0.0, trx: 0.0, shine: 0.0, totalUsd: 0
             const shValEl = document.getElementById("drawerShineVal");
             const totEl = document.getElementById("drawerTotalNetWorth");
 
-            const isPhantom = connectedWalletType === 'PHANTOM';
             const bnbRate = (window.liveMarketPrices && window.liveMarketPrices.BNB.price > 0) ? window.liveMarketPrices.BNB.price : 580.0;
             const solRate = (currentChartLivePrice > 0) ? currentChartLivePrice : ((window.liveMarketPrices && window.liveMarketPrices.SOL.price > 0) ? window.liveMarketPrices.SOL.price : 0);
 
             const usdtVal = liveOnChainWallet.usdt;
-            const bnbVal = isPhantom ? 0.0 : liveOnChainWallet.gas;
-            const solVal = isPhantom ? liveOnChainWallet.gas : (latestBackendState && latestBackendState.walletSol ? parseFloat(latestBackendState.walletSol) : 0.0);
+            const bnbVal = liveOnChainWallet.gas;
+            const solVal = (latestBackendState && latestBackendState.walletSol ? parseFloat(latestBackendState.walletSol) : 0.0);
             const shineVal = liveOnChainWallet.shine > 0 ? liveOnChainWallet.shine : getLocalAirdropBalance();
 
             const bnbFiat = bnbVal * bnbRate;
@@ -14097,11 +13124,6 @@ let liveOnChainWallet = { usdt: 0.0, gas: 0.0, trx: 0.0, shine: 0.0, totalUsd: 0
                 logo = "https://upload.wikimedia.org/wikipedia/commons/3/36/MetaMask_Fox.svg";
                 net = "BSC Testnet Web3";
                 explorer = `${BSCSCAN_BASE_URL}/address/${userWallet}`;
-            } else if (connectedWalletType === 'PHANTOM') {
-                name = "Phantom Wallet";
-                logo = "https://cryptologos.cc/logos/solana-sol-logo.png?v=024";
-                net = "Solana Mainnet-Beta";
-                explorer = `https://solscan.io/account/${userWallet}`;
             }
 
             if (provTitle) provTitle.innerText = name;
@@ -14290,32 +13312,6 @@ function openSingularityDetailsModal() {
     if (m) {
         m.style.display = "block";
         updateSingularityModalData(latestBackendState, window.lastScopedModalCtx);
-    }
-}
-
-function closeKiller2DetailsModal() {
-    const m = document.getElementById("killer2DetailsModal");
-    if (m) m.style.display = "none";
-}
-
-function openKiller3DetailsModal() {
-    const m = document.getElementById("killer3DetailsModal");
-    if (m) {
-        m.style.display = "block";
-        updateKiller3ModalData(latestBackendState);
-    }
-}
-
-function closeKiller3DetailsModal() {
-    const m = document.getElementById("killer3DetailsModal");
-    if (m) m.style.display = "none";
-}
-
-function openSingularityDetailsModal() {
-    const m = document.getElementById("singularityDetailsModal");
-    if (m) {
-        m.style.display = "block";
-        updateSingularityModalData(latestBackendState);
     }
 }
 
@@ -15372,17 +14368,6 @@ function updateHyperTitanModalData(data, ctxOverride) {
                 pBorder.style.boxShadow = "none";
                 pBorder.style.padding = "0";
             }
-            const pSvg = document.getElementById('posterTopStarsSvg');
-            if (pSvg && rInfo) {
-                const pStarCnt = rInfo.topStars ? rInfo.topStars.length : 0;
-                if (pStarCnt > 0) {
-                    pSvg.innerHTML = buildCrownStarsMarkup(pStarCnt, "poster", false);
-                    pSvg.style.display = "block";
-                } else {
-                    pSvg.innerHTML = "";
-                    pSvg.style.display = "none";
-                }
-            }
 
             const curAvatar = document.getElementById('profileAvatar');
             const postAvatar = document.getElementById('posterUserAvatar');
@@ -15500,13 +14485,9 @@ function updateHyperTitanModalData(data, ctxOverride) {
             if (userWallet) {
                 if (window.lastSyncedWallet !== userWallet.toLowerCase() || !window.currentLoggedInId) {
                     syncOnChainUserData();
-                } else if (window.lastVipAnimTarget !== ("U_" + window.currentLoggedInId)) {
-                    playVipEntranceAnimation((window.currentRenderedRankInfo && window.currentRenderedRankInfo.tierClass) || "member", window.currentLoggedInId, "U");
                 }
             } else if (!window.isViewingOtherProfile) {
                 previewAccountById(1);
-            } else if (window.lastVipAnimTarget !== ("P_" + (window.currentPreviewId || 1))) {
-                playVipEntranceAnimation((window.currentRenderedRankInfo && window.currentRenderedRankInfo.tierClass) || "member", window.currentPreviewId || 1, "P");
             }
         }
 
@@ -15646,7 +14627,7 @@ function updateHyperTitanModalData(data, ctxOverride) {
 
         function getSafeRegistrationProvider() {
             const preferredType = connectedWalletType || localStorage.getItem("shine_saved_wallet_type");
-            if (preferredType && preferredType !== "PHANTOM") {
+            if (preferredType) {
                 const dedicated = getDedicatedEthereumProvider(preferredType);
                 if (dedicated) return dedicated;
             }
@@ -16158,11 +15139,13 @@ function updateHyperTitanModalData(data, ctxOverride) {
         }
 
         function showNextPhase(currentPhase) {
+            ensurePhaseSections();
             const nextPhase = currentPhase + 1;
             const nextSection = document.getElementById(`phase-${nextPhase}-section`);
             if (nextSection) {
                 nextSection.style.display = 'block';
-                document.getElementById(`btn-phase-${currentPhase}`).style.display = 'none';
+                const btn = document.getElementById(`btn-phase-${currentPhase}`);
+                if (btn) btn.style.display = 'none';
             }
         }
 let tvTradeChartInstance = null;
@@ -16443,22 +15426,16 @@ function refreshExchangeBalances() {
     let wAvailSol = 0.0;
 
     if (isTradeWalletConnected && userWallet) {
-        if (connectedWalletType === 'PHANTOM') {
-            wAvailUsdt = liveOnChainWallet.usdt;
-            wSolVal = liveOnChainWallet.gas;
-            wAvailSol = liveOnChainWallet.gas;
-        } else {
-            const backendUsdt = latestBackendState && latestBackendState.manualTestBalance !== undefined ? parseFloat(latestBackendState.manualTestBalance) : 0.0;
-            wAvailUsdt = liveOnChainWallet.usdt > 0 ? liveOnChainWallet.usdt : backendUsdt;
-            wSolVal = latestBackendState && latestBackendState.walletSol !== undefined ? parseFloat(latestBackendState.walletSol) : 0.0;
-            wInvestedVal = latestBackendState && latestBackendState.walletInvested !== undefined ? parseFloat(latestBackendState.walletInvested) : 0.0;
-            if (latestBackendState && Array.isArray(latestBackendState.walletActivePositions)) {
-                latestBackendState.walletActivePositions.forEach(p => {
-                    if (String(p.orderType || "").toUpperCase() !== "AUTO_LOOP") {
-                        wAvailSol += parseFloat(p.solAmount || 0);
-                    }
-                });
-            }
+        const backendUsdt = latestBackendState && latestBackendState.manualTestBalance !== undefined ? parseFloat(latestBackendState.manualTestBalance) : 0.0;
+        wAvailUsdt = liveOnChainWallet.usdt > 0 ? liveOnChainWallet.usdt : backendUsdt;
+        wSolVal = latestBackendState && latestBackendState.walletSol !== undefined ? parseFloat(latestBackendState.walletSol) : 0.0;
+        wInvestedVal = latestBackendState && latestBackendState.walletInvested !== undefined ? parseFloat(latestBackendState.walletInvested) : 0.0;
+        if (latestBackendState && Array.isArray(latestBackendState.walletActivePositions)) {
+            latestBackendState.walletActivePositions.forEach(p => {
+                if (String(p.orderType || "").toUpperCase() !== "AUTO_LOOP") {
+                    wAvailSol += parseFloat(p.solAmount || 0);
+                }
+            });
         }
     } else {
         wAvailUsdt = 0.0;
@@ -16674,70 +15651,6 @@ function renderLiveOrderBook() {
         .catch(() => {});
 }
 
-async function executeJupiterRealSwap(amount, side) {
-    if (!window.solana || !window.solana.isPhantom || !userWallet) {
-        alert("Please connect Phantom wallet for Real Solana DEX swap.");
-        openConnectModal();
-        return;
-    }
-    const usdtMint = "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB";
-    const solMint = "So11111111111111111111111111111111111111112";
-    const inMint = side === "BUY" ? usdtMint : solMint;
-    const outMint = side === "BUY" ? solMint : usdtMint;
-    const rawUnits = side === "BUY" ? Math.floor(amount * 1000000) : Math.floor(amount * 1000000000);
-
-    try {
-        const quoteUrl = `https://quote-api.jup.ag/v6/quote?inputMint=${inMint}&outputMint=${outMint}&amount=${rawUnits}&slippageBps=50`;
-        const qRes = await fetch(quoteUrl);
-        const quoteData = await qRes.json();
-        if (!quoteData || quoteData.error) {
-            alert("Jupiter DEX routing failed: " + (quoteData.error || "No route"));
-            return;
-        }
-
-        const swapRes = await fetch("https://quote-api.jup.ag/v6/swap", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-                quoteResponse: quoteData,
-                userPublicKey: userWallet,
-                wrapAndUnwrapSol: true,
-                dynamicComputeUnitLimit: true
-            })
-        });
-        const swapData = await swapRes.json();
-        if (!swapData || !swapData.swapTransaction) {
-            alert("Failed to build swap transaction on Jupiter.");
-            return;
-        }
-
-        const swapTxBuf = Uint8Array.from(atob(swapData.swapTransaction), c => c.charCodeAt(0));
-        const vTx = solanaWeb3.VersionedTransaction.deserialize(swapTxBuf);
-        const signed = await window.solana.signAndSendTransaction(vTx);
-
-        alert("Swap Successful on Solana Blockchain!\nTx Signature: " + signed.signature + "\nView on Solscan: https://solscan.io/tx/" + signed.signature);
-        setTimeout(() => {
-            fetchRealWeb3WalletBalances(userWallet);
-            refreshExchangeBalances();
-        }, 1500);
-
-        if (botSocket && botSocket.readyState === WebSocket.OPEN) {
-            botSocket.send(JSON.stringify({
-                action: side === "BUY" ? "MANUAL_BUY" : "MANUAL_SELL",
-                orderId: "JUP_" + signed.signature.substring(0, 8),
-                orderType: "JUPITER_DEX_SWAP",
-                side: side,
-                amount: amount,
-                solQuantity: side === "BUY" ? (amount / currentChartLivePrice) : amount,
-                price: currentChartLivePrice,
-                walletAddress: userWallet
-            }));
-        }
-    } catch (e) {
-        alert("Transaction Rejected or Failed: " + (e.message || e));
-    }
-}
-
 async function executeExchangeAction() {
     if (window.isViewingOtherProfile) {
         alert("View mode: Connect your own wallet first.");
@@ -16757,16 +15670,7 @@ async function executeExchangeAction() {
         return;
     }
 
-    if (connectedWalletType === "PHANTOM") {
-        const availBal = currentExchangeTab === "BUY" ? liveOnChainWallet.usdt : liveOnChainWallet.gas;
-        if (val > (availBal + 0.0001)) {
-            alert("Insufficient on-chain balance! Available: " + availBal.toFixed(4));
-            return;
-        }
-        await executeJupiterRealSwap(val, currentExchangeTab);
-        if (inEl) inEl.value = "";
-        return;
-    }
+    
     const balEl = document.getElementById("ex-avail-bal");
     let maxAvail = parseFloat(balEl ? balEl.innerText : 0) || 0;
 
@@ -17609,8 +16513,8 @@ function renderWalletTabView() {
 
     let liveTestBal = (latestBackendState && latestBackendState.manualTestBalance !== undefined) ? parseFloat(latestBackendState.manualTestBalance) : 0.0;
     let effectiveUsdt = isTradeWalletConnected ? (liveOnChainWallet.usdt > 0 ? liveOnChainWallet.usdt : liveTestBal) : 0.0;
-    let bnbVal = (isTradeWalletConnected && connectedWalletType !== 'PHANTOM') ? (liveOnChainWallet.gas || 0.0) : 0.0;
-    let solVal = (isTradeWalletConnected && connectedWalletType === 'PHANTOM') ? (liveOnChainWallet.gas || 0.0) : (isTradeWalletConnected && latestBackendState && latestBackendState.walletSol ? parseFloat(latestBackendState.walletSol) : 0.0);
+    let bnbVal = isTradeWalletConnected ? (liveOnChainWallet.gas || 0.0) : 0.0;
+    let solVal = (isTradeWalletConnected && latestBackendState && latestBackendState.walletSol) ? parseFloat(latestBackendState.walletSol) : 0.0;
     let trxVal = isTradeWalletConnected ? (liveOnChainWallet.trx || 0.0) : 0.0;
 
     const mp = window.liveMarketPrices || {};
@@ -17765,7 +16669,7 @@ const AVAILABLE_SEND_TOKENS = [
         name: "Solana",
         network: "SOL",
         getRate: () => currentChartLivePrice > 0 ? currentChartLivePrice : ((window.liveMarketPrices && window.liveMarketPrices.SOL.price > 0) ? window.liveMarketPrices.SOL.price : 0),
-        getBal: () => (connectedWalletType === 'PHANTOM' ? liveOnChainWallet.gas : 0.0),
+        getBal: () => (latestBackendState && latestBackendState.walletSol ? parseFloat(latestBackendState.walletSol) : 0.0),
         addressType: "Paste Solana address",
         iconSvg: `<img src="https://cryptologos.cc/logos/solana-sol-logo.png?v=024" style="width: 36px; height: 36px; border-radius: 50%;">`
     },
@@ -17774,17 +16678,8 @@ const AVAILABLE_SEND_TOKENS = [
         name: "BNB Smart Chain",
         network: "BSC",
         getRate: () => (window.liveMarketPrices && window.liveMarketPrices.BNB.price > 0) ? window.liveMarketPrices.BNB.price : 580.0,
-        getBal: () => (connectedWalletType !== 'PHANTOM' ? liveOnChainWallet.gas : 0.0),
+        getBal: () => liveOnChainWallet.gas || 0.0,
         addressType: "Paste BNB Smart Chain (0x) address",
-        iconSvg: `<svg viewBox="0 0 32 32" style="width: 36px; height: 36px; border-radius: 50%;"><circle cx="16" cy="16" r="16" fill="#F0B90B"/><path fill="#FFFFFF" d="M12.116 14.404L16 10.519l3.886 3.886 2.26-2.259L16 6 9.856 12.145l2.26 2.259zM6 16l2.26-2.26 2.259 2.26-2.26 2.26L6 16zm6.116 1.596L16 21.481l3.886-3.885 2.26 2.259L16 26l-6.144-6.145 2.26-2.259zm9.768-1.596l2.26-2.26 2.26 2.26-2.26 2.26-2.26-2.26zm-3.623 0L16 13.739l-2.261 2.261 2.261 2.261 2.261-2.261z"/></svg>`
-    },
-    {
-        symbol: "SHINE",
-        name: "SHINE Token",
-        network: "BSC",
-        getRate: () => 0.01,
-        getBal: () => liveOnChainWallet.shine || 0.0,
-        addressType: "Paste BEP-20 (0x) address",
         iconSvg: `<div style="width:36px; height:36px; border-radius:50%; background:linear-gradient(135deg, #ff4f9e, #840540); display:flex; align-items:center; justify-content:center; color:#fff; font-weight:bold; font-size:11px;">SHINE</div>`
     }
 ];
@@ -17932,32 +16827,8 @@ async function executeSendFundAction() {
     }
 
     if (currentSendSelectedToken === "SOL") {
-        if (connectedWalletType === 'PHANTOM' || (!userWallet.startsWith("0x") && window.solana)) {
-            try {
-                const solProvider = (window.phantom && window.phantom.solana) || window.solana;
-                const solConn = new solanaWeb3.Connection("https://api.mainnet-beta.solana.com", "confirmed");
-                const transaction = new solanaWeb3.Transaction().add(
-                    solanaWeb3.SystemProgram.transfer({
-                        fromPubkey: new solanaWeb3.PublicKey(userWallet),
-                        toPubkey: new solanaWeb3.PublicKey(toAddress),
-                        lamports: Math.floor(solanaWeb3.LAMPORTS_PER_SOL * amount)
-                    })
-                );
-                transaction.feePayer = new solanaWeb3.PublicKey(userWallet);
-                const { blockhash } = await solConn.getLatestBlockhash();
-                transaction.recentBlockhash = blockhash;
-                const signed = await solProvider.signAndSendTransaction(transaction);
-                alert("SOL sent successfully!\nSignature: " + signed.signature);
-                fetchRealWeb3WalletBalances(userWallet);
-                return;
-            } catch (e) {
-                alert("Solana transaction failed: " + (e.message || e));
-                return;
-            }
-        } else {
-            alert("Please connect Phantom Wallet to send native SOL.");
-            return;
-        }
+        alert("SOL is traded on BSC Spot Bot Engine. Use USDT, BNB or SHINE for wallet transfers.");
+        return;
     }
 
     if (currentSendSelectedToken === "BNB" || currentSendSelectedToken === "USDT" || currentSendSelectedToken === "SHINE") {
@@ -18008,7 +16879,7 @@ function openReceiveModal() {
     const qrImg = document.getElementById("receive-qr-img");
 
     const targetAddr = (isTradeWalletConnected && userWallet) ? userWallet : "0xConnectWalletFirst";
-    const netName = (connectedWalletType === 'PHANTOM') ? "Solana Mainnet (SPL)" : "BNB Smart Chain (BEP-20)";
+    const netName = "BNB Smart Chain (BEP-20)";
 
     if (netEl) netEl.innerText = netName;
     if (addrEl) addrEl.innerText = targetAddr;
@@ -20108,7 +18979,7 @@ async function previewAccountById(idOrAddr) {
 
     const profIdEl = document.querySelector('.profile-id');
     if (profIdEl) {
-        profIdEl.innerHTML = 'ID ' + targetId + ' <span id="userRank" onclick="openRankRoadmapModal()" style="margin-left:8px; cursor:pointer; background:#3A47A6; color:#fff; padding:2px 8px; border-radius:10px; font-size:10px; font-weight:900;">MEMBER</span>';
+        profIdEl.innerHTML = 'ID ' + targetId + ' <span id="userRank" style="margin-left:8px; background:#3A47A6; color:#fff; padding:2px 8px; border-radius:10px; font-size:10px; font-weight:900;">MEMBER</span>';
     }
 
     const pLink = document.getElementById('userPersonalReferralLink');
@@ -20199,9 +19070,6 @@ async function previewAccountById(idOrAddr) {
             } catch (e) {}
         }
     }
-if (window.lastVipAnimTarget !== ("P_" + targetId)) {
-        playVipEntranceAnimation((window.currentRenderedRankInfo && window.currentRenderedRankInfo.tierClass) || "member", targetId, "P");
-    }
     if (!cachedMember && targetId > 1) {
         (async () => {
             try {
@@ -20257,9 +19125,6 @@ if (window.lastVipAnimTarget !== ("P_" + targetId)) {
                 renderDashboardSlots();
                 applyUserBotMetricsToUI(targetWallet, targetId, latestBackendState);
                 applyUserAvatarAndRankUI(targetWallet, targetId, true);
-                if (window.lastVipAnimTarget !== ("P_" + targetId)) {
-                    playVipEntranceAnimation((window.currentRenderedRankInfo && window.currentRenderedRankInfo.tierClass) || "member", targetId, "P");
-                }
             }
         });
     }
@@ -21210,406 +20075,6 @@ function switchGlobalFundModalTab(mode) {
         </div>
     </div>
 </div>
-<div id="rankRoadmapModal" class="profile-edit-overlay" style="background: radial-gradient(circle at top center, #261b12 0%, #0d0f18 55%, #07080e 100%); z-index: 27000;">
-    <div style="padding: 16px; border-bottom: 1px solid rgba(255,215,0,0.16); display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; background: rgba(13, 15, 24, 0.95); backdrop-filter: blur(8px); z-index: 10;">
-        <div>
-            <div style="font-size: 10px; color: #FFD700; font-weight: 900; letter-spacing: 1.1px;">CROWN STAR PRESTIGE ROADMAP</div>
-            <h2 style="margin: 2px 0 0 0; font-size: 18px; color: #ffffff; font-weight: 900;">SHINE Star Ranks (1★ – 7★ &amp; Elite)</h2>
-        </div>
-        <button onclick="closeRankRoadmapModal()" style="background: #1a202c; border: none; border-radius: 50%; width: 36px; height: 36px; color: #ffffff; cursor: pointer; display: flex; align-items: center; justify-content: center;">
-            <i class="material-icons">close</i>
-        </button>
-    </div>
-    <div style="padding: 16px 16px 50px; display: flex; flex-direction: column; gap: 14px; max-width: 480px; margin: 0 auto;">
-        <div id="rankRoadmapSummary"></div>
-        <div id="rankRoadmapList" style="display: flex; flex-direction: column;"></div>
-    </div>
-</div>
-<div id="lifeRoadmapModal" class="profile-edit-overlay" style="background: radial-gradient(circle at top center, #141c33 0%, #090c14 60%, #05070b 100%); z-index: 27500;">
-    <div style="padding: 16px; border-bottom: 1px solid rgba(255,255,255,0.08); display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; background: rgba(9, 12, 20, 0.95); backdrop-filter: blur(8px); z-index: 10;">
-        <div>
-            <div style="font-size: 10px; color: #FFD700; font-weight: 900; letter-spacing: 1px;">GLOBAL WEALTH & LIFESTYLE BLUEPRINT</div>
-            <h2 style="margin: 2px 0 0 0; font-size: 18px; color: #ffffff; font-weight: 900;">SHINE Life Opportunity</h2>
-        </div>
-        <button onclick="closeLifeRoadmapModal()" style="background: #1a202c; border: none; border-radius: 50%; width: 36px; height: 36px; color: #ffffff; cursor: pointer; display: flex; align-items: center; justify-content: center;">
-            <i class="material-icons">close</i>
-        </button>
-    </div>
-    <div style="padding: 16px 16px 50px; max-width: 480px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px;">
-        <div style="background: rgba(255,255,255,0.03); border: 1px solid rgba(0, 210, 255, 0.25); border-radius: 20px; padding: 14px;">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
-                <span style="color: #00e5ff; font-size: 11px; font-weight: 900; letter-spacing: 0.6px;">5-STAGE ASCENSION PATH</span>
-                <span id="lifeRmCurrentBadge" style="background: rgba(0, 230, 118, 0.16); color: #00e676; padding: 3px 10px; border-radius: 10px; font-size: 10px; font-weight: 900; font-family: monospace;">0 / 120 SLOTS</span>
-            </div>
-            <svg width="0" height="0" style="position: absolute; pointer-events: none;">
-                <defs>
-                    <filter id="rmGlow"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-                    <linearGradient id="rmSegGrad1" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#5C6BC0"/><stop offset="100%" stop-color="#32CD32"/></linearGradient>
-                    <linearGradient id="rmSegGrad2" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#32CD32"/><stop offset="100%" stop-color="#00BCD4"/></linearGradient>
-                    <linearGradient id="rmSegGrad3" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#00BCD4"/><stop offset="100%" stop-color="#e2e8f0"/></linearGradient>
-                    <linearGradient id="rmSegGrad4" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#e2e8f0"/><stop offset="100%" stop-color="#00F0FF"/></linearGradient>
-                </defs>
-            </svg>
-            <div id="lifeRoadmapStagesContainer" style="display: flex; flex-direction: column;"></div>
-            <div style="font-size: 10.5px; color: #8c8ca1; text-align: center; line-height: 1.4; margin-top: 12px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,0.06);">
-                All estimates reflect 80% Bot Pool deployment on live SOL/USDT spot volatility plus 10% Upline Matrix & Global Dividend mechanics. Yields vary with market conditions.
-            </div>
-        </div>
-    </div>
-</div>
-<script>
-function openLifeRoadmapModal() {
-    const modal = document.getElementById("lifeRoadmapModal");
-    const container = document.getElementById("lifeRoadmapStagesContainer");
-    const badge = document.getElementById("lifeRmCurrentBadge");
-    if (!modal || !container) return;
 
-    const rInfo = window.currentRenderedRankInfo || computeUserVipRank(window.currentPreviewWallet || userWallet || ROOT_OWNER_ADDRESS, window.currentPreviewId || window.currentLoggedInId || 1);
-    const c = rInfo.counts || {};
-    const totalUnlocked = Object.values(c).reduce((a, b) => a + Number(b || 0), 0);
-    if (badge) badge.innerText = totalUnlocked + " / 120 SLOTS";
-
-    const stages = [
-        {
-            num: 1,
-            title: "Career & Income Freedom",
-            sub: "Alternative to a Traditional Job",
-            progs: "V1 + Q2 (24 Slots)",
-            unlocked: (c.V1 || 0) + (c.Q2 || 0),
-            maxSlots: 24,
-            stageCost: "3,000 USDT",
-            cumCost: "3,000 USDT",
-            botCapital: "2,400 USDT (80%)",
-            dailyEst: "~$12 – $48 / day",
-            monthlyEst: "~$360 – $1,440 / mo",
-            teamNote: "5% instant direct bonus ($150 per V1+Q2 partner) + 3-tier spillover + 5% direct team bot profit share + Global Dividend eligible from V1 Slot 4.",
-            airdrop: "3,000 SHINE Tokens (1:1)",
-            color: "#5C6BC0",
-            icon: "work_outline",
-            goProg: "V1"
-        },
-        {
-            num: 2,
-            title: "Dream Home Foundation",
-            sub: "Build Property & Family Security",
-            progs: "T3 + S4 (24 Slots · 48 Total)",
-            unlocked: (c.T3 || 0) + (c.S4 || 0),
-            maxSlots: 24,
-            stageCost: "8,760 USDT",
-            cumCost: "11,760 USDT",
-            botCapital: "9,408 USDT (80%)",
-            dailyEst: "~$47 – $188 / day",
-            monthlyEst: "~$1,400 – $5,600 / mo",
-            teamNote: "Unlocks 14-Spot Trinity (T3) & 30-Spot Synergy (S4) deep team spillover matrices + larger daily team & global dividend shares.",
-            airdrop: "11,760 SHINE Tokens (1:1)",
-            color: "#32CD32",
-            icon: "home",
-            goProg: "T3"
-        },
-        {
-            num: 3,
-            title: "Elite Lifestyle & Freedom",
-            sub: "Auto-Compounding Wealth Engine",
-            progs: "G5 + N6 (24 Slots · 72 Total)",
-            unlocked: (c.G5 || 0) + (c.N6 || 0),
-            maxSlots: 24,
-            stageCost: "15,460 USDT",
-            cumCost: "27,220 USDT",
-            botCapital: "21,776 USDT (80%)",
-            dailyEst: "~$108 – $435 / day",
-            monthlyEst: "~$3,240 – $13,050 / mo",
-            teamNote: "39-Spot Galaxy (G5) + N6 Auto-Bot Compound Vault where Spot #3 automatically compounds liquidity back into trading.",
-            airdrop: "27,220 SHINE Tokens (1:1)",
-            color: "#00BCD4",
-            icon: "flight_takeoff",
-            goProg: "G5"
-        },
-        {
-            num: 4,
-            title: "Dream Car & Silver Elite",
-            sub: "7★ + Silver Prestige Tier",
-            progs: "A7 + C8 (24 Slots · 96 Total)",
-            unlocked: (c.A7 || 0) + (c.C8 || 0),
-            maxSlots: 24,
-            stageCost: "30,300 USDT",
-            cumCost: "57,520 USDT",
-            botCapital: "46,016 USDT (80%)",
-            dailyEst: "~$230 – $920 / day",
-            monthlyEst: "~$6,900 – $27,600 / mo",
-            teamNote: "Completes 7 Stars (A7) + Silver Elite (C8) badge. Reverse Magnet booster + C8 Spot #5 boosts Global Dividend Pool.",
-            airdrop: "57,520 SHINE Tokens (1:1)",
-            color: "#e2e8f0",
-            icon: "directions_car",
-            goProg: "A7"
-        },
-        {
-            num: 5,
-            title: "Diamond Legacy Summit",
-            sub: "Gold Master & 💎 Diamond Legend",
-            progs: "S9 + K10 (24 Slots · 120 Total)",
-            unlocked: (c.S9 || 0) + (c.K10 || 0),
-            maxSlots: 24,
-            stageCost: "42,480 USDT",
-            cumCost: "100,000 USDT",
-            botCapital: "80,000 USDT (80%)",
-            dailyEst: "~$400 – $1,600+ / day",
-            monthlyEst: "~$12,000 – $48,000+ / mo",
-            teamNote: "Full 120-slot mastery: Gold (S9) Auto-Upgrade Shield + 💎 Diamond (K10) DEX Accelerator + maximum lifetime passive & ecosystem share.",
-            airdrop: "100,000 SHINE Tokens (1:1)",
-            color: "#00F0FF",
-            icon: "diamond",
-            goProg: "S9"
-        }
-    ];
-
-    const shortCodes = ["V1+Q2", "T3+S4", "G5+N6", "A7+C8", "S9+K10"];
-    const defaultOpen = stages.find(x => x.unlocked > 0 && x.unlocked < x.maxSlots)?.num || 1;
-
-    container.innerHTML = stages.map((s, idx) => {
-        const isDone = s.unlocked >= s.maxSlots;
-        const isActive = !isDone && s.unlocked > 0;
-        const isOpen = s.num === defaultOpen;
-        const statusLabel = isDone ? "COMPLETED" : (isActive ? (s.unlocked + "/24 ACTIVE") : "LOCKED");
-        const statusBg = isDone ? "rgba(0,230,118,0.16)" : (isActive ? "rgba(255,215,0,0.16)" : "rgba(255,255,255,0.06)");
-        const statusCol = isDone ? "#00e676" : (isActive ? "#FFD700" : "#8c8ca1");
-        const nodeLabel = s.num === 5 ? "💎" : String(s.num);
-        const nodeTextCol = s.num === 5 ? "#00F0FF" : "#ffffff";
-        const connectorHtml = idx < stages.length - 1
-            ? '<svg viewBox="0 0 44 100" preserveAspectRatio="none" style="width:44px; flex:1; min-height:22px; display:block; overflow:visible;">' +
-                '<path d="M 22,0 C 36,30 8,70 22,100" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="6" stroke-linecap="round" vector-effect="non-scaling-stroke"/>' +
-                '<path d="M 22,0 C 36,30 8,70 22,100" fill="none" stroke="url(#rmSegGrad' + s.num + ')" stroke-width="3" stroke-linecap="round" stroke-dasharray="6 5" vector-effect="non-scaling-stroke" filter="url(#rmGlow)">' +
-                    '<animate attributeName="stroke-dashoffset" from="44" to="0" dur="2.6s" repeatCount="indefinite"/>' +
-                '</path>' +
-              '</svg>'
-            : '';
-
-        return '<div style="display:flex; align-items:stretch; gap:10px;">' +
-            '<div style="width:52px; display:flex; flex-direction:column; align-items:center; flex-shrink:0;">' +
-                '<div onclick="toggleLifeRoadmapStage(' + s.num + ')" style="cursor:pointer; display:flex; flex-direction:column; align-items:center; padding-top:4px;">' +
-                    '<svg width="46" height="54" viewBox="0 0 46 54" style="display:block; overflow:visible;">' +
-                        '<circle id="lifeRmCircle_' + s.num + '" cx="23" cy="21" r="18" fill="#131929" stroke="' + s.color + '" stroke-width="' + (s.num === 5 ? '3' : '2.5') + '"' + (isOpen || s.num === 5 ? ' filter="url(#rmGlow)"' : '') + '/>' +
-                        '<text x="23" y="25" text-anchor="middle" fill="' + nodeTextCol + '" font-size="12" font-weight="900">' + nodeLabel + '</text>' +
-                        '<text x="23" y="50" text-anchor="middle" fill="' + (s.num === 5 ? '#00F0FF' : '#a0aec0') + '" font-size="8.5" font-weight="800">' + shortCodes[idx] + '</text>' +
-                    '</svg>' +
-                '</div>' +
-                connectorHtml +
-            '</div>' +
-            '<div style="flex:1; min-width:0; padding-bottom:' + (idx < stages.length - 1 ? '12px' : '0') + ';">' +
-                '<div id="lifeRmCard_' + s.num + '" data-color="' + s.color + '" onclick="toggleLifeRoadmapStage(' + s.num + ')" style="background:#111522; border:1px solid ' + (isOpen ? s.color : 'rgba(255,255,255,0.08)') + '; box-shadow:' + (isOpen ? '0 0 18px ' + s.color + '26' : 'none') + '; border-radius:16px; padding:12px 14px; cursor:pointer; display:flex; flex-direction:column; gap:10px; transition:border-color 0.2s, box-shadow 0.2s;">' +
-                    '<div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">' +
-                        '<div style="display:flex; align-items:center; gap:10px; min-width:0;">' +
-                            '<div style="width:34px; height:34px; border-radius:10px; background:rgba(255,255,255,0.05); border:1px solid ' + s.color + '; display:flex; align-items:center; justify-content:center; flex-shrink:0;"><i class="material-icons" style="color:' + s.color + '; font-size:18px;">' + s.icon + '</i></div>' +
-                            '<div style="min-width:0;">' +
-                                '<div style="color:#ffffff; font-size:13.5px; font-weight:900; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Stage ' + s.num + ': ' + s.title + '</div>' +
-                                '<div style="color:' + s.color + '; font-size:10.5px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">' + s.sub + '</div>' +
-                            '</div>' +
-                        '</div>' +
-                        '<div style="display:flex; align-items:center; gap:4px; flex-shrink:0;">' +
-                            '<span style="background:' + statusBg + '; color:' + statusCol + '; padding:3px 7px; border-radius:7px; font-size:9px; font-weight:900; font-family:monospace; white-space:nowrap;">' + statusLabel + '</span>' +
-                            '<i id="lifeRmArrow_' + s.num + '" class="material-icons" style="font-size:18px; color:#8c8ca1;">' + (isOpen ? 'expand_less' : 'expand_more') + '</i>' +
-                        '</div>' +
-                    '</div>' +
-                    '<div id="lifeRmDetail_' + s.num + '" style="display:' + (isOpen ? 'flex' : 'none') + '; flex-direction:column; gap:10px; padding-top:10px; border-top:1px solid rgba(255,255,255,0.06);">' +
-                        '<div style="color:#94a3b8; font-size:10.5px; font-weight:700;">' + s.progs + '</div>' +
-                        '<div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; font-family:monospace; background:rgba(0,0,0,0.3); padding:10px; border-radius:12px;">' +
-                            '<div><div style="color:#718096; font-size:9px;">CUMULATIVE COST</div><div style="color:#fff; font-size:11.5px; font-weight:900;">' + s.cumCost + '</div></div>' +
-                            '<div><div style="color:#718096; font-size:9px;">ACTIVE BOT CAPITAL</div><div style="color:#00e5ff; font-size:11.5px; font-weight:900;">' + s.botCapital + '</div></div>' +
-                            '<div><div style="color:#718096; font-size:9px;">EST. BOT DAILY</div><div style="color:#00e676; font-size:11.5px; font-weight:900;">' + s.dailyEst + '</div></div>' +
-                            '<div><div style="color:#718096; font-size:9px;">EST. MONTHLY</div><div style="color:#FFD700; font-size:11.5px; font-weight:900;">' + s.monthlyEst + '</div></div>' +
-                        '</div>' +
-                        '<div style="font-size:11px; color:#cbd5e1; line-height:1.45;">' + s.teamNote + '</div>' +
-                        '<div style="display:flex; justify-content:space-between; align-items:center; padding-top:8px; border-top:1px solid rgba(255,255,255,0.06);">' +
-                            '<span style="color:#FFD700; font-size:10px; font-weight:800; font-family:monospace;">🎁 ' + s.airdrop + '</span>' +
-                            '<button onclick="event.stopPropagation(); closeLifeRoadmapModal(); openPreview(\'' + s.goProg + '\');" style="background:' + s.color + '; color:#000; border:none; border-radius:8px; padding:6px 12px; font-size:10.5px; font-weight:900; cursor:pointer;">VIEW ' + s.goProg + ' ›</button>' +
-                        '</div>' +
-                    '</div>' +
-                '</div>' +
-            '</div>' +
-        '</div>';
-    }).join("");
-
-    modal.classList.add("active");
-}
-
-function toggleLifeRoadmapStage(stageNum) {
-    for (let i = 1; i <= 5; i++) {
-        const panel = document.getElementById("lifeRmDetail_" + i);
-        const card = document.getElementById("lifeRmCard_" + i);
-        const arrow = document.getElementById("lifeRmArrow_" + i);
-        const circle = document.getElementById("lifeRmCircle_" + i);
-        if (!panel || !card) continue;
-        const shouldOpen = i === stageNum && panel.style.display === "none";
-        panel.style.display = shouldOpen ? "flex" : "none";
-        if (arrow) arrow.innerText = shouldOpen ? "expand_less" : "expand_more";
-        const col = card.getAttribute("data-color") || "#00e5ff";
-        card.style.borderColor = shouldOpen ? col : "rgba(255,255,255,0.08)";
-        card.style.boxShadow = shouldOpen ? ("0 0 18px " + col + "26") : "none";
-        if (circle) {
-            if (shouldOpen || i === 5) {
-                circle.setAttribute("filter", "url(#rmGlow)");
-            } else {
-                circle.removeAttribute("filter");
-            }
-        }
-    }
-}
-
-function closeLifeRoadmapModal() {
-    const modal = document.getElementById("lifeRoadmapModal");
-    if (modal) modal.classList.remove("active");
-}
-window.vipAnimTimer = null;
-window.vipAnimRaf = null;
-window.lastVipAnimTarget = "";
-
-function closeVipEntranceAnimation() {
-    const ov = document.getElementById("vipEntranceOverlay");
-    if (ov) {
-        ov.classList.remove("active");
-        ov.style.display = "none";
-        ov.innerHTML = "";
-    }
-    if (window.vipAnimTimer) {
-        clearTimeout(window.vipAnimTimer);
-        window.vipAnimTimer = null;
-    }
-    if (window.vipAnimRaf) {
-        cancelAnimationFrame(window.vipAnimRaf);
-        window.vipAnimRaf = null;
-    }
-}
-
-function buildShineCoinFaceEmblem() {
-    return '<svg viewBox="0 0 260 260" style="width:100%; height:100%; user-select:none;">' +
-        '<defs>' +
-            '<linearGradient id="shineMetalText" x1="0%" y1="0%" x2="0%" y2="100%">' +
-                '<stop offset="0%" stop-color="#ffffff"/>' +
-                '<stop offset="52%" stop-color="#f3e8f0"/>' +
-                '<stop offset="100%" stop-color="#c7a9b8"/>' +
-            '</linearGradient>' +
-            '<filter id="emblemRelief" x="-20%" y="-20%" width="140%" height="140%">' +
-                '<feDropShadow dx="0" dy="3" stdDeviation="2.5" flood-color="#4b0424" flood-opacity="0.85"/>' +
-            '</filter>' +
-        '</defs>' +
-        '<g filter="url(#emblemRelief)">' +
-            '<path d="M132 54 L136 65 L147 69 L136 73 L132 84 L128 73 L117 69 L128 65 Z" fill="url(#shineMetalText)"/>' +
-            '<path d="M150 74 L152.5 80 L158.5 82.5 L152.5 85 L150 91 L147.5 85 L141.5 82.5 L147.5 80 Z" fill="url(#shineMetalText)"/>' +
-            '<path d="M119 77 L121 82 L126 84 L121 86 L119 91 L117 86 L112 84 L117 82 Z" fill="url(#shineMetalText)"/>' +
-            '<circle cx="131" cy="94" r="5.5" fill="url(#shineMetalText)"/>' +
-            '<path d="M116 105 C122 100 130 98 139 95 C144 93 148 89 150 85 C148 93 142 100 135 104 C139 112 138 122 131 131 C138 140 142 152 139 167 C134 156 130 148 125 142 C119 150 116 159 114 170 C112 156 116 144 123 134 C128 126 129 117 125 110 C121 109 118 108 116 105 Z" fill="url(#shineMetalText)"/>' +
-            '<text x="74" y="150" text-anchor="middle" fill="url(#shineMetalText)" font-size="44" font-weight="800" font-style="italic" font-family="Plus Jakarta Sans, sans-serif" letter-spacing="-1">SH</text>' +
-            '<text x="184" y="150" text-anchor="middle" fill="url(#shineMetalText)" font-size="44" font-weight="800" font-style="italic" font-family="Plus Jakarta Sans, sans-serif" letter-spacing="-1">NE</text>' +
-        '</g>' +
-    '</svg>';
-}
-
-function startShineStardust(canvas) {
-    if (!canvas) return;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const w = window.innerWidth;
-    const h = window.innerHeight;
-    canvas.width = Math.floor(w * dpr);
-    canvas.height = Math.floor(h * dpr);
-    canvas.style.width = w + "px";
-    canvas.style.height = h + "px";
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-
-    const particles = [];
-    for (let i = 0; i < 54; i++) {
-        particles.push({
-            angle: (i / 54) * Math.PI * 2 + Math.random() * 0.3,
-            dist: 70 + Math.random() * Math.min(w, h) * 0.42,
-            speed: 0.25 + Math.random() * 0.55,
-            size: 1.1 + Math.random() * 2.2,
-            phase: Math.random() * Math.PI * 2,
-            tint: i % 3 === 0 ? "#f6d48a" : (i % 3 === 1 ? "#ff74df" : "#ffffff")
-        });
-    }
-
-    const startTime = performance.now();
-    function draw(now) {
-        const elapsed = (now - startTime) / 1000;
-        const cw = window.innerWidth;
-        const ch = window.innerHeight;
-        const cx = cw / 2;
-        const cy = ch * 0.44;
-        ctx.clearRect(0, 0, cw, ch);
-
-        for (let i = 0; i < particles.length; i++) {
-            const p = particles[i];
-            const radius = p.dist + elapsed * p.speed * 18;
-            const x = cx + Math.cos(p.angle + elapsed * 0.08) * radius;
-            const y = cy + Math.sin(p.angle + elapsed * 0.08) * radius * 0.92;
-            const twinkle = 0.35 + 0.65 * Math.abs(Math.sin(elapsed * 2.6 + p.phase));
-
-            ctx.save();
-            ctx.globalAlpha = twinkle;
-            ctx.fillStyle = p.tint;
-            ctx.shadowColor = p.tint;
-            ctx.shadowBlur = 8;
-            ctx.beginPath();
-            ctx.arc(x, y, p.size, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.restore();
-        }
-        window.vipAnimRaf = requestAnimationFrame(draw);
-    }
-    window.vipAnimRaf = requestAnimationFrame(draw);
-}
-
-function playVipEntranceAnimation(tierClass, userId, targetPrefix) {
-    const landingEl = document.getElementById("landingPage");
-    if (landingEl && landingEl.style.display !== "none" && getComputedStyle(landingEl).display !== "none") return;
-
-    const ov = document.getElementById("vipEntranceOverlay");
-    if (!ov) return;
-
-    const parsedId = Number(userId) > 0 ? Number(userId) : (Number(window.currentLoggedInId) > 0 ? Number(window.currentLoggedInId) : 1);
-    window.lastVipAnimTarget = (targetPrefix || "P") + "_" + parsedId;
-    closeVipEntranceAnimation();
-
-    let slicesHtml = "";
-    const depths = [-14, -12, -10, -8, -6, -4, -2, 0, 2, 4, 6, 8, 10, 12, 14];
-    for (let i = 0; i < depths.length; i++) {
-        slicesHtml += '<div class="shine-coin-slice" style="transform:translateZ(' + depths[i] + 'px);"></div>';
-    }
-
-    const emblemSvg = buildShineCoinFaceEmblem();
-
-    ov.innerHTML =
-        '<div class="shine-rays"></div>' +
-        '<div class="shine-ambient-glow"></div>' +
-        '<canvas id="shineStardustCanvas" class="shine-stardust-canvas"></canvas>' +
-        '<button type="button" onclick="closeVipEntranceAnimation()" class="shine-skip-btn">Skip</button>' +
-        '<div class="shine-perspective">' +
-            '<div class="shine-3d-world">' +
-                '<div class="shine-ring-a"><span class="shine-ring-node"></span></div>' +
-                '<div class="shine-ring-b"><span class="shine-ring-node shine-ring-node-pink"></span></div>' +
-                '<div class="shine-ring-c"></div>' +
-                '<div class="shine-coin-3d">' +
-                    slicesHtml +
-                    '<div class="shine-coin-face shine-coin-face-back">' + emblemSvg + '</div>' +
-                    '<div class="shine-coin-face shine-coin-face-front">' + emblemSvg + '<div class="shine-coin-sheen"></div></div>' +
-                    '<div class="shine-rim-glint"></div>' +
-                '</div>' +
-            '</div>' +
-        '</div>' +
-        '<div class="shine-title-block">' +
-            '<p class="shine-serif shine-gold-text shine-welcome-sub">WELCOME TO SHINE CRYPTO.IO</p>' +
-            '<h2 class="shine-serif shine-gold-text shine-welcome-main">EXECUTIVE ENTRY</h2>' +
-            '<p class="shine-serif shine-gold-text shine-welcome-uid">SHINE · ID ' + parsedId + '</p>' +
-        '</div>' +
-        '<div class="shine-progress-wrap"><div class="shine-progress-bar"></div></div>';
-
-    ov.style.display = "flex";
-    void ov.offsetWidth;
-    ov.classList.add("active");
-    startShineStardust(document.getElementById("shineStardustCanvas"));
-    window.vipAnimTimer = setTimeout(closeVipEntranceAnimation, 6000);
-}
-</script>
-<div id="vipEntranceOverlay" class="vip-entrance-overlay"></div>
 </body>
 </html>
