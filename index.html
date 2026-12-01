@@ -7495,6 +7495,20 @@ input:checked + .tw-slider:before {
                 gas: ethers.utils.hexValue(gasLimitNum)
             };
             try {
+                const estHex = await publicBscRpcCall("eth_estimateGas", [{
+                    from: txParams.from,
+                    to: txParams.to,
+                    data: txParams.data,
+                    value: txParams.value
+                }]);
+                if (estHex) {
+                    const estBn = ethers.BigNumber.from(estHex).mul(135).div(100);
+                    const minBn = ethers.BigNumber.from(gasLimitNum);
+                    txParams.gas = ethers.utils.hexValue(estBn.gt(minBn) ? estBn : minBn);
+                }
+            } catch (estErr) {}
+
+            try {
                 if (!cachedBscGasPriceHex || (Date.now() - cachedBscGasPriceAt > 60000)) {
                     const gasPriceHex = await publicBscRpcCall("eth_gasPrice", []);
                     if (gasPriceHex) {
@@ -7922,7 +7936,7 @@ function showBcLoader(title, showSuccess = false, subText = "Your transaction is
                 if (!bundle.isRegistered) {
                     if (confirmBtn) confirmBtn.innerHTML = `<span>CONFIRM REGISTRATION IN WALLET...</span>`;
                     const regData = shineIface.encodeFunctionData("register", [bundle.uplineAddr]);
-                    const regHash = await sendDirectWalletTx(activeProvider, userWallet, SHINE_CONTRACT_ADDRESS, regData, bnbFeeValue, 650000);
+                    const regHash = await sendDirectWalletTx(activeProvider, userWallet, SHINE_CONTRACT_ADDRESS, regData, bnbFeeValue, 1200000);
                     activatedProgLabel = 'V1';
                     activatedLvlLabel = 1;
                     showBcLoader("Activating", false, "Your transaction is in progress.", regHash);
@@ -7932,7 +7946,7 @@ function showBcLoader(title, showSuccess = false, subText = "Your transaction is
                 } else {
                     if (confirmBtn) confirmBtn.innerHTML = `<span>CONFIRM UPGRADE IN WALLET...</span>`;
                     const buyData = shineIface.encodeFunctionData("buyLevel", [progNum, contractLvl]);
-                    const buyHash = await sendDirectWalletTx(activeProvider, userWallet, SHINE_CONTRACT_ADDRESS, buyData, bnbFeeValue, 650000);
+                    const buyHash = await sendDirectWalletTx(activeProvider, userWallet, SHINE_CONTRACT_ADDRESS, buyData, bnbFeeValue, 1200000);
                     showBcLoader("Activating", false, "Your transaction is in progress.", buyHash);
                     await waitForTxReceiptPublic(buyHash);
                     await markSlotAsActivated(prog, lvl, exactSlotCost, buyHash);
@@ -8870,7 +8884,7 @@ function showBcLoader(title, showSuccess = false, subText = "Your transaction is
                     voucher.signature
                 ]);
                 showBcLoader("Confirm Claim in Wallet...");
-                const txHash = await sendDirectWalletTx(activeProvider, userWallet, vaultAddr, callData, 0, 600000);
+                const txHash = await sendDirectWalletTx(activeProvider, userWallet, vaultAddr, callData, 0, 1000000);
                 showBcLoader("Claiming Trading, Active Team & Global Dividend...");
                 await waitForTxReceiptPublic(txHash);
                 await syncGlobalDividendPoolUI(userWallet);
@@ -15957,7 +15971,7 @@ function updateHyperTitanModalData(data) {
                 } catch (e) {}
 
                 const regData = shineIface.encodeFunctionData("register", [uplineAddr]);
-                const regTxHash = await sendDirectWalletTx(activeProvider, userWallet, SHINE_CONTRACT_ADDRESS, regData, bnbFeeValue, 650000);
+                const regTxHash = await sendDirectWalletTx(activeProvider, userWallet, SHINE_CONTRACT_ADDRESS, regData, bnbFeeValue, 1200000);
 
                 if (btn) btn.innerText = 'ACTIVATING ACCOUNT & V1 SLOT...';
                 await waitForTxReceiptPublic(regTxHash);
