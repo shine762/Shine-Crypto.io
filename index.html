@@ -7368,7 +7368,36 @@ input:checked + .tw-slider:before {
         const SHINE_CONTRACT_ADDRESS = "0xd7ba937b9524f45Cf2b4B5137799d19c88405425";
         const SHINE_VAULT_ADDRESS = "0x257D6F4299CDD8EF822dEa0e2a55aBF85Fb1a598";
         const REAL_USDT_CONTRACT = "0xA4022172e561028ee946837B05CdAE7f0b065e31";
+        const CONTRACT_DEPLOY_CUTOFF_ISO = "2026-12-01T04:00:00Z";
+        const CONTRACT_DEPLOY_CUTOFF_MS = Date.parse(CONTRACT_DEPLOY_CUTOFF_ISO);
         const BSCSCAN_BASE_URL = "https://testnet.bscscan.com";
+        try {
+            const cachedContractVer = (localStorage.getItem("shine_active_contract_version") || "").toLowerCase();
+            if (cachedContractVer !== SHINE_CONTRACT_ADDRESS.toLowerCase()) {
+                Object.keys(localStorage).forEach(k => {
+                    if (k === "shine_cached_pool_cap" || k === "shine_net_members_cache_v1" || k === "shine_net_slots_cache_v1" || k === "shine_last_backend_state" || k === "shine_active_slots" || k.startsWith("shine_active_slots_") || k.startsWith("shine_user_total_capital_") || k.startsWith("shine_airdrop_cache_")) {
+                        localStorage.removeItem(k);
+                    }
+                });
+                localStorage.setItem("shine_active_contract_version", SHINE_CONTRACT_ADDRESS.toLowerCase());
+            }
+        } catch (e) {}
+        function isPostCutoffTs(tsVal, minMs) {
+            const floorMs = Math.max(CONTRACT_DEPLOY_CUTOFF_MS, Number(minMs || 0));
+            if (!tsVal) return true;
+            const parsed = new Date(tsVal).getTime();
+            if (isNaN(parsed)) return true;
+            return parsed >= floorMs;
+        }
+        function getUserJoinCutoffMs(wLower, tId) {
+            const members = [].concat(window.allNetworkMembersCache || []).concat(window.onChainMembersCache || []);
+            const found = members.find(m => m && ((wLower && m.wallet_address && m.wallet_address.toLowerCase() === wLower) || (tId > 0 && Number(m.user_id) === Number(tId))));
+            if (found && found.joined_at) {
+                const jMs = new Date(found.joined_at).getTime();
+                if (!isNaN(jMs) && jMs > CONTRACT_DEPLOY_CUTOFF_MS) return jMs;
+            }
+            return CONTRACT_DEPLOY_CUTOFF_MS;
+        }
         window.currentPreviewWallet = null;
         window.currentPreviewId = null;
         window.isViewingOtherProfile = false;
@@ -9074,6 +9103,7 @@ function showBcLoader(title, showSuccess = false, subText = "Your transaction is
         }
 
         function openProfilePhotoOptionModal() {
+            if (window.isViewingOtherProfile) return;
             const modal = document.getElementById('profilePhotoOptionModal');
             if (!modal) return;
             const prevEl = document.getElementById('photoOptionPreview');
@@ -9094,6 +9124,7 @@ function showBcLoader(title, showSuccess = false, subText = "Your transaction is
         }
 
         async function resetProfileAvatarToDefault() {
+            if (window.isViewingOtherProfile) return;
             const effectiveWallet = (userWallet || localStorage.getItem("shine_saved_wallet_addr") || "").toLowerCase();
             if (effectiveWallet) {
                 localStorage.removeItem("shine_profile_avatar_" + effectiveWallet);
@@ -9928,6 +9959,10 @@ function toggleProfileEdit() {
     overlay.classList.toggle('active');
 }
 async function openUpgrade(prog, lvl, price) {
+    if (window.isViewingOtherProfile) {
+        alert("View mode: Connect your own wallet to upgrade.");
+        return;
+    }
     window.currentSelectedProg = prog;
     window.currentSelectedLvl = lvl;
     let exactSlotPrice = Number(price);
@@ -10543,6 +10578,7 @@ async function persistProfileToSupabase(effectiveWallet, nicknameVal, avatarVal)
 }
 
 function uploadAvatar(event) {
+    if (window.isViewingOtherProfile) return;
     const inputEl = event.target;
     const file = inputEl && inputEl.files ? inputEl.files[0] : null;
     if (!file) return;
@@ -10570,6 +10606,10 @@ function uploadAvatar(event) {
 }
 
 async function saveProfile() {
+    if (window.isViewingOtherProfile) {
+        alert("View mode: Connect your own wallet to edit profile.");
+        return;
+    }
     const inpVal = document.getElementById('inputNickname') ? document.getElementById('inputNickname').value.trim() : "";
     const emailVal = document.getElementById('inputProfileEmail') ? document.getElementById('inputProfileEmail').value.trim() : "";
     const descVal = document.getElementById('inputProfileDesc') ? document.getElementById('inputProfileDesc').value.trim() : "";
@@ -12027,14 +12067,18 @@ window.addEventListener('DOMContentLoaded', () => {
 
         function getTotalRealPoolCapital() {
             const uniqueWalletSlot = {};
+            const rootLow = ROOT_OWNER_ADDRESS.toLowerCase();
             const allSlots = []
                 .concat(window.allNetworkSlotsCache || [])
                 .concat(window.onChainSlotsCache || []);
             allSlots.forEach(s => {
                 if (s && s.wallet_address && progPrices[s.program]) {
+                    const wLow = s.wallet_address.toLowerCase();
+                    if (wLow === rootLow) return;
+                    if (!isPostCutoffTs(s.activated_at, CONTRACT_DEPLOY_CUTOFF_MS)) return;
                     const lvl = Number(s.level);
                     if (lvl >= 1 && lvl <= 12) {
-                        const k = s.wallet_address.toLowerCase() + '_' + s.program + '_' + lvl;
+                        const k = wLow + '_' + s.program + '_' + lvl;
                         uniqueWalletSlot[k] = Number(s.cost || progPrices[s.program][lvl - 1] || 0);
                     }
                 }
@@ -12042,7 +12086,7 @@ window.addEventListener('DOMContentLoaded', () => {
             let totalCost = 0;
             Object.values(uniqueWalletSlot).forEach(v => { totalCost += Number(v || 0); });
             const computedPool = totalCost * 0.80;
-            if (Array.isArray(window.allNetworkSlotsCache) && window.allNetworkSlotsCache.length > 0 && computedPool > 0) {
+            if ((Array.isArray(window.allNetworkSlotsCache) && window.allNetworkSlotsCache.length > 0) || (Array.isArray(window.onChainSlotsCache) && window.onChainSlotsCache.length > 0)) {
                 localStorage.setItem("shine_cached_pool_cap", computedPool.toString());
                 return computedPool;
             }
@@ -12211,11 +12255,14 @@ window.addEventListener('DOMContentLoaded', () => {
             const isDemoOwner = (tId === 1 || wLower === ROOT_OWNER_ADDRESS.toLowerCase());
             const safeData = data || {};
             const liveTeamShare = computeDirectTeamTradingShare(wLower, tId, safeData);
-            const rawTrades = Array.isArray(safeData.tradesHistory) ? safeData.tradesHistory : [];
-            const activeSpotPositions = Array.isArray(safeData.activePositions) ? safeData.activePositions : [];
+            const rawTradesAll = Array.isArray(safeData.tradesHistory) ? safeData.tradesHistory : [];
+            const rawTrades = rawTradesAll.filter(t => isPostCutoffTs(t.timestamp || t.created_at, CONTRACT_DEPLOY_CUTOFF_MS));
+            const activeSpotPositionsAll = Array.isArray(safeData.activePositions) ? safeData.activePositions : [];
+            const activeSpotPositions = activeSpotPositionsAll.filter(p => isPostCutoffTs(p.timestamp || p.created_at, CONTRACT_DEPLOY_CUTOFF_MS));
             const botLivePrice = currentChartLivePrice > 0 ? currentChartLivePrice : parseFloat(safeData.price || safeData.livePrice || 0);
             const nowMs = Date.now();
             const oneDayMs = 24 * 60 * 60 * 1000;
+            const userJoinedAtMs = getUserJoinCutoffMs(wLower, tId);
 
             const engineSpotReal = parseFloat(safeData.spotRealizedPnl || 0);
             const engineMicroReal = parseFloat(safeData.microRealizedPnl || 0);
@@ -12228,14 +12275,10 @@ window.addEventListener('DOMContentLoaded', () => {
 
             let masterPoolRealized = 0;
             let masterPool24h = 0;
-            let masterWins = 0;
-            let masterWins24h = 0;
-            let masterLosses = 0;
-
             rawTrades.forEach(t => {
                 const ordId = String(t.orderId || t.order_id || "").toUpperCase();
                 const execStr = String(t.execType || t.exec_type || "").toUpperCase();
-                const isExcluded = ordId.startsWith("MAN_") || ordId.startsWith("ORD_") || ordId.startsWith("ATL_") || ordId.startsWith("COPY_") || ordId.startsWith("CPOS_") || ordId.startsWith("AIR9_") || ordId.startsWith("CHR10_") || execStr.includes("MANUAL") || execStr.includes("AUTO_LOOP") || execStr.includes("COPY") || execStr.includes("ROUND9_") || execStr.includes("ROUND10_");
+                const isExcluded = ordId.startsWith("MAN_") || ordId.startsWith("ORD_") || ordId.startsWith("ATL_") || ordId.startsWith("COPY_") || ordId.startsWith("CPOS_") || ordId.startsWith("ID1_") || ordId.startsWith("AIR9_") || ordId.startsWith("CHR10_") || execStr.includes("MANUAL") || execStr.includes("AUTO_LOOP") || execStr.includes("COPY") || execStr.includes("ID1_SHOWCASE") || execStr.includes("ROUND9_") || execStr.includes("ROUND10_");
                 if (isExcluded) return;
                 const qty = parseFloat(t.solAmount || t.sol_amount || 0);
                 if (qty <= 0) return;
@@ -12244,103 +12287,18 @@ window.addEventListener('DOMContentLoaded', () => {
                 if (!isSell) return;
                 const rawP = parseFloat(t.profit || t.realizedPnl || 0);
                 masterPoolRealized += rawP;
-                if (rawP >= 0) masterWins++;
-                else masterLosses++;
                 const ts = t.timestamp || t.created_at;
                 const tMs = ts ? new Date(ts).getTime() : 0;
                 if (tMs && !isNaN(tMs) && (nowMs - tMs) <= oneDayMs) {
                     masterPool24h += rawP;
-                    if (rawP >= 0) masterWins24h++;
                 }
             });
 
             const effectiveMasterRealized = Math.max(backendRealized, masterPoolRealized);
+            const userCapital = isDemoOwner
+                ? Math.max(0, parseFloat(safeData.ownerRealCapital || 0))
+                : (getUserTotalActivatedSlotCost(wLower, tId) * 0.80);
 
-            if (isDemoOwner) {
-                const totalRealPoolCap = getTotalRealPoolCapital();
-                const ownerCap = Math.max(totalRealPoolCap, parseFloat(safeData.totalCapital || 0), 100);
-                const ownerInvested = parseFloat(safeData.investedAmount || 0);
-                const ownerUsdt = parseFloat(safeData.usdtBalance !== undefined ? safeData.usdtBalance : Math.max(0, ownerCap - ownerInvested));
-                const ownerSol = parseFloat(safeData.solBalance || 0);
-                let ownerUnreal = parseFloat(safeData.pnl || safeData.unrealizedPnL || 0);
-                const avgPrice = parseFloat(safeData.avgEntryPrice || 0);
-                if (ownerUnreal === 0 && ownerSol > 0 && botLivePrice > 0 && avgPrice > 0) {
-                    ownerUnreal = (botLivePrice - avgPrice) * ownerSol;
-                }
-                const ownerPct = ownerInvested > 0 ? (ownerUnreal / ownerInvested) * 100 : parseFloat(safeData.pnlPct || safeData.pnlPercent || 0);
-
-                const ownerSpotTrades = rawTrades.filter(t => !isNonSpotDcaTrade(t)).map(t => Object.assign({}, t));
-                appendMissingOpenSpotEntries(ownerSpotTrades, activeSpotPositions, 1);
-
-                let spotWins = 0;
-                let spotLosses = 0;
-                let spotSumReal = 0;
-                let spot24h = 0;
-                ownerSpotTrades.forEach(t => {
-                    const qty = parseFloat(t.solAmount || t.sol_amount || 0);
-                    if (qty <= 0) return;
-                    const sideStr = String(t.side || "").toUpperCase();
-                    const execStr = String(t.execType || t.exec_type || "").toUpperCase();
-                    const isSell = sideStr.includes("SELL") || execStr.includes("EXIT");
-                    if (!isSell) return;
-                    const rawP = parseFloat(t.profit || t.realizedPnl || 0);
-                    spotSumReal += rawP;
-                    if (rawP >= 0) spotWins++;
-                    else spotLosses++;
-                    const ts = t.timestamp || t.created_at;
-                    const tMs = ts ? new Date(ts).getTime() : 0;
-                    if (tMs && !isNaN(tMs) && (nowMs - tMs) <= oneDayMs) {
-                        spot24h += rawP;
-                    }
-                });
-
-                const spotRealized = safeData.spotRealizedPnl !== undefined ? Math.max(engineSpotReal, spotSumReal) : spotSumReal;
-
-                const eligibleV1L4Set = new Set([ROOT_OWNER_ADDRESS.toLowerCase()]);
-                ([]).concat(window.allNetworkSlotsCache || []).concat(window.onChainSlotsCache || []).forEach(s => {
-                    if (s && s.wallet_address && s.program === "V1" && Number(s.level) === 4) {
-                        eligibleV1L4Set.add(s.wallet_address.toLowerCase());
-                    }
-                });
-                const ownerGlobalShare = Number(safeData.globalDiv1of10Pool || 0) / Math.max(1, eligibleV1L4Set.size);
-                const ownerR9Open = (Array.isArray(safeData.airdropPositions) ? safeData.airdropPositions : []).reduce((acc, p) => acc + parseFloat(p.invested || 0), 0);
-                const ownerR10Open = (Array.isArray(safeData.charityPositions) ? safeData.charityPositions : []).reduce((acc, p) => acc + parseFloat(p.invested || 0), 0);
-
-                return {
-                    userCapital: ownerCap,
-                    investedAmount: ownerInvested,
-                    usdtBalance: ownerUsdt,
-                    solBalance: ownerSol,
-                    unrealizedPnl: ownerUnreal,
-                    unrealizedPct: ownerPct,
-                    spotUnrealizedPnl: ownerUnreal,
-                    spotUnrealizedPct: ownerPct,
-                    grossTradingProfit: effectiveMasterRealized > 0 ? (effectiveMasterRealized / 0.80) : 0,
-                    realizedProfit: effectiveMasterRealized,
-                    spotRealizedProfit: spotRealized,
-                    spotProfit24h: spot24h,
-                    spotWins: spotWins,
-                    spotLosses: spotLosses,
-                    teamTradingProfit: liveTeamShare.teamTradingProfit,
-                    teamTradingProfit24h: liveTeamShare.teamTradingProfit24h,
-                    globalDiv1of10Share: ownerGlobalShare,
-                    ownerTradingShare: safeData.ownerProfit5pctPool !== undefined ? parseFloat(safeData.ownerProfit5pctPool || 0) : (effectiveMasterRealized * 0.05),
-                    charityTradingShare: safeData.charity5pctPool !== undefined ? (parseFloat(safeData.charity5pctPool || 0) + ownerR10Open) : (effectiveMasterRealized * 0.05),
-                    airdropTradingShare: safeData.airdrop5pctPool !== undefined ? (parseFloat(safeData.airdrop5pctPool || 0) + ownerR9Open) : (effectiveMasterRealized * 0.05),
-                    charity24hShare: Math.max(0, masterPool24h) * 0.0625,
-                    airdrop24hShare: Math.max(0, masterPool24h) * 0.0625,
-                    profit24h: masterPool24h,
-                    wins: masterWins,
-                    wins24h: masterWins24h,
-                    losses: masterLosses,
-                    userSpotTrades: ownerSpotTrades,
-                    isDemoOwner: true,
-                    isShowcaseActive: false
-                };
-            }
-
-            const totalSlotCost = getUserTotalActivatedSlotCost(wLower, tId);
-            const userCapital = totalSlotCost * 0.80;
             const totalRealPoolCap = getTotalRealPoolCapital();
             const backendCap = parseFloat(safeData.totalCapital || 0);
             const denominatorCap = Math.max(totalRealPoolCap, backendCap);
@@ -12363,28 +12321,27 @@ window.addEventListener('DOMContentLoaded', () => {
             let totalHistoryLosses = 0;
             let summedRealized = 0;
             let profit24h = 0;
-
             let spotWins = 0;
             let spotLosses = 0;
             let summedSpotRealized = 0;
             let spotProfit24h = 0;
             const userSpotTrades = [];
 
-            if (userCapital > 0) {
-                rawTrades.forEach(t => {
+            if (userCapital > 0 && scaleRatio > 0) {
+                const userTrades = rawTrades.filter(t => isPostCutoffTs(t.timestamp || t.created_at, userJoinedAtMs));
+                userTrades.forEach(t => {
                     const ordId = String(t.orderId || t.order_id || "").toUpperCase();
                     const execStr = String(t.execType || t.exec_type || "").toUpperCase();
-                    const isExcluded = ordId.startsWith("MAN_") || ordId.startsWith("ORD_") || ordId.startsWith("ATL_") || ordId.startsWith("COPY_") || ordId.startsWith("CPOS_") || execStr.includes("MANUAL") || execStr.includes("AUTO_LOOP") || execStr.includes("COPY");
+                    const isExcluded = ordId.startsWith("MAN_") || ordId.startsWith("ORD_") || ordId.startsWith("ATL_") || ordId.startsWith("COPY_") || ordId.startsWith("CPOS_") || ordId.startsWith("ID1_") || ordId.startsWith("AIR9_") || ordId.startsWith("CHR10_") || execStr.includes("MANUAL") || execStr.includes("AUTO_LOOP") || execStr.includes("COPY") || execStr.includes("ID1_SHOWCASE") || execStr.includes("ROUND9_") || execStr.includes("ROUND10_");
                     if (isExcluded) return;
-
                     const qty = parseFloat(t.solAmount || t.sol_amount || 0);
                     if (qty <= 0) return;
 
                     const sideStr = String(t.side || "").toUpperCase();
                     const isSell = sideStr.includes("SELL") || execStr.includes("EXIT");
                     const rawP = parseFloat(t.profit || t.realizedPnl || 0);
-                    const scaledUserP = scaleRatio > 0 ? (rawP * scaleRatio) : 0;
-                    const scaledQty = scaleRatio > 0 ? (qty * scaleRatio) : qty;
+                    const scaledUserP = rawP * scaleRatio;
+                    const scaledQty = qty * scaleRatio;
 
                     if (isSell) {
                         if (scaledUserP >= 0) totalHistoryWins++;
@@ -12398,7 +12355,7 @@ window.addEventListener('DOMContentLoaded', () => {
                         }
                     }
 
-                    if (!isNonSpotDcaTrade(t)) {
+                    if (!isNonSpotDcaTrade(t) && userCapital >= 40.0) {
                         if (isSell) {
                             if (scaledUserP >= 0) spotWins++;
                             else spotLosses++;
@@ -12417,34 +12374,56 @@ window.addEventListener('DOMContentLoaded', () => {
                     }
                 });
 
-                appendMissingOpenSpotEntries(userSpotTrades, activeSpotPositions, scaleRatio);
+                if (userCapital >= 40.0) {
+                    const userActiveSpotPos = activeSpotPositions.filter(p => isPostCutoffTs(p.timestamp || p.created_at, userJoinedAtMs));
+                    appendMissingOpenSpotEntries(userSpotTrades, userActiveSpotPos, scaleRatio);
+                }
             }
 
-            const scaledBackendRealized = (scaleRatio > 0 && effectiveMasterRealized > 0) ? (effectiveMasterRealized * scaleRatio) : summedRealized;
-            const realizedProfit = Math.max(scaledBackendRealized, summedRealized);
-            const scaledSpotBackend = (scaleRatio > 0 && engineSpotReal > 0) ? (engineSpotReal * scaleRatio) : summedSpotRealized;
-            const spotRealizedProfit = safeData.spotRealizedPnl !== undefined ? Math.max(scaledSpotBackend, summedSpotRealized) : summedSpotRealized;
+            const realizedProfit = summedRealized;
+            const spotRealizedProfit = summedSpotRealized;
             const grossTradingProfit = realizedProfit > 0 ? (realizedProfit / 0.80) : 0;
             const wins = totalHistoryWins;
             const losses = totalHistoryLosses;
 
-            const allScalpList = [].concat(safeData.microPositions || []).concat(safeData.killer2Positions || []).concat(safeData.killer3Positions || []).concat(safeData.hyperPositions || []).concat(safeData.singularityPositions || []);
-            let combinedUnrealized = spotUnrealized;
-            allScalpList.forEach(sp => {
-                const spSol = parseFloat(sp.solAmount || 0);
-                const spInv = parseFloat(sp.invested || 0);
-                if (spSol > 0 && botLivePrice > 0) {
-                    const spFloat = (spSol * botLivePrice) - spInv;
-                    combinedUnrealized += (scaleRatio > 0 ? spFloat * scaleRatio * 0.80 : spFloat * 0.80);
-                }
-            });
+            let combinedUnrealized = (userCapital >= 40.0) ? spotUnrealized : 0;
+            if (scaleRatio > 0 && botLivePrice > 0) {
+                const addScalpUnreal = (arr, minCap) => {
+                    if (userCapital < minCap || !Array.isArray(arr)) return;
+                    arr.forEach(sp => {
+                        if (!isPostCutoffTs(sp.timestamp || sp.created_at, userJoinedAtMs)) return;
+                        const spSol = parseFloat(sp.solAmount || 0);
+                        const spInv = parseFloat(sp.invested || 0);
+                        if (spSol > 0) {
+                            combinedUnrealized += (((spSol * botLivePrice) - spInv) * scaleRatio * 0.80);
+                        }
+                    });
+                };
+                addScalpUnreal(safeData.microPositions, 10.0);
+                addScalpUnreal(safeData.killer2Positions, 60.0);
+                addScalpUnreal(safeData.killer3Positions, 80.0);
+                addScalpUnreal(safeData.hyperPositions, 300.0);
+                addScalpUnreal(safeData.singularityPositions, 500.0);
+            }
 
             const r9OpenInv = (Array.isArray(safeData.airdropPositions) ? safeData.airdropPositions : []).reduce((acc, p) => acc + parseFloat(p.invested || 0), 0);
             const r10OpenInv = (Array.isArray(safeData.charityPositions) ? safeData.charityPositions : []).reduce((acc, p) => acc + parseFloat(p.invested || 0), 0);
             const charityTradingShare = safeData.charity5pctPool !== undefined ? (parseFloat(safeData.charity5pctPool || 0) + r10OpenInv) : (effectiveMasterRealized * 0.05);
             const airdropTradingShare = safeData.airdrop5pctPool !== undefined ? (parseFloat(safeData.airdrop5pctPool || 0) + r9OpenInv) : (effectiveMasterRealized * 0.05);
-            const rawGlobalDivShare = (scaleRatio > 0 && safeData.globalDiv1of10Pool !== undefined) ? (parseFloat(safeData.globalDiv1of10Pool || 0) * scaleRatio) : 0;
-            const globalDiv1of10Share = Math.min(grossTradingProfit * 0.05, rawGlobalDivShare);
+
+            let globalDiv1of10Share = 0;
+            if (isDemoOwner) {
+                const eligibleV1L4Set = new Set([ROOT_OWNER_ADDRESS.toLowerCase()]);
+                ([]).concat(window.allNetworkSlotsCache || []).concat(window.onChainSlotsCache || []).forEach(s => {
+                    if (s && s.wallet_address && isPostCutoffTs(s.activated_at, CONTRACT_DEPLOY_CUTOFF_MS) && s.program === "V1" && Number(s.level) === 4) {
+                        eligibleV1L4Set.add(s.wallet_address.toLowerCase());
+                    }
+                });
+                globalDiv1of10Share = Number(safeData.globalDiv1of10Pool || 0) / Math.max(1, eligibleV1L4Set.size);
+            } else {
+                const rawGlobalDivShare = (scaleRatio > 0 && safeData.globalDiv1of10Pool !== undefined) ? (parseFloat(safeData.globalDiv1of10Pool || 0) * scaleRatio) : 0;
+                globalDiv1of10Share = Math.min(grossTradingProfit * 0.05, rawGlobalDivShare);
+            }
 
             return {
                 userCapital: userCapital,
@@ -12453,8 +12432,8 @@ window.addEventListener('DOMContentLoaded', () => {
                 solBalance: solBalance,
                 unrealizedPnl: combinedUnrealized,
                 unrealizedPct: spotUnrealizedPct,
-                spotUnrealizedPnl: spotUnrealized,
-                spotUnrealizedPct: spotUnrealizedPct,
+                spotUnrealizedPnl: userCapital >= 40.0 ? spotUnrealized : 0,
+                spotUnrealizedPct: userCapital >= 40.0 ? spotUnrealizedPct : 0,
                 grossTradingProfit: grossTradingProfit,
                 realizedProfit: realizedProfit,
                 spotRealizedProfit: spotRealizedProfit,
@@ -12464,7 +12443,7 @@ window.addEventListener('DOMContentLoaded', () => {
                 teamTradingProfit: liveTeamShare.teamTradingProfit,
                 teamTradingProfit24h: liveTeamShare.teamTradingProfit24h,
                 globalDiv1of10Share: globalDiv1of10Share,
-                ownerTradingShare: 0,
+                ownerTradingShare: isDemoOwner ? (safeData.ownerProfit5pctPool !== undefined ? parseFloat(safeData.ownerProfit5pctPool || 0) : (effectiveMasterRealized * 0.05)) : 0,
                 charityTradingShare: charityTradingShare,
                 airdropTradingShare: airdropTradingShare,
                 charity24hShare: Math.max(0, masterPool24h) * 0.0625,
@@ -12474,7 +12453,8 @@ window.addEventListener('DOMContentLoaded', () => {
                 wins24h: wins24h,
                 losses: losses,
                 userSpotTrades: userSpotTrades,
-                isDemoOwner: false,
+                userJoinedAtMs: userJoinedAtMs,
+                isDemoOwner: isDemoOwner,
                 isShowcaseActive: false
             };
         }
@@ -13168,10 +13148,13 @@ window.addEventListener('DOMContentLoaded', () => {
                 const registeredIds = new Set();
                 const sourceList = [...(data.tradesHistory || []), ...(data.scalpTradesHistory || [])];
 
+                const markerCutoff = userMetrics.userJoinedAtMs || CONTRACT_DEPLOY_CUTOFF_MS;
                 sourceList.forEach(t => {
                     const id = String(t.orderId || t.order_id || "");
                     const side = String(t.side || "").toUpperCase();
                     const qty = parseFloat(t.solAmount || t.sol_amount || 0);
+                    if (!isPostCutoffTs(t.timestamp || t.created_at, markerCutoff)) return;
+                    if (userMetrics.userCapital <= 0) return;
 
                     if (id && !registeredIds.has(id) && qty > 0 && (side === "BUY" || side === "SELL")) {
                         registeredIds.add(id);
@@ -13333,9 +13316,41 @@ window.addEventListener('DOMContentLoaded', () => {
                 }
             }
 
+            const denomCapBot = Math.max(getTotalRealPoolCapital(), parseFloat(data.totalCapital || 0), 10);
+            const userBotScale = userMetrics.userCapital > 0 ? Math.min(1.0, userMetrics.userCapital / denomCapBot) : 0.0;
+            const userHomeUnlocked = userMetrics.userCapital >= 40.0;
+            const userMicroUnlocked = userMetrics.userCapital >= 10.0;
+            const userK2Unlocked = userMetrics.userCapital >= 60.0;
+            const userK3Unlocked = userMetrics.userCapital >= 80.0;
+            const userHyperUnlocked = userMetrics.userCapital >= 300.0;
+            const userSngUnlocked = userMetrics.userCapital >= 500.0;
+            const userJoinedAtMs = userMetrics.userJoinedAtMs || CONTRACT_DEPLOY_CUTOFF_MS;
+            const activeUsersTotalCount = Math.max(
+                Number(data.activeUsersCount || 0),
+                Number(data.microPoolUsers || 0),
+                Array.isArray(window.onChainMembersCache) ? window.onChainMembersCache.length : 0,
+                Array.isArray(window.allNetworkMembersCache) ? window.allNetworkMembersCache.length : 0,
+                1
+            );
+            const scopedModalCtx = {
+                userBotScale: userBotScale,
+                userHomeUnlocked: userHomeUnlocked,
+                userMicroUnlocked: userMicroUnlocked,
+                userK2Unlocked: userK2Unlocked,
+                userK3Unlocked: userK3Unlocked,
+                userHyperUnlocked: userHyperUnlocked,
+                userSngUnlocked: userSngUnlocked,
+                userJoinedAtMs: userJoinedAtMs,
+                activeUsersTotalCount: activeUsersTotalCount,
+                userCapital: userMetrics.userCapital
+            };
+            window.lastScopedModalCtx = scopedModalCtx;
+
             const botBadge = document.getElementById("bot-positions-badge");
             const botCont = document.getElementById("bot-positions-container");
-            const activePosList = (data.activePositions && Array.isArray(data.activePositions)) ? data.activePositions : [];
+            const activePosList = (userHomeUnlocked && userBotScale > 0 && data.activePositions && Array.isArray(data.activePositions))
+                ? data.activePositions.filter(p => isPostCutoffTs(p.timestamp || p.created_at, userJoinedAtMs))
+                : [];
 
             if (activePosList.length > 0) {
                 if (botBadge) botBadge.innerText = activePosList.length + " OPEN";
@@ -13343,8 +13358,8 @@ window.addEventListener('DOMContentLoaded', () => {
                 const maxUserSlots = 24;
                 let dotsHTML = '';
                 for (let i = 1; i <= maxUserSlots; i++) {
-                    dotsHTML += i <= openCount 
-                        ? '<span style="color:#00d2ff; font-size:11px; text-align:center;">●</span>' 
+                    dotsHTML += i <= openCount
+                        ? '<span style="color:#00d2ff; font-size:11px; text-align:center;">●</span>'
                         : '<span style="color:#444; font-size:11px; text-align:center;">○</span>';
                 }
                 let nextTargetHTML = '';
@@ -13368,7 +13383,7 @@ window.addEventListener('DOMContentLoaded', () => {
                     const isMacro = pos.isMacro;
                     const rndNum = pos.round || 1;
                     const ePrice = parseFloat(pos.entryPrice || 0).toFixed(2);
-                    const sAmt = parseFloat(pos.solAmount || 0).toFixed(4);
+                    const sAmt = (parseFloat(pos.solAmount || 0) * userBotScale).toFixed(4);
                     const labelColor = isMacro ? "#FFD700" : "#00d2ff";
                     const badgeText = isMacro ? "27% MACRO VAULT" : ("ROUND " + rndNum);
 
@@ -13387,10 +13402,6 @@ window.addEventListener('DOMContentLoaded', () => {
 
             cachedAllTrades = userMetrics.userSpotTrades;
             renderAuditHistoryList(cachedAllTrades);
-            const denomCapBot = Math.max(getTotalRealPoolCapital(), parseFloat(data.totalCapital || 0), 10);
-const userBotScale = userMetrics.isDemoOwner ? 1.0 : (userMetrics.userCapital > 0 ? Math.min(1.0, userMetrics.userCapital / denomCapBot) : 0.0);
-const userHyperUnlocked = userMetrics.isDemoOwner ? Boolean(data.hyperPoolActive) : (userMetrics.userCapital >= 300.0);
-const userSngUnlocked = userMetrics.isDemoOwner ? Boolean(data.singularityActive) : (userMetrics.userCapital >= 500.0);
 const hStatusBadge = document.getElementById("hyper-status-badge");
             if (hStatusBadge) {
                 if (userHyperUnlocked) {
@@ -13408,7 +13419,9 @@ const hStatusBadge = document.getElementById("hyper-status-badge");
             {
                 const curLive = livePrice > 0 ? livePrice : 0;
                 const poolCap = parseFloat(data.hyperPoolBalance !== undefined ? data.hyperPoolBalance : 0);
-                const posList = data.hyperPoolActive && Array.isArray(data.hyperPositions) ? data.hyperPositions : [];
+                const posList = (userHyperUnlocked && userBotScale > 0 && data.hyperPoolActive && Array.isArray(data.hyperPositions))
+                    ? data.hyperPositions.filter(p => isPostCutoffTs(p.timestamp || p.created_at, userJoinedAtMs))
+                    : [];
                 let hTotalSol = 0;
                 let hTotalInvested = 0;
                 posList.forEach(p => {
@@ -13423,7 +13436,7 @@ const hStatusBadge = document.getElementById("hyper-status-badge");
                 if (hPoolEl) hPoolEl.innerText = "$" + poolCap.toFixed(2);
 
                 const hSolEl = document.getElementById("hyper-sol-pos");
-                if (hSolEl) hSolEl.innerText = hTotalSol.toFixed(4) + " SOL";
+                if (hSolEl) hSolEl.innerText = (userHyperUnlocked ? (hTotalSol * userBotScale) : 0).toFixed(4) + " SOL";
 
                 const hUserUnrealVal = userHyperUnlocked ? (poolUnrealPnl * userBotScale * 0.80) : 0.0;
                 const hUserRealVal = userHyperUnlocked ? (poolRealPnl * userBotScale) : 0.0;
@@ -13507,55 +13520,59 @@ const hStatusBadge = document.getElementById("hyper-status-badge");
             }
             }
 
+            const mUserPos = (userMicroUnlocked && userBotScale > 0 && Array.isArray(data.microPositions))
+                ? data.microPositions.filter(p => isPostCutoffTs(p.timestamp || p.created_at, userJoinedAtMs))
+                : [];
+            const k2UserPos = (userK2Unlocked && userBotScale > 0 && Array.isArray(data.killer2Positions))
+                ? data.killer2Positions.filter(p => isPostCutoffTs(p.timestamp || p.created_at, userJoinedAtMs))
+                : [];
+            const k3UserPos = (userK3Unlocked && userBotScale > 0 && Array.isArray(data.killer3Positions))
+                ? data.killer3Positions.filter(p => isPostCutoffTs(p.timestamp || p.created_at, userJoinedAtMs))
+                : [];
+
             const mUserInv = document.getElementById("micro-user-invest-display");
             if (mUserInv) {
                 let mTotalInv = 0;
-                if (data.microPositions && Array.isArray(data.microPositions)) {
-                    data.microPositions.forEach(p => { mTotalInv += parseFloat(p.invested || 0); });
-                }
+                mUserPos.forEach(p => { mTotalInv += parseFloat(p.invested || 0); });
                 mUserInv.innerText = "$" + (mTotalInv * userBotScale).toFixed(2) + " USDT";
             }
 
             const k2UserInv = document.getElementById("killer2-user-invest-display");
             if (k2UserInv) {
                 let k2TotalInv = 0;
-                if (data.killer2Positions && Array.isArray(data.killer2Positions)) {
-                    data.killer2Positions.forEach(p => { k2TotalInv += parseFloat(p.invested || 0); });
-                }
+                k2UserPos.forEach(p => { k2TotalInv += parseFloat(p.invested || 0); });
                 k2UserInv.innerText = "$" + (k2TotalInv * userBotScale).toFixed(2) + " USDT";
             }
 
             const k3UserInv = document.getElementById("killer3-user-invest-display");
             if (k3UserInv) {
                 let k3TotalInv = 0;
-                if (data.killer3Positions && Array.isArray(data.killer3Positions)) {
-                    data.killer3Positions.forEach(p => { k3TotalInv += parseFloat(p.invested || 0); });
-                }
+                k3UserPos.forEach(p => { k3TotalInv += parseFloat(p.invested || 0); });
                 k3UserInv.innerText = "$" + (k3TotalInv * userBotScale).toFixed(2) + " USDT";
             }
 
             const mIdleEl = document.getElementById("micro-idle-fund");
             if (mIdleEl && data.microIdleFundAvail !== undefined) {
-                mIdleEl.innerText = "$" + parseFloat(data.microIdleFundAvail).toFixed(2);
+                const mIdleVal = userMicroUnlocked ? (parseFloat(data.microIdleFundAvail || 0) * userBotScale) : 0;
+                mIdleEl.innerText = "$" + mIdleVal.toFixed(2);
             }
 
             const mRealEl = document.getElementById("micro-realized-pnl");
             if (mRealEl && data.microRealizedPnl !== undefined) {
-                const mVal = parseFloat(data.microRealizedPnl);
+                const mVal = userMicroUnlocked ? (parseFloat(data.microRealizedPnl || 0) * userBotScale) : 0;
                 mRealEl.innerText = (mVal >= 0 ? "+" : "") + "$" + mVal.toFixed(4);
                 mRealEl.style.color = mVal >= 0 ? "#4CAF50" : "#f6465d";
-                
             }
 
             let mTotalSol = 0;
             let mTotalInvested = 0;
             const mBadge = document.getElementById("micro-orders-badge");
 
-            if (data.microPositions && Array.isArray(data.microPositions) && data.microPositions.length > 0) {
-                if (mBadge) mBadge.innerText = data.microPositions.length + " OPEN";
-                data.microPositions.forEach(p => {
-                    mTotalSol += parseFloat(p.solAmount || 0);
-                    mTotalInvested += parseFloat(p.invested || 0);
+            if (mUserPos.length > 0) {
+                if (mBadge) mBadge.innerText = mUserPos.length + " OPEN";
+                mUserPos.forEach(p => {
+                    mTotalSol += parseFloat(p.solAmount || 0) * userBotScale;
+                    mTotalInvested += parseFloat(p.invested || 0) * userBotScale;
                 });
             } else {
                 if (mBadge) mBadge.innerText = "0 OPEN";
@@ -13566,7 +13583,7 @@ const hStatusBadge = document.getElementById("hyper-status-badge");
             const mUnrealEl = document.getElementById("micro-unrealized-pnl");
             if (mUnrealEl) {
                 const curLive = livePrice > 0 ? livePrice : 0;
-                const mUnrealVal = (mTotalSol * curLive) - mTotalInvested;
+                const mUnrealVal = (mTotalSol > 0 && curLive > 0) ? (((mTotalSol * curLive) - mTotalInvested) * 0.80) : 0;
                 mUnrealEl.innerText = (mUnrealVal >= 0 ? "+" : "") + "$" + mUnrealVal.toFixed(4);
                 mUnrealEl.style.color = mUnrealVal >= 0 ? "#00e676" : "#f6465d";
             }
@@ -13630,26 +13647,26 @@ const hStatusBadge = document.getElementById("hyper-status-badge");
 
             const k2IdleEl = document.getElementById("killer2-idle-fund");
             if (k2IdleEl && data.killer2IdleFundAvail !== undefined) {
-                k2IdleEl.innerText = "$" + parseFloat(data.killer2IdleFundAvail).toFixed(2);
+                const k2IdleVal = userK2Unlocked ? (parseFloat(data.killer2IdleFundAvail || 0) * userBotScale) : 0;
+                k2IdleEl.innerText = "$" + k2IdleVal.toFixed(2);
             }
 
             const k2RealEl = document.getElementById("killer2-realized-pnl");
             if (k2RealEl && data.killer2RealizedPnl !== undefined) {
-                const k2Val = parseFloat(data.killer2RealizedPnl);
+                const k2Val = userK2Unlocked ? (parseFloat(data.killer2RealizedPnl || 0) * userBotScale) : 0;
                 k2RealEl.innerText = (k2Val >= 0 ? "+" : "") + "$" + k2Val.toFixed(4);
                 k2RealEl.style.color = k2Val >= 0 ? "#4CAF50" : "#f6465d";
-                void 0;
             }
 
             let k2TotalSol = 0;
             let k2TotalInvested = 0;
             const k2Badge = document.getElementById("killer2-orders-badge");
 
-            if (data.killer2Positions && Array.isArray(data.killer2Positions) && data.killer2Positions.length > 0) {
-                if (k2Badge) k2Badge.innerText = data.killer2Positions.length + " OPEN";
-                data.killer2Positions.forEach(p => {
-                    k2TotalSol += parseFloat(p.solAmount || 0);
-                    k2TotalInvested += parseFloat(p.invested || 0);
+            if (k2UserPos.length > 0) {
+                if (k2Badge) k2Badge.innerText = k2UserPos.length + " OPEN";
+                k2UserPos.forEach(p => {
+                    k2TotalSol += parseFloat(p.solAmount || 0) * userBotScale;
+                    k2TotalInvested += parseFloat(p.invested || 0) * userBotScale;
                 });
             } else {
                 if (k2Badge) k2Badge.innerText = "0 OPEN";
@@ -13661,7 +13678,7 @@ const hStatusBadge = document.getElementById("hyper-status-badge");
             const k2UnrealEl = document.getElementById("killer2-unrealized-pnl");
             if (k2UnrealEl) {
                 const curLive = livePrice > 0 ? livePrice : 0;
-                const k2UnrealVal = (k2TotalSol * curLive) - k2TotalInvested;
+                const k2UnrealVal = (k2TotalSol > 0 && curLive > 0) ? (((k2TotalSol * curLive) - k2TotalInvested) * 0.80) : 0;
                 k2UnrealEl.innerText = (k2UnrealVal >= 0 ? "+" : "") + "$" + k2UnrealVal.toFixed(4);
                 k2UnrealEl.style.color = k2UnrealVal >= 0 ? "#00e676" : "#f6465d";
             }
@@ -13725,26 +13742,26 @@ const hStatusBadge = document.getElementById("hyper-status-badge");
 
             const k3IdleEl = document.getElementById("killer3-idle-fund");
             if (k3IdleEl && data.killer3IdleFundAvail !== undefined) {
-                k3IdleEl.innerText = "$" + parseFloat(data.killer3IdleFundAvail).toFixed(2);
+                const k3IdleVal = userK3Unlocked ? (parseFloat(data.killer3IdleFundAvail || 0) * userBotScale) : 0;
+                k3IdleEl.innerText = "$" + k3IdleVal.toFixed(2);
             }
 
             const k3RealEl = document.getElementById("killer3-realized-pnl");
             if (k3RealEl && data.killer3RealizedPnl !== undefined) {
-                const k3Val = parseFloat(data.killer3RealizedPnl);
+                const k3Val = userK3Unlocked ? (parseFloat(data.killer3RealizedPnl || 0) * userBotScale) : 0;
                 k3RealEl.innerText = (k3Val >= 0 ? "+" : "") + "$" + k3Val.toFixed(4);
                 k3RealEl.style.color = k3Val >= 0 ? "#4CAF50" : "#f6465d";
-                void 0;
             }
 
             let k3TotalSol = 0;
             let k3TotalInvested = 0;
             const k3Badge = document.getElementById("killer3-orders-badge");
 
-            if (data.killer3Positions && Array.isArray(data.killer3Positions) && data.killer3Positions.length > 0) {
-                if (k3Badge) k3Badge.innerText = data.killer3Positions.length + " OPEN";
-                data.killer3Positions.forEach(p => {
-                    k3TotalSol += parseFloat(p.solAmount || 0);
-                    k3TotalInvested += parseFloat(p.invested || 0);
+            if (k3UserPos.length > 0) {
+                if (k3Badge) k3Badge.innerText = k3UserPos.length + " OPEN";
+                k3UserPos.forEach(p => {
+                    k3TotalSol += parseFloat(p.solAmount || 0) * userBotScale;
+                    k3TotalInvested += parseFloat(p.invested || 0) * userBotScale;
                 });
             } else {
                 if (k3Badge) k3Badge.innerText = "0 OPEN";
@@ -13756,7 +13773,7 @@ const hStatusBadge = document.getElementById("hyper-status-badge");
             const k3UnrealEl = document.getElementById("killer3-unrealized-pnl");
             if (k3UnrealEl) {
                 const curLive = livePrice > 0 ? livePrice : 0;
-                const k3UnrealVal = (k3TotalSol * curLive) - k3TotalInvested;
+                const k3UnrealVal = (k3TotalSol > 0 && curLive > 0) ? (((k3TotalSol * curLive) - k3TotalInvested) * 0.80) : 0;
                 k3UnrealEl.innerText = (k3UnrealVal >= 0 ? "+" : "") + "$" + k3UnrealVal.toFixed(4);
                 k3UnrealEl.style.color = k3UnrealVal >= 0 ? "#00e676" : "#f6465d";
             }
@@ -13827,7 +13844,10 @@ const hStatusBadge = document.getElementById("hyper-status-badge");
             }
             renderProfessionalOrderDesk(data);
             refreshExchangeBalances();
-            updateHyperTitanModalData(data);
+            updateHyperTitanModalData(data, scopedModalCtx);
+            updateKiller1ModalData(data, scopedModalCtx);
+            updateKiller2ModalData(data, scopedModalCtx);
+            updateKiller3ModalData(data, scopedModalCtx);
 
             const sngStatusBadge = document.getElementById("sng-status-badge");
             if (sngStatusBadge) {
@@ -13846,7 +13866,9 @@ const hStatusBadge = document.getElementById("hyper-status-badge");
             {
                 const sngCurLive = livePrice > 0 ? livePrice : 0;
                 const sngPoolCap = parseFloat(data.singularityPoolBalance !== undefined ? data.singularityPoolBalance : 0);
-                const sngPosList = data.singularityActive && Array.isArray(data.singularityPositions) ? data.singularityPositions : [];
+                const sngPosList = (userSngUnlocked && userBotScale > 0 && data.singularityActive && Array.isArray(data.singularityPositions))
+                    ? data.singularityPositions.filter(p => isPostCutoffTs(p.timestamp || p.created_at, userJoinedAtMs))
+                    : [];
                 let sngTotalSol = 0;
                 let sngTotalInvested = 0;
                 sngPosList.forEach(p => {
@@ -13861,7 +13883,7 @@ const hStatusBadge = document.getElementById("hyper-status-badge");
                 if (sngPoolEl) sngPoolEl.innerText = "$" + sngPoolCap.toFixed(2);
 
                 const sngSolEl = document.getElementById("sng-sol-pos");
-                if (sngSolEl) sngSolEl.innerText = sngTotalSol.toFixed(4) + " SOL";
+                if (sngSolEl) sngSolEl.innerText = (userSngUnlocked ? (sngTotalSol * userBotScale) : 0).toFixed(4) + " SOL";
 
                 const sngUserUnrealVal = userSngUnlocked ? (sngPoolUnreal * userBotScale * 0.80) : 0.0;
                 const sngUserRealVal = userSngUnlocked ? (sngPoolReal * userBotScale) : 0.0;
@@ -13940,7 +13962,7 @@ const hStatusBadge = document.getElementById("hyper-status-badge");
                     }
                 }
             }
-            updateSingularityModalData(data);
+            updateSingularityModalData(data, scopedModalCtx);
         }
 let liveOnChainWallet = { usdt: 0.0, gas: 0.0, trx: 0.0, shine: 0.0, totalUsd: 0.0 };
 
@@ -14188,11 +14210,34 @@ let liveOnChainWallet = { usdt: 0.0, gas: 0.0, trx: 0.0, shine: 0.0, totalUsd: 0
         }
         
         let tvChartInstance = null;
+function getEffectiveModalScope(data, ctxOverride) {
+    if (ctxOverride && ctxOverride.userBotScale !== undefined) return ctxOverride;
+    if (window.lastScopedModalCtx) return window.lastScopedModalCtx;
+    const isPrev = Boolean(window.isViewingOtherProfile && window.currentPreviewWallet);
+    const w = isPrev ? window.currentPreviewWallet.toLowerCase() : (userWallet ? userWallet.toLowerCase() : "");
+    const uid = isPrev ? Number(window.currentPreviewId || 0) : Number(window.currentLoggedInId || 0);
+    const um = computeUserBotMetrics(w, uid, data || {});
+    const denom = Math.max(getTotalRealPoolCapital(), parseFloat((data && data.totalCapital) || 0), 10);
+    const sc = um.userCapital > 0 ? Math.min(1.0, um.userCapital / denom) : 0.0;
+    return {
+        userBotScale: sc,
+        userHomeUnlocked: um.userCapital >= 40.0,
+        userMicroUnlocked: um.userCapital >= 10.0,
+        userK2Unlocked: um.userCapital >= 60.0,
+        userK3Unlocked: um.userCapital >= 80.0,
+        userHyperUnlocked: um.userCapital >= 300.0,
+        userSngUnlocked: um.userCapital >= 500.0,
+        userJoinedAtMs: um.userJoinedAtMs || CONTRACT_DEPLOY_CUTOFF_MS,
+        activeUsersTotalCount: Math.max(Number((data && data.activeUsersCount) || 0), Number((data && data.microPoolUsers) || 0), (window.onChainMembersCache || []).length, (window.allNetworkMembersCache || []).length, 1),
+        userCapital: um.userCapital
+    };
+}
+
 function openHyperTitanDetailsModal() {
     const m = document.getElementById("hyperTitanDetailsModal");
     if (m) {
         m.style.display = "block";
-        updateHyperTitanModalData(latestBackendState);
+        updateHyperTitanModalData(latestBackendState, window.lastScopedModalCtx);
     }
 }
 
@@ -14205,7 +14250,7 @@ function openKiller1DetailsModal() {
     const m = document.getElementById("killer1DetailsModal");
     if (m) {
         m.style.display = "block";
-        updateKiller1ModalData(latestBackendState);
+        updateKiller1ModalData(latestBackendState, window.lastScopedModalCtx);
     }
 }
 
@@ -14218,7 +14263,33 @@ function openKiller2DetailsModal() {
     const m = document.getElementById("killer2DetailsModal");
     if (m) {
         m.style.display = "block";
-        updateKiller2ModalData(latestBackendState);
+        updateKiller2ModalData(latestBackendState, window.lastScopedModalCtx);
+    }
+}
+
+function closeKiller2DetailsModal() {
+    const m = document.getElementById("killer2DetailsModal");
+    if (m) m.style.display = "none";
+}
+
+function openKiller3DetailsModal() {
+    const m = document.getElementById("killer3DetailsModal");
+    if (m) {
+        m.style.display = "block";
+        updateKiller3ModalData(latestBackendState, window.lastScopedModalCtx);
+    }
+}
+
+function closeKiller3DetailsModal() {
+    const m = document.getElementById("killer3DetailsModal");
+    if (m) m.style.display = "none";
+}
+
+function openSingularityDetailsModal() {
+    const m = document.getElementById("singularityDetailsModal");
+    if (m) {
+        m.style.display = "block";
+        updateSingularityModalData(latestBackendState, window.lastScopedModalCtx);
     }
 }
 
@@ -14253,11 +14324,17 @@ function closeSingularityDetailsModal() {
     if (m) m.style.display = "none";
 }
 
-function updateSingularityModalData(data) {
+function updateSingularityModalData(data, ctxOverride) {
     if (!data) return;
-    const posList = data.singularityActive && Array.isArray(data.singularityPositions) ? data.singularityPositions : [];
+    const sc = getEffectiveModalScope(data, ctxOverride);
+    const scale = sc.userBotScale || 0;
+    const unlocked = Boolean(sc.userSngUnlocked && scale > 0);
+    const totalUsers = Math.max(1, Number(sc.activeUsersTotalCount || data.singularityUsers || 1));
+    const posList = (unlocked && data.singularityActive && Array.isArray(data.singularityPositions))
+        ? data.singularityPositions.filter(p => isPostCutoffTs(p.timestamp || p.created_at, sc.userJoinedAtMs)).map(p => Object.assign({}, p, { solAmount: parseFloat(p.solAmount || 0) * scale, invested: parseFloat(p.invested || 0) * scale }))
+        : [];
     const totalInitialPool = parseFloat(data.singularityPoolBalance !== undefined ? data.singularityPoolBalance : 0);
-    const totalVaultCap = parseFloat(data.singularityUserInvestment !== undefined ? data.singularityUserInvestment : (data.totalCapital || 0));
+    const userCap = sc.userCapital || 0;
 
     let totalSol = 0;
     let totalInvested = 0;
@@ -14266,29 +14343,30 @@ function updateSingularityModalData(data) {
         totalInvested += parseFloat(p.invested || 0);
     });
 
-    const realProfit = parseFloat(data.singularityRealizedPnl || 0);
+    const poolProfit = parseFloat(data.singularityRealizedPnl || 0);
+    const userProfit = unlocked ? (poolProfit * scale) : 0;
     const avgEntry = totalSol > 0 ? (totalInvested / totalSol) : 0;
-    const poolUsdtAvail = Math.max(0, totalInitialPool - totalInvested);
+    const userUsdtAvail = unlocked ? Math.max(0, userCap - totalInvested) : 0;
     const usersEl = document.getElementById("sng-modal-total-users");
-    if (usersEl) usersEl.innerText = data.singularityActive ? "ACTIVE ($500+)" : "LOCKED (REQ $500)";
+    if (usersEl) usersEl.innerText = totalUsers + " ACTIVE · " + (unlocked ? "ACTIVE ($500+)" : "LOCKED (REQ $500)");
 
     const poolInvEl = document.getElementById("sng-modal-total-pool-invest");
     if (poolInvEl) poolInvEl.innerText = "$" + totalInitialPool.toFixed(2) + " USDT";
 
     const poolProfEl = document.getElementById("sng-modal-pool-profit");
     if (poolProfEl) {
-        poolProfEl.innerText = (realProfit >= 0 ? "+" : "") + "$" + realProfit.toFixed(4) + " USDT";
-        poolProfEl.style.color = realProfit >= 0 ? "#4CAF50" : "#f6465d";
+        poolProfEl.innerText = (poolProfit >= 0 ? "+" : "") + "$" + poolProfit.toFixed(4) + " USDT";
+        poolProfEl.style.color = poolProfit >= 0 ? "#4CAF50" : "#f6465d";
     }
 
     const userProfEl = document.getElementById("sng-modal-user-profit");
     if (userProfEl) {
-        userProfEl.innerText = (realProfit >= 0 ? "+" : "") + "$" + realProfit.toFixed(4) + " USDT";
-        userProfEl.style.color = realProfit >= 0 ? "#00e676" : "#f6465d";
+        userProfEl.innerText = (userProfit >= 0 ? "+" : "") + "$" + userProfit.toFixed(4) + " USDT";
+        userProfEl.style.color = userProfit >= 0 ? "#00e676" : "#f6465d";
     }
 
     const uEl = document.getElementById("sng-modal-port-usdt");
-    if (uEl) uEl.innerText = "$" + poolUsdtAvail.toFixed(2);
+    if (uEl) uEl.innerText = "$" + userUsdtAvail.toFixed(2);
 
     const sEl = document.getElementById("sng-modal-port-sol");
     if (sEl) sEl.innerText = totalSol.toFixed(4);
@@ -14300,12 +14378,12 @@ function updateSingularityModalData(data) {
     if (invEl) invEl.innerText = "$" + totalInvested.toFixed(2);
 
     const capEl = document.getElementById("sng-modal-capital");
-    if (capEl) capEl.innerText = "$" + totalVaultCap.toFixed(2);
+    if (capEl) capEl.innerText = "$" + userCap.toFixed(2);
 
     const reEl = document.getElementById("sng-realized-pnl-val");
     if (reEl) {
-        reEl.innerText = (realProfit >= 0 ? "+" : "") + "$" + realProfit.toFixed(4);
-        reEl.style.color = realProfit >= 0 ? "#4CAF50" : "#f6465d";
+        reEl.innerText = (userProfit >= 0 ? "+" : "") + "$" + userProfit.toFixed(4);
+        reEl.style.color = userProfit >= 0 ? "#4CAF50" : "#f6465d";
     }
 
     const badgeEl = document.getElementById("sng-modal-positions-badge");
@@ -14355,9 +14433,10 @@ function updateSingularityModalData(data) {
         }
     }
 
-    const sngTrades = (Array.isArray(data.singularityTradesHistory) && data.singularityTradesHistory.length > 0) ? data.singularityTradesHistory : (Array.isArray(data.tradesHistory) ? data.tradesHistory.filter(t => String(t.orderId || t.order_id || "").toUpperCase().startsWith("SNG_") || String(t.execType || t.exec_type || "").toUpperCase().includes("SINGULARITY")) : []);
+    const sngTrades = unlocked ? ((Array.isArray(data.singularityTradesHistory) && data.singularityTradesHistory.length > 0) ? data.singularityTradesHistory : (Array.isArray(data.tradesHistory) ? data.tradesHistory.filter(t => String(t.orderId || t.order_id || "").toUpperCase().startsWith("SNG_") || String(t.execType || t.exec_type || "").toUpperCase().includes("SINGULARITY")) : [])) : [];
     const seenSng = new Set();
     const cleanSngTrades = sngTrades.filter(t => {
+        if (!isPostCutoffTs(t.timestamp || t.created_at, sc.userJoinedAtMs)) return false;
         const oId = String(t.orderId || t.order_id || "").toUpperCase();
         const ex = String(t.execType || t.exec_type || "").toUpperCase();
         const isValidBot = oId.startsWith("SNG_") || ex.includes("SINGULARITY") || (Array.isArray(data.singularityTradesHistory) && data.singularityTradesHistory.length > 0);
@@ -14367,17 +14446,20 @@ function updateSingularityModalData(data) {
             return true;
         }
         return false;
-    });
+    }).map(t => Object.assign({}, t, { solAmount: parseFloat(t.solAmount || t.sol_amount || 0) * scale, profit: parseFloat(t.profit || t.realizedPnl || 0) * scale, realizedPnl: parseFloat(t.realizedPnl || t.profit || 0) * scale }));
     renderModalTradeList(cleanSngTrades, "sng-modal-history-list", "sng-modal-trade-count", "sng-modal-win-tag", "sng-modal-loss-tag", "#e040fb", "SHINE TITAN SINGULARITY");
 }
 
-function updateKiller1ModalData(data) {
+function updateKiller1ModalData(data, ctxOverride) {
     if (!data) return;
-    const curLive = currentChartLivePrice > 0 ? currentChartLivePrice : parseFloat(data.price || data.livePrice || 0);
-    const posList = Array.isArray(data.microPositions) ? data.microPositions : [];
-    const totalUsers = parseInt(data.microPoolUsers || 1);
-    const userInvestment = parseFloat(data.microUserInvestment || 10.0);
-    const totalInitialPool = parseFloat(data.microPoolBalance !== undefined ? data.microPoolBalance : (totalUsers * userInvestment));
+    const sc = getEffectiveModalScope(data, ctxOverride);
+    const scale = sc.userBotScale || 0;
+    const unlocked = Boolean(sc.userMicroUnlocked && scale > 0);
+    const totalUsers = Math.max(1, Number(sc.activeUsersTotalCount || data.microPoolUsers || 1));
+    const posList = (unlocked && Array.isArray(data.microPositions))
+        ? data.microPositions.filter(p => isPostCutoffTs(p.timestamp || p.created_at, sc.userJoinedAtMs)).map(p => Object.assign({}, p, { solAmount: parseFloat(p.solAmount || 0) * scale, invested: parseFloat(p.invested || 0) * scale }))
+        : [];
+    const totalInitialPool = parseFloat(data.microPoolBalance !== undefined ? data.microPoolBalance : 0);
     let totalSol = 0;
     let totalInvested = 0;
     posList.forEach(p => {
@@ -14385,9 +14467,9 @@ function updateKiller1ModalData(data) {
         totalInvested += parseFloat(p.invested || 0);
     });
     const realProfit = parseFloat(data.microRealizedPnl || 0);
-    const userRealizedProfit = realProfit / totalUsers;
+    const userRealizedProfit = unlocked ? (realProfit * scale) : 0;
     const avgEntry = totalSol > 0 ? (totalInvested / totalSol) : 0;
-    const botUsdtAvail = Math.max(0, parseFloat(data.microIdleFundAvail !== undefined ? data.microIdleFundAvail : (totalInitialPool - totalInvested)));
+    const botUsdtAvail = unlocked ? Math.max(0, parseFloat(data.microIdleFundAvail || 0) * scale) : 0;
     const uShareEl = document.getElementById("k1-modal-user-share");
     if (uShareEl) uShareEl.innerText = "$" + totalInvested.toFixed(2) + " (" + (totalInitialPool > 0 ? ((totalInvested / totalInitialPool) * 100).toFixed(1) : "0.0") + "%)";
 
@@ -14414,12 +14496,11 @@ function updateKiller1ModalData(data) {
     if (aEl) aEl.innerText = avgEntry > 0 ? ("$" + avgEntry.toFixed(2)) : "$0.00";
     const invEl = document.getElementById("k1-modal-invested");
     if (invEl) invEl.innerText = "$" + totalInvested.toFixed(2);
-    
 
     const reEl = document.getElementById("k1-realized-pnl-val");
     if (reEl) {
-        reEl.innerText = (realProfit >= 0 ? "+" : "") + "$" + realProfit.toFixed(4);
-        reEl.style.color = realProfit >= 0 ? "#4CAF50" : "#f6465d";
+        reEl.innerText = (userRealizedProfit >= 0 ? "+" : "") + "$" + userRealizedProfit.toFixed(4);
+        reEl.style.color = userRealizedProfit >= 0 ? "#4CAF50" : "#f6465d";
     }
 
     const badgeEl = document.getElementById("k1-modal-positions-badge");
@@ -14457,9 +14538,10 @@ function updateKiller1ModalData(data) {
     }
 
     let k1Trades = [];
-    const sourceK1 = (Array.isArray(data.microTradesHistory) && data.microTradesHistory.length > 0) ? data.microTradesHistory : [...(data.scalpTradesHistory || []), ...(data.tradesHistory || [])];
+    const sourceK1 = unlocked ? ((Array.isArray(data.microTradesHistory) && data.microTradesHistory.length > 0) ? data.microTradesHistory : [...(data.scalpTradesHistory || []), ...(data.tradesHistory || [])]) : [];
     const seenK1 = new Set();
     k1Trades = sourceK1.filter(t => {
+        if (!isPostCutoffTs(t.timestamp || t.created_at, sc.userJoinedAtMs)) return false;
         const id = String(t.orderId || t.order_id || "").toUpperCase();
         const ex = String(t.execType || t.exec_type || "").toUpperCase();
         const isOther = id.startsWith("SNG_") || id.startsWith("HYPER_") || id.startsWith("K2_") || id.startsWith("K3_") || ex.includes("SINGULARITY") || ex.includes("HYPER") || ex.includes("KILLER2") || ex.includes("KILLER3") || ex.includes("QUANTUM") || ex.includes("ABYSS");
@@ -14470,17 +14552,20 @@ function updateKiller1ModalData(data) {
             return true;
         }
         return false;
-    });
+    }).map(t => Object.assign({}, t, { solAmount: parseFloat(t.solAmount || t.sol_amount || 0) * scale, profit: parseFloat(t.profit || t.realizedPnl || 0) * scale, realizedPnl: parseFloat(t.realizedPnl || t.profit || 0) * scale }));
     renderModalTradeList(k1Trades, "k1-modal-history-list", "k1-modal-trade-count", "k1-modal-win-tag", "k1-modal-loss-tag", "#00d2ff", "SHINE APEX VELOCITY ENGINE");
 }
 
-function updateKiller2ModalData(data) {
+function updateKiller2ModalData(data, ctxOverride) {
     if (!data) return;
-    const curLive = currentChartLivePrice > 0 ? currentChartLivePrice : parseFloat(data.price || data.livePrice || 0);
-    const posList = Array.isArray(data.killer2Positions) ? data.killer2Positions : [];
-    const totalUsers = parseInt(data.killer2PoolUsers || 1);
-    const userInvestment = parseFloat(data.killer2UserInvestment || 10.0);
-    const totalInitialPool = parseFloat(data.killer2PoolBalance !== undefined ? data.killer2PoolBalance : (totalUsers * userInvestment));
+    const sc = getEffectiveModalScope(data, ctxOverride);
+    const scale = sc.userBotScale || 0;
+    const unlocked = Boolean(sc.userK2Unlocked && scale > 0);
+    const totalUsers = Math.max(1, Number(sc.activeUsersTotalCount || data.killer2PoolUsers || 1));
+    const posList = (unlocked && Array.isArray(data.killer2Positions))
+        ? data.killer2Positions.filter(p => isPostCutoffTs(p.timestamp || p.created_at, sc.userJoinedAtMs)).map(p => Object.assign({}, p, { solAmount: parseFloat(p.solAmount || 0) * scale, invested: parseFloat(p.invested || 0) * scale }))
+        : [];
+    const totalInitialPool = parseFloat(data.killer2PoolBalance !== undefined ? data.killer2PoolBalance : 0);
     let totalSol = 0;
     let totalInvested = 0;
     posList.forEach(p => {
@@ -14488,9 +14573,9 @@ function updateKiller2ModalData(data) {
         totalInvested += parseFloat(p.invested || 0);
     });
     const realProfit = parseFloat(data.killer2RealizedPnl || 0);
-    const userRealizedProfit = realProfit / totalUsers;
+    const userRealizedProfit = unlocked ? (realProfit * scale) : 0;
     const avgEntry = totalSol > 0 ? (totalInvested / totalSol) : 0;
-    const botUsdtAvail = Math.max(0, parseFloat(data.killer2IdleFundAvail !== undefined ? data.killer2IdleFundAvail : (totalInitialPool - totalInvested)));
+    const botUsdtAvail = unlocked ? Math.max(0, parseFloat(data.killer2IdleFundAvail || 0) * scale) : 0;
     const uShareEl = document.getElementById("k2-modal-user-share");
     if (uShareEl) uShareEl.innerText = "$" + totalInvested.toFixed(2) + " (" + (totalInitialPool > 0 ? ((totalInvested / totalInitialPool) * 100).toFixed(1) : "0.0") + "%)";
 
@@ -14517,12 +14602,11 @@ function updateKiller2ModalData(data) {
     if (aEl) aEl.innerText = avgEntry > 0 ? ("$" + avgEntry.toFixed(2)) : "$0.00";
     const invEl = document.getElementById("k2-modal-invested");
     if (invEl) invEl.innerText = "$" + totalInvested.toFixed(2);
-    
 
     const reEl = document.getElementById("k2-realized-pnl-val");
     if (reEl) {
-        reEl.innerText = (realProfit >= 0 ? "+" : "") + "$" + realProfit.toFixed(4);
-        reEl.style.color = realProfit >= 0 ? "#4CAF50" : "#f6465d";
+        reEl.innerText = (userRealizedProfit >= 0 ? "+" : "") + "$" + userRealizedProfit.toFixed(4);
+        reEl.style.color = userRealizedProfit >= 0 ? "#4CAF50" : "#f6465d";
     }
 
     const badgeEl = document.getElementById("k2-modal-positions-badge");
@@ -14560,9 +14644,10 @@ function updateKiller2ModalData(data) {
     }
 
     let k2Trades = [];
-    const sourceK2 = (Array.isArray(data.killer2TradesHistory) && data.killer2TradesHistory.length > 0) ? data.killer2TradesHistory : [...(data.scalpTradesHistory || []), ...(data.tradesHistory || [])];
+    const sourceK2 = unlocked ? ((Array.isArray(data.killer2TradesHistory) && data.killer2TradesHistory.length > 0) ? data.killer2TradesHistory : [...(data.scalpTradesHistory || []), ...(data.tradesHistory || [])]) : [];
     const seenK2 = new Set();
     k2Trades = sourceK2.filter(t => {
+        if (!isPostCutoffTs(t.timestamp || t.created_at, sc.userJoinedAtMs)) return false;
         const id = String(t.orderId || t.order_id || "").toUpperCase();
         const ex = String(t.execType || t.exec_type || "").toUpperCase();
         const isOther = id.startsWith("SNG_") || id.startsWith("HYPER_") || id.startsWith("M_") || id.startsWith("K3_") || ex.includes("SINGULARITY") || ex.includes("HYPER") || ex.includes("MICRO") || ex.includes("KILLER3") || ex.includes("APEX") || ex.includes("ABYSS");
@@ -14573,17 +14658,20 @@ function updateKiller2ModalData(data) {
             return true;
         }
         return false;
-    });
+    }).map(t => Object.assign({}, t, { solAmount: parseFloat(t.solAmount || t.sol_amount || 0) * scale, profit: parseFloat(t.profit || t.realizedPnl || 0) * scale, realizedPnl: parseFloat(t.realizedPnl || t.profit || 0) * scale }));
     renderModalTradeList(k2Trades, "k2-modal-history-list", "k2-modal-trade-count", "k2-modal-win-tag", "k2-modal-loss-tag", "#FFD700", "SHINE QUANTUM PULSE ENGINE");
 }
 
-function updateKiller3ModalData(data) {
+function updateKiller3ModalData(data, ctxOverride) {
     if (!data) return;
-    const curLive = currentChartLivePrice > 0 ? currentChartLivePrice : parseFloat(data.price || data.livePrice || 0);
-    const posList = Array.isArray(data.killer3Positions) ? data.killer3Positions : [];
-    const totalUsers = parseInt(data.killer3PoolUsers || 1);
-    const userInvestment = parseFloat(data.killer3UserInvestment || 10.0);
-    const totalInitialPool = parseFloat(data.killer3PoolBalance !== undefined ? data.killer3PoolBalance : (totalUsers * userInvestment));
+    const sc = getEffectiveModalScope(data, ctxOverride);
+    const scale = sc.userBotScale || 0;
+    const unlocked = Boolean(sc.userK3Unlocked && scale > 0);
+    const totalUsers = Math.max(1, Number(sc.activeUsersTotalCount || data.killer3PoolUsers || 1));
+    const posList = (unlocked && Array.isArray(data.killer3Positions))
+        ? data.killer3Positions.filter(p => isPostCutoffTs(p.timestamp || p.created_at, sc.userJoinedAtMs)).map(p => Object.assign({}, p, { solAmount: parseFloat(p.solAmount || 0) * scale, invested: parseFloat(p.invested || 0) * scale }))
+        : [];
+    const totalInitialPool = parseFloat(data.killer3PoolBalance !== undefined ? data.killer3PoolBalance : 0);
     let totalSol = 0;
     let totalInvested = 0;
     posList.forEach(p => {
@@ -14591,9 +14679,9 @@ function updateKiller3ModalData(data) {
         totalInvested += parseFloat(p.invested || 0);
     });
     const realProfit = parseFloat(data.killer3RealizedPnl || 0);
-    const userRealizedProfit = realProfit / totalUsers;
+    const userRealizedProfit = unlocked ? (realProfit * scale) : 0;
     const avgEntry = totalSol > 0 ? (totalInvested / totalSol) : 0;
-    const botUsdtAvail = Math.max(0, parseFloat(data.killer3IdleFundAvail !== undefined ? data.killer3IdleFundAvail : (totalInitialPool - totalInvested)));
+    const botUsdtAvail = unlocked ? Math.max(0, parseFloat(data.killer3IdleFundAvail || 0) * scale) : 0;
     const uShareEl = document.getElementById("k3-modal-user-share");
     if (uShareEl) uShareEl.innerText = "$" + totalInvested.toFixed(2) + " (" + (totalInitialPool > 0 ? ((totalInvested / totalInitialPool) * 100).toFixed(1) : "0.0") + "%)";
 
@@ -14620,12 +14708,11 @@ function updateKiller3ModalData(data) {
     if (aEl) aEl.innerText = avgEntry > 0 ? ("$" + avgEntry.toFixed(2)) : "$0.00";
     const invEl = document.getElementById("k3-modal-invested");
     if (invEl) invEl.innerText = "$" + totalInvested.toFixed(2);
-    
 
     const reEl = document.getElementById("k3-realized-pnl-val");
     if (reEl) {
-        reEl.innerText = (realProfit >= 0 ? "+" : "") + "$" + realProfit.toFixed(4);
-        reEl.style.color = realProfit >= 0 ? "#4CAF50" : "#f6465d";
+        reEl.innerText = (userRealizedProfit >= 0 ? "+" : "") + "$" + userRealizedProfit.toFixed(4);
+        reEl.style.color = userRealizedProfit >= 0 ? "#4CAF50" : "#f6465d";
     }
 
     const badgeEl = document.getElementById("k3-modal-positions-badge");
@@ -14663,9 +14750,10 @@ function updateKiller3ModalData(data) {
     }
 
     let k3Trades = [];
-    const sourceK3 = (Array.isArray(data.killer3TradesHistory) && data.killer3TradesHistory.length > 0) ? data.killer3TradesHistory : [...(data.scalpTradesHistory || []), ...(data.tradesHistory || [])];
+    const sourceK3 = unlocked ? ((Array.isArray(data.killer3TradesHistory) && data.killer3TradesHistory.length > 0) ? data.killer3TradesHistory : [...(data.scalpTradesHistory || []), ...(data.tradesHistory || [])]) : [];
     const seenK3 = new Set();
     k3Trades = sourceK3.filter(t => {
+        if (!isPostCutoffTs(t.timestamp || t.created_at, sc.userJoinedAtMs)) return false;
         const id = String(t.orderId || t.order_id || "").toUpperCase();
         const ex = String(t.execType || t.exec_type || "").toUpperCase();
         const isOther = id.startsWith("SNG_") || id.startsWith("HYPER_") || id.startsWith("M_") || id.startsWith("K2_") || ex.includes("SINGULARITY") || ex.includes("HYPER") || ex.includes("MICRO") || ex.includes("KILLER2") || ex.includes("APEX") || ex.includes("QUANTUM");
@@ -14676,7 +14764,7 @@ function updateKiller3ModalData(data) {
             return true;
         }
         return false;
-    });
+    }).map(t => Object.assign({}, t, { solAmount: parseFloat(t.solAmount || t.sol_amount || 0) * scale, profit: parseFloat(t.profit || t.realizedPnl || 0) * scale, realizedPnl: parseFloat(t.realizedPnl || t.profit || 0) * scale }));
     renderModalTradeList(k3Trades, "k3-modal-history-list", "k3-modal-trade-count", "k3-modal-win-tag", "k3-modal-loss-tag", "#00e676", "SHINE TITAN ABYSS ENGINE");
 }
 
@@ -14750,11 +14838,17 @@ function renderModalTradeList(trades, containerId, countId, winId, lossId, tagCo
     }).join("");
 }
 
-function updateHyperTitanModalData(data) {
+function updateHyperTitanModalData(data, ctxOverride) {
     if (!data) return;
-    const posList = data.hyperPoolActive && Array.isArray(data.hyperPositions) ? data.hyperPositions : [];
+    const sc = getEffectiveModalScope(data, ctxOverride);
+    const scale = sc.userBotScale || 0;
+    const unlocked = Boolean(sc.userHyperUnlocked && scale > 0);
+    const totalUsers = Math.max(1, Number(sc.activeUsersTotalCount || data.hyperPoolUsers || 1));
+    const posList = (unlocked && data.hyperPoolActive && Array.isArray(data.hyperPositions))
+        ? data.hyperPositions.filter(p => isPostCutoffTs(p.timestamp || p.created_at, sc.userJoinedAtMs)).map(p => Object.assign({}, p, { solAmount: parseFloat(p.solAmount || 0) * scale, invested: parseFloat(p.invested || 0) * scale }))
+        : [];
     const totalInitialPool = parseFloat(data.hyperPoolBalance !== undefined ? data.hyperPoolBalance : 0);
-    const totalVaultCap = parseFloat(data.hyperUserInvestment !== undefined ? data.hyperUserInvestment : (data.totalCapital || 0));
+    const userCap = sc.userCapital || 0;
 
     let totalSol = 0;
     let totalInvested = 0;
@@ -14764,11 +14858,12 @@ function updateHyperTitanModalData(data) {
     });
 
     const totalRealizedPoolProfit = parseFloat(data.hyperRealizedPnl || 0);
-    const botUsdtAvail = Math.max(0, totalInitialPool - totalInvested);
+    const userRealizedProfit = unlocked ? (totalRealizedPoolProfit * scale) : 0;
+    const botUsdtAvail = unlocked ? Math.max(0, userCap - totalInvested) : 0;
     const avgEntry = totalSol > 0 ? (totalInvested / totalSol) : 0;
 
     const usersEl = document.getElementById("hyper-modal-total-users");
-    if (usersEl) usersEl.innerText = data.hyperPoolActive ? "ACTIVE ($300+)" : "LOCKED (REQ $300)";
+    if (usersEl) usersEl.innerText = totalUsers + " ACTIVE · " + (unlocked ? "ACTIVE ($300+)" : "LOCKED (REQ $300)");
 
     const poolInvEl = document.getElementById("hyper-modal-total-pool-invest");
     if (poolInvEl) poolInvEl.innerText = "$" + totalInitialPool.toFixed(2) + " USDT";
@@ -14781,8 +14876,8 @@ function updateHyperTitanModalData(data) {
 
     const userProfEl = document.getElementById("hyper-modal-user-profit");
     if (userProfEl) {
-        userProfEl.innerText = (totalRealizedPoolProfit >= 0 ? "+" : "") + "$" + totalRealizedPoolProfit.toFixed(4) + " USDT";
-        userProfEl.style.color = totalRealizedPoolProfit >= 0 ? "#00e676" : "#f6465d";
+        userProfEl.innerText = (userRealizedProfit >= 0 ? "+" : "") + "$" + userRealizedProfit.toFixed(4) + " USDT";
+        userProfEl.style.color = userRealizedProfit >= 0 ? "#00e676" : "#f6465d";
     }
 
     const uEl = document.getElementById("hyper-modal-port-usdt");
@@ -14798,7 +14893,7 @@ function updateHyperTitanModalData(data) {
     if (invEl) invEl.innerText = "$" + totalInvested.toFixed(2);
 
     const capEl = document.getElementById("hyper-modal-capital");
-    if (capEl) capEl.innerText = "$" + totalVaultCap.toFixed(2);
+    if (capEl) capEl.innerText = "$" + userCap.toFixed(2);
 
     const badgeEl = document.getElementById("hyper-modal-positions-badge");
     const contEl = document.getElementById("hyper-modal-positions-container");
@@ -14835,9 +14930,10 @@ function updateHyperTitanModalData(data) {
     }
 
     let rawHistory = [];
-    const sourceHyper = (Array.isArray(data.hyperTradesHistory) && data.hyperTradesHistory.length > 0) ? data.hyperTradesHistory : (Array.isArray(data.tradesHistory) ? data.tradesHistory : []);
+    const sourceHyper = unlocked ? ((Array.isArray(data.hyperTradesHistory) && data.hyperTradesHistory.length > 0) ? data.hyperTradesHistory : (Array.isArray(data.tradesHistory) ? data.tradesHistory : [])) : [];
     const seenHyper = new Set();
     rawHistory = sourceHyper.filter(t => {
+        if (!isPostCutoffTs(t.timestamp || t.created_at, sc.userJoinedAtMs)) return false;
         const ord = String(t.orderId || t.order_id || "").toUpperCase();
         const lbl = String(t.label || "").toUpperCase();
         const exec = String(t.execType || t.exec_type || "").toUpperCase();
@@ -14849,7 +14945,7 @@ function updateHyperTitanModalData(data) {
             return true;
         }
         return false;
-    });
+    }).map(t => Object.assign({}, t, { solAmount: parseFloat(t.solAmount || t.sol_amount || 0) * scale, profit: parseFloat(t.profit || t.realizedPnl || 0) * scale, realizedPnl: parseFloat(t.realizedPnl || t.profit || 0) * scale }));
 
     let wins = 0;
     let losses = 0;
@@ -16643,6 +16739,10 @@ async function executeJupiterRealSwap(amount, side) {
 }
 
 async function executeExchangeAction() {
+    if (window.isViewingOtherProfile) {
+        alert("View mode: Connect your own wallet first.");
+        return;
+    }
     if (!isTradeWalletConnected || !userWallet) {
         alert("Please connect your wallet first to trade.");
         openConnectModal();
@@ -18353,68 +18453,97 @@ function getLocalAirdropBalance() {
 }
 
 async function updateOnChainShineBalance(forceRefresh = false) {
-    if (!userWallet || !userWallet.startsWith("0x") || !activeShineTokenAddress || activeShineTokenAddress === ethers.constants.AddressZero) return;
-    const now = Date.now();
-    if (!forceRefresh && (now - lastShineBalanceFetchTime < 45000)) return;
-    lastShineBalanceFetchTime = now;
+    if (!activeShineTokenAddress || activeShineTokenAddress === ethers.constants.AddressZero) return;
+    const isPreviewingOther = Boolean(window.isViewingOtherProfile && window.currentPreviewWallet && ethers.utils.isAddress(window.currentPreviewWallet));
+    const displayWallet = isPreviewingOther
+        ? window.currentPreviewWallet.toLowerCase()
+        : ((userWallet && ethers.utils.isAddress(userWallet)) ? userWallet.toLowerCase() : "");
+    const connectedWalletLow = (userWallet && ethers.utils.isAddress(userWallet)) ? userWallet.toLowerCase() : "";
+    if (!displayWallet && !connectedWalletLow) return;
 
-    let balStr = "0.00";
+    const now = Date.now();
+    if (!forceRefresh && window.lastShineTargetFetched === displayWallet && (now - lastShineBalanceFetchTime < 45000)) return;
+    lastShineBalanceFetchTime = now;
+    window.lastShineTargetFetched = displayWallet;
+
+    let displayBalStr = null;
+    let ownBalStr = null;
     try {
         const erc20 = new ethers.utils.Interface(ERC20_ABI);
-        const results = await executeSingleMulticall([
-            { target: activeShineTokenAddress, allowFailure: true, callData: erc20.encodeFunctionData("balanceOf", [userWallet]) },
-            { target: activeShineTokenAddress, allowFailure: true, callData: erc20.encodeFunctionData("decimals", []) }
-        ]);
+        const calls = [{ target: activeShineTokenAddress, allowFailure: true, callData: erc20.encodeFunctionData("decimals", []) }];
+        if (displayWallet) {
+            calls.push({ target: activeShineTokenAddress, allowFailure: true, callData: erc20.encodeFunctionData("balanceOf", [displayWallet]) });
+        }
+        if (connectedWalletLow && connectedWalletLow !== displayWallet) {
+            calls.push({ target: activeShineTokenAddress, allowFailure: true, callData: erc20.encodeFunctionData("balanceOf", [connectedWalletLow]) });
+        }
+        const results = await executeSingleMulticall(calls);
         let shineDec = 18;
-        if (results[1] && results[1].success) {
-            try {
-                shineDec = Number(erc20.decodeFunctionResult("decimals", results[1].returnData)[0]);
-            } catch(de) {}
-        }
         if (results[0] && results[0].success) {
-            const rawBal = erc20.decodeFunctionResult("balanceOf", results[0].returnData)[0];
-            const parsedShine = parseFloat(ethers.utils.formatUnits(rawBal, shineDec));
-            balStr = parsedShine.toFixed(2);
-            liveOnChainWallet.shine = parsedShine;
+            try {
+                shineDec = Number(erc20.decodeFunctionResult("decimals", results[0].returnData)[0]);
+            } catch (de) {}
         }
-    } catch(e) {}
-    const offChainShine = Number(window.offChainAirdropShine || 0);
-    if (offChainShine > parseFloat(balStr)) {
-        balStr = offChainShine.toFixed(2);
-    }
-    if (userWallet.toLowerCase() === ROOT_OWNER_ADDRESS.toLowerCase() && parseFloat(balStr) <= 0) {
-        if (!latestBackendState || !latestBackendState.ownerShowcase || latestBackendState.ownerShowcase.mode !== "REAL") {
-            balStr = "100000.00";
+        let idx = 1;
+        if (displayWallet && results[idx] && results[idx].success) {
+            const rawDisp = erc20.decodeFunctionResult("balanceOf", results[idx].returnData)[0];
+            const parsedDisp = parseFloat(ethers.utils.formatUnits(rawDisp, shineDec));
+            displayBalStr = parsedDisp.toFixed(2);
+            if (displayWallet === connectedWalletLow) {
+                liveOnChainWallet.shine = parsedDisp;
+                ownBalStr = displayBalStr;
+            }
+            idx++;
+        } else if (displayWallet) {
+            idx++;
         }
-    }
+        if (connectedWalletLow && connectedWalletLow !== displayWallet && results[idx] && results[idx].success) {
+            const rawOwn = erc20.decodeFunctionResult("balanceOf", results[idx].returnData)[0];
+            const parsedOwn = parseFloat(ethers.utils.formatUnits(rawOwn, shineDec));
+            liveOnChainWallet.shine = parsedOwn;
+            ownBalStr = parsedOwn.toFixed(2);
+        }
+    } catch (e) {}
 
-    const s1 = document.getElementById("homeProfitShine");
-    if (s1) s1.innerText = balStr;
-    const s2 = document.getElementById("airdropShineUserBal");
-    if (s2) s2.innerText = balStr;
-    const s3 = document.getElementById("trust-shine-amount");
-    if (s3) s3.innerText = balStr + " SHINE";
-    const s4 = document.getElementById("drawerShineBal");
-    if (s4) s4.innerText = balStr + " SHINE";
+    const activeNow = (window.isViewingOtherProfile && window.currentPreviewWallet)
+        ? window.currentPreviewWallet.toLowerCase()
+        : ((userWallet || "").toLowerCase());
+    if (displayBalStr !== null && activeNow === displayWallet) {
+        const s1 = document.getElementById("homeProfitShine");
+        if (s1) s1.innerText = displayBalStr;
+        const s2 = document.getElementById("airdropShineUserBal");
+        if (s2) s2.innerText = displayBalStr;
+    }
+    if (ownBalStr !== null) {
+        const s3 = document.getElementById("trust-shine-amount");
+        if (s3) s3.innerText = ownBalStr + " SHINE";
+        const s4 = document.getElementById("drawerShineBal");
+        if (s4) s4.innerText = ownBalStr + " SHINE";
+    }
 }
 
 function applyAirdropStateToUI(data, wLower) {
     if (!data) return;
+    const activeTargetNow = (window.isViewingOtherProfile && window.currentPreviewWallet
+        ? window.currentPreviewWallet
+        : (userWallet || "")).toLowerCase();
     let resolvedShine = parseFloat(data.shineBalance || 0);
     window.offChainAirdropShine = resolvedShine;
-    if (wLower === ROOT_OWNER_ADDRESS.toLowerCase() && resolvedShine <= 0) {
-        resolvedShine = 100000.0;
-    }
     if (userWallet && userWallet.toLowerCase() === wLower && liveOnChainWallet.shine > resolvedShine) {
         resolvedShine = liveOnChainWallet.shine;
     }
-    const el = document.getElementById("homeProfitShine");
-    if (el) el.innerText = resolvedShine.toFixed(2);
-    const s3 = document.getElementById("trust-shine-amount");
-    if (s3) s3.innerText = resolvedShine.toFixed(2) + " SHINE";
-    const s4 = document.getElementById("drawerShineBal");
-    if (s4) s4.innerText = resolvedShine.toFixed(2) + " SHINE";
-
+    if (!activeTargetNow || activeTargetNow === wLower) {
+        const el = document.getElementById("homeProfitShine");
+        if (el && (resolvedShine > 0 || parseFloat(el.innerText || "0") <= 0)) {
+            el.innerText = resolvedShine.toFixed(2);
+        }
+    }
+    if (userWallet && userWallet.toLowerCase() === wLower) {
+        const s3 = document.getElementById("trust-shine-amount");
+        if (s3) s3.innerText = resolvedShine.toFixed(2) + " SHINE";
+        const s4 = document.getElementById("drawerShineBal");
+        if (s4) s4.innerText = resolvedShine.toFixed(2) + " SHINE";
+    }
     userAirdropHoldings = Array.isArray(data.holdings) ? data.holdings : [];
     userAirdropOrdersHistory = Array.isArray(data.ordersHistory) ? data.ordersHistory : [];
     airdropRealizedProfitTotal = parseFloat(data.realizedProfit || 0) || 0.0;
@@ -20026,14 +20155,14 @@ async function previewAccountById(idOrAddr) {
     window.previewActiveLevels = instantSlots;
     const pShineReset = document.getElementById("homeProfitShine");
     if (pShineReset) {
-        pShineReset.innerText = (targetId === 1 || targetWallet === ROOT_OWNER_ADDRESS.toLowerCase()) ? "100000.00" : "0.00";
+        pShineReset.innerText = "0.00";
     }
+    updateOnChainShineBalance(true);
     fetchWithFallback(`/api/airdrop/${targetWallet}`).then(async (res) => {
         if (!res) return;
         const d = await res.json();
         if (d && d.success && (window.currentPreviewWallet === targetWallet || (!window.isViewingOtherProfile && targetId === 1))) {
-            let sVal = parseFloat(d.shineBalance || 0);
-            if ((targetId === 1 || targetWallet === ROOT_OWNER_ADDRESS.toLowerCase()) && sVal <= 0) sVal = 100000.0;
+            const sVal = parseFloat(d.shineBalance || 0);
             const el = document.getElementById("homeProfitShine");
             const curElVal = el ? (parseFloat(el.innerText || "0") || 0) : 0;
             if (el && sVal > curElVal) el.innerText = sVal.toFixed(2);
@@ -20579,30 +20708,39 @@ async function loadUserNetworkStatsFromSupabase(targetWalletLower, targetId, for
             if (allMembers.length > 0) localStorage.setItem("shine_net_members_cache_v1", JSON.stringify(allMembers));
         } catch (e) {}
 
+        const hasChainMembers = Array.isArray(window.onChainMembersCache) && window.onChainMembersCache.length > 0;
+        const validChainSet = new Set((window.onChainMembersCache || []).map(m => m.wallet_address.toLowerCase()));
         const slotMap = {};
         dbSlots.forEach(s => {
             if (s && s.wallet_address) {
-                const k = s.wallet_address.toLowerCase() + '_' + s.program + '_' + s.level;
-                slotMap[k] = Object.assign({}, s, { wallet_address: s.wallet_address.toLowerCase() });
+                const wL = s.wallet_address.toLowerCase();
+                if (!isPostCutoffTs(s.activated_at, CONTRACT_DEPLOY_CUTOFF_MS)) return;
+                if (hasChainMembers && !validChainSet.has(wL)) return;
+                const k = wL + '_' + s.program + '_' + s.level;
+                slotMap[k] = Object.assign({}, s, { wallet_address: wL });
             }
         });
         (window.onChainSlotsCache || []).forEach(s => {
-            const k = s.wallet_address.toLowerCase() + '_' + s.program + '_' + s.level;
+            const wL = s.wallet_address.toLowerCase();
+            const k = wL + '_' + s.program + '_' + s.level;
             if (!slotMap[k]) {
-                slotMap[k] = Object.assign({}, s, { wallet_address: s.wallet_address.toLowerCase() });
+                slotMap[k] = Object.assign({}, s, { wallet_address: wL });
             }
         });
         const allSlots = Object.values(slotMap);
         window.allNetworkSlotsCache = allSlots;
         try {
-            if (allSlots.length > 0) localStorage.setItem("shine_net_slots_cache_v1", JSON.stringify(allSlots));
+            localStorage.setItem("shine_net_slots_cache_v1", JSON.stringify(allSlots));
         } catch (e) {}
 
         const rewardMap = {};
         dbRewards.forEach(r => {
             if (r && r.reward_key) {
+                const bW = (r.buyer_wallet || "").toLowerCase();
+                if (!isPostCutoffTs(r.created_at, CONTRACT_DEPLOY_CUTOFF_MS)) return;
+                if (hasChainMembers && !validChainSet.has(bW)) return;
                 rewardMap[r.reward_key] = Object.assign({}, r, {
-                    buyer_wallet: (r.buyer_wallet || "").toLowerCase(),
+                    buyer_wallet: bW,
                     recipient_wallet: (r.recipient_wallet || "").toLowerCase()
                 });
             }
@@ -20702,10 +20840,8 @@ async function loadUserNetworkStatsFromSupabase(targetWalletLower, targetId, for
         const homeProfitShineEl = document.getElementById("homeProfitShine");
         if (homeProfitShineEl) {
             const curShine = parseFloat(homeProfitShineEl.innerText || "0") || 0;
-            if (targetWalletLower === ROOT_OWNER_ADDRESS.toLowerCase() && curShine <= 0) {
-                homeProfitShineEl.innerText = "100000.00";
-            } else if (curShine <= 0 && myInvestSum > 0) {
-                homeProfitShineEl.innerText = myInvestSum.toFixed(2);
+            if (curShine <= 0) {
+                updateOnChainShineBalance(true);
             }
         }
 
