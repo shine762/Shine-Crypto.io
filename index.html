@@ -4444,8 +4444,8 @@ input:checked + .tw-slider:before {
                     <div style="display:flex; justify-content:space-between; align-items:center; font-size:12px;">
                         <span style="color:#8c8ca1;">SHINE Protocol</span>
                         <div style="display:flex; align-items:center; gap:8px;">
-                            <a id="contractLinkMain" href="https://testnet.bscscan.com/address/0xd7ba937b9524f45Cf2b4B5137799d19c88405425" target="_blank" style="color:#5C6BC0; font-family:monospace; font-weight:bold; text-decoration:none;">0xd7ba...5425</a>
-                            <i class="material-icons" style="font-size:15px; color:#8c8ca1; cursor:pointer;" onclick="copyContractAddress('0xd7ba937b9524f45Cf2b4B5137799d19c88405425')">content_copy</i>
+                            <a id="contractLinkMain" href="https://testnet.bscscan.com/address/0x03E5487790C577097a6C5ea20b779d48af593a72" target="_blank" style="color:#5C6BC0; font-family:monospace; font-weight:bold; text-decoration:none;">0x03E5...3a72</a>
+                            <i class="material-icons" style="font-size:15px; color:#8c8ca1; cursor:pointer;" onclick="copyContractAddress('0x03E5487790C577097a6C5ea20b779d48af593a72')">content_copy</i>
                         </div>
                     </div>
                     <div style="display:flex; justify-content:space-between; align-items:center; font-size:12px;">
@@ -4465,8 +4465,8 @@ input:checked + .tw-slider:before {
                     <div style="display:flex; justify-content:space-between; align-items:center; font-size:12px;">
                         <span style="color:#8c8ca1;">Trading Bot Vault</span>
                         <div style="display:flex; align-items:center; gap:8px;">
-                            <a id="contractLinkVault" href="https://testnet.bscscan.com/address/0x257D6F4299CDD8EF822dEa0e2a55aBF85Fb1a598" target="_blank" style="color:#5C6BC0; font-family:monospace; font-weight:bold; text-decoration:none;">0x257D...a598</a>
-                            <i class="material-icons" style="font-size:15px; color:#8c8ca1; cursor:pointer;" onclick="copyContractAddress('0x257D6F4299CDD8EF822dEa0e2a55aBF85Fb1a598')">content_copy</i>
+                            <a id="contractLinkVault" href="https://testnet.bscscan.com/address/0x71E708e2D224eA682DEb70B523a170D6E91a935d" target="_blank" style="color:#5C6BC0; font-family:monospace; font-weight:bold; text-decoration:none;">0x71E7...935d</a>
+                            <i class="material-icons" style="font-size:15px; color:#8c8ca1; cursor:pointer;" onclick="copyContractAddress('0x71E708e2D224eA682DEb70B523a170D6E91a935d')">content_copy</i>
                         </div>
                     </div>
                 </div>
@@ -6807,10 +6807,10 @@ input:checked + .tw-slider:before {
     </div>
     <script>
         const ROOT_OWNER_ADDRESS = "0x1BCb5a7D8a987eADBe7fE63b4746E51Bb5B01138";
-        const SHINE_CONTRACT_ADDRESS = "0xd7ba937b9524f45Cf2b4B5137799d19c88405425";
-        const SHINE_VAULT_ADDRESS = "0x257D6F4299CDD8EF822dEa0e2a55aBF85Fb1a598";
+        const SHINE_CONTRACT_ADDRESS = "0x03E5487790C577097a6C5ea20b779d48af593a72";
+        const SHINE_VAULT_ADDRESS = "0x71E708e2D224eA682DEb70B523a170D6E91a935d";
         const REAL_USDT_CONTRACT = "0xA4022172e561028ee946837B05CdAE7f0b065e31";
-        const CONTRACT_DEPLOY_CUTOFF_ISO = "2026-12-01T04:00:00Z";
+        const CONTRACT_DEPLOY_CUTOFF_ISO = "2026-12-02T18:10:00Z";
         const CONTRACT_DEPLOY_CUTOFF_MS = Date.parse(CONTRACT_DEPLOY_CUTOFF_ISO);
         const BSCSCAN_BASE_URL = "https://testnet.bscscan.com";
         try {
@@ -11008,8 +11008,8 @@ window.addEventListener('DOMContentLoaded', () => {
 
         const BACKEND_CONFIG = {
             servers: [
-                { http: "https://shine-crypto-bot.fastapicloud.dev", ws: "wss://shine-crypto-bot.fastapicloud.dev/ws" },
-                { http: "https://shine-crypto-bot.onrender.com", ws: "wss://shine-crypto-bot.onrender.com/ws" }
+                { http: "https://shine-crypto-bot.onrender.com", ws: "wss://shine-crypto-bot.onrender.com/ws" },
+                { http: "https://shine-crypto-bot.fastapicloud.dev", ws: "wss://shine-crypto-bot.fastapicloud.dev/ws" }
             ],
             currentIndex: 0,
             primaryFailures: 0,
