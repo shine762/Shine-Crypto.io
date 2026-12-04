@@ -11657,7 +11657,7 @@ window.addEventListener('DOMContentLoaded', () => {
                         }
                     }
 
-                    if (!isNonSpotDcaTrade(t) && userCapital >= 40.0) {
+                    if (!isNonSpotDcaTrade(t) && userCapital >= 8.0) {
                         if (isSell) {
                             if (scaledUserP >= 0) spotWins++;
                             else spotLosses++;
@@ -11676,7 +11676,7 @@ window.addEventListener('DOMContentLoaded', () => {
                     }
                 });
 
-                if (userCapital >= 40.0) {
+                if (userCapital >= 8.0) {
                     const userActiveSpotPos = activeSpotPositions.filter(p => isPostCutoffTs(p.timestamp || p.created_at, userJoinedAtMs));
                     appendMissingOpenSpotEntries(userSpotTrades, userActiveSpotPos, scaleRatio);
                 }
@@ -11688,7 +11688,7 @@ window.addEventListener('DOMContentLoaded', () => {
             const wins = totalHistoryWins;
             const losses = totalHistoryLosses;
 
-            let combinedUnrealized = (userCapital >= 40.0) ? spotUnrealized : 0;
+            let combinedUnrealized = (userCapital >= 8.0) ? spotUnrealized : 0;
             if (scaleRatio > 0 && botLivePrice > 0) {
                 const addScalpUnreal = (arr, minCap) => {
                     if (userCapital < minCap || !Array.isArray(arr)) return;
@@ -11701,11 +11701,11 @@ window.addEventListener('DOMContentLoaded', () => {
                         }
                     });
                 };
-                addScalpUnreal(safeData.microPositions, 10.0);
-                addScalpUnreal(safeData.killer2Positions, 60.0);
+                addScalpUnreal(safeData.microPositions, 24.0);
+                addScalpUnreal(safeData.killer2Positions, 48.0);
                 addScalpUnreal(safeData.killer3Positions, 80.0);
                 addScalpUnreal(safeData.hyperPositions, 300.0);
-                addScalpUnreal(safeData.singularityPositions, 500.0);
+                addScalpUnreal(safeData.singularityPositions, 400.0);
             }
 
             const r9OpenInv = (Array.isArray(safeData.airdropPositions) ? safeData.airdropPositions : []).reduce((acc, p) => acc + parseFloat(p.invested || 0), 0);
@@ -11734,8 +11734,8 @@ window.addEventListener('DOMContentLoaded', () => {
                 solBalance: solBalance,
                 unrealizedPnl: combinedUnrealized,
                 unrealizedPct: spotUnrealizedPct,
-                spotUnrealizedPnl: userCapital >= 40.0 ? spotUnrealized : 0,
-                spotUnrealizedPct: userCapital >= 40.0 ? spotUnrealizedPct : 0,
+                spotUnrealizedPnl: userCapital >= 8.0 ? spotUnrealized : 0,
+                spotUnrealizedPct: userCapital >= 8.0 ? spotUnrealizedPct : 0,
                 grossTradingProfit: grossTradingProfit,
                 realizedProfit: realizedProfit,
                 spotRealizedProfit: spotRealizedProfit,
@@ -16567,7 +16567,13 @@ function closeManualPosition(posId) {
         renderProfessionalOrderDesk(latestBackendState);
     }
     if (!botSocket || botSocket.readyState !== WebSocket.OPEN) return;
-    botSocket.send(JSON.stringify({ action: "MANUAL_SELL", posId: posId, exitPrice: currentChartLivePrice }));
+    if (posId && String(posId).startsWith("ATL_")) {
+        botSocket.send(JSON.stringify({ action: "CANCEL_AUTO_LOOP", slotId: posId }));
+        return;
+    }
+    const targetPos = (latestBackendState && Array.isArray(latestBackendState.walletActivePositions)) ? latestBackendState.walletActivePositions.find(p => p.id === posId) : null;
+    const sellAmtSol = targetPos ? parseFloat(targetPos.solAmount || 0) : 0;
+    botSocket.send(JSON.stringify({ action: "MANUAL_SELL", side: "SELL", orderType: "MARKET", posId: posId, amount: sellAmtSol, solQuantity: sellAmtSol, exitPrice: currentChartLivePrice }));
 }
 function cancelAllUserOrders() {
     if (latestBackendState) {
