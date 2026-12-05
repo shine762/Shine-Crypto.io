@@ -40,7 +40,7 @@
         .container {
             max-width: 480px;
             margin: 0 auto;
-            padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px));
+            padding-bottom: 0;
         }
         .header {
             background-color: var(--primary-blue);
@@ -890,8 +890,8 @@
 .program-card.S9 .program-inner { background: linear-gradient(180deg, rgba(138, 43, 226, 0.34) 0%, rgba(138, 43, 226, 0.10) 24%, #232638 48%, #232638 100%); box-shadow: inset 0 1px 0 rgba(175, 110, 255, 0.30); }
 .program-card.K10 .program-inner { background: linear-gradient(180deg, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0.07) 24%, #232638 48%, #232638 100%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.30); }
 .platform-activity {
-            padding: 16px;
-            margin-bottom: 100px;
+            padding: 16px 16px calc(96px + env(safe-area-inset-bottom, 0px));
+            margin-bottom: 0;
         }
         .activity-header {
             display: flex;
@@ -1006,55 +1006,60 @@
         
         .trading-overlay {
             position: fixed;
-            top: 0;
-            left: 0;
+            inset: 0;
             width: 100%;
             height: 100%;
+            height: 100dvh;
             background: #080808;
             z-index: 9000;
             display: none;
             flex-direction: column;
             font-family: 'Roboto', sans-serif;
-            overflow-y: auto;
-            -webkit-overflow-scrolling: touch;
+            overflow: hidden;
         }
         .trading-overlay.active { display: flex; }
         .bot-nav-bar {
-            position: fixed;
+            position: absolute;
             bottom: 0;
             left: 0;
             right: 0;
             width: 100%;
-            min-height: 64px;
-            background: linear-gradient(to top, rgba(11, 14, 20, 0.96) 70%, rgba(11, 14, 20, 0.72) 100%);
-            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            background: transparent;
+            border-top: none;
             display: flex;
             justify-content: space-around;
-            align-items: center;
+            align-items: flex-end;
+            gap: 6px;
             z-index: 20000;
             box-sizing: border-box;
-            padding: 6px 10px calc(8px + env(safe-area-inset-bottom, 0px));
-            pointer-events: auto;
+            padding: 6px 10px calc(10px + env(safe-area-inset-bottom, 0px));
+            pointer-events: none;
+            transform: translate3d(0, 0, 0);
+            -webkit-transform: translate3d(0, 0, 0);
         }
         .bot-nav-item {
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            color: #a0aec0;
+            color: #cbd5e1;
             cursor: pointer;
             flex: 1;
             gap: 3px;
-            background: transparent;
-            border: none;
+            background: rgba(13, 17, 26, 0.88);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 14px;
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.55);
             outline: none;
-            padding: 6px 0;
+            padding: 7px 4px;
             touch-action: manipulation;
             -webkit-tap-highlight-color: transparent;
             user-select: none;
             pointer-events: auto;
-            text-shadow: 0 2px 6px rgba(0, 0, 0, 0.9);
-            transition: transform 0.12s ease, color 0.12s ease;
+            text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
+            transition: transform 0.12s ease, color 0.12s ease, background 0.15s ease;
         }
         .bot-nav-item.dragging-nav-btn {
             transform: scale(1.18);
@@ -1105,36 +1110,45 @@
             left: 0;
             right: 0;
             width: 100%;
-            min-height: 64px;
-            background: linear-gradient(to top, rgba(11, 14, 20, 0.96) 70%, rgba(11, 14, 20, 0.72) 100%);
-            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            max-width: 480px;
+            margin: 0 auto;
+            background: transparent;
+            border-top: none;
             display: flex;
             justify-content: space-around;
-            align-items: center;
+            align-items: flex-end;
+            gap: 6px;
             z-index: 900;
             box-sizing: border-box;
-            padding: 6px 10px calc(8px + env(safe-area-inset-bottom, 0px));
-            pointer-events: auto;
+            padding: 6px 10px calc(10px + env(safe-area-inset-bottom, 0px));
+            pointer-events: none;
+            transform: translate3d(0, 0, 0);
+            -webkit-transform: translate3d(0, 0, 0);
+            will-change: transform;
         }
         .home-nav-item {
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            color: #a0aec0;
+            color: #cbd5e1;
             cursor: pointer;
             flex: 1;
             gap: 3px;
-            background: transparent;
-            border: none;
+            background: rgba(13, 17, 26, 0.88);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 14px;
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.55);
             outline: none;
-            padding: 6px 0;
+            padding: 7px 4px;
             touch-action: manipulation;
             -webkit-tap-highlight-color: transparent;
             user-select: none;
             pointer-events: auto;
-            text-shadow: 0 2px 6px rgba(0, 0, 0, 0.9);
-            transition: transform 0.12s ease, color 0.12s ease;
+            text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
+            transition: transform 0.12s ease, color 0.12s ease, background 0.15s ease;
         }
         .home-nav-item:active {
             transform: scale(0.92);
@@ -1192,7 +1206,7 @@
         .bot-tab-view.active {
             display: block;
         }
-        .bot-container { padding: 20px; }
+        .bot-container { flex: 1; min-height: 0; width: 100%; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 20px 20px calc(96px + env(safe-area-inset-bottom, 0px)); box-sizing: border-box; }
         .bot-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 8px; }
         .bot-title-area { display: flex; align-items: center; gap: 12px; }
         
@@ -10754,13 +10768,16 @@ const slotMatrix = getSlotMatrixInfo(viewWallet, viewId, prog, lvl, cost, detail
         }
 function toggleTrading() {
             const overlay = document.getElementById('tradingOverlay');
+            const homeNav = document.getElementById('homeBottomNavBar');
             overlay.classList.toggle('active');
             if(overlay.classList.contains('active')) {
+                if (homeNav) homeNav.style.display = 'none';
                 setTimeout(() => {
                     initTradingViewChart(currentChartInterval);
                 }, 150);
                 startPriceInterval();
             } else {
+                if (homeNav) homeNav.style.display = 'flex';
                 clearInterval(window.priceTicker);
             }
         }
@@ -16620,8 +16637,10 @@ function refreshExchangeBalances() {
     let wAvailSol = 0.0;
 
     if (isTradeWalletConnected && userWallet) {
-        const backendUsdt = latestBackendState && latestBackendState.manualTestBalance !== undefined ? parseFloat(latestBackendState.manualTestBalance) : 0.0;
-        wAvailUsdt = liveOnChainWallet.usdt > 0 ? liveOnChainWallet.usdt : backendUsdt;
+        const hasSyncedBal = !!(latestBackendState && latestBackendState.manualTestBalance !== undefined && String(latestBackendState.connectedWallet || '').toLowerCase() === String(userWallet || '').toLowerCase());
+        const backendUsdt = hasSyncedBal ? parseFloat(latestBackendState.manualTestBalance) : 0.0;
+        const lockedFallback = (latestBackendState ? (parseFloat(latestBackendState.walletInvested || 0) + parseFloat(latestBackendState.walletLockedUsdt || 0)) : 0);
+        wAvailUsdt = hasSyncedBal ? Math.max(0, backendUsdt) : Math.max(0, Number(liveOnChainWallet.usdt || 0) - lockedFallback);
         wSolVal = latestBackendState && latestBackendState.walletSol !== undefined ? parseFloat(latestBackendState.walletSol) : 0.0;
         wInvestedVal = latestBackendState && latestBackendState.walletInvested !== undefined ? parseFloat(latestBackendState.walletInvested) : 0.0;
         if (latestBackendState && Array.isArray(latestBackendState.walletActivePositions)) {
@@ -16641,7 +16660,7 @@ function refreshExchangeBalances() {
     let wRealizedVal = latestBackendState && latestBackendState.walletRealizedPnl !== undefined ? parseFloat(latestBackendState.walletRealizedPnl) : 0.0;
     const headerWalletUsdtEl = document.getElementById("ex-header-wallet-usdt");
     if (headerWalletUsdtEl) {
-        const headerBalVal = (isTradeWalletConnected && userWallet) ? Number(liveOnChainWallet.usdt || 0) : 0.0;
+        const headerBalVal = (isTradeWalletConnected && userWallet) ? wAvailUsdt : 0.0;
         headerWalletUsdtEl.innerText = "$" + headerBalVal.toFixed(2) + " USDT";
     }
 
@@ -16823,8 +16842,10 @@ function setExchangePct(pct) {
     if (!inEl) return;
     const isAutoLoop = (currentSelectedOrderType === 'Shine Auto Trailing' || currentSelectedOrderType === 'Auto Trailing Loop');
     if (isAutoLoop || currentExchangeTab === 'BUY') {
-        const backendUsdt = (latestBackendState && latestBackendState.manualTestBalance !== undefined) ? parseFloat(latestBackendState.manualTestBalance) : 0;
-        let availUsdt = liveOnChainWallet.usdt > 0 ? liveOnChainWallet.usdt : backendUsdt;
+        const hasSyncedBal = !!(latestBackendState && latestBackendState.manualTestBalance !== undefined && String(latestBackendState.connectedWallet || '').toLowerCase() === String(userWallet || '').toLowerCase());
+        const backendUsdt = hasSyncedBal ? parseFloat(latestBackendState.manualTestBalance) : 0;
+        const lockedFallback = (latestBackendState ? (parseFloat(latestBackendState.walletInvested || 0) + parseFloat(latestBackendState.walletLockedUsdt || 0)) : 0);
+        let availUsdt = hasSyncedBal ? Math.max(0, backendUsdt) : Math.max(0, Number(liveOnChainWallet.usdt || 0) - lockedFallback);
         if (availUsdt <= 0) {
             const balEl = document.getElementById("ex-avail-bal");
             availUsdt = parseFloat(balEl ? balEl.innerText : 0) || 0;
@@ -17635,7 +17656,7 @@ function showAddLoopSlotForm() {
         view.style.display = 'none';
     });
 
-    const scrollBox = document.getElementById('tradingOverlay');
+    const scrollBox = document.querySelector('#tradingOverlay .bot-container') || document.getElementById('tradingOverlay');
     if (scrollBox) scrollBox.scrollTop = 0;
 
     const tradeDesk = document.getElementById("exchangeTerminalOverlay");
@@ -17716,8 +17737,10 @@ function renderWalletTabView() {
     const trxAmtEl = document.getElementById("trust-trx-amount");
     const trxFiatEl = document.getElementById("trust-trx-fiat");
 
-    let liveTestBal = (latestBackendState && latestBackendState.manualTestBalance !== undefined) ? parseFloat(latestBackendState.manualTestBalance) : 0.0;
-    let effectiveUsdt = isTradeWalletConnected ? (liveOnChainWallet.usdt > 0 ? liveOnChainWallet.usdt : liveTestBal) : 0.0;
+    const hasSyncedWalletBal = !!(latestBackendState && latestBackendState.manualTestBalance !== undefined && String(latestBackendState.connectedWallet || '').toLowerCase() === String(userWallet || '').toLowerCase());
+    let liveTestBal = hasSyncedWalletBal ? parseFloat(latestBackendState.manualTestBalance) : 0.0;
+    let lockedWalletFallback = (latestBackendState ? (parseFloat(latestBackendState.walletInvested || 0) + parseFloat(latestBackendState.walletLockedUsdt || 0)) : 0);
+    let effectiveUsdt = isTradeWalletConnected ? (hasSyncedWalletBal ? Math.max(0, liveTestBal) : Math.max(0, Number(liveOnChainWallet.usdt || 0) - lockedWalletFallback)) : 0.0;
     let bnbVal = isTradeWalletConnected ? (liveOnChainWallet.gas || 0.0) : 0.0;
     let solVal = (isTradeWalletConnected && latestBackendState && latestBackendState.walletSol) ? parseFloat(latestBackendState.walletSol) : 0.0;
     let trxVal = isTradeWalletConnected ? (liveOnChainWallet.trx || 0.0) : 0.0;
