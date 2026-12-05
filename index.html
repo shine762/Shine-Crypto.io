@@ -74,11 +74,17 @@
         .material-icons {
             color: var(--text-primary);
         }
+        .profile-link-card {
+            margin: 16px 16px 0;
+            background-color: var(--secondary-bg);
+            border-radius: 16px;
+            padding: 18px 16px 16px;
+        }
         .profile-section {
             display: flex;
             align-items: center;
-            padding: 24px 16px;
-            gap: 16px;
+            padding: 0;
+            gap: 14px;
         }
         .avatar-container {
             position: relative;
@@ -182,10 +188,10 @@
             margin-top: 8px;
         }
         .link-section {
-            margin: 0 16px;
-            background-color: var(--secondary-bg);
-            border-radius: 16px;
-            padding: 16px;
+            margin: 0;
+            background-color: transparent;
+            border-radius: 0;
+            padding: 0;
         }
         .link-header {
             display: flex;
@@ -765,267 +771,7 @@
             display: inline-block;
             animation: livePulseDot 1.2s infinite;
         }
-        .pro-bot-btn {
-            grid-column: span 2;
-            position: relative;
-            background-color: var(--secondary-bg);
-            border: none;
-            outline: none;
-            margin: 0;
-            font-family: inherit;
-            border-radius: 16px;
-            padding: 12px 8px;
-            min-height: clamp(122px, 33vw, 146px);
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: clamp(4px, 1.4vw, 8px);
-            width: 100%;
-            box-sizing: border-box;
-            cursor: pointer;
-            text-align: left;
-            overflow: hidden;
-            transition: transform 0.18s ease;
-        }
-        .pro-bot-btn:active {
-            transform: scale(0.985);
-        }
-        @keyframes proBotHumanMove {
-            0%, 100% {
-                transform: translate(0px, 0px) rotate(0deg) scale(1, 1);
-            }
-            22% {
-                transform: translate(1.5px, -2px) rotate(2.4deg) scale(1.015, 1.02);
-            }
-            48% {
-                transform: translate(0.5px, 1px) rotate(-1.5deg) scale(1.022, 0.99);
-            }
-            74% {
-                transform: translate(-1.2px, -2.5px) rotate(-2.5deg) scale(1, 1.02);
-            }
-        }
-        @keyframes proBotHoloPulse {
-            0%, 100% {
-                opacity: 0.38;
-                transform: scale(0.92);
-            }
-            50% {
-                opacity: 0.78;
-                transform: scale(1.05);
-            }
-        }
-        @keyframes proBotCandleA {
-            0%, 100% { transform: scaleY(0.55); opacity: 0.78; }
-            45% { transform: scaleY(1.2); opacity: 1; }
-            75% { transform: scaleY(0.8); opacity: 0.9; }
-        }
-        @keyframes proBotCandleB {
-            0%, 100% { transform: scaleY(1.1); opacity: 0.95; }
-            50% { transform: scaleY(0.5); opacity: 0.72; }
-        }
-        @keyframes proBotLinePulse {
-            0% { stroke-dashoffset: 48; opacity: 0.65; }
-            50% { stroke-dashoffset: 0; opacity: 1; }
-            100% { stroke-dashoffset: -48; opacity: 0.65; }
-        }
-        @keyframes proBotEyeCoinL {
-            0% { transform: translate(0px, 2px) scale(0.28); opacity: 0; }
-            20% { opacity: 1; }
-            78% { opacity: 1; }
-            100% { transform: translate(-13px, -33px) scale(0.88); opacity: 0; }
-        }
-        @keyframes proBotEyeCoinC {
-            0% { transform: translate(0px, 2px) scale(0.3); opacity: 0; }
-            22% { opacity: 1; }
-            78% { opacity: 1; }
-            100% { transform: translate(0px, -37px) scale(0.95); opacity: 0; }
-        }
-        @keyframes proBotEyeCoinR {
-            0% { transform: translate(0px, 2px) scale(0.28); opacity: 0; }
-            20% { opacity: 1; }
-            78% { opacity: 1; }
-            100% { transform: translate(14px, -32px) scale(0.88); opacity: 0; }
-        }
-        @keyframes proBotUsdtFloat {
-            0%, 100% {
-                transform: scale(1) translateY(0px);
-                box-shadow: 0 0 16px rgba(34, 245, 158, 0.82);
-            }
-            50% {
-                transform: scale(1.06) translateY(-2px);
-                box-shadow: 0 0 24px rgba(56, 255, 200, 0.98);
-            }
-        }
-        .pro-bot-stage {
-            position: relative;
-            width: clamp(92px, 26.5vw, 116px);
-            height: clamp(94px, 27vw, 118px);
-            flex-shrink: 0;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            overflow: visible;
-        }
-        .pro-bot-holo-glow {
-            position: absolute;
-            inset: 8%;
-            border-radius: 50%;
-            background: radial-gradient(circle at 58% 58%, rgba(34, 245, 158, 0.28) 0%, rgba(0, 216, 255, 0.14) 45%, transparent 72%);
-            pointer-events: none;
-            z-index: 1;
-            animation: proBotHoloPulse 3s ease-in-out infinite;
-        }
-        .pro-bot-body-rig {
-            position: relative;
-            width: 100%;
-            height: 100%;
-            z-index: 2;
-            transform-origin: 42% 85%;
-            animation: proBotHumanMove 4.2s ease-in-out infinite;
-        }
-        .pro-bot-hero-img {
-            position: relative;
-            z-index: 2;
-            width: 100%;
-            height: 100%;
-            object-fit: contain;
-            pointer-events: none;
-        }
-        .pro-bot-live-screen {
-            position: absolute;
-            left: 44%;
-            top: 52%;
-            width: 37%;
-            height: 27%;
-            transform: rotate(-16deg) skewX(-6deg);
-            display: flex;
-            align-items: flex-end;
-            justify-content: space-between;
-            gap: 1.5px;
-            z-index: 3;
-            pointer-events: none;
-        }
-        .pro-bot-candle {
-            position: relative;
-            width: 3px;
-            border-radius: 1px;
-            transform-origin: bottom center;
-        }
-        .pro-bot-candle.up {
-            background: #22f59e;
-            box-shadow: 0 0 6px rgba(34, 245, 158, 0.95);
-            animation: proBotCandleA 1.25s ease-in-out infinite;
-        }
-        .pro-bot-candle.dn {
-            background: #ff4f64;
-            box-shadow: 0 0 6px rgba(255, 79, 100, 0.9);
-            animation: proBotCandleB 1.45s ease-in-out infinite;
-        }
-        .pro-bot-candle.c1 { height: 42%; animation-delay: 0s; }
-        .pro-bot-candle.c2 { height: 68%; animation-delay: 0.2s; }
-        .pro-bot-candle.c3 { height: 48%; animation-delay: 0.45s; }
-        .pro-bot-candle.c4 { height: 82%; animation-delay: 0.65s; }
-        .pro-bot-candle.c5 { height: 55%; animation-delay: 0.85s; }
-        .pro-bot-candle.c6 { height: 95%; animation-delay: 1.05s; }
-        .pro-bot-screen-line {
-            position: absolute;
-            inset: 0;
-            width: 100%;
-            height: 100%;
-            overflow: visible;
-        }
-        .pro-bot-screen-path {
-            fill: none;
-            stroke: #56ffca;
-            stroke-width: 1.8;
-            stroke-linecap: round;
-            stroke-linejoin: round;
-            stroke-dasharray: 24 24;
-            animation: proBotLinePulse 2.2s linear infinite;
-        }
-        .pro-bot-eye-coin {
-            position: absolute;
-            left: 39%;
-            top: 29%;
-            width: clamp(13px, 3.6vw, 17px);
-            height: clamp(13px, 3.6vw, 17px);
-            margin-left: calc(clamp(13px, 3.6vw, 17px) * -0.5);
-            border-radius: 50%;
-            overflow: hidden;
-            pointer-events: none;
-            z-index: 5;
-        }
-        .pro-bot-eye-coin.shine {
-            background-image: var(--shine-vip-coin);
-            background-size: cover;
-            background-position: center;
-            box-shadow: 0 0 8px rgba(255, 82, 168, 0.92);
-        }
-        .pro-bot-eye-coin.e1 { animation: proBotEyeCoinL 2.7s ease-out infinite 0s; }
-        .pro-bot-eye-coin.e2 { animation: proBotEyeCoinC 2.7s ease-out infinite 0.55s; }
-        .pro-bot-eye-coin.e3 { animation: proBotEyeCoinR 2.7s ease-out infinite 1.1s; }
-        .pro-bot-eye-coin.e4 { animation: proBotEyeCoinL 2.7s ease-out infinite 1.65s; }
-        .pro-bot-eye-coin.e5 { animation: proBotEyeCoinC 2.7s ease-out infinite 2.15s; }
-        .pro-bot-live-row {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 4px;
-            font-size: clamp(8.5px, 2.5vw, 11px);
-            font-weight: 700;
-            font-variant-numeric: tabular-nums;
-            white-space: nowrap;
-        }
-        .pro-bot-sol-lbl {
-            color: #aeb8c6;
-            font-weight: 700;
-        }
-        .pro-bot-sol-price {
-            color: #00e5c3;
-            font-weight: 800;
-        }
-        .pro-bot-sol-pct {
-            color: #22f59e;
-            font-weight: 800;
-        }
-        .pro-bot-btn .pro-bot-open-pill {
-            padding: 5px 20px;
-            min-width: 78px;
-        }
-        .pro-bot-usdt-core {
-            position: relative;
-            z-index: 4;
-            width: 48%;
-            height: 48%;
-            border-radius: 50%;
-            overflow: hidden;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            animation: proBotUsdtFloat 3.6s ease-in-out infinite;
-        }
-        .pro-bot-usdt-core::after {
-            content: "";
-            position: absolute;
-            top: -30%;
-            left: -30%;
-            width: 60%;
-            height: 160%;
-            background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.72) 50%, transparent 100%);
-            animation: shineVipCoinSheen 3.2s ease-in-out infinite;
-            pointer-events: none;
-        }
-        .pro-bot-coin-svg {
-            width: 100%;
-            height: 100%;
-            display: block;
-        }
-        .pro-bot-btn .pro-bot-coin-sol { background-image: none; box-shadow: 0 0 10px rgba(0, 255, 163, 0.85); }
-        .pro-bot-btn .pro-bot-coin-eth { background-image: none; box-shadow: 0 0 10px rgba(130, 155, 255, 0.9); }
-        .pro-bot-btn .pro-bot-coin-bnb { background-image: none; box-shadow: 0 0 10px rgba(243, 186, 47, 0.9); }
-        .pro-bot-btn .pro-bot-coin-btc { background-image: none; box-shadow: 0 0 10px rgba(247, 147, 26, 0.92); }
-        .pro-bot-btn .pro-bot-coin-trx { background-image: none; box-shadow: 0 0 10px rgba(255, 65, 92, 0.9); }
-
+        
 .radar-sweep {
     position: absolute;
     width: 320px;
@@ -1357,6 +1103,69 @@
         .bot-nav-item.active svg {
             fill: #00d2ff;
             filter: drop-shadow(0 0 6px rgba(0, 210, 255, 0.6));
+        }
+        .home-nav-bar {
+            position: fixed;
+            bottom: 6px;
+            left: 0;
+            width: 100%;
+            min-height: 62px;
+            background: transparent;
+            border-top: none;
+            display: flex;
+            justify-content: space-around;
+            align-items: flex-end;
+            z-index: 900;
+            box-sizing: border-box;
+            padding: 4px 10px calc(4px + env(safe-area-inset-bottom));
+            transform: translate3d(0, 0, 0);
+            pointer-events: none;
+        }
+        .home-nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: #a0aec0;
+            cursor: pointer;
+            flex: 1;
+            gap: 3px;
+            background: transparent;
+            border: none;
+            outline: none;
+            padding: 6px 0;
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+            pointer-events: auto;
+            text-shadow: 0 2px 6px rgba(0, 0, 0, 0.9);
+            transition: transform 0.12s ease, color 0.12s ease;
+        }
+        .home-nav-item:active {
+            transform: scale(0.92);
+        }
+        .home-nav-item svg {
+            width: 22px;
+            height: 22px;
+            fill: currentColor;
+            transition: all 0.2s ease;
+        }
+        .home-nav-item span {
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+        .home-nav-item.active {
+            color: #00d2ff;
+        }
+        .home-nav-item.active svg {
+            fill: #00d2ff;
+            filter: drop-shadow(0 0 6px rgba(0, 210, 255, 0.6));
+        }
+        .home-nav-item.active .okx-trade-pill {
+            background: #00d2ff;
+            color: #0b0e14;
+            box-shadow: 0 4px 18px rgba(0, 210, 255, 0.55);
         }
         .bot-tab-view {
             display: none;
@@ -3536,230 +3345,51 @@ input:checked + .tw-slider:before {
         </div>
 
         <main>
-            <section class="profile-section">
-                <div class="avatar-container">
-                    <div class="avatar-gradient-border" id="profileAvatarBorder">
-                        <div class="avatar" id="profileAvatar" onclick="handleProfileAvatarClick()" style="cursor:pointer;"></div>
-                        <input type="file" id="avatarInput" style="position:fixed; left:-9999px; top:-9999px; width:1px; height:1px; opacity:0.001;" accept="image/*" onchange="uploadAvatar(event)">
+            <div class="profile-link-card">
+                <section class="profile-section">
+                    <div class="avatar-container">
+                        <div class="avatar-gradient-border" id="profileAvatarBorder">
+                            <div class="avatar" id="profileAvatar" onclick="handleProfileAvatarClick()" style="cursor:pointer;"></div>
+                            <input type="file" id="avatarInput" style="position:fixed; left:-9999px; top:-9999px; width:1px; height:1px; opacity:0.001;" accept="image/*" onchange="uploadAvatar(event)">
+                        </div>
                     </div>
-                </div>
-                <div class="profile-info">
-                    <div class="profile-name-wrapper">
-                        <div class="profile-name" id="displayNickname">User</div>
-                        <button class="settings-btn" onclick="toggleProfileEdit()">
-                            <i class="material-icons">settings</i>
+                    <div class="profile-info">
+                        <div class="profile-name-wrapper">
+                            <div class="profile-name" id="displayNickname">User</div>
+                            <button class="settings-btn" onclick="toggleProfileEdit()">
+                                <i class="material-icons">settings</i>
+                            </button>
+                        </div>
+                        <div class="profile-id">ID -- <span id="userRank" style="margin-left:8px; background:linear-gradient(90deg, #FFD700, #FFA500); color:#000; padding:2px 8px; border-radius:10px; font-size:10px; font-weight:900;">SYNCING</span></div>
+                        <button class="show-more-btn" id="showMoreBtn" onclick="toggleExpandedProfile()">
+                            <span>Show more</span>
+                            <i class="material-icons" style="font-size: 20px;">keyboard_arrow_down</i>
                         </button>
                     </div>
-                    <div class="profile-id">ID -- <span id="userRank" style="margin-left:8px; background:linear-gradient(90deg, #FFD700, #FFA500); color:#000; padding:2px 8px; border-radius:10px; font-size:10px; font-weight:900;">SYNCING</span></div>
-                    <button class="show-more-btn" id="showMoreBtn" onclick="toggleExpandedProfile()">
-                        <span>Show more</span>
-                        <i class="material-icons" style="font-size: 20px;">keyboard_arrow_down</i>
-                    </button>
+                </section>
+                <div id="expandedProfile" class="expanded-profile" style="padding: 0 0 4px;">
+                    <div class="wallet-address-row">
+                        <span id="displayWallet">Not Connected</span>
+                        <i class="material-icons" style="font-size: 16px; color: #757575; cursor: pointer;" onclick="copyWallet()">content_copy</i>
+                    </div>
+                    <div class="invited-by-row" id="expandedInvitedRow">
+                        Root Owner Account
+                    </div>
                 </div>
-            </section>
-            <div id="expandedProfile" class="expanded-profile" style="padding: 0 16px 20px;">
-                <div class="wallet-address-row">
-                    <span id="displayWallet">Not Connected</span>
-                    <i class="material-icons" style="font-size: 16px; color: #757575; cursor: pointer;" onclick="copyWallet()">content_copy</i>
-                </div>
-                <div class="invited-by-row" id="expandedInvitedRow">
-                    Root Owner Account
-                </div>
+                <div style="border-top: 1px dashed var(--tertiary-bg); margin: 16px 0;"></div>
+                <section class="link-section">
+                    <div class="link-header">
+                        <div class="link-title">
+                            <span>Personal link</span>
+                            <div class="question-mark">?</div>
+                        </div>
+                        <span class="personal-link" id="userPersonalReferralLink" style="cursor: pointer;" onclick="copyPersonalReferralLink()">Shine-crypto.io</span>
+                    </div>
+                    <button class="copy-btn" type="button" onclick="copyPersonalReferralLink()">Copy</button>
+                </section>
             </div>
-
-            <section class="link-section">
-                <div class="link-header">
-                    <div class="link-title">
-                        <span>Personal link</span>
-                        <div class="question-mark">?</div>
-            </div>
-            <span class="personal-link" id="userPersonalReferralLink" style="cursor: pointer;" onclick="copyPersonalReferralLink()">Shine-crypto.io</span>
-        </div>
-        <button class="copy-btn" type="button" onclick="copyPersonalReferralLink()">Copy</button>
-               
-            </section>
             <section class="stats-grid">
-<button class="pro-bot-btn" type="button" onclick="toggleTrading()">
-                    <div class="pro-bot-stage">
-                        <div class="pro-bot-holo-glow"></div>
-                        <div class="pro-bot-body-rig">
-                            <img class="pro-bot-hero-img" src="data:image/webp;base64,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" alt="Trading Bot" />
-                            <div class="pro-bot-live-screen" aria-hidden="true">
-                                <span class="pro-bot-candle up c1"></span>
-                                <span class="pro-bot-candle dn c2"></span>
-                                <span class="pro-bot-candle up c3"></span>
-                                <span class="pro-bot-candle up c4"></span>
-                                <span class="pro-bot-candle dn c5"></span>
-                                <span class="pro-bot-candle up c6"></span>
-                                <svg viewBox="0 0 40 24" class="pro-bot-screen-line">
-                                    <polyline class="pro-bot-screen-path" points="1,20 9,13 16,16 25,7 31,10 39,2"></polyline>
-                                </svg>
-                            </div>
-                        </div>
-                        <div class="pro-bot-eye-coin shine e1"></div>
-                        <div class="pro-bot-eye-coin pro-bot-coin-sol e2">
-                            <svg viewBox="0 0 64 64" class="pro-bot-coin-svg">
-                                <circle cx="32" cy="32" r="32" fill="#141c2b"></circle>
-                                <path d="M18 22.5 L22.5 18 H46 L41.5 22.5 Z" fill="#00ffa3"></path>
-                                <path d="M46 34 L41.5 29.5 H18 L22.5 34 Z" fill="#03e1ff"></path>
-                                <path d="M18 45.5 L22.5 41 H46 L41.5 45.5 Z" fill="#dc1fff"></path>
-                            </svg>
-                        </div>
-                        <div class="pro-bot-eye-coin pro-bot-coin-sol e3">
-                            <svg viewBox="0 0 64 64" class="pro-bot-coin-svg">
-                                <circle cx="32" cy="32" r="32" fill="#149a74"></circle>
-                                <path d="M18 18 H46 V24.5 H35.5 V48 H28.5 V24.5 H18 Z" fill="#ffffff"></path>
-                                <ellipse cx="32" cy="30.5" rx="14.5" ry="4" fill="none" stroke="#ffffff" stroke-width="3.2"></ellipse>
-                            </svg>
-                        </div>
-                        <div class="pro-bot-eye-coin shine e4"></div>
-                        <div class="pro-bot-eye-coin pro-bot-coin-sol e5">
-                            <svg viewBox="0 0 64 64" class="pro-bot-coin-svg">
-                                <circle cx="32" cy="32" r="32" fill="#141c2b"></circle>
-                                <path d="M18 22.5 L22.5 18 H46 L41.5 22.5 Z" fill="#00ffa3"></path>
-                                <path d="M46 34 L41.5 29.5 H18 L22.5 34 Z" fill="#03e1ff"></path>
-                                <path d="M18 45.5 L22.5 41 H46 L41.5 45.5 Z" fill="#dc1fff"></path>
-                            </svg>
-                        </div>
-                    </div>
-                    <div class="shine-vip-copy">
-                        <div class="shine-vip-title">
-                            SHINE SPOT
-                            <br>
-                            TRADING &amp; DEX
-                        </div>
-                        <div class="pro-bot-live-row">
-                            <span class="pro-bot-sol-lbl">SOL</span>
-                            <span id="homeBtnLiveSolPrice" class="pro-bot-sol-price">$0.00</span>
-                            <span id="homeBtnLiveSolPct" class="pro-bot-sol-pct">+0.0%</span>
-                        </div>
-                        <div class="shine-vip-pill pro-bot-open-pill">OPEN</div>
-                    </div>
-                    <div class="shine-vip-orbit-stage">
-                        <div class="shine-vip-outer-ring">
-                            <span class="shine-vip-dot d1"></span>
-                            <span class="shine-vip-dot d2"></span>
-                            <span class="shine-vip-dot d3"></span>
-                            <span class="shine-vip-dot d4"></span>
-                        </div>
-                        <img class="shine-vip-chain-img" src="data:image/webp;base64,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" alt="Blockchain">
-                        <div class="shine-vip-coins-track">
-                            <div class="shine-vip-orbit-coin c1 pro-bot-coin-sol">
-                                <svg viewBox="0 0 64 64" class="pro-bot-coin-svg">
-                                    <defs>
-                                        <radialGradient id="coinSolBg" cx="34%" cy="28%" r="72%">
-                                            <stop offset="0%" stop-color="#334155"></stop>
-                                            <stop offset="60%" stop-color="#141c2b"></stop>
-                                            <stop offset="100%" stop-color="#080c14"></stop>
-                                        </radialGradient>
-                                        <linearGradient id="coinSolGrad" x1="0%" y1="100%" x2="100%" y2="0%">
-                                            <stop offset="0%" stop-color="#00ffa3"></stop>
-                                            <stop offset="50%" stop-color="#03e1ff"></stop>
-                                            <stop offset="100%" stop-color="#dc1fff"></stop>
-                                        </linearGradient>
-                                    </defs>
-                                    <circle cx="32" cy="32" r="32" fill="url(#coinSolBg)"></circle>
-                                    <circle cx="32" cy="32" r="28" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="1.5"></circle>
-                                    <path d="M18 22.5 L22.5 18 H46 L41.5 22.5 Z" fill="url(#coinSolGrad)"></path>
-                                    <path d="M46 34 L41.5 29.5 H18 L22.5 34 Z" fill="url(#coinSolGrad)"></path>
-                                    <path d="M18 45.5 L22.5 41 H46 L41.5 45.5 Z" fill="url(#coinSolGrad)"></path>
-                                </svg>
-                            </div>
-                            <div class="shine-vip-orbit-coin c2 pro-bot-coin-eth">
-                                <svg viewBox="0 0 64 64" class="pro-bot-coin-svg">
-                                    <defs>
-                                        <radialGradient id="coinEthBg" cx="34%" cy="28%" r="72%">
-                                            <stop offset="0%" stop-color="#8fa3ff"></stop>
-                                            <stop offset="55%" stop-color="#4f63cf"></stop>
-                                            <stop offset="100%" stop-color="#263075"></stop>
-                                        </radialGradient>
-                                    </defs>
-                                    <circle cx="32" cy="32" r="32" fill="url(#coinEthBg)"></circle>
-                                    <circle cx="32" cy="32" r="28" fill="none" stroke="rgba(255,255,255,0.38)" stroke-width="1.5"></circle>
-                                    <polygon points="32,12 20,32.5 32,27" fill="#ffffff"></polygon>
-                                    <polygon points="32,12 44,32.5 32,27" fill="#cbd6ff"></polygon>
-                                    <polygon points="32,27 20,32.5 32,39.5" fill="#e6ecff"></polygon>
-                                    <polygon points="32,27 44,32.5 32,39.5" fill="#a2b4ff"></polygon>
-                                    <polygon points="32,42.5 20,35.5 32,52" fill="#ffffff"></polygon>
-                                    <polygon points="32,42.5 44,35.5 32,52" fill="#b8c8ff"></polygon>
-                                </svg>
-                            </div>
-                            <div class="shine-vip-orbit-coin c3 pro-bot-coin-bnb">
-                                <svg viewBox="0 0 64 64" class="pro-bot-coin-svg">
-                                    <defs>
-                                        <radialGradient id="coinBnbBg" cx="34%" cy="28%" r="72%">
-                                            <stop offset="0%" stop-color="#ffe57f"></stop>
-                                            <stop offset="55%" stop-color="#f0b90b"></stop>
-                                            <stop offset="100%" stop-color="#996b00"></stop>
-                                        </radialGradient>
-                                    </defs>
-                                    <circle cx="32" cy="32" r="32" fill="url(#coinBnbBg)"></circle>
-                                    <circle cx="32" cy="32" r="28" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="1.5"></circle>
-                                    <path d="M32 14 L23 23 L27.5 27.5 L32 23 L36.5 27.5 L41 23 Z" fill="#ffffff"></path>
-                                    <path d="M32 50 L23 41 L27.5 36.5 L32 41 L36.5 36.5 L41 41 Z" fill="#ffffff"></path>
-                                    <path d="M18 27.5 L13.5 32 L18 36.5 L22.5 32 Z" fill="#ffffff"></path>
-                                    <path d="M46 27.5 L41.5 32 L46 36.5 L50.5 32 Z" fill="#ffffff"></path>
-                                    <path d="M32 27.5 L27.5 32 L32 36.5 L36.5 32 Z" fill="#ffffff"></path>
-                                </svg>
-                            </div>
-                            <div class="shine-vip-orbit-coin c4 pro-bot-coin-btc">
-                                <svg viewBox="0 0 64 64" class="pro-bot-coin-svg">
-                                    <defs>
-                                        <radialGradient id="coinBtcBg" cx="34%" cy="28%" r="72%">
-                                            <stop offset="0%" stop-color="#ffe27a"></stop>
-                                            <stop offset="55%" stop-color="#f7931a"></stop>
-                                            <stop offset="100%" stop-color="#9f4e04"></stop>
-                                        </radialGradient>
-                                    </defs>
-                                    <circle cx="32" cy="32" r="32" fill="url(#coinBtcBg)"></circle>
-                                    <circle cx="32" cy="32" r="28" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="1.5"></circle>
-                                    <g transform="rotate(11 32 32)" fill="#ffffff">
-                                        <rect x="27" y="13" width="3.5" height="6" rx="1"></rect>
-                                        <rect x="33" y="13" width="3.5" height="6" rx="1"></rect>
-                                        <rect x="27" y="45" width="3.5" height="6" rx="1"></rect>
-                                        <rect x="33" y="45" width="3.5" height="6" rx="1"></rect>
-                                        <path d="M22 19 H35.5 C40.5 19 43.5 21.8 43.5 25.8 C43.5 28.6 41.8 30.6 39.2 31.5 C42.6 32.3 44.8 34.8 44.8 38.4 C44.8 42.8 41.2 45.5 35.5 45.5 H22 V19 Z M27.5 23.5 V29.5 H34.5 C36.8 29.5 38 28.3 38 26.5 C38 24.7 36.8 23.5 34.5 23.5 H27.5 Z M27.5 33.8 V41 H35.2 C37.8 41 39.2 39.6 39.2 37.4 C39.2 35.2 37.8 33.8 35.2 33.8 H27.5 Z"></path>
-                                    </g>
-                                </svg>
-                            </div>
-                            <div class="shine-vip-orbit-coin c5"></div>
-                            <div class="shine-vip-orbit-coin c6 pro-bot-coin-trx">
-                                <svg viewBox="0 0 64 64" class="pro-bot-coin-svg">
-                                    <defs>
-                                        <radialGradient id="coinTrxBg" cx="34%" cy="28%" r="72%">
-                                            <stop offset="0%" stop-color="#ff7382"></stop>
-                                            <stop offset="55%" stop-color="#eb0029"></stop>
-                                            <stop offset="100%" stop-color="#7f0419"></stop>
-                                        </radialGradient>
-                                    </defs>
-                                    <circle cx="32" cy="32" r="32" fill="url(#coinTrxBg)"></circle>
-                                    <circle cx="32" cy="32" r="28" fill="none" stroke="rgba(255,255,255,0.4)" stroke-width="1.5"></circle>
-                                    <g fill="none" stroke="#ffffff" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round">
-                                        <polygon points="17,18 48,25 29,49"></polygon>
-                                        <polyline points="17,18 33.5,29.5 48,25"></polyline>
-                                        <line x1="33.5" y1="29.5" x2="29" y2="49"></line>
-                                        <line x1="33.5" y1="29.5" x2="39.5" y2="23"></line>
-                                    </g>
-                                </svg>
-                            </div>
-                        </div>
-                        <div class="pro-bot-usdt-core">
-                            <svg viewBox="0 0 64 64" class="pro-bot-coin-svg">
-                                <defs>
-                                    <radialGradient id="coinUsdtBg" cx="34%" cy="28%" r="74%">
-                                        <stop offset="0%" stop-color="#6cf5cb"></stop>
-                                        <stop offset="45%" stop-color="#1ca880"></stop>
-                                        <stop offset="100%" stop-color="#09523d"></stop>
-                                    </radialGradient>
-                                </defs>
-                                <circle cx="32" cy="32" r="32" fill="url(#coinUsdtBg)"></circle>
-                                <circle cx="32" cy="32" r="27" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="1.8"></circle>
-                                <path d="M18 18 H46 V24.5 H35.5 V48 H28.5 V24.5 H18 Z" fill="#ffffff"></path>
-                                <ellipse cx="32" cy="30.5" rx="14.5" ry="4" fill="none" stroke="#ffffff" stroke-width="3.2"></ellipse>
-                            </svg>
-                        </div>
-                    </div>
-                </button>
+
                 <div class="shine-vip-card" onclick="toggleTrading(); switchBotNavigation('Airdrop');">
                     <div class="shine-vip-orbit-stage">
                         <div class="shine-vip-outer-ring">
@@ -4475,6 +4105,30 @@ input:checked + .tw-slider:before {
                 <button id="platformActivitySeeMoreBtn" onclick="togglePlatformActivity24h()" style="display:none; width:100%; background:#212121; color:#5C6BC0; border:1px solid #333; border-radius:14px; padding:12px; font-size:13px; font-weight:700; cursor:pointer; margin-top:10px;">See More (Last 24h)</button>
                 
             </section>
+            <nav class="home-nav-bar" id="homeBottomNavBar">
+                <button class="home-nav-item active" type="button" onclick="openTradingAtTab('Home')">
+                    <svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+                    <span>Home</span>
+                </button>
+                <button class="home-nav-item" type="button" onclick="openTradingAtTab('Bot')">
+                    <svg viewBox="0 0 24 24"><path d="M12 2a2 2 0 0 1 2 2c0 .74-.4 1.38-1 1.72V7h4a2 2 0 0 1 2 2v2h1a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-1v1a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-1H3a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h1V9a2 2 0 0 1 2-2h4V5.72A2 2 0 0 1 9 4a2 2 0 0 1 2-2h1m-4 9a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3m8 0a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z"/></svg>
+                    <span>Bot</span>
+                </button>
+                <button class="home-nav-item" type="button" onclick="openTradingAtTab('Trade')">
+                    <div class="okx-trade-pill">
+                        <svg viewBox="0 0 24 24" style="width: 22px; height: 22px; fill: currentColor;"><path d="M7 7h10v3l4-4-4-4v3H5v6h2V7zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2v4z"/></svg>
+                    </div>
+                    <span>Trade</span>
+                </button>
+                <button class="home-nav-item" type="button" onclick="openTradingAtTab('Airdrop')">
+                    <svg viewBox="0 0 24 24"><path d="M12 2L3 7v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V7l-9-5zm0 4.18l6 3.33v4.61c0 3.78-2.58 7.32-6 8.35-3.42-1.03-6-4.57-6-8.35V9.51l6-3.33zM11 10v4h2v-4h-2zm0 6v2h2v-2h-2z"/></svg>
+                    <span>Airdrop</span>
+                </button>
+                <button class="home-nav-item" type="button" onclick="openTradingAtTab('Assets')">
+                    <svg viewBox="0 0 24 24"><path d="M21 18v1a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v1h-9a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h9m-9-2h10V8H12v8m4-2.5a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3z"/></svg>
+                    <span>Wallet</span>
+                </button>
+            </nav>
             <div id="tradingOverlay" class="trading-overlay">
         <div class="bot-container" style="padding-bottom: 80px;">
             <div class="bot-header" style="margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between; position: relative;">
@@ -4511,7 +4165,7 @@ input:checked + .tw-slider:before {
                     </div>
                     <div style="display: flex; justify-content: space-between; align-items: center;">
                         <span style="color: #757575; font-size: 11px; text-transform: uppercase; letter-spacing: 1px; font-weight: bold;">FUND USAGE:</span>
-                        <span id="live-fund-usage" style="color: #00d2ff; font-size: 13px; font-weight: 900; font-family: monospace;">20.00%</span>
+                        <span id="live-fund-usage" style="color: #00d2ff; font-size: 13px; font-weight: 900; font-family: monospace;">2.00%</span>
                     </div>
                 </div>
                 <div style="text-align: center; margin-top: 10px; margin-bottom: 20px;">
@@ -5232,16 +4886,16 @@ input:checked + .tw-slider:before {
                 <table class="m-table" id="table-phase-1">
                     <thead><tr><th>RND</th><th>STATUS</th><th>ALLOC</th><th style="text-align: right;">PRICE RANGE</th></tr></thead>
                     <tbody>
-                        <tr><td class="m-rnd">1</td><td><span class="m-status">PENDING</span></td><td class="m-alloc">1.00%</td><td class="m-price">$250 - $225</td></tr>
-                        <tr><td class="m-rnd">2</td><td><span class="m-status">PENDING</span></td><td class="m-alloc">2.00%</td><td class="m-price">$225 - $200</td></tr>
-                        <tr><td class="m-rnd">3</td><td><span class="m-status">PENDING</span></td><td class="m-alloc">4.00%</td><td class="m-price">$200 - $175</td></tr>
-                        <tr><td class="m-rnd">4</td><td><span class="m-status">PENDING</span></td><td class="m-alloc">6.00%</td><td class="m-price">$175 - $150</td></tr>
+                        <tr><td class="m-rnd">1</td><td><span class="m-status">PENDING</span></td><td class="m-alloc">2.00%</td><td class="m-price">$250 - $225</td></tr>
+                        <tr><td class="m-rnd">2</td><td><span class="m-status">PENDING</span></td><td class="m-alloc">4.00%</td><td class="m-price">$225 - $200</td></tr>
+                        <tr><td class="m-rnd">3</td><td><span class="m-status">PENDING</span></td><td class="m-alloc">6.00%</td><td class="m-price">$200 - $175</td></tr>
+                        <tr><td class="m-rnd">4</td><td><span class="m-status">PENDING</span></td><td class="m-alloc">8.00%</td><td class="m-price">$175 - $150</td></tr>
                         <tr><td class="m-rnd">5</td><td><span class="m-status">PENDING</span></td><td class="m-alloc">10.00%</td><td class="m-price">$150 - $125</td></tr>
                         <tr><td class="m-rnd">6</td><td><span class="m-status">PENDING</span></td><td class="m-alloc">20.00%</td><td class="m-price">$125 - $100</td></tr>
-                        <tr><td class="m-rnd">7</td><td><span class="m-status">PENDING</span></td><td class="m-alloc">30.00%</td><td class="m-price">$100 - $75</td></tr>
-                        <tr><td class="m-rnd">8</td><td><span class="m-status">PENDING</span></td><td class="m-alloc">27.00%</td><td class="m-price">$75 - $50</td></tr>
-                        <tr><td class="m-rnd">9</td><td><span class="m-status">OWNER</span></td><td class="m-alloc">HOLD</td><td class="m-price">$50 - $25</td></tr>
-                        <tr><td class="m-rnd">10</td><td><span class="m-status">AIRDROP</span></td><td class="m-alloc">HOLD</td><td class="m-price">$25 - $1</td></tr>
+                        <tr><td class="m-rnd">7</td><td><span class="m-status">PENDING</span></td><td class="m-alloc">25.00%</td><td class="m-price">$100 - $75</td></tr>
+                        <tr><td class="m-rnd">8</td><td><span class="m-status">PENDING</span></td><td class="m-alloc">25.00%</td><td class="m-price">$75 - $50</td></tr>
+                        <tr><td class="m-rnd">9</td><td><span class="m-status">OWNER</span></td><td class="m-alloc">5% POOL</td><td class="m-price">$50 - $25</td></tr>
+                        <tr><td class="m-rnd">10</td><td><span class="m-status">AIRDROP</span></td><td class="m-alloc">5% POOL</td><td class="m-price">$25 - $1</td></tr>
                     </tbody>
                 </table>
                 <button id="btn-phase-1" onclick="showNextPhase(1)" style="width: 100%; background: #212121; color: white; border: 1px solid #333; border-radius: 8px; padding: 12px; margin-top: 15px; cursor: pointer; font-weight: bold;">See More (Phase 2)</button>
@@ -5272,9 +4926,9 @@ input:checked + .tw-slider:before {
                     <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 12px; margin-bottom: 14px;">
                         <div style="display: flex; align-items: center; gap: 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
                             <div style="width: 9px; height: 9px; background: #00d2ff; border-radius: 50%; box-shadow: 0 0 10px #00d2ff; animation: livePulseDot 1.2s infinite; flex-shrink: 0;"></div>
-                            <span style="font-size: 13px; font-weight: 900; color: #fff; letter-spacing: 0.5px; text-transform: uppercase;">SHINE APEX VELOCITY ENGINE</span>
+                            <span style="font-size: 13px; font-weight: 900; color: #fff; letter-spacing: 0.5px; text-transform: uppercase;">SHINE APEX VELOCITY</span>
                         </div>
-                        <span id="micro-orders-badge" style="background: rgba(0, 210, 255, 0.15); color: #00d2ff; border: 1px solid #00d2ff; padding: 2px 8px; border-radius: 12px; font-size: 10px; font-weight: 900; font-family: monospace;">0 OPEN</span>
+                        <div style="display: flex; align-items: center; gap: 6px; flex-shrink: 0; white-space: nowrap;"><span id="micro-status-badge" style="background: rgba(246, 70, 93, 0.15); color: #f6465d; border: 1px solid #f6465d; padding: 2px 7px; border-radius: 12px; font-size: 9px; font-weight: 900; font-family: monospace;">REQ $20+</span><span id="micro-orders-badge" style="background: rgba(0, 210, 255, 0.15); color: #00d2ff; border: 1px solid #00d2ff; padding: 2px 8px; border-radius: 12px; font-size: 10px; font-weight: 900; font-family: monospace;">0 OPEN</span></div>
                     </div>
 
                     <div style="background: rgba(0, 0, 0, 0.3); border: 1px solid rgba(255,255,255,0.05); border-radius: 12px; padding: 12px; margin-bottom: 14px;">
@@ -5375,9 +5029,9 @@ input:checked + .tw-slider:before {
                     <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 12px; margin-bottom: 14px;">
                         <div style="display: flex; align-items: center; gap: 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
                             <div style="width: 9px; height: 9px; background: #FFD700; border-radius: 50%; box-shadow: 0 0 10px #FFD700; animation: livePulseDot 1.2s infinite; flex-shrink: 0;"></div>
-                            <span style="font-size: 13px; font-weight: 900; color: #fff; letter-spacing: 0.5px; text-transform: uppercase;">SHINE QUANTUM PULSE ENGINE</span>
+                            <span style="font-size: 13px; font-weight: 900; color: #fff; letter-spacing: 0.5px; text-transform: uppercase;">SHINE QUANTUM PULSE</span>
                         </div>
-                        <span id="killer2-orders-badge" style="background: rgba(255, 215, 0, 0.15); color: #FFD700; border: 1px solid #FFD700; padding: 2px 8px; border-radius: 12px; font-size: 10px; font-weight: 900; font-family: monospace;">0 OPEN</span>
+                        <div style="display: flex; align-items: center; gap: 6px; flex-shrink: 0; white-space: nowrap;"><span id="killer2-status-badge" style="background: rgba(246, 70, 93, 0.15); color: #f6465d; border: 1px solid #f6465d; padding: 2px 7px; border-radius: 12px; font-size: 9px; font-weight: 900; font-family: monospace;">REQ $30+</span><span id="killer2-orders-badge" style="background: rgba(255, 215, 0, 0.15); color: #FFD700; border: 1px solid #FFD700; padding: 2px 8px; border-radius: 12px; font-size: 10px; font-weight: 900; font-family: monospace;">0 OPEN</span></div>
                     </div>
 
                     <div style="background: rgba(0, 0, 0, 0.3); border: 1px solid rgba(255,255,255,0.05); border-radius: 12px; padding: 12px; margin-bottom: 14px;">
@@ -5478,9 +5132,9 @@ input:checked + .tw-slider:before {
                     <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 12px; margin-bottom: 14px;">
                         <div style="display: flex; align-items: center; gap: 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
                             <div style="width: 9px; height: 9px; background: #00e676; border-radius: 50%; box-shadow: 0 0 10px #00e676; animation: livePulseDot 1.2s infinite; flex-shrink: 0;"></div>
-                            <span style="font-size: 13px; font-weight: 900; color: #fff; letter-spacing: 0.5px; text-transform: uppercase;">SHINE TITAN ABYSS ENGINE</span>
+                            <span style="font-size: 13px; font-weight: 900; color: #fff; letter-spacing: 0.5px; text-transform: uppercase;">SHINE TITAN ABYSS</span>
                         </div>
-                        <span id="killer3-orders-badge" style="background: rgba(0, 230, 118, 0.15); color: #00e676; border: 1px solid #00e676; padding: 2px 8px; border-radius: 12px; font-size: 10px; font-weight: 900; font-family: monospace;">0 OPEN</span>
+                        <div style="display: flex; align-items: center; gap: 6px; flex-shrink: 0; white-space: nowrap;"><span id="killer3-status-badge" style="background: rgba(246, 70, 93, 0.15); color: #f6465d; border: 1px solid #f6465d; padding: 2px 7px; border-radius: 12px; font-size: 9px; font-weight: 900; font-family: monospace;">REQ $40+</span><span id="killer3-orders-badge" style="background: rgba(0, 230, 118, 0.15); color: #00e676; border: 1px solid #00e676; padding: 2px 8px; border-radius: 12px; font-size: 10px; font-weight: 900; font-family: monospace;">0 OPEN</span></div>
                     </div>
 
                     <div style="background: rgba(0, 0, 0, 0.3); border: 1px solid rgba(255,255,255,0.05); border-radius: 12px; padding: 12px; margin-bottom: 14px;">
@@ -5584,7 +5238,7 @@ input:checked + .tw-slider:before {
                             <span style="font-size: 13px; font-weight: 900; color: #fff; letter-spacing: 0.4px; text-transform: uppercase;">SHINE HYPER TITAN</span>
                         </div>
                         <div style="display: flex; align-items: center; gap: 6px; flex-shrink: 0; white-space: nowrap;">
-                            <span id="hyper-status-badge" style="background: rgba(246, 70, 93, 0.15); color: #f6465d; border: 1px solid #f6465d; padding: 2px 7px; border-radius: 12px; font-size: 9px; font-weight: 900; font-family: monospace;">REQ $120+</span>
+                            <span id="hyper-status-badge" style="background: rgba(246, 70, 93, 0.15); color: #f6465d; border: 1px solid #f6465d; padding: 2px 7px; border-radius: 12px; font-size: 9px; font-weight: 900; font-family: monospace;">REQ $50+</span>
                             <span id="hyper-orders-badge" style="background: rgba(0, 229, 255, 0.15); color: #00e5ff; border: 1px solid #00e5ff; padding: 2px 8px; border-radius: 12px; font-size: 10px; font-weight: 900; font-family: monospace;">0 OPEN</span>
                         </div>
                     </div>
@@ -5691,7 +5345,7 @@ input:checked + .tw-slider:before {
                             <span style="font-size: 12.5px; font-weight: 900; color: #fff; letter-spacing: 0.3px; text-transform: uppercase;">SHINE TITAN SINGULARITY</span>
                         </div>
                         <div style="display: flex; align-items: center; gap: 6px; flex-shrink: 0; white-space: nowrap;">
-                            <span id="sng-status-badge" style="background: rgba(246, 70, 93, 0.15); color: #f6465d; border: 1px solid #f6465d; padding: 2px 7px; border-radius: 12px; font-size: 9px; font-weight: 900; font-family: monospace;">REQ $168+</span>
+                            <span id="sng-status-badge" style="background: rgba(246, 70, 93, 0.15); color: #f6465d; border: 1px solid #f6465d; padding: 2px 7px; border-radius: 12px; font-size: 9px; font-weight: 900; font-family: monospace;">REQ $60+</span>
                             <span id="sng-orders-badge" style="background: rgba(224, 64, 251, 0.15); color: #e040fb; border: 1px solid #e040fb; padding: 2px 8px; border-radius: 12px; font-size: 10px; font-weight: 900; font-family: monospace;">0 OPEN</span>
                         </div>
                     </div>
@@ -5792,15 +5446,14 @@ input:checked + .tw-slider:before {
                         <span>SHINE TITAN SINGULARITY POOL INFO</span>
                     </button>
                 </div>
-</div>
-<div class="bot-card" id="k7DashboardCard" style="border: none; background: radial-gradient(circle at top right, #0d2b24 0%, #071311 100%); margin-top: 16px;">
+                <div class="bot-card" id="k7DashboardCard" style="border: none; background: radial-gradient(circle at top right, #0d2b24 0%, #071311 100%); margin-top: 16px;">
                     <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 12px; margin-bottom: 14px; gap: 6px;">
                         <div style="display: flex; align-items: center; gap: 6px; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
                             <div style="width: 10px; height: 10px; background: #10b981; border-radius: 50%; box-shadow: 0 0 12px #10b981; animation: livePulseDot 1.2s infinite; flex-shrink: 0;"></div>
-                            <span style="font-size: 12.5px; font-weight: 900; color: #fff; letter-spacing: 0.3px; text-transform: uppercase;">SHINE K7 SOVEREIGN ALPHA</span>
+                            <span style="font-size: 12.5px; font-weight: 900; color: #fff; letter-spacing: 0.3px; text-transform: uppercase;">SHINE SOVEREIGN ALPHA</span>
                         </div>
                         <div style="display: flex; align-items: center; gap: 6px; flex-shrink: 0; white-space: nowrap;">
-                            <span id="k7-status-badge" style="background: rgba(246, 70, 93, 0.15); color: #f6465d; border: 1px solid #f6465d; padding: 2px 7px; border-radius: 12px; font-size: 9px; font-weight: 900; font-family: monospace;">REQ $224+</span>
+                            <span id="k7-status-badge" style="background: rgba(246, 70, 93, 0.15); color: #f6465d; border: 1px solid #f6465d; padding: 2px 7px; border-radius: 12px; font-size: 9px; font-weight: 900; font-family: monospace;">REQ $70+</span>
                             <span id="k7-orders-badge" style="background: rgba(16, 185, 129, 0.15); color: #10b981; border: 1px solid #10b981; padding: 2px 8px; border-radius: 12px; font-size: 10px; font-weight: 900; font-family: monospace;">0 OPEN</span>
                         </div>
                     </div>
@@ -5812,7 +5465,7 @@ input:checked + .tw-slider:before {
                                 <div id="k7-pool-total" style="font-size: 16px; font-weight: 900; color: #10b981; font-family: monospace; margin-top: 2px; white-space: nowrap;">$0.00</div>
                             </div>
                             <div style="flex: 1; padding-left: 12px;">
-                                <div style="font-size: 10px; color: #8c8ca1; font-weight: 800; text-transform: uppercase; white-space: nowrap;">K7 SOL HOLDING</div>
+                                <div style="font-size: 10px; color: #8c8ca1; font-weight: 800; text-transform: uppercase; white-space: nowrap;">SOVEREIGN ALPHA SOL HOLDING</div>
                                 <div id="k7-sol-pos" style="font-size: 16px; font-weight: 900; color: #fff; font-family: monospace; margin-top: 2px; white-space: nowrap;">0.0000 SOL</div>
                             </div>
                         </div>
@@ -5896,18 +5549,17 @@ input:checked + .tw-slider:before {
 
                     <button onclick="openVipBotDetailsModal('k7')" style="width: 100%; background: #1c2433; color: #10b981; border: 1px solid #2d3748; border-radius: 10px; padding: 12px 0; font-size: 11px; font-weight: 900; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; letter-spacing: 0.5px; text-transform: uppercase;">
                         <i class="material-icons" style="font-size: 16px;">info</i>
-                        <span>SHINE K7 SOVEREIGN ALPHA POOL INFO</span>
+                        <span>SHINE SOVEREIGN ALPHA POOL INFO</span>
                     </button>
                 </div>
-
                 <div class="bot-card" id="k8DashboardCard" style="border: none; background: radial-gradient(circle at top right, #191d3b 0%, #0a0c1a 100%); margin-top: 16px;">
                     <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 12px; margin-bottom: 14px; gap: 6px;">
                         <div style="display: flex; align-items: center; gap: 6px; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
                             <div style="width: 10px; height: 10px; background: #818cf8; border-radius: 50%; box-shadow: 0 0 12px #818cf8; animation: livePulseDot 1.2s infinite; flex-shrink: 0;"></div>
-                            <span style="font-size: 12.5px; font-weight: 900; color: #fff; letter-spacing: 0.3px; text-transform: uppercase;">SHINE K8 OBSIDIAN ORACLE</span>
+                            <span style="font-size: 12.5px; font-weight: 900; color: #fff; letter-spacing: 0.3px; text-transform: uppercase;">SHINE OBSIDIAN ORACLE</span>
                         </div>
                         <div style="display: flex; align-items: center; gap: 6px; flex-shrink: 0; white-space: nowrap;">
-                            <span id="k8-status-badge" style="background: rgba(246, 70, 93, 0.15); color: #f6465d; border: 1px solid #f6465d; padding: 2px 7px; border-radius: 12px; font-size: 9px; font-weight: 900; font-family: monospace;">REQ $288+</span>
+                            <span id="k8-status-badge" style="background: rgba(246, 70, 93, 0.15); color: #f6465d; border: 1px solid #f6465d; padding: 2px 7px; border-radius: 12px; font-size: 9px; font-weight: 900; font-family: monospace;">REQ $80+</span>
                             <span id="k8-orders-badge" style="background: rgba(129, 140, 248, 0.15); color: #818cf8; border: 1px solid #818cf8; padding: 2px 8px; border-radius: 12px; font-size: 10px; font-weight: 900; font-family: monospace;">0 OPEN</span>
                         </div>
                     </div>
@@ -5919,7 +5571,7 @@ input:checked + .tw-slider:before {
                                 <div id="k8-pool-total" style="font-size: 16px; font-weight: 900; color: #818cf8; font-family: monospace; margin-top: 2px; white-space: nowrap;">$0.00</div>
                             </div>
                             <div style="flex: 1; padding-left: 12px;">
-                                <div style="font-size: 10px; color: #8c8ca1; font-weight: 800; text-transform: uppercase; white-space: nowrap;">K8 SOL HOLDING</div>
+                                <div style="font-size: 10px; color: #8c8ca1; font-weight: 800; text-transform: uppercase; white-space: nowrap;">OBSIDIAN ORACLE SOL HOLDING</div>
                                 <div id="k8-sol-pos" style="font-size: 16px; font-weight: 900; color: #fff; font-family: monospace; margin-top: 2px; white-space: nowrap;">0.0000 SOL</div>
                             </div>
                         </div>
@@ -6003,18 +5655,17 @@ input:checked + .tw-slider:before {
 
                     <button onclick="openVipBotDetailsModal('k8')" style="width: 100%; background: #1c2433; color: #818cf8; border: 1px solid #2d3748; border-radius: 10px; padding: 12px 0; font-size: 11px; font-weight: 900; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; letter-spacing: 0.5px; text-transform: uppercase;">
                         <i class="material-icons" style="font-size: 16px;">info</i>
-                        <span>SHINE K8 OBSIDIAN ORACLE POOL INFO</span>
+                        <span>SHINE OBSIDIAN ORACLE POOL INFO</span>
                     </button>
                 </div>
-
                 <div class="bot-card" id="k9DashboardCard" style="border: none; background: radial-gradient(circle at top right, #33131d 0%, #14080c 100%); margin-top: 16px;">
                     <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 12px; margin-bottom: 14px; gap: 6px;">
                         <div style="display: flex; align-items: center; gap: 6px; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
                             <div style="width: 10px; height: 10px; background: #fb7185; border-radius: 50%; box-shadow: 0 0 12px #fb7185; animation: livePulseDot 1.2s infinite; flex-shrink: 0;"></div>
-                            <span style="font-size: 12.5px; font-weight: 900; color: #fff; letter-spacing: 0.3px; text-transform: uppercase;">SHINE K9 IMPERIAL NEXUS</span>
+                            <span style="font-size: 12.5px; font-weight: 900; color: #fff; letter-spacing: 0.3px; text-transform: uppercase;">SHINE IMPERIAL NEXUS</span>
                         </div>
                         <div style="display: flex; align-items: center; gap: 6px; flex-shrink: 0; white-space: nowrap;">
-                            <span id="k9-status-badge" style="background: rgba(246, 70, 93, 0.15); color: #f6465d; border: 1px solid #f6465d; padding: 2px 7px; border-radius: 12px; font-size: 9px; font-weight: 900; font-family: monospace;">REQ $360+</span>
+                            <span id="k9-status-badge" style="background: rgba(246, 70, 93, 0.15); color: #f6465d; border: 1px solid #f6465d; padding: 2px 7px; border-radius: 12px; font-size: 9px; font-weight: 900; font-family: monospace;">REQ $90+</span>
                             <span id="k9-orders-badge" style="background: rgba(251, 113, 133, 0.15); color: #fb7185; border: 1px solid #fb7185; padding: 2px 8px; border-radius: 12px; font-size: 10px; font-weight: 900; font-family: monospace;">0 OPEN</span>
                         </div>
                     </div>
@@ -6026,7 +5677,7 @@ input:checked + .tw-slider:before {
                                 <div id="k9-pool-total" style="font-size: 16px; font-weight: 900; color: #fb7185; font-family: monospace; margin-top: 2px; white-space: nowrap;">$0.00</div>
                             </div>
                             <div style="flex: 1; padding-left: 12px;">
-                                <div style="font-size: 10px; color: #8c8ca1; font-weight: 800; text-transform: uppercase; white-space: nowrap;">K9 SOL HOLDING</div>
+                                <div style="font-size: 10px; color: #8c8ca1; font-weight: 800; text-transform: uppercase; white-space: nowrap;">IMPERIAL NEXUS SOL HOLDING</div>
                                 <div id="k9-sol-pos" style="font-size: 16px; font-weight: 900; color: #fff; font-family: monospace; margin-top: 2px; white-space: nowrap;">0.0000 SOL</div>
                             </div>
                         </div>
@@ -6110,18 +5761,17 @@ input:checked + .tw-slider:before {
 
                     <button onclick="openVipBotDetailsModal('k9')" style="width: 100%; background: #1c2433; color: #fb7185; border: 1px solid #2d3748; border-radius: 10px; padding: 12px 0; font-size: 11px; font-weight: 900; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; letter-spacing: 0.5px; text-transform: uppercase;">
                         <i class="material-icons" style="font-size: 16px;">info</i>
-                        <span>SHINE K9 IMPERIAL NEXUS POOL INFO</span>
+                        <span>SHINE IMPERIAL NEXUS POOL INFO</span>
                     </button>
                 </div>
-
                 <div class="bot-card" id="k10DashboardCard" style="border: none; background: radial-gradient(circle at top right, #2e200d 0%, #130d05 100%); margin-top: 16px;">
                     <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 12px; margin-bottom: 14px; gap: 6px;">
                         <div style="display: flex; align-items: center; gap: 6px; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
                             <div style="width: 10px; height: 10px; background: #f59e0b; border-radius: 50%; box-shadow: 0 0 12px #f59e0b; animation: livePulseDot 1.2s infinite; flex-shrink: 0;"></div>
-                            <span style="font-size: 12.5px; font-weight: 900; color: #fff; letter-spacing: 0.3px; text-transform: uppercase;">SHINE K10 APEX PHOENIX</span>
+                            <span style="font-size: 12.5px; font-weight: 900; color: #fff; letter-spacing: 0.3px; text-transform: uppercase;">SHINE APEX PHOENIX</span>
                         </div>
                         <div style="display: flex; align-items: center; gap: 6px; flex-shrink: 0; white-space: nowrap;">
-                            <span id="k10-status-badge" style="background: rgba(246, 70, 93, 0.15); color: #f6465d; border: 1px solid #f6465d; padding: 2px 7px; border-radius: 12px; font-size: 9px; font-weight: 900; font-family: monospace;">REQ $440+</span>
+                            <span id="k10-status-badge" style="background: rgba(246, 70, 93, 0.15); color: #f6465d; border: 1px solid #f6465d; padding: 2px 7px; border-radius: 12px; font-size: 9px; font-weight: 900; font-family: monospace;">REQ $100+</span>
                             <span id="k10-orders-badge" style="background: rgba(245, 158, 11, 0.15); color: #f59e0b; border: 1px solid #f59e0b; padding: 2px 8px; border-radius: 12px; font-size: 10px; font-weight: 900; font-family: monospace;">0 OPEN</span>
                         </div>
                     </div>
@@ -6133,7 +5783,7 @@ input:checked + .tw-slider:before {
                                 <div id="k10-pool-total" style="font-size: 16px; font-weight: 900; color: #f59e0b; font-family: monospace; margin-top: 2px; white-space: nowrap;">$0.00</div>
                             </div>
                             <div style="flex: 1; padding-left: 12px;">
-                                <div style="font-size: 10px; color: #8c8ca1; font-weight: 800; text-transform: uppercase; white-space: nowrap;">K10 SOL HOLDING</div>
+                                <div style="font-size: 10px; color: #8c8ca1; font-weight: 800; text-transform: uppercase; white-space: nowrap;">APEX PHOENIX SOL HOLDING</div>
                                 <div id="k10-sol-pos" style="font-size: 16px; font-weight: 900; color: #fff; font-family: monospace; margin-top: 2px; white-space: nowrap;">0.0000 SOL</div>
                             </div>
                         </div>
@@ -6217,18 +5867,17 @@ input:checked + .tw-slider:before {
 
                     <button onclick="openVipBotDetailsModal('k10')" style="width: 100%; background: #1c2433; color: #f59e0b; border: 1px solid #2d3748; border-radius: 10px; padding: 12px 0; font-size: 11px; font-weight: 900; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; letter-spacing: 0.5px; text-transform: uppercase;">
                         <i class="material-icons" style="font-size: 16px;">info</i>
-                        <span>SHINE K10 APEX PHOENIX POOL INFO</span>
+                        <span>SHINE APEX PHOENIX POOL INFO</span>
                     </button>
                 </div>
-
                 <div class="bot-card" id="k11DashboardCard" style="border: none; background: radial-gradient(circle at top right, #0f2536 0%, #07111a 100%); margin-top: 16px;">
                     <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 12px; margin-bottom: 14px; gap: 6px;">
                         <div style="display: flex; align-items: center; gap: 6px; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
                             <div style="width: 10px; height: 10px; background: #38bdf8; border-radius: 50%; box-shadow: 0 0 12px #38bdf8; animation: livePulseDot 1.2s infinite; flex-shrink: 0;"></div>
-                            <span style="font-size: 12.5px; font-weight: 900; color: #fff; letter-spacing: 0.3px; text-transform: uppercase;">SHINE K11 COSMIC VANGUARD</span>
+                            <span style="font-size: 12.5px; font-weight: 900; color: #fff; letter-spacing: 0.3px; text-transform: uppercase;">SHINE COSMIC VANGUARD</span>
                         </div>
                         <div style="display: flex; align-items: center; gap: 6px; flex-shrink: 0; white-space: nowrap;">
-                            <span id="k11-status-badge" style="background: rgba(246, 70, 93, 0.15); color: #f6465d; border: 1px solid #f6465d; padding: 2px 7px; border-radius: 12px; font-size: 9px; font-weight: 900; font-family: monospace;">REQ $528+</span>
+                            <span id="k11-status-badge" style="background: rgba(246, 70, 93, 0.15); color: #f6465d; border: 1px solid #f6465d; padding: 2px 7px; border-radius: 12px; font-size: 9px; font-weight: 900; font-family: monospace;">REQ $110+</span>
                             <span id="k11-orders-badge" style="background: rgba(56, 189, 248, 0.15); color: #38bdf8; border: 1px solid #38bdf8; padding: 2px 8px; border-radius: 12px; font-size: 10px; font-weight: 900; font-family: monospace;">0 OPEN</span>
                         </div>
                     </div>
@@ -6240,7 +5889,7 @@ input:checked + .tw-slider:before {
                                 <div id="k11-pool-total" style="font-size: 16px; font-weight: 900; color: #38bdf8; font-family: monospace; margin-top: 2px; white-space: nowrap;">$0.00</div>
                             </div>
                             <div style="flex: 1; padding-left: 12px;">
-                                <div style="font-size: 10px; color: #8c8ca1; font-weight: 800; text-transform: uppercase; white-space: nowrap;">K11 SOL HOLDING</div>
+                                <div style="font-size: 10px; color: #8c8ca1; font-weight: 800; text-transform: uppercase; white-space: nowrap;">COSMIC VANGUARD SOL HOLDING</div>
                                 <div id="k11-sol-pos" style="font-size: 16px; font-weight: 900; color: #fff; font-family: monospace; margin-top: 2px; white-space: nowrap;">0.0000 SOL</div>
                             </div>
                         </div>
@@ -6324,18 +5973,17 @@ input:checked + .tw-slider:before {
 
                     <button onclick="openVipBotDetailsModal('k11')" style="width: 100%; background: #1c2433; color: #38bdf8; border: 1px solid #2d3748; border-radius: 10px; padding: 12px 0; font-size: 11px; font-weight: 900; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; letter-spacing: 0.5px; text-transform: uppercase;">
                         <i class="material-icons" style="font-size: 16px;">info</i>
-                        <span>SHINE K11 COSMIC VANGUARD POOL INFO</span>
+                        <span>SHINE COSMIC VANGUARD POOL INFO</span>
                     </button>
                 </div>
-
                 <div class="bot-card" id="k12DashboardCard" style="border: none; background: radial-gradient(circle at top right, #31122a 0%, #140712 100%); margin-top: 16px;">
                     <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 12px; margin-bottom: 14px; gap: 6px;">
                         <div style="display: flex; align-items: center; gap: 6px; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
                             <div style="width: 10px; height: 10px; background: #f472b6; border-radius: 50%; box-shadow: 0 0 12px #f472b6; animation: livePulseDot 1.2s infinite; flex-shrink: 0;"></div>
-                            <span style="font-size: 12.5px; font-weight: 900; color: #fff; letter-spacing: 0.3px; text-transform: uppercase;">SHINE K12 OMEGA CROWN</span>
+                            <span style="font-size: 12.5px; font-weight: 900; color: #fff; letter-spacing: 0.3px; text-transform: uppercase;">SHINE OMEGA CROWN</span>
                         </div>
                         <div style="display: flex; align-items: center; gap: 6px; flex-shrink: 0; white-space: nowrap;">
-                            <span id="k12-status-badge" style="background: rgba(246, 70, 93, 0.15); color: #f6465d; border: 1px solid #f6465d; padding: 2px 7px; border-radius: 12px; font-size: 9px; font-weight: 900; font-family: monospace;">REQ $624+</span>
+                            <span id="k12-status-badge" style="background: rgba(246, 70, 93, 0.15); color: #f6465d; border: 1px solid #f6465d; padding: 2px 7px; border-radius: 12px; font-size: 9px; font-weight: 900; font-family: monospace;">REQ $120+</span>
                             <span id="k12-orders-badge" style="background: rgba(244, 114, 182, 0.15); color: #f472b6; border: 1px solid #f472b6; padding: 2px 8px; border-radius: 12px; font-size: 10px; font-weight: 900; font-family: monospace;">0 OPEN</span>
                         </div>
                     </div>
@@ -6347,7 +5995,7 @@ input:checked + .tw-slider:before {
                                 <div id="k12-pool-total" style="font-size: 16px; font-weight: 900; color: #f472b6; font-family: monospace; margin-top: 2px; white-space: nowrap;">$0.00</div>
                             </div>
                             <div style="flex: 1; padding-left: 12px;">
-                                <div style="font-size: 10px; color: #8c8ca1; font-weight: 800; text-transform: uppercase; white-space: nowrap;">K12 SOL HOLDING</div>
+                                <div style="font-size: 10px; color: #8c8ca1; font-weight: 800; text-transform: uppercase; white-space: nowrap;">OMEGA CROWN SOL HOLDING</div>
                                 <div id="k12-sol-pos" style="font-size: 16px; font-weight: 900; color: #fff; font-family: monospace; margin-top: 2px; white-space: nowrap;">0.0000 SOL</div>
                             </div>
                         </div>
@@ -6431,9 +6079,10 @@ input:checked + .tw-slider:before {
 
                     <button onclick="openVipBotDetailsModal('k12')" style="width: 100%; background: #1c2433; color: #f472b6; border: 1px solid #2d3748; border-radius: 10px; padding: 12px 0; font-size: 11px; font-weight: 900; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; letter-spacing: 0.5px; text-transform: uppercase;">
                         <i class="material-icons" style="font-size: 16px;">info</i>
-                        <span>SHINE K12 OMEGA CROWN POOL INFO</span>
+                        <span>SHINE OMEGA CROWN POOL INFO</span>
                     </button>
                 </div>
+            </div>
             <div id="tabViewAirdrop" class="bot-tab-view">
                 <div style="background: radial-gradient(circle at top right, #1b2333 0%, #0d121c 100%); border: none; border-radius: 20px; padding: 18px; margin-bottom: 18px; display: flex; flex-direction: column; gap: 14px;">
                     <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255,255,255,0.06); padding-bottom: 10px; gap: 8px;">
@@ -9518,7 +9167,7 @@ function computeAndApplyInstantNetworkStats(targetWalletLower, targetId) {
         .concat(window.onChainRewardsCache || []);
     const rewardByKey = {};
     allRewards.forEach(r => {
-        if (r && r.reward_key && !rewardByKey[r.reward_key]) {
+        if (r && r.reward_key && !rewardByKey[r.reward_key] && isPostCutoffTs(r.created_at, CONTRACT_DEPLOY_CUTOFF_MS)) {
             rewardByKey[r.reward_key] = Object.assign({}, r, {
                 buyer_wallet: (r.buyer_wallet || "").toLowerCase(),
                 recipient_wallet: (r.recipient_wallet || "").toLowerCase()
@@ -11144,6 +10793,14 @@ function toggleTrading() {
                 clearInterval(window.priceTicker);
             }
         }
+function openTradingAtTab(tab) {
+            const overlay = document.getElementById('tradingOverlay');
+            if (!overlay) return;
+            if (!overlay.classList.contains('active')) {
+                toggleTrading();
+            }
+            switchBotNavigation(tab);
+        }
 let currentBotCoin = 'SOL';
         const coinConfigs = {
             'SOL': { step: 250, min: 1 }
@@ -11152,7 +10809,7 @@ let currentBotCoin = 'SOL';
         function ensurePhaseSections() {
             const container = document.getElementById("dynamic-phases-container");
             if (!container || container.dataset.built === "1") return;
-            const allocs = ["1.00%", "2.00%", "4.00%", "6.00%", "10.00%", "20.00%", "30.00%", "27.00%", "HOLD", "HOLD"];
+            const allocs = ["2.00%", "4.00%", "6.00%", "8.00%", "10.00%", "20.00%", "25.00%", "25.00%", "5% POOL", "5% POOL"];
             let html = "";
             for (let p = 2; p <= 10; p++) {
                 const pMax = p * 250;
@@ -11178,7 +10835,7 @@ let currentBotCoin = 'SOL';
             const config = coinConfigs["SOL"];
             const step = config.step;
             const roundStep = step / 10;
-            const allocLabels = ["5.00%", "6.00%", "8.00%", "10.00%", "14.00%", "18.00%", "22.00%", "17.00%", "5% POOL", "5% POOL"];
+            const allocLabels = ["2.00%", "4.00%", "6.00%", "8.00%", "10.00%", "20.00%", "25.00%", "25.00%", "5% POOL", "5% POOL"];
 
             let activePhase = (latestBackendState && latestBackendState.activePhase) ? parseInt(latestBackendState.activePhase) : (Math.floor(Math.max(0, currentPrice - 0.0001) / step) + 1);
             if (activePhase > 10) activePhase = 10;
@@ -11478,7 +11135,7 @@ window.addEventListener('DOMContentLoaded', () => {
                 let msg = "";
                 const hCapText = parseFloat(data.hyperPoolBalance || 0).toFixed(2);
                 if (!data.hyperPoolActive) {
-                    msg = `Hyper Titan Locked: Shared vault capital is $${parseFloat(data.totalCapital || 0).toFixed(2)}. Unlocks automatically at $120.00+.`;
+                    msg = `Hyper Titan Locked: Shared vault capital is $${parseFloat(data.totalCapital || 0).toFixed(2)}. Unlocks automatically at $50.00+.`;
                 } else if (pos.length === 0) {
                     msg = `Hyper Titan Scanning: Live SOL price is $${curLive.toFixed(2)}. Shared capital: $${hCapText}. Dip Radar armed for $0.80 dip.`;
                 } else {
@@ -11545,7 +11202,7 @@ window.addEventListener('DOMContentLoaded', () => {
                 let msg = "";
                 const sngCapText = parseFloat(data.singularityPoolBalance || 0).toFixed(2);
                 if (!data.singularityActive) {
-                    msg = `Titan Singularity Locked: Shared vault capital is $${parseFloat(data.totalCapital || 0).toFixed(2)}. Unlocks automatically at $168.00+.`;
+                    msg = `Titan Singularity Locked: Shared vault capital is $${parseFloat(data.totalCapital || 0).toFixed(2)}. Unlocks automatically at $60.00+.`;
                 } else if (pos.length === 0) {
                     msg = `Titan Singularity Scanning: Live SOL rate $${curLive.toFixed(2)}. Shared capital: $${sngCapText}. Dip Sentinel active for $1.00 dip.`;
                 } else {
@@ -11557,17 +11214,17 @@ window.addEventListener('DOMContentLoaded', () => {
                 typeWriterEffect(msg, "botTabRotatingLiveText");
             } else if (botTabBrainStage >= 5) {
                 const vipBrainList = [
-                    { id: "k7", name: "SHINE K7 SOVEREIGN ALPHA", color: "#10b981" },
-                    { id: "k8", name: "SHINE K8 OBSIDIAN ORACLE", color: "#818cf8" },
-                    { id: "k9", name: "SHINE K9 IMPERIAL NEXUS", color: "#fb7185" },
-                    { id: "k10", name: "SHINE K10 APEX PHOENIX", color: "#f59e0b" },
-                    { id: "k11", name: "SHINE K11 COSMIC VANGUARD", color: "#38bdf8" },
-                    { id: "k12", name: "SHINE K12 OMEGA CROWN", color: "#f472b6" }
+                    { id: "k7", name: "SHINE SOVEREIGN ALPHA", color: "#10b981", slotPrice: 70 },
+                    { id: "k8", name: "SHINE OBSIDIAN ORACLE", color: "#818cf8", slotPrice: 80 },
+                    { id: "k9", name: "SHINE IMPERIAL NEXUS", color: "#fb7185", slotPrice: 90 },
+                    { id: "k10", name: "SHINE APEX PHOENIX", color: "#f59e0b", slotPrice: 100 },
+                    { id: "k11", name: "SHINE COSMIC VANGUARD", color: "#38bdf8", slotPrice: 110 },
+                    { id: "k12", name: "SHINE OMEGA CROWN", color: "#f472b6", slotPrice: 120 }
                 ];
                 const vSpec = vipBrainList[botTabBrainStage - 5] || vipBrainList[0];
                 const vb = (data.vipBots && data.vipBots[vSpec.id]) ? data.vipBots[vSpec.id] : {};
                 const vPos = Array.isArray(vb.positions) ? vb.positions : [];
-                const minF = Number(vb.minFund || 224);
+                const slotP = Number(vSpec.slotPrice || 70);
                 const reqDip = Number(vb.dip || 1.40).toFixed(2);
                 const poolCap = parseFloat(data.usdtBalance || 0) + vPos.reduce((s, p) => s + parseFloat(p.invested || 0), 0);
                 if (headerEl) { headerEl.innerText = vSpec.name; headerEl.style.color = vSpec.color; }
@@ -11576,7 +11233,7 @@ window.addEventListener('DOMContentLoaded', () => {
                 if (textEl) { textEl.style.color = vSpec.color; }
                 let msg = "";
                 if (!vb.active) {
-                    msg = `${vSpec.name} Locked: Shared vault capital is $${parseFloat(data.totalCapital || 0).toFixed(2)}. Unlocks automatically at $${minF.toFixed(2)}+.`;
+                    msg = `${vSpec.name} Locked: Shared vault capital is $${parseFloat(data.totalCapital || 0).toFixed(2)}. Unlocks automatically at $${slotP.toFixed(2)}+.`;
                 } else if (vPos.length === 0) {
                     msg = `${vSpec.name} Scanning: Live SOL $${curLive.toFixed(2)}. Shared capital: $${poolCap.toFixed(2)}. Dip Radar active for $${reqDip} dip.`;
                 } else {
@@ -11990,7 +11647,7 @@ window.addEventListener('DOMContentLoaded', () => {
                 .concat(window.allNetworkSlotsCache || [])
                 .concat(window.onChainSlotsCache || []);
             allSlots.forEach(s => {
-                if (s && s.wallet_address && s.wallet_address.toLowerCase() === wLower && progPrices[s.program]) {
+                if (s && s.wallet_address && s.wallet_address.toLowerCase() === wLower && progPrices[s.program] && isPostCutoffTs(s.activated_at, CONTRACT_DEPLOY_CUTOFF_MS)) {
                     const lvl = Number(s.level);
                     if (lvl >= 1 && lvl <= 12) {
                         uniqueSlots[s.program + '_' + lvl] = Number(s.cost || progPrices[s.program][lvl - 1] || 0);
@@ -12102,10 +11759,7 @@ window.addEventListener('DOMContentLoaded', () => {
                     const isDirectById = tId > 0 && Number(m.upline_id) === Number(tId);
                     if (isDirectByAddr || isDirectById) {
                         seenDirectWallets.add(mW);
-                        let mSlotCost = getUserTotalActivatedSlotCost(mW, m.user_id);
-                        if (mSlotCost <= 0 && Number(m.user_id) > 1) {
-                            mSlotCost = 10;
-                        }
+                        const mSlotCost = getUserTotalActivatedSlotCost(mW, m.user_id);
                         const mCap = mSlotCost * 0.80;
                         if (mCap > 0) {
                             const mRatio = Math.min(1, mCap / denominatorCap);
@@ -12298,11 +11952,17 @@ window.addEventListener('DOMContentLoaded', () => {
             const usdtBalance = scaleRatio > 0 ? Math.max(0, userCapital - investedAmount) : userCapital;
             const solBalance = scaleRatio > 0 ? (parseFloat(safeData.solBalance || 0) * scaleRatio) : 0;
 
-            let spotUnrealized = scaleRatio > 0 ? (parseFloat(safeData.pnl || safeData.unrealizedPnL || 0) * scaleRatio) : 0;
-            if (spotUnrealized === 0 && solBalance > 0 && botLivePrice > 0 && avgPrice > 0) {
-                spotUnrealized = (botLivePrice - avgPrice) * solBalance;
+            let spotUnrealized = 0;
+            if (userCapital >= 8.0 && scaleRatio > 0 && botLivePrice > 0) {
+                activeSpotPositions.forEach(sp => {
+                    if (!isPostCutoffTs(sp.timestamp || sp.created_at, userJoinedAtMs)) return;
+                    const spSol = parseFloat(sp.solAmount || 0);
+                    const spInv = parseFloat(sp.invested || 0);
+                    if (spSol > 0) {
+                        spotUnrealized += (((spSol * botLivePrice) - spInv) * scaleRatio * 0.80);
+                    }
+                });
             }
-            spotUnrealized = spotUnrealized * 0.80;
             const spotUnrealizedPct = investedAmount > 0 ? (spotUnrealized / investedAmount) * 100 : (scaleRatio > 0 ? parseFloat(safeData.pnlPct || safeData.pnlPercent || 0) * 0.80 : 0);
 
             let wins24h = 0;
@@ -13288,15 +12948,11 @@ window.addEventListener('DOMContentLoaded', () => {
             if (largeSol && livePrice > 0) {
                 largeSol.innerText = "$" + livePrice.toFixed(2);
             }
-            const homeBtnSol2 = document.getElementById("homeBtnLiveSolPrice");
-            if (homeBtnSol2 && livePrice > 0) {
-                homeBtnSol2.innerText = "$" + livePrice.toFixed(2);
-            }
-
+            
             const phaseRoundEl = document.getElementById("live-phase-round");
             if (phaseRoundEl) phaseRoundEl.innerText = "PHASE " + phase + " | ROUND " + round;
 
-            const roundAllocs = { 1: "5.00%", 2: "6.00%", 3: "8.00%", 4: "10.00%", 5: "14.00%", 6: "18.00%", 7: "22.00%", 8: "17.00%", 9: "AIRDROP 5%", 10: "CHARITY 5%" };
+            const roundAllocs = { 1: "2.00%", 2: "4.00%", 3: "6.00%", 4: "8.00%", 5: "10.00%", 6: "20.00%", 7: "25.00%", 8: "25.00%", 9: "AIRDROP 5%", 10: "CHARITY 5%" };
             const effectiveAlloc = (round === 9 || round === 10) ? roundAllocs[round] : (data.allocationPct ? (parseFloat(data.allocationPct).toFixed(2) + "%") : (roundAllocs[round] || alloc));
             const fundUsageEl = document.getElementById("live-fund-usage");
             if (fundUsageEl) fundUsageEl.innerText = effectiveAlloc;
@@ -13460,9 +13116,9 @@ window.addEventListener('DOMContentLoaded', () => {
                 }
             }
 
-            const t1 = (refEntry - 0.60).toFixed(2);
-            const t2 = (refEntry - 0.90).toFixed(2);
-            const t3 = (refEntry - 1.20).toFixed(2);
+            const t1 = (refEntry - 0.20).toFixed(2);
+            const t2 = (refEntry - 0.32).toFixed(2);
+            const t3 = (refEntry - 0.50).toFixed(2);
 
             const elT1 = document.getElementById("tb-target-1");
             const elT2 = document.getElementById("tb-target-2");
@@ -13484,20 +13140,20 @@ window.addEventListener('DOMContentLoaded', () => {
 
                 const activeTbStage = data.tbStage || "IDLE";
 
-                if (activeTbStage === "0.60$" || activeTbStage === "FAST_DIP") {
+                if (activeTbStage === "STAGE_1") {
                     tbBadge.innerText = "TRAILING DIP ACTIVE";
                     tbBadge.style.color = "#00d2ff";
                     tbPill1.style.borderColor = "#00d2ff";
                     tbPill1.style.background = "rgba(0, 210, 255, 0.25)";
                     tbPill1.style.boxShadow = "0 0 10px rgba(0, 210, 255, 0.4)";
-                } else if (activeTbStage === "0.90$") {
-                    tbBadge.innerText = "ACTIVE: STEP 2 (-$0.90)";
+                } else if (activeTbStage === "STAGE_2") {
+                    tbBadge.innerText = "ACTIVE: STAGE 2 (-$0.32)";
                     tbBadge.style.color = "#FFD700";
                     tbPill2.style.borderColor = "#FFD700";
                     tbPill2.style.background = "rgba(255, 215, 0, 0.25)";
                     tbPill2.style.boxShadow = "0 0 10px rgba(255, 215, 0, 0.4)";
-                } else if (activeTbStage === "1.20$") {
-                    tbBadge.innerText = "ACTIVE: STEP 3 (-$1.20)";
+                } else if (activeTbStage === "STAGE_3") {
+                    tbBadge.innerText = "ACTIVE: STAGE 3 (-$0.50)";
                     tbBadge.style.color = "#00e676";
                     tbPill3.style.borderColor = "#00e676";
                     tbPill3.style.background = "rgba(0, 230, 118, 0.25)";
@@ -13616,20 +13272,25 @@ window.addEventListener('DOMContentLoaded', () => {
 
             cachedAllTrades = userMetrics.userSpotTrades;
             renderAuditHistoryList(cachedAllTrades);
-const hStatusBadge = document.getElementById("hyper-status-badge");
-            if (hStatusBadge) {
-                if (userHyperUnlocked) {
-                    hStatusBadge.innerText = "ACTIVE ($120+)";
-                    hStatusBadge.style.color = "#00e676";
-                    hStatusBadge.style.borderColor = "#00e676";
-                    hStatusBadge.style.background = "rgba(0, 230, 118, 0.15)";
+            const setSimpleBadge = (elId, isUnlocked, slotAmt) => {
+                const el = document.getElementById(elId);
+                if (!el) return;
+                if (isUnlocked) {
+                    el.innerText = "ACTIVE ($" + slotAmt + "+)";
+                    el.style.color = "#00e676";
+                    el.style.borderColor = "#00e676";
+                    el.style.background = "rgba(0, 230, 118, 0.15)";
                 } else {
-                    hStatusBadge.innerText = "LOCKED (REQ $120)";
-                    hStatusBadge.style.color = "#f6465d";
-                    hStatusBadge.style.borderColor = "#f6465d";
-                    hStatusBadge.style.background = "rgba(246, 70, 93, 0.15)";
+                    el.innerText = "LOCKED (REQ $" + slotAmt + ")";
+                    el.style.color = "#f6465d";
+                    el.style.borderColor = "#f6465d";
+                    el.style.background = "rgba(246, 70, 93, 0.15)";
                 }
-            }
+            };
+            setSimpleBadge("micro-status-badge", userMicroUnlocked, 20);
+            setSimpleBadge("killer2-status-badge", userK2Unlocked, 30);
+            setSimpleBadge("killer3-status-badge", userK3Unlocked, 40);
+            setSimpleBadge("hyper-status-badge", userHyperUnlocked, 50);
             {
                 const curLive = livePrice > 0 ? livePrice : 0;
                 const poolCap = parseFloat(data.hyperPoolBalance !== undefined ? data.hyperPoolBalance : 0);
@@ -13707,8 +13368,7 @@ const hStatusBadge = document.getElementById("hyper-status-badge");
 
             if (hTsHigh) hTsHigh.innerText = data.hyperTsHigh !== undefined ? "$" + parseFloat(data.hyperTsHigh).toFixed(2) : "$" + hPeakVal.toFixed(2);
             if (hTsLow) hTsLow.innerText = data.hyperTsLow !== undefined && parseFloat(data.hyperTsLow) > 0 ? "$" + parseFloat(data.hyperTsLow).toFixed(2) : "$0.00";
-
-            const hRefBase = posList.length > 0 ? parseFloat(posList[posList.length - 1].entryPrice || curLive) : curLive;
+            const hRefBase = posList.length > 0 ? Math.min(...posList.map(p => parseFloat(p.entryPrice || curLive))) : (parseFloat(data.hyperLastRefPrice || 0) > 0 ? parseFloat(data.hyperLastRefPrice) : curLive);
             if (hT1) hT1.innerText = "$" + (hRefBase - 0.80).toFixed(2);
             if (hT2) hT2.innerText = "$" + (hRefBase - 1.28).toFixed(2);
             if (hT3) hT3.innerText = "$" + (hRefBase - 2.00).toFixed(2);
@@ -14066,12 +13726,12 @@ const hStatusBadge = document.getElementById("hyper-status-badge");
             const sngStatusBadge = document.getElementById("sng-status-badge");
             if (sngStatusBadge) {
                 if (userSngUnlocked) {
-                    sngStatusBadge.innerText = "ACTIVE ($168+)";
+                    sngStatusBadge.innerText = "ACTIVE ($60+)";
                     sngStatusBadge.style.color = "#00e676";
                     sngStatusBadge.style.borderColor = "#00e676";
                     sngStatusBadge.style.background = "rgba(0, 230, 118, 0.15)";
                 } else {
-                    sngStatusBadge.innerText = "LOCKED (REQ $168)";
+                    sngStatusBadge.innerText = "LOCKED (REQ $60)";
                     sngStatusBadge.style.color = "#f6465d";
                     sngStatusBadge.style.borderColor = "#f6465d";
                     sngStatusBadge.style.background = "rgba(246, 70, 93, 0.15)";
@@ -14141,8 +13801,7 @@ const hStatusBadge = document.getElementById("hyper-status-badge");
                 const sngLowEl = document.getElementById("sng-ts-low");
                 if (sngHighEl) sngHighEl.innerText = data.singularityTsHigh !== undefined ? "$" + parseFloat(data.singularityTsHigh).toFixed(2) : "$" + sngPeak.toFixed(2);
                 if (sngLowEl) sngLowEl.innerText = data.singularityTsLow !== undefined && parseFloat(data.singularityTsLow) > 0 ? "$" + parseFloat(data.singularityTsLow).toFixed(2) : "$0.00";
-
-                const refBase = sngPosList.length > 0 ? parseFloat(sngPosList[sngPosList.length - 1].entryPrice || sngCurLive) : sngCurLive;
+                const refBase = sngPosList.length > 0 ? Math.min(...sngPosList.map(p => parseFloat(p.entryPrice || sngCurLive))) : (parseFloat(data.singularityLastRefPrice || 0) > 0 ? parseFloat(data.singularityLastRefPrice) : sngCurLive);
                 const t1El = document.getElementById("sng-tb-target-1");
                 const t2El = document.getElementById("sng-tb-target-2");
                 const t3El = document.getElementById("sng-tb-target-3");
@@ -14179,18 +13838,19 @@ const hStatusBadge = document.getElementById("hyper-status-badge");
             updateSingularityModalData(data, scopedModalCtx);
 
             const vipColorsMap = {
-                k7:  { color: "#10b981", minFund: 224, dip: 1.40 },
-                k8:  { color: "#818cf8", minFund: 288, dip: 1.80 },
-                k9:  { color: "#fb7185", minFund: 360, dip: 2.20 },
-                k10: { color: "#f59e0b", minFund: 440, dip: 2.60 },
-                k11: { color: "#38bdf8", minFund: 528, dip: 3.00 },
-                k12: { color: "#f472b6", minFund: 624, dip: 3.50 }
+                k7:  { color: "#10b981", minFund: 224, slotPrice: 70, dip: 1.40 },
+                k8:  { color: "#818cf8", minFund: 288, slotPrice: 80, dip: 1.80 },
+                k9:  { color: "#fb7185", minFund: 360, slotPrice: 90, dip: 2.20 },
+                k10: { color: "#f59e0b", minFund: 440, slotPrice: 100, dip: 2.60 },
+                k11: { color: "#38bdf8", minFund: 528, slotPrice: 110, dip: 3.00 },
+                k12: { color: "#f472b6", minFund: 624, slotPrice: 120, dip: 3.50 }
             };
             const vipBotsObj = (data.vipBots && typeof data.vipBots === "object") ? data.vipBots : {};
             Object.keys(vipColorsMap).forEach(kId => {
                 const meta = vipColorsMap[kId];
                 const vb = vipBotsObj[kId] || {};
                 const minFund = Number(vb.minFund || meta.minFund);
+                const slotPrice = Number(meta.slotPrice || 70);
                 const reqDip = Number(vb.dip || meta.dip);
                 const userUnlocked = userMetrics.userCapital >= minFund;
                 const kCurLive = livePrice > 0 ? livePrice : 0;
@@ -14198,12 +13858,12 @@ const hStatusBadge = document.getElementById("hyper-status-badge");
                 const statusBadge = document.getElementById(kId + "-status-badge");
                 if (statusBadge) {
                     if (userUnlocked) {
-                        statusBadge.innerText = "ACTIVE ($" + minFund + "+)";
+                        statusBadge.innerText = "ACTIVE ($" + slotPrice + "+)";
                         statusBadge.style.color = "#00e676";
                         statusBadge.style.borderColor = "#00e676";
                         statusBadge.style.background = "rgba(0, 230, 118, 0.15)";
                     } else {
-                        statusBadge.innerText = "LOCKED (REQ $" + minFund + ")";
+                        statusBadge.innerText = "LOCKED (REQ $" + slotPrice + ")";
                         statusBadge.style.color = "#f6465d";
                         statusBadge.style.borderColor = "#f6465d";
                         statusBadge.style.background = "rgba(246, 70, 93, 0.15)";
@@ -14273,8 +13933,7 @@ const hStatusBadge = document.getElementById("hyper-status-badge");
                 const kLowEl = document.getElementById(kId + "-ts-low");
                 if (kHighEl) kHighEl.innerText = vb.tsHigh !== undefined && parseFloat(vb.tsHigh) > 0 ? "$" + parseFloat(vb.tsHigh).toFixed(2) : "$" + kPeak.toFixed(2);
                 if (kLowEl) kLowEl.innerText = vb.tsLow !== undefined && parseFloat(vb.tsLow) > 0 ? "$" + parseFloat(vb.tsLow).toFixed(2) : "$0.00";
-
-                const kRefBase = rawPosList.length > 0 ? Math.min(...rawPosList.map(p => parseFloat(p.entryPrice || kCurLive))) : kCurLive;
+                const kRefBase = rawPosList.length > 0 ? Math.min(...rawPosList.map(p => parseFloat(p.entryPrice || kCurLive))) : (parseFloat(vb.lastRefPrice || 0) > 0 ? parseFloat(vb.lastRefPrice) : kCurLive);
                 const kt1 = document.getElementById(kId + "-tb-target-1");
                 const kt2 = document.getElementById(kId + "-tb-target-2");
                 const kt3 = document.getElementById(kId + "-tb-target-3");
@@ -14507,8 +14166,7 @@ let liveOnChainWallet = { usdt: 0.0, gas: 0.0, trx: 0.0, shine: 0.0, totalUsd: 0
                         if (pSolEl) pSolEl.innerText = p.toFixed(2);
                         const largeSol = document.getElementById("large-live-sol");
                         if (largeSol) largeSol.innerText = "$" + p.toFixed(2);
-                        const homeBtnSol = document.getElementById("homeBtnLiveSolPrice");
-                        if (homeBtnSol) homeBtnSol.innerText = "$" + p.toFixed(2);
+                        
                         const wlSol = document.getElementById("wl-sol-price");
                         if (wlSol) wlSol.innerText = "$" + p.toFixed(2);
                         const perpSol = document.getElementById("perpsSolPriceLive");
@@ -14644,12 +14302,12 @@ function closeVipBotDetailsModal() {
 function updateVipBotModalData(data, ctxOverride) {
     if (!data || !activeVipModalBotId) return;
     const metaMap = {
-        k7:  { name: "SHINE K7 SOVEREIGN ALPHA", color: "#10b981", minFund: 224 },
-        k8:  { name: "SHINE K8 OBSIDIAN ORACLE", color: "#818cf8", minFund: 288 },
-        k9:  { name: "SHINE K9 IMPERIAL NEXUS", color: "#fb7185", minFund: 360 },
-        k10: { name: "SHINE K10 APEX PHOENIX", color: "#f59e0b", minFund: 440 },
-        k11: { name: "SHINE K11 COSMIC VANGUARD", color: "#38bdf8", minFund: 528 },
-        k12: { name: "SHINE K12 OMEGA CROWN", color: "#f472b6", minFund: 624 }
+        k7:  { name: "SHINE SOVEREIGN ALPHA", color: "#10b981", minFund: 224, slotPrice: 70 },
+        k8:  { name: "SHINE OBSIDIAN ORACLE", color: "#818cf8", minFund: 288, slotPrice: 80 },
+        k9:  { name: "SHINE IMPERIAL NEXUS", color: "#fb7185", minFund: 360, slotPrice: 90 },
+        k10: { name: "SHINE APEX PHOENIX", color: "#f59e0b", minFund: 440, slotPrice: 100 },
+        k11: { name: "SHINE COSMIC VANGUARD", color: "#38bdf8", minFund: 528, slotPrice: 110 },
+        k12: { name: "SHINE OMEGA CROWN", color: "#f472b6", minFund: 624, slotPrice: 120 }
     };
     const kId = activeVipModalBotId;
     const meta = metaMap[kId] || metaMap.k7;
@@ -14657,6 +14315,7 @@ function updateVipBotModalData(data, ctxOverride) {
     const sc = getEffectiveModalScope(data, ctxOverride);
     const scale = sc.userBotScale || 0;
     const minFund = Number(vb.minFund || meta.minFund);
+    const slotPrice = Number(meta.slotPrice || 70);
     const unlocked = Boolean((sc.userCapital || 0) >= minFund && scale > 0);
     const totalUsers = Math.max(1, Number(sc.activeUsersTotalCount || 1));
     const rawPos = Array.isArray(vb.positions) ? vb.positions : [];
@@ -14682,11 +14341,11 @@ function updateVipBotModalData(data, ctxOverride) {
     if (titleEl) titleEl.innerText = meta.name;
     const usersEl = document.getElementById("vip-modal-total-users");
     if (usersEl) {
-        usersEl.innerText = totalUsers + " ACTIVE · " + (unlocked ? ("ACTIVE ($" + minFund + "+)") : ("LOCKED (REQ $" + minFund + ")"));
+        usersEl.innerText = totalUsers + " ACTIVE · " + (unlocked ? ("ACTIVE ($" + slotPrice + "+)") : ("LOCKED (REQ $" + slotPrice + ")"));
         usersEl.style.color = meta.color;
     }
     const threshEl = document.getElementById("vip-modal-threshold");
-    if (threshEl) { threshEl.innerText = "$" + minFund.toFixed(2) + " MIN"; threshEl.style.color = meta.color; }
+    if (threshEl) { threshEl.innerText = "$" + slotPrice.toFixed(2) + " MIN"; threshEl.style.color = meta.color; }
     const poolInvEl = document.getElementById("vip-modal-total-pool-invest");
     if (poolInvEl) poolInvEl.innerText = "$" + totalInitialPool.toFixed(2) + " USDT";
     const poolProfEl = document.getElementById("vip-modal-pool-profit");
@@ -14731,7 +14390,7 @@ function updateVipBotModalData(data, ctxOverride) {
             const counterHeader = `<div style="background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.05); border-radius:10px; padding:10px; margin-bottom:12px;"><div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;"><span style="font-size:11px; font-weight:bold; color:#fff;">VIP ENGINE SAFETY ORDERS:</span><span style="font-size:11px; color:${meta.color}; font-weight:bold; font-family:monospace;">(${posList.length}/${allowedSlots})</span></div><div style="display:grid; grid-template-columns:repeat(12, 14px); gap:3px; justify-content:center; margin:6px 0;">${dotsHTML}</div></div>`;
             const rowsHTML = posList.map((p, idx) => `
                 <div style="display:flex; justify-content:space-between; align-items:center; width:100%; padding:8px 0; border-bottom:1px solid rgba(255,255,255,0.05); color:white; font-size:11px; font-family:monospace; box-sizing:border-box;">
-                    <span style="color:${meta.color}; font-weight:bold;">${p.label || (kId.toUpperCase() + " R" + (p.round || 1))}</span>
+                    <span style="color:${meta.color}; font-weight:bold;">${p.label || (meta.name + " R" + (p.round || 1))}</span>
                     <span>$${parseFloat(p.entryPrice || 0).toFixed(2)}</span>
                     <span style="color:#4CAF50; font-weight:bold;">${parseFloat(p.solAmount || 0).toFixed(4)} SOL</span>
                 </div>
@@ -14779,8 +14438,7 @@ function updateSingularityModalData(data, ctxOverride) {
     const avgEntry = totalSol > 0 ? (totalInvested / totalSol) : 0;
     const userUsdtAvail = unlocked ? Math.max(0, userCap - totalInvested) : 0;
     const usersEl = document.getElementById("sng-modal-total-users");
-    if (usersEl) usersEl.innerText = totalUsers + " ACTIVE · " + (unlocked ? "ACTIVE ($168+)" : "LOCKED (REQ $168)");
-
+    if (usersEl) usersEl.innerText = totalUsers + " ACTIVE · " + (unlocked ? "ACTIVE ($60+)" : "LOCKED (REQ $60)");
     const poolInvEl = document.getElementById("sng-modal-total-pool-invest");
     if (poolInvEl) poolInvEl.innerText = "$" + totalInitialPool.toFixed(2) + " USDT";
 
@@ -15294,8 +14952,7 @@ function updateHyperTitanModalData(data, ctxOverride) {
     const avgEntry = totalSol > 0 ? (totalInvested / totalSol) : 0;
 
     const usersEl = document.getElementById("hyper-modal-total-users");
-    if (usersEl) usersEl.innerText = totalUsers + " ACTIVE · " + (unlocked ? "ACTIVE ($120+)" : "LOCKED (REQ $120)");
-
+    if (usersEl) usersEl.innerText = totalUsers + " ACTIVE · " + (unlocked ? "ACTIVE ($50+)" : "LOCKED (REQ $50)");
     const poolInvEl = document.getElementById("hyper-modal-total-pool-invest");
     if (poolInvEl) poolInvEl.innerText = "$" + totalInitialPool.toFixed(2) + " USDT";
 
@@ -18126,13 +17783,7 @@ function renderWalletTabView() {
     setTxt("wl-bnb-price", "$" + bnbPrice.toFixed(2));
     setTxt("wl-btc-price", "$" + btcPrice.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
     setTxt("wl-eth-price", "$" + ethPrice.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
-    if (solPrice > 0) setTxt("homeBtnLiveSolPrice", "$" + solPrice.toFixed(2));
-    const homeBtnPctEl = document.getElementById("homeBtnLiveSolPct");
-    if (homeBtnPctEl && mp.SOL) {
-        const sp = parseFloat(mp.SOL.pct || 0);
-        homeBtnPctEl.innerText = (sp >= 0 ? "+" : "") + sp.toFixed(1) + "%";
-        homeBtnPctEl.style.color = sp >= 0 ? "#00e676" : "#f6465d";
-    }
+    
     if (mp.SOL) formatPct("wl-sol-pct", mp.SOL.pct);
     if (mp.BNB) formatPct("wl-bnb-pct", mp.BNB.pct);
     if (mp.BTC) formatPct("wl-btc-pct", mp.BTC.pct);
@@ -18784,7 +18435,21 @@ function getSupabaseClient() {
     }
     return window.shineSupabaseClient;
 }
-
+async function fetchAllSupabaseTable(client, table, selectCols = '*', orderCol = null, ascending = true) {
+    const allRows = [];
+    const pageSize = 1000;
+    let offset = 0;
+    while (true) {
+        let q = client.from(table).select(selectCols);
+        if (orderCol) q = q.order(orderCol, { ascending: ascending });
+        const { data, error } = await q.range(offset, offset + pageSize - 1);
+        if (error || !Array.isArray(data)) break;
+        allRows.push(...data);
+        if (data.length < pageSize) break;
+        offset += pageSize;
+    }
+    return { data: allRows };
+}
 function prefetchNetworkTablesFromSupabase(forceRefresh = false) {
     const client = getSupabaseClient();
     if (!client) return Promise.resolve({ dbMembers: [], dbSlots: [], dbRewards: [] });
@@ -18794,10 +18459,10 @@ function prefetchNetworkTablesFromSupabase(forceRefresh = false) {
     }
     window.prefetchedSupabaseAt = now;
     window.prefetchedSupabasePromise = Promise.all([
-        client.from('shine_members').select('*').order('user_id', { ascending: true }),
-        client.from('user_activated_slots').select('*'),
-        client.from('shine_referral_rewards').select('*').order('created_at', { ascending: false }),
-        client.from('user_profiles').select('wallet_address, nickname, avatar_url')
+        fetchAllSupabaseTable(client, 'shine_members', '*', 'user_id', true),
+        fetchAllSupabaseTable(client, 'user_activated_slots', '*'),
+        fetchAllSupabaseTable(client, 'shine_referral_rewards', '*', 'created_at', false),
+        fetchAllSupabaseTable(client, 'user_profiles', 'wallet_address, nickname, avatar_url')
     ]).then(([membersRes, slotsRes, rewardsRes, profRes]) => {
         const dbMembers = (membersRes && membersRes.data) ? membersRes.data : [];
         const dbSlots = (slotsRes && slotsRes.data) ? slotsRes.data : [];
@@ -18817,13 +18482,13 @@ function prefetchNetworkTablesFromSupabase(forceRefresh = false) {
             window.allNetworkMembersCache = normMembers;
             try { localStorage.setItem("shine_net_members_cache_v1", JSON.stringify(normMembers)); } catch (e) {}
         }
-        if (normSlots.length > 0 && (!window.allNetworkSlotsCache || window.allNetworkSlotsCache.length === 0)) {
+        if (normSlots.length > 0 && (!window.allNetworkSlotsCache || window.allNetworkSlotsCache.length === 0 || normSlots.length >= window.allNetworkSlotsCache.length)) {
             window.allNetworkSlotsCache = normSlots;
             try { localStorage.setItem("shine_net_slots_cache_v1", JSON.stringify(normSlots)); } catch (e) {}
         }
-        if (normRewards.length > 0 && (!window.allNetworkRewardsCache || window.allNetworkRewardsCache.length === 0)) {
+        if (normRewards.length > 0 && (!window.allNetworkRewardsCache || window.allNetworkRewardsCache.length === 0 || normRewards.length >= window.allNetworkRewardsCache.length)) {
             window.allNetworkRewardsCache = normRewards;
-            try { localStorage.setItem("shine_net_rewards_cache_v1", JSON.stringify(normRewards.slice(0, 1500))); } catch (e) {}
+            try { localStorage.setItem("shine_net_rewards_cache_v1", JSON.stringify(normRewards)); } catch (e) {}
         }
         const profMap = {};
         const lightProfMap = {};
@@ -19586,7 +19251,7 @@ startCosmeticMarketTicker();
 <div class="bot-card" style="margin-bottom: 0; background: rgba(0, 229, 255, 0.04); border: 1px solid rgba(0, 229, 255, 0.2);">
             <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255,255,255,0.06); padding-bottom: 8px; margin-bottom: 10px;">
                 <span style="color: #00e5ff; font-weight: 900; font-size: 12px; letter-spacing: 0.5px;">SHARED VAULT ENGINE</span>
-                <span id="hyper-modal-total-users" style="background: rgba(0, 229, 255, 0.15); color: #00e5ff; padding: 2px 8px; border-radius: 6px; font-size: 10px; font-weight: 900; font-family: monospace;">UNLOCK AT $120+</span>
+                <span id="hyper-modal-total-users" style="background: rgba(0, 229, 255, 0.15); color: #00e5ff; padding: 2px 8px; border-radius: 6px; font-size: 10px; font-weight: 900; font-family: monospace;">UNLOCK AT $50+</span>
             </div>
             <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; font-family: monospace;">
                 <div style="background: rgba(0,0,0,0.3); padding: 8px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.04);">
@@ -19604,7 +19269,7 @@ startCosmeticMarketTicker();
                     </div>
                     <div style="text-align: right;">
                         <div style="color: #8c8ca1; font-size: 9px; font-weight: bold;">THRESHOLD</div>
-                        <div style="color: #00e5ff; font-size: 12px; font-weight: 900;">$120.00 MIN</div>
+                        <div style="color: #00e5ff; font-size: 12px; font-weight: 900;">$50.00 MIN</div>
                     </div>
                 </div>
             </div>
@@ -19901,7 +19566,7 @@ startCosmeticMarketTicker();
         <div class="bot-card" style="margin-bottom: 0; background: rgba(224, 64, 251, 0.04); border: 1px solid rgba(224, 64, 251, 0.2);">
             <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255,255,255,0.06); padding-bottom: 8px; margin-bottom: 10px;">
                 <span style="color: #e040fb; font-weight: 900; font-size: 12px; letter-spacing: 0.5px;">SHARED VAULT ENGINE</span>
-                <span id="sng-modal-total-users" style="background: rgba(224, 64, 251, 0.15); color: #e040fb; padding: 2px 8px; border-radius: 6px; font-size: 10px; font-weight: 900; font-family: monospace;">UNLOCK AT $168+</span>
+                <span id="sng-modal-total-users" style="background: rgba(224, 64, 251, 0.15); color: #e040fb; padding: 2px 8px; border-radius: 6px; font-size: 10px; font-weight: 900; font-family: monospace;">UNLOCK AT $60+</span>
             </div>
             <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; font-family: monospace;">
                 <div style="background: rgba(0,0,0,0.3); padding: 8px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.04);">
@@ -19919,7 +19584,7 @@ startCosmeticMarketTicker();
                     </div>
                     <div style="text-align: right;">
                         <div style="color: #8c8ca1; font-size: 9px; font-weight: bold;">THRESHOLD</div>
-                        <div style="color: #e040fb; font-size: 12px; font-weight: 900;">$168.00 MIN</div>
+                        <div style="color: #e040fb; font-size: 12px; font-weight: 900;">$60.00 MIN</div>
                     </div>
                 </div>
             </div>
@@ -19982,7 +19647,7 @@ startCosmeticMarketTicker();
         <div class="bot-card" style="margin-bottom: 0; background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.1);">
             <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255,255,255,0.06); padding-bottom: 8px; margin-bottom: 10px;">
                 <span style="color: #fff; font-weight: 900; font-size: 12px; letter-spacing: 0.5px;">SHARED VAULT ENGINE</span>
-                <span id="vip-modal-total-users" style="background: rgba(255, 255, 255, 0.08); color: #10b981; padding: 2px 8px; border-radius: 6px; font-size: 10px; font-weight: 900; font-family: monospace;">UNLOCK AT $224+</span>
+                <span id="vip-modal-total-users" style="background: rgba(255, 255, 255, 0.08); color: #10b981; padding: 2px 8px; border-radius: 6px; font-size: 10px; font-weight: 900; font-family: monospace;">UNLOCK AT $70+</span>
             </div>
             <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; font-family: monospace;">
                 <div style="background: rgba(0,0,0,0.3); padding: 8px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.04);">
@@ -20000,7 +19665,7 @@ startCosmeticMarketTicker();
                     </div>
                     <div style="text-align: right;">
                         <div style="color: #8c8ca1; font-size: 9px; font-weight: bold;">THRESHOLD</div>
-                        <div id="vip-modal-threshold" style="color: #10b981; font-size: 12px; font-weight: 900;">$224.00 MIN</div>
+                        <div id="vip-modal-threshold" style="color: #10b981; font-size: 12px; font-weight: 900;">$70.00 MIN</div>
                     </div>
                 </div>
             </div>
@@ -21341,7 +21006,7 @@ async function loadUserNetworkStatsFromSupabase(targetWalletLower, targetId, for
         });
         window.allNetworkRewardsCache = allRewards;
         try {
-            localStorage.setItem("shine_net_rewards_cache_v1", JSON.stringify(allRewards.slice(0, 1500)));
+            localStorage.setItem("shine_net_rewards_cache_v1", JSON.stringify(allRewards));
         } catch (e) {}
 
         const nowMs = Date.now();
