@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Profile Preview</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -40,6 +40,7 @@
         .container {
             max-width: 480px;
             margin: 0 auto;
+            padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px));
         }
         .header {
             background-color: var(--primary-blue);
@@ -1020,26 +1021,20 @@
         .trading-overlay.active { display: flex; }
         .bot-nav-bar {
             position: fixed;
-            bottom: 6px;
+            bottom: 0;
             left: 0;
+            right: 0;
             width: 100%;
-            min-height: 62px;
-            background: transparent;
-            border-top: none;
+            min-height: 64px;
+            background: linear-gradient(to top, rgba(11, 14, 20, 0.96) 70%, rgba(11, 14, 20, 0.72) 100%);
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
             display: flex;
             justify-content: space-around;
-            align-items: flex-end;
+            align-items: center;
             z-index: 20000;
             box-sizing: border-box;
-            padding: 4px 10px calc(4px + env(safe-area-inset-bottom));
-            transform: translate3d(0, 0, 0);
-            will-change: transform;
-            pointer-events: none;
-            transition: transform 0.25s ease, opacity 0.25s ease;
-        }
-        .bot-nav-bar.nav-hidden {
-            transform: translate3d(0, 140%, 0);
-            opacity: 0;
+            padding: 6px 10px calc(8px + env(safe-area-inset-bottom, 0px));
+            pointer-events: auto;
         }
         .bot-nav-item {
             display: flex;
@@ -1106,20 +1101,20 @@
         }
         .home-nav-bar {
             position: fixed;
-            bottom: 6px;
+            bottom: 0;
             left: 0;
+            right: 0;
             width: 100%;
-            min-height: 62px;
-            background: transparent;
-            border-top: none;
+            min-height: 64px;
+            background: linear-gradient(to top, rgba(11, 14, 20, 0.96) 70%, rgba(11, 14, 20, 0.72) 100%);
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
             display: flex;
             justify-content: space-around;
-            align-items: flex-end;
+            align-items: center;
             z-index: 900;
             box-sizing: border-box;
-            padding: 4px 10px calc(4px + env(safe-area-inset-bottom));
-            transform: translate3d(0, 0, 0);
-            pointer-events: none;
+            padding: 6px 10px calc(8px + env(safe-area-inset-bottom, 0px));
+            pointer-events: auto;
         }
         .home-nav-item {
             display: flex;
@@ -4105,30 +4100,6 @@ input:checked + .tw-slider:before {
                 <button id="platformActivitySeeMoreBtn" onclick="togglePlatformActivity24h()" style="display:none; width:100%; background:#212121; color:#5C6BC0; border:1px solid #333; border-radius:14px; padding:12px; font-size:13px; font-weight:700; cursor:pointer; margin-top:10px;">See More (Last 24h)</button>
                 
             </section>
-            <nav class="home-nav-bar" id="homeBottomNavBar">
-                <button class="home-nav-item active" type="button" onclick="openTradingAtTab('Home')">
-                    <svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
-                    <span>Home</span>
-                </button>
-                <button class="home-nav-item" type="button" onclick="openTradingAtTab('Bot')">
-                    <svg viewBox="0 0 24 24"><path d="M12 2a2 2 0 0 1 2 2c0 .74-.4 1.38-1 1.72V7h4a2 2 0 0 1 2 2v2h1a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-1v1a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-1H3a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h1V9a2 2 0 0 1 2-2h4V5.72A2 2 0 0 1 9 4a2 2 0 0 1 2-2h1m-4 9a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3m8 0a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z"/></svg>
-                    <span>Bot</span>
-                </button>
-                <button class="home-nav-item" type="button" onclick="openTradingAtTab('Trade')">
-                    <div class="okx-trade-pill">
-                        <svg viewBox="0 0 24 24" style="width: 22px; height: 22px; fill: currentColor;"><path d="M7 7h10v3l4-4-4-4v3H5v6h2V7zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2v4z"/></svg>
-                    </div>
-                    <span>Trade</span>
-                </button>
-                <button class="home-nav-item" type="button" onclick="openTradingAtTab('Airdrop')">
-                    <svg viewBox="0 0 24 24"><path d="M12 2L3 7v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V7l-9-5zm0 4.18l6 3.33v4.61c0 3.78-2.58 7.32-6 8.35-3.42-1.03-6-4.57-6-8.35V9.51l6-3.33zM11 10v4h2v-4h-2zm0 6v2h2v-2h-2z"/></svg>
-                    <span>Airdrop</span>
-                </button>
-                <button class="home-nav-item" type="button" onclick="openTradingAtTab('Assets')">
-                    <svg viewBox="0 0 24 24"><path d="M21 18v1a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v1h-9a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h9m-9-2h10V8H12v8m4-2.5a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3z"/></svg>
-                    <span>Wallet</span>
-                </button>
-            </nav>
             <div id="tradingOverlay" class="trading-overlay">
         <div class="bot-container" style="padding-bottom: 80px;">
             <div class="bot-header" style="margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between; position: relative;">
@@ -5304,9 +5275,9 @@ input:checked + .tw-slider:before {
 
                             <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; margin-bottom: 12px;">
                                 <div id="hyper-tb-stage-pill-1" style="background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.06); border-radius: 8px; padding: 6px 2px; text-align: center;">
-                                    <div style="font-size: 8px; color: #757575; font-weight: bold;">RIDE ($0.01)</div>
+                                    <div style="font-size: 8px; color: #757575; font-weight: bold;">RIDE ($0.80)</div>
                                     <div id="hyper-tb-target-1" style="font-size: 11px; color: #00e5ff; font-weight: 900; font-family: monospace; margin-top: 2px;">$0.00</div>
-                                    <div style="font-size: 7px; color: #757575;">-$0.01 Dip</div>
+                                    <div style="font-size: 7px; color: #757575;">-$0.80 Dip</div>
                                 </div>
                                 <div id="hyper-tb-stage-pill-2" style="background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.06); border-radius: 8px; padding: 6px 2px; text-align: center;">
                                     <div style="font-size: 8px; color: #757575; font-weight: bold;">LOCK ($0.002)</div>
@@ -6126,7 +6097,7 @@ input:checked + .tw-slider:before {
                             </svg>
                             <div>
                                 <div style="font-size: 10px; color: #8c8ca1; font-weight: 800; text-transform: uppercase;">SHINE BALANCE</div>
-                                <div style="font-size: 26px; font-weight: 900; color: #ffffff; font-family: monospace; line-height: 1.1;"><span id="airdropShineUserBal">100.00</span></div>
+                                <div style="font-size: 26px; font-weight: 900; color: #ffffff; font-family: monospace; line-height: 1.1;"><span id="airdropShineUserBal">0.00</span></div>
                             </div>
                         </div>
                         <div style="text-align: right;">
@@ -10818,7 +10789,7 @@ let currentBotCoin = 'SOL';
                 for (let r = 1; r <= 10; r++) {
                     const rMax = pMax - ((r - 1) * 25);
                     const rMin = pMax - (r * 25);
-                    const st = r === 9 ? "OWNER" : (r === 10 ? "AIRDROP" : "PENDING");
+                    const st = r === 9 ? "AIRDROP" : (r === 10 ? "CHARITY" : "PENDING");
                     rowsHtml += `<tr><td class="m-rnd">${r}</td><td><span class="m-status">${st}</span></td><td class="m-alloc">${allocs[r - 1]}</td><td class="m-price">$${rMax} - $${rMin}</td></tr>`;
                 }
                 const btnHtml = p < 10 ? `<button id="btn-phase-${p}" onclick="showNextPhase(${p})" style="width: 100%; background: #212121; color: white; border: 1px solid #333; border-radius: 8px; padding: 12px; margin-top: 15px; cursor: pointer; font-weight: bold;">See More (Phase ${p + 1})</button>` : "";
@@ -11135,7 +11106,7 @@ window.addEventListener('DOMContentLoaded', () => {
                 let msg = "";
                 const hCapText = parseFloat(data.hyperPoolBalance || 0).toFixed(2);
                 if (!data.hyperPoolActive) {
-                    msg = `Hyper Titan Locked: Shared vault capital is $${parseFloat(data.totalCapital || 0).toFixed(2)}. Unlocks automatically at $50.00+.`;
+                    msg = `Hyper Titan Locked: Shared vault capital is $${parseFloat(data.totalCapital || 0).toFixed(2)}. Unlocks automatically at $120.00+.`;
                 } else if (pos.length === 0) {
                     msg = `Hyper Titan Scanning: Live SOL price is $${curLive.toFixed(2)}. Shared capital: $${hCapText}. Dip Radar armed for $0.80 dip.`;
                 } else {
@@ -11202,7 +11173,7 @@ window.addEventListener('DOMContentLoaded', () => {
                 let msg = "";
                 const sngCapText = parseFloat(data.singularityPoolBalance || 0).toFixed(2);
                 if (!data.singularityActive) {
-                    msg = `Titan Singularity Locked: Shared vault capital is $${parseFloat(data.totalCapital || 0).toFixed(2)}. Unlocks automatically at $60.00+.`;
+                    msg = `Titan Singularity Locked: Shared vault capital is $${parseFloat(data.totalCapital || 0).toFixed(2)}. Unlocks automatically at $168.00+.`;
                 } else if (pos.length === 0) {
                     msg = `Titan Singularity Scanning: Live SOL rate $${curLive.toFixed(2)}. Shared capital: $${sngCapText}. Dip Sentinel active for $1.00 dip.`;
                 } else {
@@ -11492,6 +11463,10 @@ window.addEventListener('DOMContentLoaded', () => {
                 setBackendStatusUI(true);
                 try {
                     const data = JSON.parse(event.data);
+                    if (data && data.tradeError) {
+                        alert(data.tradeError);
+                        return;
+                    }
                     requestAnimationFrame(() => handleBotData(data));
                 } catch (e) {}
             };
@@ -13378,18 +13353,19 @@ window.addEventListener('DOMContentLoaded', () => {
                 hPill1.style.borderColor = "rgba(58, 71, 166, 0.4)";
                 hPill2.style.borderColor = "rgba(232, 117, 91, 0.2)";
                 hPill3.style.borderColor = "rgba(0, 230, 118, 0.2)";
-                if (posList.length > 0) {
-                    const diff = curLive - parseFloat(posList[posList.length - 1].entryPrice || curLive);
-                    if (diff >= 0.70) {
-                        hPill3.style.borderColor = "#00e676";
-                        hPill3.style.background = "rgba(0, 230, 118, 0.25)";
-                    } else if (diff >= 0.40) {
-                        hPill2.style.borderColor = "#FFD700";
-                        hPill2.style.background = "rgba(255, 215, 0, 0.25)";
-                    } else if (diff >= 0.20) {
-                        hPill1.style.borderColor = "#00e5ff";
-                        hPill1.style.background = "rgba(0, 229, 255, 0.25)";
-                    }
+                hPill1.style.background = "rgba(255,255,255,0.03)";
+                hPill2.style.background = "rgba(255,255,255,0.03)";
+                hPill3.style.background = "rgba(255,255,255,0.03)";
+                const hStage = String(data.hyperTrailingStage || "");
+                if (hStage === "STAGE_3") {
+                    hPill3.style.borderColor = "#00e676";
+                    hPill3.style.background = "rgba(0, 230, 118, 0.25)";
+                } else if (hStage === "STAGE_2") {
+                    hPill2.style.borderColor = "#FFD700";
+                    hPill2.style.background = "rgba(255, 215, 0, 0.25)";
+                } else if (hStage === "STAGE_1") {
+                    hPill1.style.borderColor = "#00e5ff";
+                    hPill1.style.background = "rgba(0, 229, 255, 0.25)";
                 }
             }
             }
@@ -13504,18 +13480,19 @@ window.addEventListener('DOMContentLoaded', () => {
                 mPill1.style.borderColor = "rgba(58, 71, 166, 0.4)";
                 mPill2.style.borderColor = "rgba(232, 117, 91, 0.2)";
                 mPill3.style.borderColor = "rgba(0, 230, 118, 0.2)";
-                if (mPosList.length > 0) {
-                    const diff = livePrice - parseFloat(mPosList[mPosList.length - 1].entryPrice || livePrice);
-                    if (diff >= 0.80) {
-                        mPill3.style.borderColor = "#00e676";
-                        mPill3.style.background = "rgba(0, 230, 118, 0.25)";
-                    } else if (diff >= 0.55) {
-                        mPill2.style.borderColor = "#FFD700";
-                        mPill2.style.background = "rgba(255, 215, 0, 0.25)";
-                    } else if (diff >= 0.35) {
-                        mPill1.style.borderColor = "#00d2ff";
-                        mPill1.style.background = "rgba(0, 210, 255, 0.25)";
-                    }
+                mPill1.style.background = "rgba(255,255,255,0.03)";
+                mPill2.style.background = "rgba(255,255,255,0.03)";
+                mPill3.style.background = "rgba(255,255,255,0.03)";
+                const mStage = String(data.microTrailingStage || "");
+                if (mStage === "STAGE_3") {
+                    mPill3.style.borderColor = "#00e676";
+                    mPill3.style.background = "rgba(0, 230, 118, 0.25)";
+                } else if (mStage === "STAGE_2") {
+                    mPill2.style.borderColor = "#FFD700";
+                    mPill2.style.background = "rgba(255, 215, 0, 0.25)";
+                } else if (mStage === "STAGE_1") {
+                    mPill1.style.borderColor = "#00d2ff";
+                    mPill1.style.background = "rgba(0, 210, 255, 0.25)";
                 }
             }
 
@@ -13599,18 +13576,19 @@ window.addEventListener('DOMContentLoaded', () => {
                 k2Pill1.style.borderColor = "rgba(58, 71, 166, 0.4)";
                 k2Pill2.style.borderColor = "rgba(232, 117, 91, 0.2)";
                 k2Pill3.style.borderColor = "rgba(0, 230, 118, 0.2)";
-                if (k2PosList.length > 0) {
-                    const diff = livePrice - parseFloat(k2PosList[k2PosList.length - 1].entryPrice || livePrice);
-                    if (diff >= 1.20) {
-                        k2Pill3.style.borderColor = "#00e676";
-                        k2Pill3.style.background = "rgba(0, 230, 118, 0.25)";
-                    } else if (diff >= 0.80) {
-                        k2Pill2.style.borderColor = "#FFD700";
-                        k2Pill2.style.background = "rgba(255, 215, 0, 0.25)";
-                    } else if (diff >= 0.50) {
-                        k2Pill1.style.borderColor = "#00d2ff";
-                        k2Pill1.style.background = "rgba(0, 210, 255, 0.25)";
-                    }
+                k2Pill1.style.background = "rgba(255,255,255,0.03)";
+                k2Pill2.style.background = "rgba(255,255,255,0.03)";
+                k2Pill3.style.background = "rgba(255,255,255,0.03)";
+                const k2Stage = String(data.killer2TrailingStage || "");
+                if (k2Stage === "STAGE_3") {
+                    k2Pill3.style.borderColor = "#00e676";
+                    k2Pill3.style.background = "rgba(0, 230, 118, 0.25)";
+                } else if (k2Stage === "STAGE_2") {
+                    k2Pill2.style.borderColor = "#FFD700";
+                    k2Pill2.style.background = "rgba(255, 215, 0, 0.25)";
+                } else if (k2Stage === "STAGE_1") {
+                    k2Pill1.style.borderColor = "#00d2ff";
+                    k2Pill1.style.background = "rgba(0, 210, 255, 0.25)";
                 }
             }
 
@@ -13694,18 +13672,19 @@ window.addEventListener('DOMContentLoaded', () => {
                 k3Pill1.style.borderColor = "rgba(58, 71, 166, 0.4)";
                 k3Pill2.style.borderColor = "rgba(232, 117, 91, 0.2)";
                 k3Pill3.style.borderColor = "rgba(0, 230, 118, 0.2)";
-                if (k3PosList.length > 0) {
-                    const diff = livePrice - parseFloat(k3PosList[k3PosList.length - 1].entryPrice || livePrice);
-                    if (diff >= 1.50) {
-                        k3Pill3.style.borderColor = "#00e676";
-                        k3Pill3.style.background = "rgba(0, 230, 118, 0.25)";
-                    } else if (diff >= 1.00) {
-                        k3Pill2.style.borderColor = "#FFD700";
-                        k3Pill2.style.background = "rgba(255, 215, 0, 0.25)";
-                    } else if (diff >= 0.60) {
-                        k3Pill1.style.borderColor = "#00d2ff";
-                        k3Pill1.style.background = "rgba(0, 210, 255, 0.25)";
-                    }
+                k3Pill1.style.background = "rgba(255,255,255,0.03)";
+                k3Pill2.style.background = "rgba(255,255,255,0.03)";
+                k3Pill3.style.background = "rgba(255,255,255,0.03)";
+                const k3Stage = String(data.killer3TrailingStage || "");
+                if (k3Stage === "STAGE_3") {
+                    k3Pill3.style.borderColor = "#00e676";
+                    k3Pill3.style.background = "rgba(0, 230, 118, 0.25)";
+                } else if (k3Stage === "STAGE_2") {
+                    k3Pill2.style.borderColor = "#FFD700";
+                    k3Pill2.style.background = "rgba(255, 215, 0, 0.25)";
+                } else if (k3Stage === "STAGE_1") {
+                    k3Pill1.style.borderColor = "#00d2ff";
+                    k3Pill1.style.background = "rgba(0, 210, 255, 0.25)";
                 }
             }
 
@@ -13819,19 +13798,19 @@ window.addEventListener('DOMContentLoaded', () => {
                     p1.style.borderColor = "rgba(58, 71, 166, 0.4)";
                     p2.style.borderColor = "rgba(232, 117, 91, 0.2)";
                     p3.style.borderColor = "rgba(0, 230, 118, 0.2)";
-
-                    if (sngPosList.length > 0) {
-                        const diff = sngCurLive - parseFloat(sngPosList[sngPosList.length - 1].entryPrice || sngCurLive);
-                        if (diff >= 1.50) {
-                            p3.style.borderColor = "#00e676";
-                            p3.style.background = "rgba(0, 230, 118, 0.25)";
-                        } else if (diff >= 0.80) {
-                            p2.style.borderColor = "#FFD700";
-                            p2.style.background = "rgba(255, 215, 0, 0.25)";
-                        } else if (diff >= 0.40) {
-                            p1.style.borderColor = "#00d2ff";
-                            p1.style.background = "rgba(0, 210, 255, 0.25)";
-                        }
+                    p1.style.background = "rgba(255,255,255,0.03)";
+                    p2.style.background = "rgba(255,255,255,0.03)";
+                    p3.style.background = "rgba(255,255,255,0.03)";
+                    const sngStage = String(data.singularityTrailingStage || "");
+                    if (sngStage === "STAGE_3") {
+                        p3.style.borderColor = "#00e676";
+                        p3.style.background = "rgba(0, 230, 118, 0.25)";
+                    } else if (sngStage === "STAGE_2") {
+                        p2.style.borderColor = "#FFD700";
+                        p2.style.background = "rgba(255, 215, 0, 0.25)";
+                    } else if (sngStage === "STAGE_1") {
+                        p1.style.borderColor = "#00d2ff";
+                        p1.style.background = "rgba(0, 210, 255, 0.25)";
                     }
                 }
             }
@@ -14042,18 +14021,24 @@ let liveOnChainWallet = { usdt: 0.0, gas: 0.0, trx: 0.0, shine: 0.0, totalUsd: 0
             const gValEl = document.getElementById("drawerGasVal");
             const shEl = document.getElementById("drawerShineBal");
             const shValEl = document.getElementById("drawerShineVal");
+            const tEl = document.getElementById("drawerTrxBal");
+            const tValEl = document.getElementById("drawerTrxVal");
             const totEl = document.getElementById("drawerTotalNetWorth");
 
-            const bnbRate = (window.liveMarketPrices && window.liveMarketPrices.BNB.price > 0) ? window.liveMarketPrices.BNB.price : 580.0;
-            const solRate = (currentChartLivePrice > 0) ? currentChartLivePrice : ((window.liveMarketPrices && window.liveMarketPrices.SOL.price > 0) ? window.liveMarketPrices.SOL.price : 0);
+            const mp = window.liveMarketPrices || {};
+            const bnbRate = (mp.BNB && mp.BNB.price > 0) ? mp.BNB.price : 580.0;
+            const solRate = (currentChartLivePrice > 0) ? currentChartLivePrice : ((mp.SOL && mp.SOL.price > 0) ? mp.SOL.price : 0);
+            const trxRate = (mp.TRX && mp.TRX.price > 0) ? mp.TRX.price : 0.1324;
 
             const usdtVal = liveOnChainWallet.usdt;
             const bnbVal = liveOnChainWallet.gas;
+            const trxVal = liveOnChainWallet.trx || 0.0;
             const solVal = (latestBackendState && latestBackendState.walletSol ? parseFloat(latestBackendState.walletSol) : 0.0);
-            const shineVal = liveOnChainWallet.shine > 0 ? liveOnChainWallet.shine : getLocalAirdropBalance();
+            const shineVal = window.offChainAirdropInitialized ? getLocalAirdropBalance() : (liveOnChainWallet.shine > 0 ? liveOnChainWallet.shine : getLocalAirdropBalance());
 
             const bnbFiat = bnbVal * bnbRate;
             const solFiat = solVal * solRate;
+            const trxFiat = trxVal * trxRate;
             const shineFiat = shineVal * 0.01;
 
             if (uEl) uEl.innerText = usdtVal.toFixed(2) + " USDT";
@@ -14062,10 +14047,12 @@ let liveOnChainWallet = { usdt: 0.0, gas: 0.0, trx: 0.0, shine: 0.0, totalUsd: 0
             if (sValEl) sValEl.innerText = "$" + solFiat.toFixed(2);
             if (gEl) gEl.innerText = bnbVal.toFixed(4) + " BNB";
             if (gValEl) gValEl.innerText = "$" + bnbFiat.toFixed(2);
+            if (tEl) tEl.innerText = trxVal.toFixed(4) + " TRX";
+            if (tValEl) tValEl.innerText = "$" + trxFiat.toFixed(2);
             if (shEl) shEl.innerText = shineVal.toFixed(2) + " SHINE";
             if (shValEl) shValEl.innerText = "$" + shineFiat.toFixed(2);
 
-            const total = usdtVal + bnbFiat + solFiat + shineFiat;
+            const total = usdtVal + bnbFiat + solFiat + trxFiat + shineFiat;
             if (totEl) totEl.innerText = "$" + total.toFixed(2);
         }
 
@@ -14088,7 +14075,7 @@ let liveOnChainWallet = { usdt: 0.0, gas: 0.0, trx: 0.0, shine: 0.0, totalUsd: 0
             if (connectedWalletType === 'METAMASK') {
                 name = "MetaMask Wallet";
                 logo = "https://upload.wikimedia.org/wikipedia/commons/3/36/MetaMask_Fox.svg";
-                net = "BSC Testnet Web3";
+                net = typeof IS_MAINNET_CONFIG !== 'undefined' && IS_MAINNET_CONFIG ? "BNB Smart Chain Mainnet" : "BSC Testnet Web3";
                 explorer = `${BSCSCAN_BASE_URL}/address/${userWallet}`;
             }
 
@@ -16812,6 +16799,10 @@ function selectOrderType(type) {
         pInput.style.width = '120px';
         sBox.style.display = 'flex';
         sText.innerText = 'Trigger Price';
+        if (currentChartLivePrice > 0) {
+            pInput.value = currentExchangeTab === 'BUY' ? (currentChartLivePrice * 0.99).toFixed(2) : (currentChartLivePrice * 1.01).toFixed(2);
+            sInput.value = currentExchangeTab === 'BUY' ? (currentChartLivePrice * 0.99).toFixed(2) : (currentChartLivePrice * 1.01).toFixed(2);
+        }
         submitBtn.innerText = (currentExchangeTab === 'BUY' ? 'Buy ' : 'Sell ') + 'Trigger';
         submitBtn.style.background = currentExchangeTab === 'BUY' ? '#00c087' : '#f6465d';
     } else if (type === 'Trailing stop') {
@@ -16832,7 +16823,8 @@ function setExchangePct(pct) {
     if (!inEl) return;
     const isAutoLoop = (currentSelectedOrderType === 'Shine Auto Trailing' || currentSelectedOrderType === 'Auto Trailing Loop');
     if (isAutoLoop || currentExchangeTab === 'BUY') {
-        let availUsdt = (latestBackendState && latestBackendState.manualTestBalance !== undefined) ? parseFloat(latestBackendState.manualTestBalance) : 0;
+        const backendUsdt = (latestBackendState && latestBackendState.manualTestBalance !== undefined) ? parseFloat(latestBackendState.manualTestBalance) : 0;
+        let availUsdt = liveOnChainWallet.usdt > 0 ? liveOnChainWallet.usdt : backendUsdt;
         if (availUsdt <= 0) {
             const balEl = document.getElementById("ex-avail-bal");
             availUsdt = parseFloat(balEl ? balEl.innerText : 0) || 0;
@@ -17164,23 +17156,29 @@ function closeCopyTradeBot(subId) {
 function cancelSingleUserOrder(posId) {
     if (!botSocket || botSocket.readyState !== WebSocket.OPEN) return;
     if (posId && String(posId).startsWith("ATL_")) {
-        botSocket.send(JSON.stringify({ action: "CANCEL_AUTO_LOOP", slotId: posId }));
+        botSocket.send(JSON.stringify({ action: "CANCEL_AUTO_LOOP", slotId: posId, walletAddress: userWallet }));
         return;
     }
-    botSocket.send(JSON.stringify({ action: "CANCEL_ORDER", posId: posId, cancel: true }));
+    botSocket.send(JSON.stringify({ action: "CANCEL_ORDER", posId: posId, cancel: true, walletAddress: userWallet }));
 }
 
 function closeManualPosition(posId) {
     dismissedOrderIds.add(posId);
     if (latestBackendState && latestBackendState.walletActivePositions && Array.isArray(latestBackendState.walletActivePositions)) {
         latestBackendState.walletActivePositions = latestBackendState.walletActivePositions.filter(p => p.id !== posId);
-        latestBackendState.walletSol = 0.0;
-        latestBackendState.walletInvested = 0.0;
+        let remSol = 0.0;
+        let remInv = 0.0;
+        latestBackendState.walletActivePositions.forEach(p => {
+            remSol += parseFloat(p.solAmount || 0);
+            remInv += parseFloat(p.invested || 0);
+        });
+        latestBackendState.walletSol = remSol;
+        latestBackendState.walletInvested = remInv;
         refreshExchangeBalances();
         renderProfessionalOrderDesk(latestBackendState);
     }
     if (!botSocket || botSocket.readyState !== WebSocket.OPEN) return;
-    botSocket.send(JSON.stringify({ action: "MANUAL_SELL", posId: posId, exitPrice: currentChartLivePrice }));
+    botSocket.send(JSON.stringify({ action: "MANUAL_SELL", posId: posId, exitPrice: currentChartLivePrice, walletAddress: userWallet }));
 }
 function cancelAllUserOrders() {
     if (latestBackendState) {
@@ -17189,7 +17187,7 @@ function cancelAllUserOrders() {
         renderProfessionalOrderDesk(latestBackendState);
     }
     if (!botSocket || botSocket.readyState !== WebSocket.OPEN) return;
-    botSocket.send(JSON.stringify({ action: "CANCEL_ORDER", posId: "ALL", cancel: true }));
+    botSocket.send(JSON.stringify({ action: "CANCEL_ORDER", posId: "ALL", cancel: true, walletAddress: userWallet }));
 }
 
 let showFullExchangeHistory = false;
@@ -17881,7 +17879,16 @@ const AVAILABLE_SEND_TOKENS = [
         getRate: () => (window.liveMarketPrices && window.liveMarketPrices.BNB.price > 0) ? window.liveMarketPrices.BNB.price : 580.0,
         getBal: () => liveOnChainWallet.gas || 0.0,
         addressType: "Paste BNB Smart Chain (0x) address",
-        iconSvg: `<div style="width:36px; height:36px; border-radius:50%; background:linear-gradient(135deg, #ff4f9e, #840540); display:flex; align-items:center; justify-content:center; color:#fff; font-weight:bold; font-size:11px;">SHINE</div>`
+        iconSvg: `<svg viewBox="0 0 32 32" style="width:36px; height:36px; border-radius:50%;"><circle cx="16" cy="16" r="16" fill="#F0B90B"/><path fill="#FFFFFF" d="M12.116 14.404L16 10.519l3.886 3.886 2.26-2.259L16 6 9.856 12.145l2.26 2.259zM6 16l2.26-2.26 2.259 2.26-2.26 2.26L6 16zm6.116 1.596L16 21.481l3.886-3.885 2.26 2.259L16 26l-6.144-6.145 2.26-2.259zm9.768-1.596l2.26-2.26 2.26 2.26-2.26 2.26-2.26-2.26zm-3.623 0L16 13.739l-2.261 2.261 2.261 2.261 2.261-2.261z"/></svg>`
+    },
+    {
+        symbol: "SHINE",
+        name: "Shine Token",
+        network: "BSC",
+        getRate: () => 0.01,
+        getBal: () => liveOnChainWallet.shine > 0 ? liveOnChainWallet.shine : getLocalAirdropBalance(),
+        addressType: "Paste BSC (BEP-20 / 0x) address",
+        iconSvg: `<div style="width:36px; height:36px; border-radius:50%; background:linear-gradient(135deg, #ff4f9e, #840540); display:flex; align-items:center; justify-content:center; color:#fff; font-weight:bold; font-size:10px;">SHINE</div>`
     }
 ];
 
@@ -18111,145 +18118,24 @@ function handleNavButtonClick(e, tab) {
 }
 
 (function initNavScrollAndDrag() {
-    const tradingScrollOverlay = document.getElementById('tradingOverlay');
+    try {
+        localStorage.removeItem('shine_nav_float_pos_v1');
+    } catch (e) {}
     const navBar = document.getElementById('botBottomNavBar');
-    if (!navBar) return;
-
-    let lastScrollTop = 0;
-    if (tradingScrollOverlay) {
-        tradingScrollOverlay.addEventListener('scroll', () => {
-            const cur = tradingScrollOverlay.scrollTop || 0;
-            if (cur > lastScrollTop + 8 && cur > 45) {
-                navBar.classList.add('nav-hidden');
-            } else if (cur < lastScrollTop - 8 || cur <= 20) {
-                navBar.classList.remove('nav-hidden');
-            }
-            lastScrollTop = cur <= 0 ? 0 : cur;
-        }, { passive: true });
+    if (navBar) {
+        navBar.classList.remove('nav-hidden');
     }
-
-    const saveOrder = () => {
-        const keys = Array.from(navBar.querySelectorAll('.bot-nav-item')).map(el => el.getAttribute('data-nav-key'));
-        localStorage.setItem('shine_nav_order_v1', JSON.stringify(keys));
-    };
-
-    const loadSavedLayout = () => {
-        try {
-            const savedOrder = JSON.parse(localStorage.getItem('shine_nav_order_v1') || '[]');
-            if (Array.isArray(savedOrder) && savedOrder.length > 0) {
-                savedOrder.forEach(k => {
-                    const btn = document.querySelector('.bot-nav-item[data-nav-key="' + k + '"]');
-                    if (btn && btn.parentElement === navBar) navBar.appendChild(btn);
-                });
-            }
-            const floatMap = JSON.parse(localStorage.getItem('shine_nav_float_pos_v1') || '{}');
-            Object.keys(floatMap).forEach(k => {
-                const pos = floatMap[k];
-                const btn = document.querySelector('.bot-nav-item[data-nav-key="' + k + '"]');
-                if (btn && pos && typeof pos.x === 'number' && typeof pos.y === 'number') {
-                    btn.style.position = 'fixed';
-                    btn.style.left = Math.min(window.innerWidth - 68, Math.max(4, pos.x)) + 'px';
-                    btn.style.top = Math.min(window.innerHeight - 75, Math.max(8, pos.y)) + 'px';
-                    btn.style.width = '64px';
-                    btn.style.zIndex = '20005';
-                    document.getElementById('tradingOverlay').appendChild(btn);
-                }
-            });
-        } catch (e) {}
-    };
-
-    loadSavedLayout();
-
-    document.querySelectorAll('.bot-nav-item').forEach(btn => {
-        let holdTimer = null;
-        let isDragging = false;
-        let startX = 0;
-        let startY = 0;
-        let curX = 0;
-        let curY = 0;
-
-        const onStart = (ev) => {
-            const pt = ev.touches ? ev.touches[0] : ev;
-            startX = pt.clientX;
-            startY = pt.clientY;
-            curX = startX;
-            curY = startY;
-            holdTimer = setTimeout(() => {
-                isDragging = true;
-                window.suppressNavClick = true;
-                btn.classList.add('dragging-nav-btn');
-                btn.style.position = 'fixed';
-                btn.style.width = '64px';
-                btn.style.zIndex = '20020';
-                btn.style.left = (curX - 32) + 'px';
-                btn.style.top = (curY - 32) + 'px';
-                if (navigator.vibrate) navigator.vibrate(25);
-            }, 420);
-        };
-
-        const onMove = (ev) => {
-            const pt = ev.touches ? ev.touches[0] : ev;
-            curX = pt.clientX;
-            curY = pt.clientY;
-            if (!isDragging) {
-                if (Math.hypot(curX - startX, curY - startY) > 10) {
-                    clearTimeout(holdTimer);
-                }
-                return;
-            }
-            if (ev.cancelable) ev.preventDefault();
-            btn.style.left = Math.min(window.innerWidth - 64, Math.max(0, curX - 32)) + 'px';
-            btn.style.top = Math.min(window.innerHeight - 64, Math.max(0, curY - 32)) + 'px';
-        };
-
-        const onEnd = () => {
-            clearTimeout(holdTimer);
-            if (!isDragging) return;
-            isDragging = false;
-            btn.classList.remove('dragging-nav-btn');
-            const key = btn.getAttribute('data-nav-key');
-            let floatMap = {};
-            try { floatMap = JSON.parse(localStorage.getItem('shine_nav_float_pos_v1') || '{}'); } catch (e) {}
-
-            if (curY >= window.innerHeight - 110) {
-                btn.style.position = '';
-                btn.style.left = '';
-                btn.style.top = '';
-                btn.style.width = '';
-                btn.style.zIndex = '';
-                const siblings = Array.from(navBar.querySelectorAll('.bot-nav-item')).filter(el => el !== btn);
-                let inserted = false;
-                for (const sib of siblings) {
-                    const rect = sib.getBoundingClientRect();
-                    if (curX < rect.left + rect.width / 2) {
-                        navBar.insertBefore(btn, sib);
-                        inserted = true;
-                        break;
-                    }
-                }
-                if (!inserted) navBar.appendChild(btn);
-                delete floatMap[key];
-                localStorage.setItem('shine_nav_float_pos_v1', JSON.stringify(floatMap));
-                saveOrder();
-            } else {
-                const finalX = Math.min(window.innerWidth - 68, Math.max(4, curX - 32));
-                const finalY = Math.min(window.innerHeight - 75, Math.max(8, curY - 32));
-                btn.style.left = finalX + 'px';
-                btn.style.top = finalY + 'px';
-                btn.style.zIndex = '20005';
-                document.getElementById('tradingOverlay').appendChild(btn);
-                floatMap[key] = { x: finalX, y: finalY };
-                localStorage.setItem('shine_nav_float_pos_v1', JSON.stringify(floatMap));
-            }
-            setTimeout(() => { window.suppressNavClick = false; }, 120);
-        };
-
-        btn.addEventListener('touchstart', onStart, { passive: true });
-        btn.addEventListener('touchmove', onMove, { passive: false });
-        btn.addEventListener('touchend', onEnd);
-        btn.addEventListener('mousedown', onStart);
-        window.addEventListener('mousemove', onMove);
-        window.addEventListener('mouseup', onEnd);
+    const orderedKeys = ['Home', 'Bot', 'Trade', 'Airdrop', 'Assets'];
+    orderedKeys.forEach(k => {
+        const btn = document.querySelector('.bot-nav-item[data-nav-key="' + k + '"]');
+        if (btn && navBar) {
+            btn.style.position = '';
+            btn.style.left = '';
+            btn.style.top = '';
+            btn.style.width = '';
+            btn.style.zIndex = '';
+            navBar.appendChild(btn);
+        }
     });
 })();
 function renderAutoLoopsUI(loops) {
@@ -18638,13 +18524,13 @@ async function updateOnChainShineBalance(forceRefresh = false) {
     const activeNow = (window.isViewingOtherProfile && window.currentPreviewWallet)
         ? window.currentPreviewWallet.toLowerCase()
         : ((userWallet || "").toLowerCase());
-    if (displayBalStr !== null && activeNow === displayWallet) {
+    if (!window.offChainAirdropInitialized && displayBalStr !== null && activeNow === displayWallet) {
         const s1 = document.getElementById("homeProfitShine");
         if (s1) s1.innerText = displayBalStr;
         const s2 = document.getElementById("airdropShineUserBal");
         if (s2) s2.innerText = displayBalStr;
     }
-    if (ownBalStr !== null) {
+    if (!window.offChainAirdropInitialized && ownBalStr !== null) {
         const s3 = document.getElementById("trust-shine-amount");
         if (s3) s3.innerText = ownBalStr + " SHINE";
         const s4 = document.getElementById("drawerShineBal");
@@ -18654,14 +18540,12 @@ async function updateOnChainShineBalance(forceRefresh = false) {
 
 function applyAirdropStateToUI(data, wLower) {
     if (!data) return;
+    window.offChainAirdropInitialized = true;
     const activeTargetNow = (window.isViewingOtherProfile && window.currentPreviewWallet
         ? window.currentPreviewWallet
         : (userWallet || "")).toLowerCase();
     let resolvedShine = parseFloat(data.shineBalance || 0);
     window.offChainAirdropShine = resolvedShine;
-    if (userWallet && userWallet.toLowerCase() === wLower && liveOnChainWallet.shine > resolvedShine) {
-        resolvedShine = liveOnChainWallet.shine;
-    }
     if (!activeTargetNow || activeTargetNow === wLower) {
         const el = document.getElementById("homeProfitShine");
         if (el && (resolvedShine > 0 || parseFloat(el.innerText || "0") <= 0)) {
@@ -19251,7 +19135,7 @@ startCosmeticMarketTicker();
 <div class="bot-card" style="margin-bottom: 0; background: rgba(0, 229, 255, 0.04); border: 1px solid rgba(0, 229, 255, 0.2);">
             <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255,255,255,0.06); padding-bottom: 8px; margin-bottom: 10px;">
                 <span style="color: #00e5ff; font-weight: 900; font-size: 12px; letter-spacing: 0.5px;">SHARED VAULT ENGINE</span>
-                <span id="hyper-modal-total-users" style="background: rgba(0, 229, 255, 0.15); color: #00e5ff; padding: 2px 8px; border-radius: 6px; font-size: 10px; font-weight: 900; font-family: monospace;">UNLOCK AT $50+</span>
+                <span id="hyper-modal-total-users" style="background: rgba(0, 229, 255, 0.15); color: #00e5ff; padding: 2px 8px; border-radius: 6px; font-size: 10px; font-weight: 900; font-family: monospace;">UNLOCK AT $120+</span>
             </div>
             <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; font-family: monospace;">
                 <div style="background: rgba(0,0,0,0.3); padding: 8px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.04);">
@@ -19269,7 +19153,7 @@ startCosmeticMarketTicker();
                     </div>
                     <div style="text-align: right;">
                         <div style="color: #8c8ca1; font-size: 9px; font-weight: bold;">THRESHOLD</div>
-                        <div style="color: #00e5ff; font-size: 12px; font-weight: 900;">$50.00 MIN</div>
+                        <div style="color: #00e5ff; font-size: 12px; font-weight: 900;">$120.00 MIN</div>
                     </div>
                 </div>
             </div>
@@ -19792,8 +19676,8 @@ startCosmeticMarketTicker();
                     </div>
                 </div>
                 <div class="web3-asset-right">
-                    <div id="drawerShineBal" class="web3-asset-amount">100.00 SHINE</div>
-                    <div id="drawerShineVal" class="web3-asset-fiat">$1.00</div>
+                    <div id="drawerShineBal" class="web3-asset-amount">0.00 SHINE</div>
+                    <div id="drawerShineVal" class="web3-asset-fiat">$0.00</div>
                 </div>
             </div>
 
@@ -19848,6 +19732,24 @@ startCosmeticMarketTicker();
 
             <div class="web3-asset-row">
                 <div class="web3-asset-left">
+                    <svg viewBox="0 0 100 100" class="web3-coin-icon" style="width: 32px; height: 32px; border-radius: 50%;">
+                        <circle cx="50" cy="50" r="50" fill="#FF060A"/>
+                        <path d="M31.5 35.5 L60.8 41.8 L68.8 48.8 L47.5 75.5 Z" fill="none" stroke="#FFFFFF" stroke-width="4.2" stroke-linejoin="round" stroke-linecap="round"/>
+                        <path d="M31.5 35.5 L50.2 52.2 L47.5 75.5" fill="none" stroke="#FFFFFF" stroke-width="4.2" stroke-linejoin="round" stroke-linecap="round"/>
+                    </svg>
+                    <div>
+                        <div class="web3-coin-name">TRX</div>
+                        <div class="web3-coin-tag">TRON</div>
+                    </div>
+                </div>
+                <div class="web3-asset-right">
+                    <div id="drawerTrxBal" class="web3-asset-amount">0.0000 TRX</div>
+                    <div id="drawerTrxVal" class="web3-asset-fiat">$0.00</div>
+                </div>
+            </div>
+
+            <div class="web3-asset-row">
+                <div class="web3-asset-left">
                     <img src="https://cryptologos.cc/logos/bitcoin-btc-logo.png?v=024" class="web3-coin-icon" style="width: 32px; height: 32px; border-radius: 50%;">
                     <div>
                         <div class="web3-coin-name">BTC</div>
@@ -19855,8 +19757,8 @@ startCosmeticMarketTicker();
                     </div>
                 </div>
                 <div class="web3-asset-right">
-                    <div class="web3-asset-amount">0.0000 BTC</div>
-                    <div class="web3-asset-fiat">$0.00</div>
+                    <div id="drawerBtcBal" class="web3-asset-amount">0.0000 BTC</div>
+                    <div id="drawerBtcVal" class="web3-asset-fiat">$0.00</div>
                 </div>
             </div>
 
@@ -19869,8 +19771,8 @@ startCosmeticMarketTicker();
                     </div>
                 </div>
                 <div class="web3-asset-right">
-                    <div class="web3-asset-amount">0.0000 ETH</div>
-                    <div class="web3-asset-fiat">$0.00</div>
+                    <div id="drawerEthBal" class="web3-asset-amount">0.0000 ETH</div>
+                    <div id="drawerEthVal" class="web3-asset-fiat">$0.00</div>
                 </div>
             </div>
         </div>
@@ -21461,5 +21363,29 @@ function switchGlobalFundModalTab(mode) {
         </div>
     </div>
 </div>
+<nav class="home-nav-bar" id="homeBottomNavBar">
+    <button class="home-nav-item active" type="button" onclick="openTradingAtTab('Home')">
+        <svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+        <span>Home</span>
+    </button>
+    <button class="home-nav-item" type="button" onclick="openTradingAtTab('Bot')">
+        <svg viewBox="0 0 24 24"><path d="M12 2a2 2 0 0 1 2 2c0 .74-.4 1.38-1 1.72V7h4a2 2 0 0 1 2 2v2h1a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-1v1a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-1H3a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h1V9a2 2 0 0 1 2-2h4V5.72A2 2 0 0 1 9 4a2 2 0 0 1 2-2h1m-4 9a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3m8 0a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z"/></svg>
+        <span>Bot</span>
+    </button>
+    <button class="home-nav-item" type="button" onclick="openTradingAtTab('Trade')">
+        <div class="okx-trade-pill">
+            <svg viewBox="0 0 24 24" style="width: 22px; height: 22px; fill: currentColor;"><path d="M7 7h10v3l4-4-4-4v3H5v6h2V7zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2v4z"/></svg>
+        </div>
+        <span>Trade</span>
+    </button>
+    <button class="home-nav-item" type="button" onclick="openTradingAtTab('Airdrop')">
+        <svg viewBox="0 0 24 24"><path d="M12 2L3 7v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V7l-9-5zm0 4.18l6 3.33v4.61c0 3.78-2.58 7.32-6 8.35-3.42-1.03-6-4.57-6-8.35V9.51l6-3.33zM11 10v4h2v-4h-2zm0 6v2h2v-2h-2z"/></svg>
+        <span>Airdrop</span>
+    </button>
+    <button class="home-nav-item" type="button" onclick="openTradingAtTab('Assets')">
+        <svg viewBox="0 0 24 24"><path d="M21 18v1a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v1h-9a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h9m-9-2h10V8H12v8m4-2.5a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3z"/></svg>
+        <span>Wallet</span>
+    </button>
+</nav>
 </body>
 </html>
