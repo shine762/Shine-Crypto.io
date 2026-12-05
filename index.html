@@ -5584,7 +5584,7 @@ input:checked + .tw-slider:before {
                             <span style="font-size: 13px; font-weight: 900; color: #fff; letter-spacing: 0.4px; text-transform: uppercase;">SHINE HYPER TITAN</span>
                         </div>
                         <div style="display: flex; align-items: center; gap: 6px; flex-shrink: 0; white-space: nowrap;">
-                            <span id="hyper-status-badge" style="background: rgba(246, 70, 93, 0.15); color: #f6465d; border: 1px solid #f6465d; padding: 2px 7px; border-radius: 12px; font-size: 9px; font-weight: 900; font-family: monospace;">REQ $300+</span>
+                            <span id="hyper-status-badge" style="background: rgba(246, 70, 93, 0.15); color: #f6465d; border: 1px solid #f6465d; padding: 2px 7px; border-radius: 12px; font-size: 9px; font-weight: 900; font-family: monospace;">REQ $120+</span>
                             <span id="hyper-orders-badge" style="background: rgba(0, 229, 255, 0.15); color: #00e5ff; border: 1px solid #00e5ff; padding: 2px 8px; border-radius: 12px; font-size: 10px; font-weight: 900; font-family: monospace;">0 OPEN</span>
                         </div>
                     </div>
@@ -5691,7 +5691,7 @@ input:checked + .tw-slider:before {
                             <span style="font-size: 12.5px; font-weight: 900; color: #fff; letter-spacing: 0.3px; text-transform: uppercase;">SHINE TITAN SINGULARITY</span>
                         </div>
                         <div style="display: flex; align-items: center; gap: 6px; flex-shrink: 0; white-space: nowrap;">
-                            <span id="sng-status-badge" style="background: rgba(246, 70, 93, 0.15); color: #f6465d; border: 1px solid #f6465d; padding: 2px 7px; border-radius: 12px; font-size: 9px; font-weight: 900; font-family: monospace;">REQ $500+</span>
+                            <span id="sng-status-badge" style="background: rgba(246, 70, 93, 0.15); color: #f6465d; border: 1px solid #f6465d; padding: 2px 7px; border-radius: 12px; font-size: 9px; font-weight: 900; font-family: monospace;">REQ $168+</span>
                             <span id="sng-orders-badge" style="background: rgba(224, 64, 251, 0.15); color: #e040fb; border: 1px solid #e040fb; padding: 2px 8px; border-radius: 12px; font-size: 10px; font-weight: 900; font-family: monospace;">0 OPEN</span>
                         </div>
                     </div>
@@ -5793,6 +5793,647 @@ input:checked + .tw-slider:before {
                     </button>
                 </div>
 </div>
+<div class="bot-card" id="k7DashboardCard" style="border: none; background: radial-gradient(circle at top right, #0d2b24 0%, #071311 100%); margin-top: 16px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 12px; margin-bottom: 14px; gap: 6px;">
+                        <div style="display: flex; align-items: center; gap: 6px; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                            <div style="width: 10px; height: 10px; background: #10b981; border-radius: 50%; box-shadow: 0 0 12px #10b981; animation: livePulseDot 1.2s infinite; flex-shrink: 0;"></div>
+                            <span style="font-size: 12.5px; font-weight: 900; color: #fff; letter-spacing: 0.3px; text-transform: uppercase;">SHINE K7 SOVEREIGN ALPHA</span>
+                        </div>
+                        <div style="display: flex; align-items: center; gap: 6px; flex-shrink: 0; white-space: nowrap;">
+                            <span id="k7-status-badge" style="background: rgba(246, 70, 93, 0.15); color: #f6465d; border: 1px solid #f6465d; padding: 2px 7px; border-radius: 12px; font-size: 9px; font-weight: 900; font-family: monospace;">REQ $224+</span>
+                            <span id="k7-orders-badge" style="background: rgba(16, 185, 129, 0.15); color: #10b981; border: 1px solid #10b981; padding: 2px 8px; border-radius: 12px; font-size: 10px; font-weight: 900; font-family: monospace;">0 OPEN</span>
+                        </div>
+                    </div>
+
+                    <div style="background: rgba(0, 0, 0, 0.35); border: 1px solid rgba(255,255,255,0.05); border-radius: 12px; padding: 12px; margin-bottom: 14px;">
+                        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px;">
+                            <div style="flex: 1;">
+                                <div style="font-size: 10px; color: #8c8ca1; font-weight: 800; text-transform: uppercase; white-space: nowrap;">SHARED POOL CAPITAL</div>
+                                <div id="k7-pool-total" style="font-size: 16px; font-weight: 900; color: #10b981; font-family: monospace; margin-top: 2px; white-space: nowrap;">$0.00</div>
+                            </div>
+                            <div style="flex: 1; padding-left: 12px;">
+                                <div style="font-size: 10px; color: #8c8ca1; font-weight: 800; text-transform: uppercase; white-space: nowrap;">K7 SOL HOLDING</div>
+                                <div id="k7-sol-pos" style="font-size: 16px; font-weight: 900; color: #fff; font-family: monospace; margin-top: 2px; white-space: nowrap;">0.0000 SOL</div>
+                            </div>
+                        </div>
+                        <div style="border-top: 1px dashed rgba(255,255,255,0.08); padding-top: 10px; display: flex; justify-content: space-between; align-items: flex-start;">
+                            <div style="flex: 1;">
+                                <div style="font-size: 10px; color: #8c8ca1; font-weight: 800; text-transform: uppercase; white-space: nowrap;">UNREALIZED PROFIT</div>
+                                <div id="k7-user-unrealized-pnl" style="font-size: 16px; font-weight: 900; color: #00e676; font-family: monospace; margin-top: 2px; white-space: nowrap;">+$0.0000</div>
+                            </div>
+                            <div style="flex: 1; padding-left: 12px;">
+                                <div style="font-size: 10px; color: #8c8ca1; font-weight: 800; text-transform: uppercase; white-space: nowrap;">NET REALIZED PROFIT</div>
+                                <div id="k7-user-realized-pnl" style="font-size: 16px; font-weight: 900; color: #4CAF50; font-family: monospace; margin-top: 2px; white-space: nowrap;">+$0.0000</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.06); border-radius: 12px; padding: 14px; margin-bottom: 14px;">
+                        <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; margin-bottom: 12px; text-align: center;">
+                            <span style="color: #fff; font-size: 13px; font-weight: 900; letter-spacing: 0.5px;">3 STAGE TRAILING STOP & DIP RADAR</span>
+                            <span id="k7-dip-hunter-status" style="color: #4CAF50; font-size: 11px; font-weight: 800; font-family: monospace;">RIDING POSITION</span>
+                        </div>
+
+                        <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; margin-bottom: 14px;">
+                            <div id="k7-ts-stage-pill-1" style="background: rgba(58, 71, 166, 0.2); border: 1px solid rgba(58, 71, 166, 0.4); border-radius: 8px; padding: 8px 4px; text-align: center;">
+                                <div style="font-size: 8px; color: #757575; font-weight: bold;">STAGE 1 (+1.25%)</div>
+                                <div style="font-size: 11px; color: #00d2ff; font-weight: 900; margin-top: 2px;">0.22% TRAIL</div>
+                            </div>
+                            <div id="k7-ts-stage-pill-2" style="background: rgba(232, 117, 91, 0.1); border: 1px solid rgba(232, 117, 91, 0.2); border-radius: 8px; padding: 8px 4px; text-align: center;">
+                                <div style="font-size: 8px; color: #757575; font-weight: bold;">STAGE 2 (+2.20%)</div>
+                                <div style="font-size: 11px; color: #FFD700; font-weight: 900; margin-top: 2px;">0.30% LOCK</div>
+                            </div>
+                            <div id="k7-ts-stage-pill-3" style="background: rgba(0, 230, 118, 0.1); border: 1px solid rgba(0, 230, 118, 0.2); border-radius: 8px; padding: 8px 4px; text-align: center;">
+                                <div style="font-size: 8px; color: #757575; font-weight: bold;">STAGE 3 (+3.40%)</div>
+                                <div style="font-size: 11px; color: #00e676; font-weight: 900; margin-top: 2px;">0.40% SNIP</div>
+                            </div>
+                        </div>
+
+                        <div class="ts-row">
+                            <div class="ts-label">TRAILING HIGH (PEAK)</div>
+                            <div class="ts-val" id="k7-ts-high">$0.00</div>
+                        </div>
+                        <div class="ts-row">
+                            <div class="ts-label">TRIGGER STOP LEVEL</div>
+                            <div class="ts-val orange" id="k7-ts-low">$0.00</div>
+                        </div>
+
+                        <div style="border-top: 1px dashed rgba(255,255,255,0.1); margin-top: 12px; padding-top: 12px;">
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                                <span style="color: #10b981; font-size: 11px; font-weight: 900; letter-spacing: 0.5px;">3 STAGE TRAILING BUY RADAR</span>
+                                <span id="k7-tb-status-badge" style="color: #757575; font-size: 10px; font-weight: 800; font-family: monospace;">ARMED (SCANNING DIP)</span>
+                            </div>
+
+                            <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; margin-bottom: 12px;">
+                                <div id="k7-tb-stage-pill-1" style="background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.06); border-radius: 8px; padding: 6px 2px; text-align: center;">
+                                    <div style="font-size: 8px; color: #757575; font-weight: bold;">RIDE ($1.40)</div>
+                                    <div id="k7-tb-target-1" style="font-size: 11px; color: #00d2ff; font-weight: 900; font-family: monospace; margin-top: 2px;">$0.00</div>
+                                    <div style="font-size: 7px; color: #757575;">-$1.40 Dip</div>
+                                </div>
+                                <div id="k7-tb-stage-pill-2" style="background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.06); border-radius: 8px; padding: 6px 2px; text-align: center;">
+                                    <div style="font-size: 8px; color: #757575; font-weight: bold;">LOCK ($2.24)</div>
+                                    <div id="k7-tb-target-2" style="font-size: 11px; color: #FFD700; font-weight: 900; font-family: monospace; margin-top: 2px;">$0.00</div>
+                                    <div style="font-size: 7px; color: #757575;">Adaptive</div>
+                                </div>
+                                <div id="k7-tb-stage-pill-3" style="background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.06); border-radius: 8px; padding: 6px 2px; text-align: center;">
+                                    <div style="font-size: 8px; color: #757575; font-weight: bold;">PEAK SNIP</div>
+                                    <div id="k7-tb-target-3" style="font-size: 11px; color: #00e676; font-weight: 900; font-family: monospace; margin-top: 2px;">$0.00</div>
+                                    <div style="font-size: 7px; color: #757575;">-$3.50 Max</div>
+                                </div>
+                            </div>
+
+                            <div style="display: flex; justify-content: space-between; align-items: center; font-size: 11px; font-family: monospace;">
+                                <span style="color: #757575;">DIP LOW TRACKED:</span>
+                                <span id="k7-lowest-tracked" style="color: #fff; font-weight: bold;">$0.00</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.04); border-radius: 10px; padding: 10px 12px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; font-family: monospace;">
+                        <span style="color: #8c8ca1; font-size: 11px;">YOUR SHARE INVESTED:</span>
+                        <span id="k7-user-invest-display" style="color: #10b981; font-weight: 900; font-size: 13px;">$0.00 USDT</span>
+                    </div>
+
+                    <button onclick="openVipBotDetailsModal('k7')" style="width: 100%; background: #1c2433; color: #10b981; border: 1px solid #2d3748; border-radius: 10px; padding: 12px 0; font-size: 11px; font-weight: 900; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; letter-spacing: 0.5px; text-transform: uppercase;">
+                        <i class="material-icons" style="font-size: 16px;">info</i>
+                        <span>SHINE K7 SOVEREIGN ALPHA POOL INFO</span>
+                    </button>
+                </div>
+
+                <div class="bot-card" id="k8DashboardCard" style="border: none; background: radial-gradient(circle at top right, #191d3b 0%, #0a0c1a 100%); margin-top: 16px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 12px; margin-bottom: 14px; gap: 6px;">
+                        <div style="display: flex; align-items: center; gap: 6px; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                            <div style="width: 10px; height: 10px; background: #818cf8; border-radius: 50%; box-shadow: 0 0 12px #818cf8; animation: livePulseDot 1.2s infinite; flex-shrink: 0;"></div>
+                            <span style="font-size: 12.5px; font-weight: 900; color: #fff; letter-spacing: 0.3px; text-transform: uppercase;">SHINE K8 OBSIDIAN ORACLE</span>
+                        </div>
+                        <div style="display: flex; align-items: center; gap: 6px; flex-shrink: 0; white-space: nowrap;">
+                            <span id="k8-status-badge" style="background: rgba(246, 70, 93, 0.15); color: #f6465d; border: 1px solid #f6465d; padding: 2px 7px; border-radius: 12px; font-size: 9px; font-weight: 900; font-family: monospace;">REQ $288+</span>
+                            <span id="k8-orders-badge" style="background: rgba(129, 140, 248, 0.15); color: #818cf8; border: 1px solid #818cf8; padding: 2px 8px; border-radius: 12px; font-size: 10px; font-weight: 900; font-family: monospace;">0 OPEN</span>
+                        </div>
+                    </div>
+
+                    <div style="background: rgba(0, 0, 0, 0.35); border: 1px solid rgba(255,255,255,0.05); border-radius: 12px; padding: 12px; margin-bottom: 14px;">
+                        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px;">
+                            <div style="flex: 1;">
+                                <div style="font-size: 10px; color: #8c8ca1; font-weight: 800; text-transform: uppercase; white-space: nowrap;">SHARED POOL CAPITAL</div>
+                                <div id="k8-pool-total" style="font-size: 16px; font-weight: 900; color: #818cf8; font-family: monospace; margin-top: 2px; white-space: nowrap;">$0.00</div>
+                            </div>
+                            <div style="flex: 1; padding-left: 12px;">
+                                <div style="font-size: 10px; color: #8c8ca1; font-weight: 800; text-transform: uppercase; white-space: nowrap;">K8 SOL HOLDING</div>
+                                <div id="k8-sol-pos" style="font-size: 16px; font-weight: 900; color: #fff; font-family: monospace; margin-top: 2px; white-space: nowrap;">0.0000 SOL</div>
+                            </div>
+                        </div>
+                        <div style="border-top: 1px dashed rgba(255,255,255,0.08); padding-top: 10px; display: flex; justify-content: space-between; align-items: flex-start;">
+                            <div style="flex: 1;">
+                                <div style="font-size: 10px; color: #8c8ca1; font-weight: 800; text-transform: uppercase; white-space: nowrap;">UNREALIZED PROFIT</div>
+                                <div id="k8-user-unrealized-pnl" style="font-size: 16px; font-weight: 900; color: #00e676; font-family: monospace; margin-top: 2px; white-space: nowrap;">+$0.0000</div>
+                            </div>
+                            <div style="flex: 1; padding-left: 12px;">
+                                <div style="font-size: 10px; color: #8c8ca1; font-weight: 800; text-transform: uppercase; white-space: nowrap;">NET REALIZED PROFIT</div>
+                                <div id="k8-user-realized-pnl" style="font-size: 16px; font-weight: 900; color: #4CAF50; font-family: monospace; margin-top: 2px; white-space: nowrap;">+$0.0000</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.06); border-radius: 12px; padding: 14px; margin-bottom: 14px;">
+                        <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; margin-bottom: 12px; text-align: center;">
+                            <span style="color: #fff; font-size: 13px; font-weight: 900; letter-spacing: 0.5px;">3 STAGE TRAILING STOP & DIP RADAR</span>
+                            <span id="k8-dip-hunter-status" style="color: #4CAF50; font-size: 11px; font-weight: 800; font-family: monospace;">RIDING POSITION</span>
+                        </div>
+
+                        <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; margin-bottom: 14px;">
+                            <div id="k8-ts-stage-pill-1" style="background: rgba(58, 71, 166, 0.2); border: 1px solid rgba(58, 71, 166, 0.4); border-radius: 8px; padding: 8px 4px; text-align: center;">
+                                <div style="font-size: 8px; color: #757575; font-weight: bold;">STAGE 1 (+1.25%)</div>
+                                <div style="font-size: 11px; color: #00d2ff; font-weight: 900; margin-top: 2px;">0.22% TRAIL</div>
+                            </div>
+                            <div id="k8-ts-stage-pill-2" style="background: rgba(232, 117, 91, 0.1); border: 1px solid rgba(232, 117, 91, 0.2); border-radius: 8px; padding: 8px 4px; text-align: center;">
+                                <div style="font-size: 8px; color: #757575; font-weight: bold;">STAGE 2 (+2.20%)</div>
+                                <div style="font-size: 11px; color: #FFD700; font-weight: 900; margin-top: 2px;">0.30% LOCK</div>
+                            </div>
+                            <div id="k8-ts-stage-pill-3" style="background: rgba(0, 230, 118, 0.1); border: 1px solid rgba(0, 230, 118, 0.2); border-radius: 8px; padding: 8px 4px; text-align: center;">
+                                <div style="font-size: 8px; color: #757575; font-weight: bold;">STAGE 3 (+3.40%)</div>
+                                <div style="font-size: 11px; color: #00e676; font-weight: 900; margin-top: 2px;">0.40% SNIP</div>
+                            </div>
+                        </div>
+
+                        <div class="ts-row">
+                            <div class="ts-label">TRAILING HIGH (PEAK)</div>
+                            <div class="ts-val" id="k8-ts-high">$0.00</div>
+                        </div>
+                        <div class="ts-row">
+                            <div class="ts-label">TRIGGER STOP LEVEL</div>
+                            <div class="ts-val orange" id="k8-ts-low">$0.00</div>
+                        </div>
+
+                        <div style="border-top: 1px dashed rgba(255,255,255,0.1); margin-top: 12px; padding-top: 12px;">
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                                <span style="color: #818cf8; font-size: 11px; font-weight: 900; letter-spacing: 0.5px;">3 STAGE TRAILING BUY RADAR</span>
+                                <span id="k8-tb-status-badge" style="color: #757575; font-size: 10px; font-weight: 800; font-family: monospace;">ARMED (SCANNING DIP)</span>
+                            </div>
+
+                            <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; margin-bottom: 12px;">
+                                <div id="k8-tb-stage-pill-1" style="background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.06); border-radius: 8px; padding: 6px 2px; text-align: center;">
+                                    <div style="font-size: 8px; color: #757575; font-weight: bold;">RIDE ($1.80)</div>
+                                    <div id="k8-tb-target-1" style="font-size: 11px; color: #00d2ff; font-weight: 900; font-family: monospace; margin-top: 2px;">$0.00</div>
+                                    <div style="font-size: 7px; color: #757575;">-$1.80 Dip</div>
+                                </div>
+                                <div id="k8-tb-stage-pill-2" style="background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.06); border-radius: 8px; padding: 6px 2px; text-align: center;">
+                                    <div style="font-size: 8px; color: #757575; font-weight: bold;">LOCK ($2.88)</div>
+                                    <div id="k8-tb-target-2" style="font-size: 11px; color: #FFD700; font-weight: 900; font-family: monospace; margin-top: 2px;">$0.00</div>
+                                    <div style="font-size: 7px; color: #757575;">Adaptive</div>
+                                </div>
+                                <div id="k8-tb-stage-pill-3" style="background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.06); border-radius: 8px; padding: 6px 2px; text-align: center;">
+                                    <div style="font-size: 8px; color: #757575; font-weight: bold;">PEAK SNIP</div>
+                                    <div id="k8-tb-target-3" style="font-size: 11px; color: #00e676; font-weight: 900; font-family: monospace; margin-top: 2px;">$0.00</div>
+                                    <div style="font-size: 7px; color: #757575;">-$4.50 Max</div>
+                                </div>
+                            </div>
+
+                            <div style="display: flex; justify-content: space-between; align-items: center; font-size: 11px; font-family: monospace;">
+                                <span style="color: #757575;">DIP LOW TRACKED:</span>
+                                <span id="k8-lowest-tracked" style="color: #fff; font-weight: bold;">$0.00</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.04); border-radius: 10px; padding: 10px 12px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; font-family: monospace;">
+                        <span style="color: #8c8ca1; font-size: 11px;">YOUR SHARE INVESTED:</span>
+                        <span id="k8-user-invest-display" style="color: #818cf8; font-weight: 900; font-size: 13px;">$0.00 USDT</span>
+                    </div>
+
+                    <button onclick="openVipBotDetailsModal('k8')" style="width: 100%; background: #1c2433; color: #818cf8; border: 1px solid #2d3748; border-radius: 10px; padding: 12px 0; font-size: 11px; font-weight: 900; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; letter-spacing: 0.5px; text-transform: uppercase;">
+                        <i class="material-icons" style="font-size: 16px;">info</i>
+                        <span>SHINE K8 OBSIDIAN ORACLE POOL INFO</span>
+                    </button>
+                </div>
+
+                <div class="bot-card" id="k9DashboardCard" style="border: none; background: radial-gradient(circle at top right, #33131d 0%, #14080c 100%); margin-top: 16px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 12px; margin-bottom: 14px; gap: 6px;">
+                        <div style="display: flex; align-items: center; gap: 6px; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                            <div style="width: 10px; height: 10px; background: #fb7185; border-radius: 50%; box-shadow: 0 0 12px #fb7185; animation: livePulseDot 1.2s infinite; flex-shrink: 0;"></div>
+                            <span style="font-size: 12.5px; font-weight: 900; color: #fff; letter-spacing: 0.3px; text-transform: uppercase;">SHINE K9 IMPERIAL NEXUS</span>
+                        </div>
+                        <div style="display: flex; align-items: center; gap: 6px; flex-shrink: 0; white-space: nowrap;">
+                            <span id="k9-status-badge" style="background: rgba(246, 70, 93, 0.15); color: #f6465d; border: 1px solid #f6465d; padding: 2px 7px; border-radius: 12px; font-size: 9px; font-weight: 900; font-family: monospace;">REQ $360+</span>
+                            <span id="k9-orders-badge" style="background: rgba(251, 113, 133, 0.15); color: #fb7185; border: 1px solid #fb7185; padding: 2px 8px; border-radius: 12px; font-size: 10px; font-weight: 900; font-family: monospace;">0 OPEN</span>
+                        </div>
+                    </div>
+
+                    <div style="background: rgba(0, 0, 0, 0.35); border: 1px solid rgba(255,255,255,0.05); border-radius: 12px; padding: 12px; margin-bottom: 14px;">
+                        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px;">
+                            <div style="flex: 1;">
+                                <div style="font-size: 10px; color: #8c8ca1; font-weight: 800; text-transform: uppercase; white-space: nowrap;">SHARED POOL CAPITAL</div>
+                                <div id="k9-pool-total" style="font-size: 16px; font-weight: 900; color: #fb7185; font-family: monospace; margin-top: 2px; white-space: nowrap;">$0.00</div>
+                            </div>
+                            <div style="flex: 1; padding-left: 12px;">
+                                <div style="font-size: 10px; color: #8c8ca1; font-weight: 800; text-transform: uppercase; white-space: nowrap;">K9 SOL HOLDING</div>
+                                <div id="k9-sol-pos" style="font-size: 16px; font-weight: 900; color: #fff; font-family: monospace; margin-top: 2px; white-space: nowrap;">0.0000 SOL</div>
+                            </div>
+                        </div>
+                        <div style="border-top: 1px dashed rgba(255,255,255,0.08); padding-top: 10px; display: flex; justify-content: space-between; align-items: flex-start;">
+                            <div style="flex: 1;">
+                                <div style="font-size: 10px; color: #8c8ca1; font-weight: 800; text-transform: uppercase; white-space: nowrap;">UNREALIZED PROFIT</div>
+                                <div id="k9-user-unrealized-pnl" style="font-size: 16px; font-weight: 900; color: #00e676; font-family: monospace; margin-top: 2px; white-space: nowrap;">+$0.0000</div>
+                            </div>
+                            <div style="flex: 1; padding-left: 12px;">
+                                <div style="font-size: 10px; color: #8c8ca1; font-weight: 800; text-transform: uppercase; white-space: nowrap;">NET REALIZED PROFIT</div>
+                                <div id="k9-user-realized-pnl" style="font-size: 16px; font-weight: 900; color: #4CAF50; font-family: monospace; margin-top: 2px; white-space: nowrap;">+$0.0000</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.06); border-radius: 12px; padding: 14px; margin-bottom: 14px;">
+                        <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; margin-bottom: 12px; text-align: center;">
+                            <span style="color: #fff; font-size: 13px; font-weight: 900; letter-spacing: 0.5px;">3 STAGE TRAILING STOP & DIP RADAR</span>
+                            <span id="k9-dip-hunter-status" style="color: #4CAF50; font-size: 11px; font-weight: 800; font-family: monospace;">RIDING POSITION</span>
+                        </div>
+
+                        <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; margin-bottom: 14px;">
+                            <div id="k9-ts-stage-pill-1" style="background: rgba(58, 71, 166, 0.2); border: 1px solid rgba(58, 71, 166, 0.4); border-radius: 8px; padding: 8px 4px; text-align: center;">
+                                <div style="font-size: 8px; color: #757575; font-weight: bold;">STAGE 1 (+1.25%)</div>
+                                <div style="font-size: 11px; color: #00d2ff; font-weight: 900; margin-top: 2px;">0.22% TRAIL</div>
+                            </div>
+                            <div id="k9-ts-stage-pill-2" style="background: rgba(232, 117, 91, 0.1); border: 1px solid rgba(232, 117, 91, 0.2); border-radius: 8px; padding: 8px 4px; text-align: center;">
+                                <div style="font-size: 8px; color: #757575; font-weight: bold;">STAGE 2 (+2.20%)</div>
+                                <div style="font-size: 11px; color: #FFD700; font-weight: 900; margin-top: 2px;">0.30% LOCK</div>
+                            </div>
+                            <div id="k9-ts-stage-pill-3" style="background: rgba(0, 230, 118, 0.1); border: 1px solid rgba(0, 230, 118, 0.2); border-radius: 8px; padding: 8px 4px; text-align: center;">
+                                <div style="font-size: 8px; color: #757575; font-weight: bold;">STAGE 3 (+3.40%)</div>
+                                <div style="font-size: 11px; color: #00e676; font-weight: 900; margin-top: 2px;">0.40% SNIP</div>
+                            </div>
+                        </div>
+
+                        <div class="ts-row">
+                            <div class="ts-label">TRAILING HIGH (PEAK)</div>
+                            <div class="ts-val" id="k9-ts-high">$0.00</div>
+                        </div>
+                        <div class="ts-row">
+                            <div class="ts-label">TRIGGER STOP LEVEL</div>
+                            <div class="ts-val orange" id="k9-ts-low">$0.00</div>
+                        </div>
+
+                        <div style="border-top: 1px dashed rgba(255,255,255,0.1); margin-top: 12px; padding-top: 12px;">
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                                <span style="color: #fb7185; font-size: 11px; font-weight: 900; letter-spacing: 0.5px;">3 STAGE TRAILING BUY RADAR</span>
+                                <span id="k9-tb-status-badge" style="color: #757575; font-size: 10px; font-weight: 800; font-family: monospace;">ARMED (SCANNING DIP)</span>
+                            </div>
+
+                            <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; margin-bottom: 12px;">
+                                <div id="k9-tb-stage-pill-1" style="background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.06); border-radius: 8px; padding: 6px 2px; text-align: center;">
+                                    <div style="font-size: 8px; color: #757575; font-weight: bold;">RIDE ($2.20)</div>
+                                    <div id="k9-tb-target-1" style="font-size: 11px; color: #00d2ff; font-weight: 900; font-family: monospace; margin-top: 2px;">$0.00</div>
+                                    <div style="font-size: 7px; color: #757575;">-$2.20 Dip</div>
+                                </div>
+                                <div id="k9-tb-stage-pill-2" style="background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.06); border-radius: 8px; padding: 6px 2px; text-align: center;">
+                                    <div style="font-size: 8px; color: #757575; font-weight: bold;">LOCK ($3.52)</div>
+                                    <div id="k9-tb-target-2" style="font-size: 11px; color: #FFD700; font-weight: 900; font-family: monospace; margin-top: 2px;">$0.00</div>
+                                    <div style="font-size: 7px; color: #757575;">Adaptive</div>
+                                </div>
+                                <div id="k9-tb-stage-pill-3" style="background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.06); border-radius: 8px; padding: 6px 2px; text-align: center;">
+                                    <div style="font-size: 8px; color: #757575; font-weight: bold;">PEAK SNIP</div>
+                                    <div id="k9-tb-target-3" style="font-size: 11px; color: #00e676; font-weight: 900; font-family: monospace; margin-top: 2px;">$0.00</div>
+                                    <div style="font-size: 7px; color: #757575;">-$5.50 Max</div>
+                                </div>
+                            </div>
+
+                            <div style="display: flex; justify-content: space-between; align-items: center; font-size: 11px; font-family: monospace;">
+                                <span style="color: #757575;">DIP LOW TRACKED:</span>
+                                <span id="k9-lowest-tracked" style="color: #fff; font-weight: bold;">$0.00</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.04); border-radius: 10px; padding: 10px 12px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; font-family: monospace;">
+                        <span style="color: #8c8ca1; font-size: 11px;">YOUR SHARE INVESTED:</span>
+                        <span id="k9-user-invest-display" style="color: #fb7185; font-weight: 900; font-size: 13px;">$0.00 USDT</span>
+                    </div>
+
+                    <button onclick="openVipBotDetailsModal('k9')" style="width: 100%; background: #1c2433; color: #fb7185; border: 1px solid #2d3748; border-radius: 10px; padding: 12px 0; font-size: 11px; font-weight: 900; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; letter-spacing: 0.5px; text-transform: uppercase;">
+                        <i class="material-icons" style="font-size: 16px;">info</i>
+                        <span>SHINE K9 IMPERIAL NEXUS POOL INFO</span>
+                    </button>
+                </div>
+
+                <div class="bot-card" id="k10DashboardCard" style="border: none; background: radial-gradient(circle at top right, #2e200d 0%, #130d05 100%); margin-top: 16px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 12px; margin-bottom: 14px; gap: 6px;">
+                        <div style="display: flex; align-items: center; gap: 6px; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                            <div style="width: 10px; height: 10px; background: #f59e0b; border-radius: 50%; box-shadow: 0 0 12px #f59e0b; animation: livePulseDot 1.2s infinite; flex-shrink: 0;"></div>
+                            <span style="font-size: 12.5px; font-weight: 900; color: #fff; letter-spacing: 0.3px; text-transform: uppercase;">SHINE K10 APEX PHOENIX</span>
+                        </div>
+                        <div style="display: flex; align-items: center; gap: 6px; flex-shrink: 0; white-space: nowrap;">
+                            <span id="k10-status-badge" style="background: rgba(246, 70, 93, 0.15); color: #f6465d; border: 1px solid #f6465d; padding: 2px 7px; border-radius: 12px; font-size: 9px; font-weight: 900; font-family: monospace;">REQ $440+</span>
+                            <span id="k10-orders-badge" style="background: rgba(245, 158, 11, 0.15); color: #f59e0b; border: 1px solid #f59e0b; padding: 2px 8px; border-radius: 12px; font-size: 10px; font-weight: 900; font-family: monospace;">0 OPEN</span>
+                        </div>
+                    </div>
+
+                    <div style="background: rgba(0, 0, 0, 0.35); border: 1px solid rgba(255,255,255,0.05); border-radius: 12px; padding: 12px; margin-bottom: 14px;">
+                        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px;">
+                            <div style="flex: 1;">
+                                <div style="font-size: 10px; color: #8c8ca1; font-weight: 800; text-transform: uppercase; white-space: nowrap;">SHARED POOL CAPITAL</div>
+                                <div id="k10-pool-total" style="font-size: 16px; font-weight: 900; color: #f59e0b; font-family: monospace; margin-top: 2px; white-space: nowrap;">$0.00</div>
+                            </div>
+                            <div style="flex: 1; padding-left: 12px;">
+                                <div style="font-size: 10px; color: #8c8ca1; font-weight: 800; text-transform: uppercase; white-space: nowrap;">K10 SOL HOLDING</div>
+                                <div id="k10-sol-pos" style="font-size: 16px; font-weight: 900; color: #fff; font-family: monospace; margin-top: 2px; white-space: nowrap;">0.0000 SOL</div>
+                            </div>
+                        </div>
+                        <div style="border-top: 1px dashed rgba(255,255,255,0.08); padding-top: 10px; display: flex; justify-content: space-between; align-items: flex-start;">
+                            <div style="flex: 1;">
+                                <div style="font-size: 10px; color: #8c8ca1; font-weight: 800; text-transform: uppercase; white-space: nowrap;">UNREALIZED PROFIT</div>
+                                <div id="k10-user-unrealized-pnl" style="font-size: 16px; font-weight: 900; color: #00e676; font-family: monospace; margin-top: 2px; white-space: nowrap;">+$0.0000</div>
+                            </div>
+                            <div style="flex: 1; padding-left: 12px;">
+                                <div style="font-size: 10px; color: #8c8ca1; font-weight: 800; text-transform: uppercase; white-space: nowrap;">NET REALIZED PROFIT</div>
+                                <div id="k10-user-realized-pnl" style="font-size: 16px; font-weight: 900; color: #4CAF50; font-family: monospace; margin-top: 2px; white-space: nowrap;">+$0.0000</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.06); border-radius: 12px; padding: 14px; margin-bottom: 14px;">
+                        <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; margin-bottom: 12px; text-align: center;">
+                            <span style="color: #fff; font-size: 13px; font-weight: 900; letter-spacing: 0.5px;">3 STAGE TRAILING STOP & DIP RADAR</span>
+                            <span id="k10-dip-hunter-status" style="color: #4CAF50; font-size: 11px; font-weight: 800; font-family: monospace;">RIDING POSITION</span>
+                        </div>
+
+                        <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; margin-bottom: 14px;">
+                            <div id="k10-ts-stage-pill-1" style="background: rgba(58, 71, 166, 0.2); border: 1px solid rgba(58, 71, 166, 0.4); border-radius: 8px; padding: 8px 4px; text-align: center;">
+                                <div style="font-size: 8px; color: #757575; font-weight: bold;">STAGE 1 (+1.25%)</div>
+                                <div style="font-size: 11px; color: #00d2ff; font-weight: 900; margin-top: 2px;">0.22% TRAIL</div>
+                            </div>
+                            <div id="k10-ts-stage-pill-2" style="background: rgba(232, 117, 91, 0.1); border: 1px solid rgba(232, 117, 91, 0.2); border-radius: 8px; padding: 8px 4px; text-align: center;">
+                                <div style="font-size: 8px; color: #757575; font-weight: bold;">STAGE 2 (+2.20%)</div>
+                                <div style="font-size: 11px; color: #FFD700; font-weight: 900; margin-top: 2px;">0.30% LOCK</div>
+                            </div>
+                            <div id="k10-ts-stage-pill-3" style="background: rgba(0, 230, 118, 0.1); border: 1px solid rgba(0, 230, 118, 0.2); border-radius: 8px; padding: 8px 4px; text-align: center;">
+                                <div style="font-size: 8px; color: #757575; font-weight: bold;">STAGE 3 (+3.40%)</div>
+                                <div style="font-size: 11px; color: #00e676; font-weight: 900; margin-top: 2px;">0.40% SNIP</div>
+                            </div>
+                        </div>
+
+                        <div class="ts-row">
+                            <div class="ts-label">TRAILING HIGH (PEAK)</div>
+                            <div class="ts-val" id="k10-ts-high">$0.00</div>
+                        </div>
+                        <div class="ts-row">
+                            <div class="ts-label">TRIGGER STOP LEVEL</div>
+                            <div class="ts-val orange" id="k10-ts-low">$0.00</div>
+                        </div>
+
+                        <div style="border-top: 1px dashed rgba(255,255,255,0.1); margin-top: 12px; padding-top: 12px;">
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                                <span style="color: #f59e0b; font-size: 11px; font-weight: 900; letter-spacing: 0.5px;">3 STAGE TRAILING BUY RADAR</span>
+                                <span id="k10-tb-status-badge" style="color: #757575; font-size: 10px; font-weight: 800; font-family: monospace;">ARMED (SCANNING DIP)</span>
+                            </div>
+
+                            <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; margin-bottom: 12px;">
+                                <div id="k10-tb-stage-pill-1" style="background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.06); border-radius: 8px; padding: 6px 2px; text-align: center;">
+                                    <div style="font-size: 8px; color: #757575; font-weight: bold;">RIDE ($2.60)</div>
+                                    <div id="k10-tb-target-1" style="font-size: 11px; color: #00d2ff; font-weight: 900; font-family: monospace; margin-top: 2px;">$0.00</div>
+                                    <div style="font-size: 7px; color: #757575;">-$2.60 Dip</div>
+                                </div>
+                                <div id="k10-tb-stage-pill-2" style="background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.06); border-radius: 8px; padding: 6px 2px; text-align: center;">
+                                    <div style="font-size: 8px; color: #757575; font-weight: bold;">LOCK ($4.16)</div>
+                                    <div id="k10-tb-target-2" style="font-size: 11px; color: #FFD700; font-weight: 900; font-family: monospace; margin-top: 2px;">$0.00</div>
+                                    <div style="font-size: 7px; color: #757575;">Adaptive</div>
+                                </div>
+                                <div id="k10-tb-stage-pill-3" style="background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.06); border-radius: 8px; padding: 6px 2px; text-align: center;">
+                                    <div style="font-size: 8px; color: #757575; font-weight: bold;">PEAK SNIP</div>
+                                    <div id="k10-tb-target-3" style="font-size: 11px; color: #00e676; font-weight: 900; font-family: monospace; margin-top: 2px;">$0.00</div>
+                                    <div style="font-size: 7px; color: #757575;">-$6.50 Max</div>
+                                </div>
+                            </div>
+
+                            <div style="display: flex; justify-content: space-between; align-items: center; font-size: 11px; font-family: monospace;">
+                                <span style="color: #757575;">DIP LOW TRACKED:</span>
+                                <span id="k10-lowest-tracked" style="color: #fff; font-weight: bold;">$0.00</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.04); border-radius: 10px; padding: 10px 12px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; font-family: monospace;">
+                        <span style="color: #8c8ca1; font-size: 11px;">YOUR SHARE INVESTED:</span>
+                        <span id="k10-user-invest-display" style="color: #f59e0b; font-weight: 900; font-size: 13px;">$0.00 USDT</span>
+                    </div>
+
+                    <button onclick="openVipBotDetailsModal('k10')" style="width: 100%; background: #1c2433; color: #f59e0b; border: 1px solid #2d3748; border-radius: 10px; padding: 12px 0; font-size: 11px; font-weight: 900; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; letter-spacing: 0.5px; text-transform: uppercase;">
+                        <i class="material-icons" style="font-size: 16px;">info</i>
+                        <span>SHINE K10 APEX PHOENIX POOL INFO</span>
+                    </button>
+                </div>
+
+                <div class="bot-card" id="k11DashboardCard" style="border: none; background: radial-gradient(circle at top right, #0f2536 0%, #07111a 100%); margin-top: 16px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 12px; margin-bottom: 14px; gap: 6px;">
+                        <div style="display: flex; align-items: center; gap: 6px; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                            <div style="width: 10px; height: 10px; background: #38bdf8; border-radius: 50%; box-shadow: 0 0 12px #38bdf8; animation: livePulseDot 1.2s infinite; flex-shrink: 0;"></div>
+                            <span style="font-size: 12.5px; font-weight: 900; color: #fff; letter-spacing: 0.3px; text-transform: uppercase;">SHINE K11 COSMIC VANGUARD</span>
+                        </div>
+                        <div style="display: flex; align-items: center; gap: 6px; flex-shrink: 0; white-space: nowrap;">
+                            <span id="k11-status-badge" style="background: rgba(246, 70, 93, 0.15); color: #f6465d; border: 1px solid #f6465d; padding: 2px 7px; border-radius: 12px; font-size: 9px; font-weight: 900; font-family: monospace;">REQ $528+</span>
+                            <span id="k11-orders-badge" style="background: rgba(56, 189, 248, 0.15); color: #38bdf8; border: 1px solid #38bdf8; padding: 2px 8px; border-radius: 12px; font-size: 10px; font-weight: 900; font-family: monospace;">0 OPEN</span>
+                        </div>
+                    </div>
+
+                    <div style="background: rgba(0, 0, 0, 0.35); border: 1px solid rgba(255,255,255,0.05); border-radius: 12px; padding: 12px; margin-bottom: 14px;">
+                        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px;">
+                            <div style="flex: 1;">
+                                <div style="font-size: 10px; color: #8c8ca1; font-weight: 800; text-transform: uppercase; white-space: nowrap;">SHARED POOL CAPITAL</div>
+                                <div id="k11-pool-total" style="font-size: 16px; font-weight: 900; color: #38bdf8; font-family: monospace; margin-top: 2px; white-space: nowrap;">$0.00</div>
+                            </div>
+                            <div style="flex: 1; padding-left: 12px;">
+                                <div style="font-size: 10px; color: #8c8ca1; font-weight: 800; text-transform: uppercase; white-space: nowrap;">K11 SOL HOLDING</div>
+                                <div id="k11-sol-pos" style="font-size: 16px; font-weight: 900; color: #fff; font-family: monospace; margin-top: 2px; white-space: nowrap;">0.0000 SOL</div>
+                            </div>
+                        </div>
+                        <div style="border-top: 1px dashed rgba(255,255,255,0.08); padding-top: 10px; display: flex; justify-content: space-between; align-items: flex-start;">
+                            <div style="flex: 1;">
+                                <div style="font-size: 10px; color: #8c8ca1; font-weight: 800; text-transform: uppercase; white-space: nowrap;">UNREALIZED PROFIT</div>
+                                <div id="k11-user-unrealized-pnl" style="font-size: 16px; font-weight: 900; color: #00e676; font-family: monospace; margin-top: 2px; white-space: nowrap;">+$0.0000</div>
+                            </div>
+                            <div style="flex: 1; padding-left: 12px;">
+                                <div style="font-size: 10px; color: #8c8ca1; font-weight: 800; text-transform: uppercase; white-space: nowrap;">NET REALIZED PROFIT</div>
+                                <div id="k11-user-realized-pnl" style="font-size: 16px; font-weight: 900; color: #4CAF50; font-family: monospace; margin-top: 2px; white-space: nowrap;">+$0.0000</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.06); border-radius: 12px; padding: 14px; margin-bottom: 14px;">
+                        <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; margin-bottom: 12px; text-align: center;">
+                            <span style="color: #fff; font-size: 13px; font-weight: 900; letter-spacing: 0.5px;">3 STAGE TRAILING STOP & DIP RADAR</span>
+                            <span id="k11-dip-hunter-status" style="color: #4CAF50; font-size: 11px; font-weight: 800; font-family: monospace;">RIDING POSITION</span>
+                        </div>
+
+                        <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; margin-bottom: 14px;">
+                            <div id="k11-ts-stage-pill-1" style="background: rgba(58, 71, 166, 0.2); border: 1px solid rgba(58, 71, 166, 0.4); border-radius: 8px; padding: 8px 4px; text-align: center;">
+                                <div style="font-size: 8px; color: #757575; font-weight: bold;">STAGE 1 (+1.25%)</div>
+                                <div style="font-size: 11px; color: #00d2ff; font-weight: 900; margin-top: 2px;">0.22% TRAIL</div>
+                            </div>
+                            <div id="k11-ts-stage-pill-2" style="background: rgba(232, 117, 91, 0.1); border: 1px solid rgba(232, 117, 91, 0.2); border-radius: 8px; padding: 8px 4px; text-align: center;">
+                                <div style="font-size: 8px; color: #757575; font-weight: bold;">STAGE 2 (+2.20%)</div>
+                                <div style="font-size: 11px; color: #FFD700; font-weight: 900; margin-top: 2px;">0.30% LOCK</div>
+                            </div>
+                            <div id="k11-ts-stage-pill-3" style="background: rgba(0, 230, 118, 0.1); border: 1px solid rgba(0, 230, 118, 0.2); border-radius: 8px; padding: 8px 4px; text-align: center;">
+                                <div style="font-size: 8px; color: #757575; font-weight: bold;">STAGE 3 (+3.40%)</div>
+                                <div style="font-size: 11px; color: #00e676; font-weight: 900; margin-top: 2px;">0.40% SNIP</div>
+                            </div>
+                        </div>
+
+                        <div class="ts-row">
+                            <div class="ts-label">TRAILING HIGH (PEAK)</div>
+                            <div class="ts-val" id="k11-ts-high">$0.00</div>
+                        </div>
+                        <div class="ts-row">
+                            <div class="ts-label">TRIGGER STOP LEVEL</div>
+                            <div class="ts-val orange" id="k11-ts-low">$0.00</div>
+                        </div>
+
+                        <div style="border-top: 1px dashed rgba(255,255,255,0.1); margin-top: 12px; padding-top: 12px;">
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                                <span style="color: #38bdf8; font-size: 11px; font-weight: 900; letter-spacing: 0.5px;">3 STAGE TRAILING BUY RADAR</span>
+                                <span id="k11-tb-status-badge" style="color: #757575; font-size: 10px; font-weight: 800; font-family: monospace;">ARMED (SCANNING DIP)</span>
+                            </div>
+
+                            <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; margin-bottom: 12px;">
+                                <div id="k11-tb-stage-pill-1" style="background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.06); border-radius: 8px; padding: 6px 2px; text-align: center;">
+                                    <div style="font-size: 8px; color: #757575; font-weight: bold;">RIDE ($3.00)</div>
+                                    <div id="k11-tb-target-1" style="font-size: 11px; color: #00d2ff; font-weight: 900; font-family: monospace; margin-top: 2px;">$0.00</div>
+                                    <div style="font-size: 7px; color: #757575;">-$3.00 Dip</div>
+                                </div>
+                                <div id="k11-tb-stage-pill-2" style="background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.06); border-radius: 8px; padding: 6px 2px; text-align: center;">
+                                    <div style="font-size: 8px; color: #757575; font-weight: bold;">LOCK ($4.80)</div>
+                                    <div id="k11-tb-target-2" style="font-size: 11px; color: #FFD700; font-weight: 900; font-family: monospace; margin-top: 2px;">$0.00</div>
+                                    <div style="font-size: 7px; color: #757575;">Adaptive</div>
+                                </div>
+                                <div id="k11-tb-stage-pill-3" style="background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.06); border-radius: 8px; padding: 6px 2px; text-align: center;">
+                                    <div style="font-size: 8px; color: #757575; font-weight: bold;">PEAK SNIP</div>
+                                    <div id="k11-tb-target-3" style="font-size: 11px; color: #00e676; font-weight: 900; font-family: monospace; margin-top: 2px;">$0.00</div>
+                                    <div style="font-size: 7px; color: #757575;">-$7.50 Max</div>
+                                </div>
+                            </div>
+
+                            <div style="display: flex; justify-content: space-between; align-items: center; font-size: 11px; font-family: monospace;">
+                                <span style="color: #757575;">DIP LOW TRACKED:</span>
+                                <span id="k11-lowest-tracked" style="color: #fff; font-weight: bold;">$0.00</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.04); border-radius: 10px; padding: 10px 12px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; font-family: monospace;">
+                        <span style="color: #8c8ca1; font-size: 11px;">YOUR SHARE INVESTED:</span>
+                        <span id="k11-user-invest-display" style="color: #38bdf8; font-weight: 900; font-size: 13px;">$0.00 USDT</span>
+                    </div>
+
+                    <button onclick="openVipBotDetailsModal('k11')" style="width: 100%; background: #1c2433; color: #38bdf8; border: 1px solid #2d3748; border-radius: 10px; padding: 12px 0; font-size: 11px; font-weight: 900; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; letter-spacing: 0.5px; text-transform: uppercase;">
+                        <i class="material-icons" style="font-size: 16px;">info</i>
+                        <span>SHINE K11 COSMIC VANGUARD POOL INFO</span>
+                    </button>
+                </div>
+
+                <div class="bot-card" id="k12DashboardCard" style="border: none; background: radial-gradient(circle at top right, #31122a 0%, #140712 100%); margin-top: 16px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 12px; margin-bottom: 14px; gap: 6px;">
+                        <div style="display: flex; align-items: center; gap: 6px; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                            <div style="width: 10px; height: 10px; background: #f472b6; border-radius: 50%; box-shadow: 0 0 12px #f472b6; animation: livePulseDot 1.2s infinite; flex-shrink: 0;"></div>
+                            <span style="font-size: 12.5px; font-weight: 900; color: #fff; letter-spacing: 0.3px; text-transform: uppercase;">SHINE K12 OMEGA CROWN</span>
+                        </div>
+                        <div style="display: flex; align-items: center; gap: 6px; flex-shrink: 0; white-space: nowrap;">
+                            <span id="k12-status-badge" style="background: rgba(246, 70, 93, 0.15); color: #f6465d; border: 1px solid #f6465d; padding: 2px 7px; border-radius: 12px; font-size: 9px; font-weight: 900; font-family: monospace;">REQ $624+</span>
+                            <span id="k12-orders-badge" style="background: rgba(244, 114, 182, 0.15); color: #f472b6; border: 1px solid #f472b6; padding: 2px 8px; border-radius: 12px; font-size: 10px; font-weight: 900; font-family: monospace;">0 OPEN</span>
+                        </div>
+                    </div>
+
+                    <div style="background: rgba(0, 0, 0, 0.35); border: 1px solid rgba(255,255,255,0.05); border-radius: 12px; padding: 12px; margin-bottom: 14px;">
+                        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px;">
+                            <div style="flex: 1;">
+                                <div style="font-size: 10px; color: #8c8ca1; font-weight: 800; text-transform: uppercase; white-space: nowrap;">SHARED POOL CAPITAL</div>
+                                <div id="k12-pool-total" style="font-size: 16px; font-weight: 900; color: #f472b6; font-family: monospace; margin-top: 2px; white-space: nowrap;">$0.00</div>
+                            </div>
+                            <div style="flex: 1; padding-left: 12px;">
+                                <div style="font-size: 10px; color: #8c8ca1; font-weight: 800; text-transform: uppercase; white-space: nowrap;">K12 SOL HOLDING</div>
+                                <div id="k12-sol-pos" style="font-size: 16px; font-weight: 900; color: #fff; font-family: monospace; margin-top: 2px; white-space: nowrap;">0.0000 SOL</div>
+                            </div>
+                        </div>
+                        <div style="border-top: 1px dashed rgba(255,255,255,0.08); padding-top: 10px; display: flex; justify-content: space-between; align-items: flex-start;">
+                            <div style="flex: 1;">
+                                <div style="font-size: 10px; color: #8c8ca1; font-weight: 800; text-transform: uppercase; white-space: nowrap;">UNREALIZED PROFIT</div>
+                                <div id="k12-user-unrealized-pnl" style="font-size: 16px; font-weight: 900; color: #00e676; font-family: monospace; margin-top: 2px; white-space: nowrap;">+$0.0000</div>
+                            </div>
+                            <div style="flex: 1; padding-left: 12px;">
+                                <div style="font-size: 10px; color: #8c8ca1; font-weight: 800; text-transform: uppercase; white-space: nowrap;">NET REALIZED PROFIT</div>
+                                <div id="k12-user-realized-pnl" style="font-size: 16px; font-weight: 900; color: #4CAF50; font-family: monospace; margin-top: 2px; white-space: nowrap;">+$0.0000</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.06); border-radius: 12px; padding: 14px; margin-bottom: 14px;">
+                        <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; margin-bottom: 12px; text-align: center;">
+                            <span style="color: #fff; font-size: 13px; font-weight: 900; letter-spacing: 0.5px;">3 STAGE TRAILING STOP & DIP RADAR</span>
+                            <span id="k12-dip-hunter-status" style="color: #4CAF50; font-size: 11px; font-weight: 800; font-family: monospace;">RIDING POSITION</span>
+                        </div>
+
+                        <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; margin-bottom: 14px;">
+                            <div id="k12-ts-stage-pill-1" style="background: rgba(58, 71, 166, 0.2); border: 1px solid rgba(58, 71, 166, 0.4); border-radius: 8px; padding: 8px 4px; text-align: center;">
+                                <div style="font-size: 8px; color: #757575; font-weight: bold;">STAGE 1 (+1.25%)</div>
+                                <div style="font-size: 11px; color: #00d2ff; font-weight: 900; margin-top: 2px;">0.22% TRAIL</div>
+                            </div>
+                            <div id="k12-ts-stage-pill-2" style="background: rgba(232, 117, 91, 0.1); border: 1px solid rgba(232, 117, 91, 0.2); border-radius: 8px; padding: 8px 4px; text-align: center;">
+                                <div style="font-size: 8px; color: #757575; font-weight: bold;">STAGE 2 (+2.20%)</div>
+                                <div style="font-size: 11px; color: #FFD700; font-weight: 900; margin-top: 2px;">0.30% LOCK</div>
+                            </div>
+                            <div id="k12-ts-stage-pill-3" style="background: rgba(0, 230, 118, 0.1); border: 1px solid rgba(0, 230, 118, 0.2); border-radius: 8px; padding: 8px 4px; text-align: center;">
+                                <div style="font-size: 8px; color: #757575; font-weight: bold;">STAGE 3 (+3.40%)</div>
+                                <div style="font-size: 11px; color: #00e676; font-weight: 900; margin-top: 2px;">0.40% SNIP</div>
+                            </div>
+                        </div>
+
+                        <div class="ts-row">
+                            <div class="ts-label">TRAILING HIGH (PEAK)</div>
+                            <div class="ts-val" id="k12-ts-high">$0.00</div>
+                        </div>
+                        <div class="ts-row">
+                            <div class="ts-label">TRIGGER STOP LEVEL</div>
+                            <div class="ts-val orange" id="k12-ts-low">$0.00</div>
+                        </div>
+
+                        <div style="border-top: 1px dashed rgba(255,255,255,0.1); margin-top: 12px; padding-top: 12px;">
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                                <span style="color: #f472b6; font-size: 11px; font-weight: 900; letter-spacing: 0.5px;">3 STAGE TRAILING BUY RADAR</span>
+                                <span id="k12-tb-status-badge" style="color: #757575; font-size: 10px; font-weight: 800; font-family: monospace;">ARMED (SCANNING DIP)</span>
+                            </div>
+
+                            <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; margin-bottom: 12px;">
+                                <div id="k12-tb-stage-pill-1" style="background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.06); border-radius: 8px; padding: 6px 2px; text-align: center;">
+                                    <div style="font-size: 8px; color: #757575; font-weight: bold;">RIDE ($3.50)</div>
+                                    <div id="k12-tb-target-1" style="font-size: 11px; color: #00d2ff; font-weight: 900; font-family: monospace; margin-top: 2px;">$0.00</div>
+                                    <div style="font-size: 7px; color: #757575;">-$3.50 Dip</div>
+                                </div>
+                                <div id="k12-tb-stage-pill-2" style="background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.06); border-radius: 8px; padding: 6px 2px; text-align: center;">
+                                    <div style="font-size: 8px; color: #757575; font-weight: bold;">LOCK ($5.60)</div>
+                                    <div id="k12-tb-target-2" style="font-size: 11px; color: #FFD700; font-weight: 900; font-family: monospace; margin-top: 2px;">$0.00</div>
+                                    <div style="font-size: 7px; color: #757575;">Adaptive</div>
+                                </div>
+                                <div id="k12-tb-stage-pill-3" style="background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.06); border-radius: 8px; padding: 6px 2px; text-align: center;">
+                                    <div style="font-size: 8px; color: #757575; font-weight: bold;">PEAK SNIP</div>
+                                    <div id="k12-tb-target-3" style="font-size: 11px; color: #00e676; font-weight: 900; font-family: monospace; margin-top: 2px;">$0.00</div>
+                                    <div style="font-size: 7px; color: #757575;">-$8.75 Max</div>
+                                </div>
+                            </div>
+
+                            <div style="display: flex; justify-content: space-between; align-items: center; font-size: 11px; font-family: monospace;">
+                                <span style="color: #757575;">DIP LOW TRACKED:</span>
+                                <span id="k12-lowest-tracked" style="color: #fff; font-weight: bold;">$0.00</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.04); border-radius: 10px; padding: 10px 12px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; font-family: monospace;">
+                        <span style="color: #8c8ca1; font-size: 11px;">YOUR SHARE INVESTED:</span>
+                        <span id="k12-user-invest-display" style="color: #f472b6; font-weight: 900; font-size: 13px;">$0.00 USDT</span>
+                    </div>
+
+                    <button onclick="openVipBotDetailsModal('k12')" style="width: 100%; background: #1c2433; color: #f472b6; border: 1px solid #2d3748; border-radius: 10px; padding: 12px 0; font-size: 11px; font-weight: 900; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; letter-spacing: 0.5px; text-transform: uppercase;">
+                        <i class="material-icons" style="font-size: 16px;">info</i>
+                        <span>SHINE K12 OMEGA CROWN POOL INFO</span>
+                    </button>
+                </div>
             <div id="tabViewAirdrop" class="bot-tab-view">
                 <div style="background: radial-gradient(circle at top right, #1b2333 0%, #0d121c 100%); border: none; border-radius: 20px; padding: 18px; margin-bottom: 18px; display: flex; flex-direction: column; gap: 14px;">
                     <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255,255,255,0.06); padding-bottom: 10px; gap: 8px;">
@@ -10837,9 +11478,9 @@ window.addEventListener('DOMContentLoaded', () => {
                 let msg = "";
                 const hCapText = parseFloat(data.hyperPoolBalance || 0).toFixed(2);
                 if (!data.hyperPoolActive) {
-                    msg = `Hyper Titan Locked: Shared vault capital is $${parseFloat(data.totalCapital || 0).toFixed(2)}. Unlocks automatically at $300.00+.`;
+                    msg = `Hyper Titan Locked: Shared vault capital is $${parseFloat(data.totalCapital || 0).toFixed(2)}. Unlocks automatically at $120.00+.`;
                 } else if (pos.length === 0) {
-                    msg = `Hyper Titan Scanning: Live SOL price is $${curLive.toFixed(2)}. Shared capital: $${hCapText}. Dip Radar armed for $1.20 dip.`;
+                    msg = `Hyper Titan Scanning: Live SOL price is $${curLive.toFixed(2)}. Shared capital: $${hCapText}. Dip Radar armed for $0.80 dip.`;
                 } else {
                     const lastP = pos[pos.length - 1];
                     const entryP = parseFloat(lastP.entryPrice || curLive);
@@ -10871,7 +11512,7 @@ window.addEventListener('DOMContentLoaded', () => {
                 const pos = data.killer2Positions || [];
                 let msg = "";
                 if (pos.length === 0) {
-                    msg = `Quantum Pulse Radar: Tracking $0.60 dip floor from peak. Ready to strike on confirmed 2-cent rebound.`;
+                    msg = `Quantum Pulse Radar: Tracking $0.50 dip floor from peak. Ready to strike on confirmed 2-cent rebound.`;
                 } else {
                     const lastP = pos[pos.length - 1];
                     const entryP = parseFloat(lastP.entryPrice || curLive);
@@ -10887,7 +11528,7 @@ window.addEventListener('DOMContentLoaded', () => {
                 const pos = data.killer3Positions || [];
                 let msg = "";
                 if (pos.length === 0) {
-                    msg = `Titan Abyss Deep Sentinel: Scanning deep $0.90 liquidation drop. Reserve liquidity armed for deep strike.`;
+                    msg = `Titan Abyss Deep Sentinel: Scanning deep $0.60 liquidation drop. Reserve liquidity armed for deep strike.`;
                 } else {
                     const lastP = pos[pos.length - 1];
                     const entryP = parseFloat(lastP.entryPrice || curLive);
@@ -10904,9 +11545,9 @@ window.addEventListener('DOMContentLoaded', () => {
                 let msg = "";
                 const sngCapText = parseFloat(data.singularityPoolBalance || 0).toFixed(2);
                 if (!data.singularityActive) {
-                    msg = `Titan Singularity Locked: Shared vault capital is $${parseFloat(data.totalCapital || 0).toFixed(2)}. Unlocks automatically at $500.00+.`;
+                    msg = `Titan Singularity Locked: Shared vault capital is $${parseFloat(data.totalCapital || 0).toFixed(2)}. Unlocks automatically at $168.00+.`;
                 } else if (pos.length === 0) {
-                    msg = `Titan Singularity Scanning: Live SOL rate $${curLive.toFixed(2)}. Shared capital: $${sngCapText}. Dip Sentinel active for $1.50 dip.`;
+                    msg = `Titan Singularity Scanning: Live SOL rate $${curLive.toFixed(2)}. Shared capital: $${sngCapText}. Dip Sentinel active for $1.00 dip.`;
                 } else {
                     const lastP = pos[pos.length - 1];
                     const entryP = parseFloat(lastP.entryPrice || curLive);
@@ -10914,9 +11555,40 @@ window.addEventListener('DOMContentLoaded', () => {
                     msg = `Titan Singularity Active: ${pos.length} order(s) open | Entry: $${entryP.toFixed(2)} | Float: ${gain >= 0 ? '+' : ''}$${gain.toFixed(3)} | Dynamic Trail Lock`;
                 }
                 typeWriterEffect(msg, "botTabRotatingLiveText");
+            } else if (botTabBrainStage >= 5) {
+                const vipBrainList = [
+                    { id: "k7", name: "SHINE K7 SOVEREIGN ALPHA", color: "#10b981" },
+                    { id: "k8", name: "SHINE K8 OBSIDIAN ORACLE", color: "#818cf8" },
+                    { id: "k9", name: "SHINE K9 IMPERIAL NEXUS", color: "#fb7185" },
+                    { id: "k10", name: "SHINE K10 APEX PHOENIX", color: "#f59e0b" },
+                    { id: "k11", name: "SHINE K11 COSMIC VANGUARD", color: "#38bdf8" },
+                    { id: "k12", name: "SHINE K12 OMEGA CROWN", color: "#f472b6" }
+                ];
+                const vSpec = vipBrainList[botTabBrainStage - 5] || vipBrainList[0];
+                const vb = (data.vipBots && data.vipBots[vSpec.id]) ? data.vipBots[vSpec.id] : {};
+                const vPos = Array.isArray(vb.positions) ? vb.positions : [];
+                const minF = Number(vb.minFund || 224);
+                const reqDip = Number(vb.dip || 1.40).toFixed(2);
+                const poolCap = parseFloat(data.usdtBalance || 0) + vPos.reduce((s, p) => s + parseFloat(p.invested || 0), 0);
+                if (headerEl) { headerEl.innerText = vSpec.name; headerEl.style.color = vSpec.color; }
+                if (dotEl) { dotEl.style.background = vSpec.color; dotEl.style.boxShadow = `0 0 10px ${vSpec.color}`; }
+                if (titleTagEl) { titleTagEl.style.color = vSpec.color; }
+                if (textEl) { textEl.style.color = vSpec.color; }
+                let msg = "";
+                if (!vb.active) {
+                    msg = `${vSpec.name} Locked: Shared vault capital is $${parseFloat(data.totalCapital || 0).toFixed(2)}. Unlocks automatically at $${minF.toFixed(2)}+.`;
+                } else if (vPos.length === 0) {
+                    msg = `${vSpec.name} Scanning: Live SOL $${curLive.toFixed(2)}. Shared capital: $${poolCap.toFixed(2)}. Dip Radar active for $${reqDip} dip.`;
+                } else {
+                    const lastP = vPos[vPos.length - 1];
+                    const entryP = parseFloat(lastP.entryPrice || curLive);
+                    const gain = curLive - entryP;
+                    msg = `${vSpec.name} Active: ${vPos.length} order(s) open | Entry: $${entryP.toFixed(2)} | Float: ${gain >= 0 ? '+' : ''}$${gain.toFixed(3)} | Dynamic Trail Lock`;
+                }
+                typeWriterEffect(msg, "botTabRotatingLiveText");
             }
 
-            botTabBrainStage = (botTabBrainStage + 1) % 5;
+            botTabBrainStage = (botTabBrainStage + 1) % 11;
         }
 
         function startAiThoughtCycle() {
@@ -11464,15 +12136,22 @@ window.addEventListener('DOMContentLoaded', () => {
                 ordId.startsWith("COPY_") || ordId.startsWith("CPOS_") || ordId.startsWith("BOT_") ||
                 ordId.startsWith("ID1_") || ordId.startsWith("SNG_") || ordId.startsWith("HYPER_") ||
                 ordId.startsWith("M_") || ordId.startsWith("K2_") || ordId.startsWith("K3_") ||
+                ordId.startsWith("K7_") || ordId.startsWith("K8_") || ordId.startsWith("K9_") ||
+                ordId.startsWith("K10_") || ordId.startsWith("K11_") || ordId.startsWith("K12_") ||
                 ordId.startsWith("AIR9_") || ordId.startsWith("CHR10_") ||
                 execStr.includes("MANUAL") || execStr.includes("AUTO_LOOP") || execStr.includes("COPY") ||
                 execStr.includes("ID1_SHOWCASE") || execStr.includes("SINGULARITY") || execStr.includes("HYPER") ||
                 execStr.includes("MICRO") || execStr.includes("KILLER") || execStr.includes("SCALP") ||
                 execStr.includes("APEX") || execStr.includes("QUANTUM") || execStr.includes("TITAN") ||
+                execStr.includes("VIP_") || execStr.includes("SOVEREIGN") || execStr.includes("OBSIDIAN") ||
+                execStr.includes("IMPERIAL") || execStr.includes("PHOENIX") || execStr.includes("VANGUARD") ||
+                execStr.includes("OMEGA") ||
                 execStr.includes("ROUND9_") || execStr.includes("ROUND10_") ||
                 lblStr.includes("MICRO") || lblStr.includes("KILLER") || lblStr.includes("HYPER") ||
                 lblStr.includes("SINGULARITY") || lblStr.includes("APEX") || lblStr.includes("QUANTUM") ||
-                lblStr.includes("TITAN");
+                lblStr.includes("TITAN") || lblStr.includes("SOVEREIGN") || lblStr.includes("OBSIDIAN") ||
+                lblStr.includes("IMPERIAL") || lblStr.includes("PHOENIX") || lblStr.includes("VANGUARD") ||
+                lblStr.includes("OMEGA");
         }
 
         function appendMissingOpenSpotEntries(spotTradesList, activePosList, scaleVal) {
@@ -11512,12 +12191,18 @@ window.addEventListener('DOMContentLoaded', () => {
             const ordId = String(t.orderId || t.order_id || "").toUpperCase();
             const execStr = String(t.execType || t.exec_type || "").toUpperCase();
             const lblStr = String(t.label || "").toUpperCase();
-            if (ordId.startsWith("SNG_") || execStr.includes("SINGULARITY") || lblStr.includes("SINGULARITY")) return cap >= 500.0;
-            if (ordId.startsWith("HYPER_") || execStr.includes("HYPER") || lblStr.includes("HYPER") || execStr.includes("APEX") || execStr.includes("QUANTUM") || execStr.includes("TITAN")) return cap >= 300.0;
-            if (ordId.startsWith("K3_") || execStr.includes("KILLER_3") || execStr.includes("KILLER 3") || lblStr.includes("KILLER 3")) return cap >= 80.0;
-            if (ordId.startsWith("K2_") || execStr.includes("KILLER_2") || execStr.includes("KILLER 2") || lblStr.includes("KILLER 2")) return cap >= 60.0;
-            if (ordId.startsWith("M_") || execStr.includes("MICRO") || lblStr.includes("MICRO")) return cap >= 10.0;
-            return cap >= 40.0;
+            if (ordId.startsWith("K12_") || lblStr.includes("OMEGA")) return cap >= 624.0;
+            if (ordId.startsWith("K11_") || lblStr.includes("VANGUARD")) return cap >= 528.0;
+            if (ordId.startsWith("K10_") || lblStr.includes("PHOENIX")) return cap >= 440.0;
+            if (ordId.startsWith("K9_") || lblStr.includes("IMPERIAL")) return cap >= 360.0;
+            if (ordId.startsWith("K8_") || lblStr.includes("OBSIDIAN")) return cap >= 288.0;
+            if (ordId.startsWith("K7_") || lblStr.includes("SOVEREIGN")) return cap >= 224.0;
+            if (ordId.startsWith("SNG_") || execStr.includes("SINGULARITY") || lblStr.includes("SINGULARITY")) return cap >= 168.0;
+            if (ordId.startsWith("HYPER_") || execStr.includes("HYPER") || lblStr.includes("HYPER")) return cap >= 120.0;
+            if (ordId.startsWith("K3_") || execStr.includes("KILLER_3") || execStr.includes("KILLER 3") || execStr.includes("ABYSS") || lblStr.includes("KILLER 3")) return cap >= 80.0;
+            if (ordId.startsWith("K2_") || execStr.includes("KILLER_2") || execStr.includes("KILLER 2") || execStr.includes("QUANTUM") || lblStr.includes("KILLER 2")) return cap >= 48.0;
+            if (ordId.startsWith("M_") || execStr.includes("MICRO") || execStr.includes("APEX") || lblStr.includes("MICRO")) return cap >= 24.0;
+            return cap >= 8.0;
         }
 
         function computeUserBotMetrics(targetWallet, targetId, data) {
@@ -11572,7 +12257,9 @@ window.addEventListener('DOMContentLoaded', () => {
             const engineK3Real = parseFloat(safeData.killer3RealizedPnl || 0);
             const engineHyperReal = parseFloat(safeData.hyperRealizedPnl || 0);
             const engineSngReal = parseFloat(safeData.singularityRealizedPnl || 0);
-            const allEnginesDirectSum = engineSpotReal + engineMicroReal + engineK2Real + engineK3Real + engineHyperReal + engineSngReal;
+            const vipBotsMap = (safeData.vipBots && typeof safeData.vipBots === "object") ? safeData.vipBots : {};
+            const engineVipReal = Object.values(vipBotsMap).reduce((sum, b) => sum + parseFloat((b && b.realizedPnl) || 0), 0);
+            const allEnginesDirectSum = engineSpotReal + engineMicroReal + engineK2Real + engineK3Real + engineHyperReal + engineSngReal + engineVipReal;
             const backendRealized = Math.max(parseFloat(safeData.realizedPnl || 0), allEnginesDirectSum);
 
             let masterPoolRealized = 0;
@@ -11657,7 +12344,7 @@ window.addEventListener('DOMContentLoaded', () => {
                         }
                     }
 
-                    if (!isNonSpotDcaTrade(t) && userCapital >= 40.0) {
+                    if (!isNonSpotDcaTrade(t) && userCapital >= 8.0) {
                         if (isSell) {
                             if (scaledUserP >= 0) spotWins++;
                             else spotLosses++;
@@ -11676,7 +12363,7 @@ window.addEventListener('DOMContentLoaded', () => {
                     }
                 });
 
-                if (userCapital >= 40.0) {
+                if (userCapital >= 8.0) {
                     const userActiveSpotPos = activeSpotPositions.filter(p => isPostCutoffTs(p.timestamp || p.created_at, userJoinedAtMs));
                     appendMissingOpenSpotEntries(userSpotTrades, userActiveSpotPos, scaleRatio);
                 }
@@ -11688,7 +12375,7 @@ window.addEventListener('DOMContentLoaded', () => {
             const wins = totalHistoryWins;
             const losses = totalHistoryLosses;
 
-            let combinedUnrealized = (userCapital >= 40.0) ? spotUnrealized : 0;
+            let combinedUnrealized = (userCapital >= 8.0) ? spotUnrealized : 0;
             if (scaleRatio > 0 && botLivePrice > 0) {
                 const addScalpUnreal = (arr, minCap) => {
                     if (userCapital < minCap || !Array.isArray(arr)) return;
@@ -11701,11 +12388,14 @@ window.addEventListener('DOMContentLoaded', () => {
                         }
                     });
                 };
-                addScalpUnreal(safeData.microPositions, 10.0);
-                addScalpUnreal(safeData.killer2Positions, 60.0);
+                addScalpUnreal(safeData.microPositions, 24.0);
+                addScalpUnreal(safeData.killer2Positions, 48.0);
                 addScalpUnreal(safeData.killer3Positions, 80.0);
-                addScalpUnreal(safeData.hyperPositions, 300.0);
-                addScalpUnreal(safeData.singularityPositions, 500.0);
+                addScalpUnreal(safeData.hyperPositions, 120.0);
+                addScalpUnreal(safeData.singularityPositions, 168.0);
+                Object.values(vipBotsMap).forEach(vb => {
+                    if (vb && vb.positions) addScalpUnreal(vb.positions, parseFloat(vb.minFund || 224.0));
+                });
             }
 
             const r9OpenInv = (Array.isArray(safeData.airdropPositions) ? safeData.airdropPositions : []).reduce((acc, p) => acc + parseFloat(p.invested || 0), 0);
@@ -11734,8 +12424,8 @@ window.addEventListener('DOMContentLoaded', () => {
                 solBalance: solBalance,
                 unrealizedPnl: combinedUnrealized,
                 unrealizedPct: spotUnrealizedPct,
-                spotUnrealizedPnl: userCapital >= 40.0 ? spotUnrealized : 0,
-                spotUnrealizedPct: userCapital >= 40.0 ? spotUnrealizedPct : 0,
+                spotUnrealizedPnl: userCapital >= 8.0 ? spotUnrealized : 0,
+                spotUnrealizedPct: userCapital >= 8.0 ? spotUnrealizedPct : 0,
                 grossTradingProfit: grossTradingProfit,
                 realizedProfit: realizedProfit,
                 spotRealizedProfit: spotRealizedProfit,
@@ -12842,12 +13532,12 @@ window.addEventListener('DOMContentLoaded', () => {
 
             const denomCapBot = Math.max(getTotalRealPoolCapital(), parseFloat(data.totalCapital || 0), 10);
             const userBotScale = userMetrics.userCapital > 0 ? Math.min(1.0, userMetrics.userCapital / denomCapBot) : 0.0;
-            const userHomeUnlocked = userMetrics.userCapital >= 40.0;
-            const userMicroUnlocked = userMetrics.userCapital >= 10.0;
-            const userK2Unlocked = userMetrics.userCapital >= 60.0;
+            const userHomeUnlocked = userMetrics.userCapital >= 8.0;
+            const userMicroUnlocked = userMetrics.userCapital >= 24.0;
+            const userK2Unlocked = userMetrics.userCapital >= 48.0;
             const userK3Unlocked = userMetrics.userCapital >= 80.0;
-            const userHyperUnlocked = userMetrics.userCapital >= 300.0;
-            const userSngUnlocked = userMetrics.userCapital >= 500.0;
+            const userHyperUnlocked = userMetrics.userCapital >= 120.0;
+            const userSngUnlocked = userMetrics.userCapital >= 168.0;
             const userJoinedAtMs = userMetrics.userJoinedAtMs || CONTRACT_DEPLOY_CUTOFF_MS;
             const activeUsersTotalCount = Math.max(
                 Number(data.activeUsersCount || 0),
@@ -12929,12 +13619,12 @@ window.addEventListener('DOMContentLoaded', () => {
 const hStatusBadge = document.getElementById("hyper-status-badge");
             if (hStatusBadge) {
                 if (userHyperUnlocked) {
-                    hStatusBadge.innerText = "ACTIVE ($300+)";
+                    hStatusBadge.innerText = "ACTIVE ($120+)";
                     hStatusBadge.style.color = "#00e676";
                     hStatusBadge.style.borderColor = "#00e676";
                     hStatusBadge.style.background = "rgba(0, 230, 118, 0.15)";
                 } else {
-                    hStatusBadge.innerText = "LOCKED (REQ $300)";
+                    hStatusBadge.innerText = "LOCKED (REQ $120)";
                     hStatusBadge.style.color = "#f6465d";
                     hStatusBadge.style.borderColor = "#f6465d";
                     hStatusBadge.style.background = "rgba(246, 70, 93, 0.15)";
@@ -13019,9 +13709,9 @@ const hStatusBadge = document.getElementById("hyper-status-badge");
             if (hTsLow) hTsLow.innerText = data.hyperTsLow !== undefined && parseFloat(data.hyperTsLow) > 0 ? "$" + parseFloat(data.hyperTsLow).toFixed(2) : "$0.00";
 
             const hRefBase = posList.length > 0 ? parseFloat(posList[posList.length - 1].entryPrice || curLive) : curLive;
-            if (hT1) hT1.innerText = "$" + (hRefBase - 0.01).toFixed(2);
-            if (hT2) hT2.innerText = "$" + (hRefBase - 0.015).toFixed(2);
-            if (hT3) hT3.innerText = "$" + (hRefBase - 0.02).toFixed(2);
+            if (hT1) hT1.innerText = "$" + (hRefBase - 0.80).toFixed(2);
+            if (hT2) hT2.innerText = "$" + (hRefBase - 1.28).toFixed(2);
+            if (hT3) hT3.innerText = "$" + (hRefBase - 2.00).toFixed(2);
             if (hTbLow) hTbLow.innerText = "$" + parseFloat(data.hyperTbLowest || curLive).toFixed(2);
 
             if (hPill1 && hPill2 && hPill3) {
@@ -13240,9 +13930,9 @@ const hStatusBadge = document.getElementById("hyper-status-badge");
             if (k2TsLow) k2TsLow.innerText = data.killer2TsLow !== undefined && parseFloat(data.killer2TsLow) > 0 ? "$" + parseFloat(data.killer2TsLow).toFixed(2) : "$0.00";
 
             const k2RefBase = k2PosList.length > 0 ? parseFloat(k2PosList[k2PosList.length - 1].entryPrice || livePrice) : livePrice;
-            if (k2T1) k2T1.innerText = "$" + (k2RefBase - 0.60).toFixed(2);
-            if (k2T2) k2T2.innerText = "$" + (k2RefBase - 0.90).toFixed(2);
-            if (k2T3) k2T3.innerText = "$" + (k2RefBase - 1.20).toFixed(2);
+            if (k2T1) k2T1.innerText = "$" + (k2RefBase - 0.50).toFixed(2);
+            if (k2T2) k2T2.innerText = "$" + (k2RefBase - 0.80).toFixed(2);
+            if (k2T3) k2T3.innerText = "$" + (k2RefBase - 1.25).toFixed(2);
             if (k2TbLow) k2TbLow.innerText = "$" + parseFloat(data.killer2TbLowest || livePrice).toFixed(2);
 
             if (k2Pill1 && k2Pill2 && k2Pill3) {
@@ -13335,8 +14025,8 @@ const hStatusBadge = document.getElementById("hyper-status-badge");
             if (k3TsLow) k3TsLow.innerText = data.killer3TsLow !== undefined && parseFloat(data.killer3TsLow) > 0 ? "$" + parseFloat(data.killer3TsLow).toFixed(2) : "$0.00";
 
             const k3RefBase = k3PosList.length > 0 ? parseFloat(k3PosList[k3PosList.length - 1].entryPrice || livePrice) : livePrice;
-            if (k3T1) k3T1.innerText = "$" + (k3RefBase - 0.90).toFixed(2);
-            if (k3T2) k3T2.innerText = "$" + (k3RefBase - 1.20).toFixed(2);
+            if (k3T1) k3T1.innerText = "$" + (k3RefBase - 0.60).toFixed(2);
+            if (k3T2) k3T2.innerText = "$" + (k3RefBase - 0.96).toFixed(2);
             if (k3T3) k3T3.innerText = "$" + (k3RefBase - 1.50).toFixed(2);
             if (k3TbLow) k3TbLow.innerText = "$" + parseFloat(data.killer3TbLowest || livePrice).toFixed(2);
 
@@ -13376,12 +14066,12 @@ const hStatusBadge = document.getElementById("hyper-status-badge");
             const sngStatusBadge = document.getElementById("sng-status-badge");
             if (sngStatusBadge) {
                 if (userSngUnlocked) {
-                    sngStatusBadge.innerText = "ACTIVE ($500+)";
+                    sngStatusBadge.innerText = "ACTIVE ($168+)";
                     sngStatusBadge.style.color = "#00e676";
                     sngStatusBadge.style.borderColor = "#00e676";
                     sngStatusBadge.style.background = "rgba(0, 230, 118, 0.15)";
                 } else {
-                    sngStatusBadge.innerText = "LOCKED (REQ $500)";
+                    sngStatusBadge.innerText = "LOCKED (REQ $168)";
                     sngStatusBadge.style.color = "#f6465d";
                     sngStatusBadge.style.borderColor = "#f6465d";
                     sngStatusBadge.style.background = "rgba(246, 70, 93, 0.15)";
@@ -13458,9 +14148,9 @@ const hStatusBadge = document.getElementById("hyper-status-badge");
                 const t3El = document.getElementById("sng-tb-target-3");
                 const lowTrackEl = document.getElementById("sng-lowest-tracked");
 
-                if (t1El) t1El.innerText = "$" + (refBase - 1.50).toFixed(2);
-                if (t2El) t2El.innerText = "$" + (refBase - 1.80).toFixed(2);
-                if (t3El) t3El.innerText = "$" + (refBase - 2.10).toFixed(2);
+                if (t1El) t1El.innerText = "$" + (refBase - 1.00).toFixed(2);
+                if (t2El) t2El.innerText = "$" + (refBase - 1.60).toFixed(2);
+                if (t3El) t3El.innerText = "$" + (refBase - 2.50).toFixed(2);
                 if (lowTrackEl) lowTrackEl.innerText = "$" + parseFloat(data.singularityTbLowest || sngCurLive).toFixed(2);
 
                 const p1 = document.getElementById("sng-ts-stage-pill-1");
@@ -13487,6 +14177,144 @@ const hStatusBadge = document.getElementById("hyper-status-badge");
                 }
             }
             updateSingularityModalData(data, scopedModalCtx);
+
+            const vipColorsMap = {
+                k7:  { color: "#10b981", minFund: 224, dip: 1.40 },
+                k8:  { color: "#818cf8", minFund: 288, dip: 1.80 },
+                k9:  { color: "#fb7185", minFund: 360, dip: 2.20 },
+                k10: { color: "#f59e0b", minFund: 440, dip: 2.60 },
+                k11: { color: "#38bdf8", minFund: 528, dip: 3.00 },
+                k12: { color: "#f472b6", minFund: 624, dip: 3.50 }
+            };
+            const vipBotsObj = (data.vipBots && typeof data.vipBots === "object") ? data.vipBots : {};
+            Object.keys(vipColorsMap).forEach(kId => {
+                const meta = vipColorsMap[kId];
+                const vb = vipBotsObj[kId] || {};
+                const minFund = Number(vb.minFund || meta.minFund);
+                const reqDip = Number(vb.dip || meta.dip);
+                const userUnlocked = userMetrics.userCapital >= minFund;
+                const kCurLive = livePrice > 0 ? livePrice : 0;
+
+                const statusBadge = document.getElementById(kId + "-status-badge");
+                if (statusBadge) {
+                    if (userUnlocked) {
+                        statusBadge.innerText = "ACTIVE ($" + minFund + "+)";
+                        statusBadge.style.color = "#00e676";
+                        statusBadge.style.borderColor = "#00e676";
+                        statusBadge.style.background = "rgba(0, 230, 118, 0.15)";
+                    } else {
+                        statusBadge.innerText = "LOCKED (REQ $" + minFund + ")";
+                        statusBadge.style.color = "#f6465d";
+                        statusBadge.style.borderColor = "#f6465d";
+                        statusBadge.style.background = "rgba(246, 70, 93, 0.15)";
+                    }
+                }
+
+                const rawPosList = (userUnlocked && userBotScale > 0 && vb.active && Array.isArray(vb.positions))
+                    ? vb.positions.filter(p => isPostCutoffTs(p.timestamp || p.created_at, userJoinedAtMs))
+                    : [];
+                let totSol = 0;
+                let totInv = 0;
+                rawPosList.forEach(p => {
+                    totSol += parseFloat(p.solAmount || 0);
+                    totInv += parseFloat(p.invested || 0);
+                });
+                const allPoolPosInv = Array.isArray(vb.positions) ? vb.positions.reduce((s, p) => s + parseFloat(p.invested || 0), 0) : 0;
+                const kPoolCap = parseFloat(data.usdtBalance || 0) + allPoolPosInv;
+                const kPoolUnreal = totSol > 0 ? ((totSol * kCurLive) - totInv) : 0;
+                const kPoolReal = parseFloat(vb.realizedPnl || 0);
+
+                const kPoolEl = document.getElementById(kId + "-pool-total");
+                if (kPoolEl) kPoolEl.innerText = "$" + kPoolCap.toFixed(2);
+
+                const kSolEl = document.getElementById(kId + "-sol-pos");
+                if (kSolEl) kSolEl.innerText = (userUnlocked ? (totSol * userBotScale) : 0).toFixed(4) + " SOL";
+
+                const kUserUnrealVal = userUnlocked ? (kPoolUnreal * userBotScale * 0.80) : 0.0;
+                const kUserRealVal = userUnlocked ? (kPoolReal * userBotScale) : 0.0;
+
+                const kUnrealEl = document.getElementById(kId + "-user-unrealized-pnl");
+                if (kUnrealEl) {
+                    kUnrealEl.innerText = (kUserUnrealVal >= 0 ? "+" : "") + "$" + kUserUnrealVal.toFixed(4);
+                    kUnrealEl.style.color = kUserUnrealVal >= 0 ? "#00e676" : "#f6465d";
+                }
+
+                const kRealEl = document.getElementById(kId + "-user-realized-pnl");
+                if (kRealEl) {
+                    kRealEl.innerText = (kUserRealVal >= 0 ? "+" : "") + "$" + kUserRealVal.toFixed(4);
+                    kRealEl.style.color = kUserRealVal >= 0 ? "#4CAF50" : "#f6465d";
+                }
+
+                const kInvEl = document.getElementById(kId + "-user-invest-display");
+                if (kInvEl) {
+                    kInvEl.innerText = "$" + (userUnlocked ? (totInv * userBotScale) : 0.0).toFixed(2) + " USDT";
+                }
+
+                const kOrdBadge = document.getElementById(kId + "-orders-badge");
+                if (kOrdBadge) kOrdBadge.innerText = rawPosList.length + " OPEN";
+
+                const kDipStatus = document.getElementById(kId + "-dip-hunter-status");
+                let kPeak = kCurLive;
+                if (rawPosList.length > 0) {
+                    const highTracked = Math.max(...rawPosList.map(p => parseFloat(p.ts_high || p.entryPrice || kCurLive)));
+                    kPeak = Math.max(highTracked, kCurLive);
+                    if (kDipStatus) {
+                        kDipStatus.innerText = "RIDING POSITION (" + rawPosList.length + " ACTIVE)";
+                        kDipStatus.style.color = "#4CAF50";
+                    }
+                } else {
+                    if (kDipStatus) {
+                        kDipStatus.innerText = "DIP RADAR ACTIVE";
+                        kDipStatus.style.color = meta.color;
+                    }
+                }
+
+                const kHighEl = document.getElementById(kId + "-ts-high");
+                const kLowEl = document.getElementById(kId + "-ts-low");
+                if (kHighEl) kHighEl.innerText = vb.tsHigh !== undefined && parseFloat(vb.tsHigh) > 0 ? "$" + parseFloat(vb.tsHigh).toFixed(2) : "$" + kPeak.toFixed(2);
+                if (kLowEl) kLowEl.innerText = vb.tsLow !== undefined && parseFloat(vb.tsLow) > 0 ? "$" + parseFloat(vb.tsLow).toFixed(2) : "$0.00";
+
+                const kRefBase = rawPosList.length > 0 ? Math.min(...rawPosList.map(p => parseFloat(p.entryPrice || kCurLive))) : kCurLive;
+                const kt1 = document.getElementById(kId + "-tb-target-1");
+                const kt2 = document.getElementById(kId + "-tb-target-2");
+                const kt3 = document.getElementById(kId + "-tb-target-3");
+                const kLowTrack = document.getElementById(kId + "-lowest-tracked");
+                if (kt1) kt1.innerText = "$" + Math.max(0, kRefBase - reqDip).toFixed(2);
+                if (kt2) kt2.innerText = "$" + Math.max(0, kRefBase - (reqDip * 1.6)).toFixed(2);
+                if (kt3) kt3.innerText = "$" + Math.max(0, kRefBase - (reqDip * 2.5)).toFixed(2);
+                if (kLowTrack) kLowTrack.innerText = "$" + parseFloat(vb.tbLowest > 0 ? vb.tbLowest : kCurLive).toFixed(2);
+
+                const tbBadgeEl = document.getElementById(kId + "-tb-status-badge");
+                if (tbBadgeEl) {
+                    const tbSt = String(vb.tbStage || "IDLE").toUpperCase();
+                    tbBadgeEl.innerText = tbSt === "IDLE" ? "ARMED (SCANNING DIP)" : ("ACTIVE (" + tbSt + ")");
+                    tbBadgeEl.style.color = tbSt === "IDLE" ? "#757575" : meta.color;
+                }
+
+                const kp1 = document.getElementById(kId + "-ts-stage-pill-1");
+                const kp2 = document.getElementById(kId + "-ts-stage-pill-2");
+                const kp3 = document.getElementById(kId + "-ts-stage-pill-3");
+                if (kp1 && kp2 && kp3) {
+                    kp1.style.borderColor = "rgba(58, 71, 166, 0.4)";
+                    kp1.style.background = "rgba(58, 71, 166, 0.2)";
+                    kp2.style.borderColor = "rgba(232, 117, 91, 0.2)";
+                    kp2.style.background = "rgba(232, 117, 91, 0.1)";
+                    kp3.style.borderColor = "rgba(0, 230, 118, 0.2)";
+                    kp3.style.background = "rgba(0, 230, 118, 0.1)";
+                    const tStg = String(vb.trailingStage || "IDLE").toUpperCase();
+                    if (tStg === "STAGE_3") {
+                        kp3.style.borderColor = "#00e676";
+                        kp3.style.background = "rgba(0, 230, 118, 0.25)";
+                    } else if (tStg === "STAGE_2") {
+                        kp2.style.borderColor = "#FFD700";
+                        kp2.style.background = "rgba(255, 215, 0, 0.25)";
+                    } else if (tStg === "STAGE_1") {
+                        kp1.style.borderColor = "#00d2ff";
+                        kp1.style.background = "rgba(0, 210, 255, 0.25)";
+                    }
+                }
+            });
+            updateVipBotModalData(data, scopedModalCtx);
         }
 let liveOnChainWallet = { usdt: 0.0, gas: 0.0, trx: 0.0, shine: 0.0, totalUsd: 0.0 };
 
@@ -13722,12 +14550,12 @@ function getEffectiveModalScope(data, ctxOverride) {
     const sc = um.userCapital > 0 ? Math.min(1.0, um.userCapital / denom) : 0.0;
     return {
         userBotScale: sc,
-        userHomeUnlocked: um.userCapital >= 40.0,
-        userMicroUnlocked: um.userCapital >= 10.0,
-        userK2Unlocked: um.userCapital >= 60.0,
+        userHomeUnlocked: um.userCapital >= 8.0,
+        userMicroUnlocked: um.userCapital >= 24.0,
+        userK2Unlocked: um.userCapital >= 48.0,
         userK3Unlocked: um.userCapital >= 80.0,
-        userHyperUnlocked: um.userCapital >= 300.0,
-        userSngUnlocked: um.userCapital >= 500.0,
+        userHyperUnlocked: um.userCapital >= 120.0,
+        userSngUnlocked: um.userCapital >= 168.0,
         userJoinedAtMs: um.userJoinedAtMs || CONTRACT_DEPLOY_CUTOFF_MS,
         activeUsersTotalCount: Math.max(Number((data && data.activeUsersCount) || 0), Number((data && data.microPoolUsers) || 0), (window.onChainMembersCache || []).length, (window.allNetworkMembersCache || []).length, 1),
         userCapital: um.userCapital
@@ -13799,6 +14627,134 @@ function closeSingularityDetailsModal() {
     if (m) m.style.display = "none";
 }
 
+let activeVipModalBotId = null;
+function openVipBotDetailsModal(kId) {
+    activeVipModalBotId = kId;
+    const m = document.getElementById("vipBotDetailsModal");
+    if (m) {
+        m.style.display = "block";
+        updateVipBotModalData(latestBackendState, window.lastScopedModalCtx);
+    }
+}
+function closeVipBotDetailsModal() {
+    activeVipModalBotId = null;
+    const m = document.getElementById("vipBotDetailsModal");
+    if (m) m.style.display = "none";
+}
+function updateVipBotModalData(data, ctxOverride) {
+    if (!data || !activeVipModalBotId) return;
+    const metaMap = {
+        k7:  { name: "SHINE K7 SOVEREIGN ALPHA", color: "#10b981", minFund: 224 },
+        k8:  { name: "SHINE K8 OBSIDIAN ORACLE", color: "#818cf8", minFund: 288 },
+        k9:  { name: "SHINE K9 IMPERIAL NEXUS", color: "#fb7185", minFund: 360 },
+        k10: { name: "SHINE K10 APEX PHOENIX", color: "#f59e0b", minFund: 440 },
+        k11: { name: "SHINE K11 COSMIC VANGUARD", color: "#38bdf8", minFund: 528 },
+        k12: { name: "SHINE K12 OMEGA CROWN", color: "#f472b6", minFund: 624 }
+    };
+    const kId = activeVipModalBotId;
+    const meta = metaMap[kId] || metaMap.k7;
+    const vb = (data.vipBots && data.vipBots[kId]) ? data.vipBots[kId] : {};
+    const sc = getEffectiveModalScope(data, ctxOverride);
+    const scale = sc.userBotScale || 0;
+    const minFund = Number(vb.minFund || meta.minFund);
+    const unlocked = Boolean((sc.userCapital || 0) >= minFund && scale > 0);
+    const totalUsers = Math.max(1, Number(sc.activeUsersTotalCount || 1));
+    const rawPos = Array.isArray(vb.positions) ? vb.positions : [];
+    const posList = (unlocked && vb.active)
+        ? rawPos.filter(p => isPostCutoffTs(p.timestamp || p.created_at, sc.userJoinedAtMs)).map(p => Object.assign({}, p, { solAmount: parseFloat(p.solAmount || 0) * scale, invested: parseFloat(p.invested || 0) * scale }))
+        : [];
+    const totalInitialPool = parseFloat(data.usdtBalance || 0) + rawPos.reduce((s, p) => s + parseFloat(p.invested || 0), 0);
+    const userCap = sc.userCapital || 0;
+    let totalSol = 0;
+    let totalInvested = 0;
+    posList.forEach(p => {
+        totalSol += parseFloat(p.solAmount || 0);
+        totalInvested += parseFloat(p.invested || 0);
+    });
+    const poolProfit = parseFloat(vb.realizedPnl || 0);
+    const userProfit = unlocked ? (poolProfit * scale) : 0;
+    const avgEntry = totalSol > 0 ? (totalInvested / totalSol) : 0;
+    const userUsdtAvail = unlocked ? Math.max(0, userCap - totalInvested) : 0;
+
+    const dotEl = document.getElementById("vip-modal-dot");
+    if (dotEl) { dotEl.style.background = meta.color; dotEl.style.boxShadow = "0 0 12px " + meta.color; }
+    const titleEl = document.getElementById("vip-modal-title");
+    if (titleEl) titleEl.innerText = meta.name;
+    const usersEl = document.getElementById("vip-modal-total-users");
+    if (usersEl) {
+        usersEl.innerText = totalUsers + " ACTIVE · " + (unlocked ? ("ACTIVE ($" + minFund + "+)") : ("LOCKED (REQ $" + minFund + ")"));
+        usersEl.style.color = meta.color;
+    }
+    const threshEl = document.getElementById("vip-modal-threshold");
+    if (threshEl) { threshEl.innerText = "$" + minFund.toFixed(2) + " MIN"; threshEl.style.color = meta.color; }
+    const poolInvEl = document.getElementById("vip-modal-total-pool-invest");
+    if (poolInvEl) poolInvEl.innerText = "$" + totalInitialPool.toFixed(2) + " USDT";
+    const poolProfEl = document.getElementById("vip-modal-pool-profit");
+    if (poolProfEl) {
+        poolProfEl.innerText = (poolProfit >= 0 ? "+" : "") + "$" + poolProfit.toFixed(4) + " USDT";
+        poolProfEl.style.color = poolProfit >= 0 ? "#4CAF50" : "#f6465d";
+    }
+    const userProfEl = document.getElementById("vip-modal-user-profit");
+    if (userProfEl) {
+        userProfEl.innerText = (userProfit >= 0 ? "+" : "") + "$" + userProfit.toFixed(4) + " USDT";
+        userProfEl.style.color = userProfit >= 0 ? "#00e676" : "#f6465d";
+    }
+    const uEl = document.getElementById("vip-modal-port-usdt");
+    if (uEl) uEl.innerText = "$" + userUsdtAvail.toFixed(2);
+    const sEl = document.getElementById("vip-modal-port-sol");
+    if (sEl) sEl.innerText = totalSol.toFixed(4);
+    const aEl = document.getElementById("vip-modal-avg-price");
+    if (aEl) aEl.innerText = avgEntry > 0 ? ("$" + avgEntry.toFixed(2)) : "$0.00";
+    const invEl = document.getElementById("vip-modal-invested");
+    if (invEl) invEl.innerText = "$" + totalInvested.toFixed(2);
+    const capEl = document.getElementById("vip-modal-capital");
+    if (capEl) capEl.innerText = "$" + userCap.toFixed(2);
+    const reEl = document.getElementById("vip-realized-pnl-val");
+    if (reEl) {
+        reEl.innerText = (userProfit >= 0 ? "+" : "") + "$" + userProfit.toFixed(4);
+        reEl.style.color = userProfit >= 0 ? "#4CAF50" : "#f6465d";
+    }
+    const badgeEl = document.getElementById("vip-modal-positions-badge");
+    const contEl = document.getElementById("vip-modal-positions-container");
+    if (badgeEl) badgeEl.innerText = posList.length + " OPEN";
+    if (contEl) {
+        if (posList.length === 0) {
+            contEl.innerHTML = "NO ACTIVE BOT POSITIONS";
+        } else {
+            const allowedSlots = Number(vb.slots || 24);
+            let dotsHTML = "";
+            for (let i = 1; i <= 24; i++) {
+                dotsHTML += i <= posList.length
+                    ? `<span style="color:${meta.color}; font-size:10px; text-align:center;">●</span>`
+                    : `<span style="color:#444; font-size:10px; text-align:center;">○</span>`;
+            }
+            const counterHeader = `<div style="background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.05); border-radius:10px; padding:10px; margin-bottom:12px;"><div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;"><span style="font-size:11px; font-weight:bold; color:#fff;">VIP ENGINE SAFETY ORDERS:</span><span style="font-size:11px; color:${meta.color}; font-weight:bold; font-family:monospace;">(${posList.length}/${allowedSlots})</span></div><div style="display:grid; grid-template-columns:repeat(12, 14px); gap:3px; justify-content:center; margin:6px 0;">${dotsHTML}</div></div>`;
+            const rowsHTML = posList.map((p, idx) => `
+                <div style="display:flex; justify-content:space-between; align-items:center; width:100%; padding:8px 0; border-bottom:1px solid rgba(255,255,255,0.05); color:white; font-size:11px; font-family:monospace; box-sizing:border-box;">
+                    <span style="color:${meta.color}; font-weight:bold;">${p.label || (kId.toUpperCase() + " R" + (p.round || 1))}</span>
+                    <span>$${parseFloat(p.entryPrice || 0).toFixed(2)}</span>
+                    <span style="color:#4CAF50; font-weight:bold;">${parseFloat(p.solAmount || 0).toFixed(4)} SOL</span>
+                </div>
+            `).join("");
+            contEl.innerHTML = `<div style="display:flex; flex-direction:column; width:100%;">${counterHeader}${rowsHTML}</div>`;
+        }
+    }
+    const prefix = kId.toUpperCase() + "_";
+    const vipTrades = unlocked ? (Array.isArray(vb.tradesHistory) ? vb.tradesHistory : []) : [];
+    const seenVip = new Set();
+    const cleanVipTrades = vipTrades.filter(t => {
+        if (!isPostCutoffTs(t.timestamp || t.created_at, sc.userJoinedAtMs)) return false;
+        const oId = String(t.orderId || t.order_id || "").toUpperCase();
+        const uKey = oId || `${t.timestamp || t.created_at || ""}_${t.side || ""}_${t.price || ""}_${t.solAmount || t.sol_amount || ""}`;
+        if ((!oId || oId.startsWith(prefix)) && !seenVip.has(uKey) && parseFloat(t.solAmount || t.sol_amount || 0) > 0) {
+            seenVip.add(uKey);
+            return true;
+        }
+        return false;
+    }).map(t => Object.assign({}, t, { solAmount: parseFloat(t.solAmount || t.sol_amount || 0) * scale, profit: parseFloat(t.profit || t.realizedPnl || 0) * scale, realizedPnl: parseFloat(t.realizedPnl || t.profit || 0) * scale }));
+    renderModalTradeList(cleanVipTrades, "vip-modal-history-list", "vip-modal-trade-count", "vip-modal-win-tag", "vip-modal-loss-tag", meta.color, meta.name);
+}
+
 function updateSingularityModalData(data, ctxOverride) {
     if (!data) return;
     const sc = getEffectiveModalScope(data, ctxOverride);
@@ -13823,7 +14779,7 @@ function updateSingularityModalData(data, ctxOverride) {
     const avgEntry = totalSol > 0 ? (totalInvested / totalSol) : 0;
     const userUsdtAvail = unlocked ? Math.max(0, userCap - totalInvested) : 0;
     const usersEl = document.getElementById("sng-modal-total-users");
-    if (usersEl) usersEl.innerText = totalUsers + " ACTIVE · " + (unlocked ? "ACTIVE ($500+)" : "LOCKED (REQ $500)");
+    if (usersEl) usersEl.innerText = totalUsers + " ACTIVE · " + (unlocked ? "ACTIVE ($168+)" : "LOCKED (REQ $168)");
 
     const poolInvEl = document.getElementById("sng-modal-total-pool-invest");
     if (poolInvEl) poolInvEl.innerText = "$" + totalInitialPool.toFixed(2) + " USDT";
@@ -14019,7 +14975,7 @@ function updateKiller1ModalData(data, ctxOverride) {
         if (!isPostCutoffTs(t.timestamp || t.created_at, sc.userJoinedAtMs)) return false;
         const id = String(t.orderId || t.order_id || "").toUpperCase();
         const ex = String(t.execType || t.exec_type || "").toUpperCase();
-        const isOther = id.startsWith("SNG_") || id.startsWith("HYPER_") || id.startsWith("K2_") || id.startsWith("K3_") || ex.includes("SINGULARITY") || ex.includes("HYPER") || ex.includes("KILLER2") || ex.includes("KILLER3") || ex.includes("QUANTUM") || ex.includes("ABYSS");
+        const isOther = id.startsWith("SNG_") || id.startsWith("HYPER_") || id.startsWith("K2_") || id.startsWith("K3_") || id.startsWith("K7_") || id.startsWith("K8_") || id.startsWith("K9_") || id.startsWith("K10_") || id.startsWith("K11_") || id.startsWith("K12_") || ex.includes("SINGULARITY") || ex.includes("HYPER") || ex.includes("KILLER2") || ex.includes("KILLER3") || ex.includes("QUANTUM") || ex.includes("ABYSS");
         const isK1 = !isOther && (id.startsWith("M_") || ex.includes("MICRO") || ex.includes("APEX") || (Array.isArray(data.microTradesHistory) && data.microTradesHistory.length > 0));
         const uKey = id || `${t.timestamp || t.created_at || ""}_${t.side || ""}_${t.price || ""}_${t.solAmount || t.sol_amount || ""}`;
         if (isK1 && !seenK1.has(uKey) && parseFloat(t.solAmount || t.sol_amount || 0) > 0) {
@@ -14125,7 +15081,7 @@ function updateKiller2ModalData(data, ctxOverride) {
         if (!isPostCutoffTs(t.timestamp || t.created_at, sc.userJoinedAtMs)) return false;
         const id = String(t.orderId || t.order_id || "").toUpperCase();
         const ex = String(t.execType || t.exec_type || "").toUpperCase();
-        const isOther = id.startsWith("SNG_") || id.startsWith("HYPER_") || id.startsWith("M_") || id.startsWith("K3_") || ex.includes("SINGULARITY") || ex.includes("HYPER") || ex.includes("MICRO") || ex.includes("KILLER3") || ex.includes("APEX") || ex.includes("ABYSS");
+        const isOther = id.startsWith("SNG_") || id.startsWith("HYPER_") || id.startsWith("M_") || id.startsWith("K3_") || id.startsWith("K7_") || id.startsWith("K8_") || id.startsWith("K9_") || id.startsWith("K10_") || id.startsWith("K11_") || id.startsWith("K12_") || ex.includes("SINGULARITY") || ex.includes("HYPER") || ex.includes("MICRO") || ex.includes("KILLER3") || ex.includes("APEX") || ex.includes("ABYSS");
         const isK2 = !isOther && (id.startsWith("K2_") || ex.includes("KILLER2") || ex.includes("QUANTUM") || (Array.isArray(data.killer2TradesHistory) && data.killer2TradesHistory.length > 0));
         const uKey = id || `${t.timestamp || t.created_at || ""}_${t.side || ""}_${t.price || ""}_${t.solAmount || t.sol_amount || ""}`;
         if (isK2 && !seenK2.has(uKey) && parseFloat(t.solAmount || t.sol_amount || 0) > 0) {
@@ -14231,7 +15187,7 @@ function updateKiller3ModalData(data, ctxOverride) {
         if (!isPostCutoffTs(t.timestamp || t.created_at, sc.userJoinedAtMs)) return false;
         const id = String(t.orderId || t.order_id || "").toUpperCase();
         const ex = String(t.execType || t.exec_type || "").toUpperCase();
-        const isOther = id.startsWith("SNG_") || id.startsWith("HYPER_") || id.startsWith("M_") || id.startsWith("K2_") || ex.includes("SINGULARITY") || ex.includes("HYPER") || ex.includes("MICRO") || ex.includes("KILLER2") || ex.includes("APEX") || ex.includes("QUANTUM");
+        const isOther = id.startsWith("SNG_") || id.startsWith("HYPER_") || id.startsWith("M_") || id.startsWith("K2_") || id.startsWith("K7_") || id.startsWith("K8_") || id.startsWith("K9_") || id.startsWith("K10_") || id.startsWith("K11_") || id.startsWith("K12_") || ex.includes("SINGULARITY") || ex.includes("HYPER") || ex.includes("MICRO") || ex.includes("KILLER2") || ex.includes("APEX") || ex.includes("QUANTUM");
         const isK3 = !isOther && (id.startsWith("K3_") || ex.includes("KILLER3") || ex.includes("ABYSS") || (Array.isArray(data.killer3TradesHistory) && data.killer3TradesHistory.length > 0));
         const uKey = id || `${t.timestamp || t.created_at || ""}_${t.side || ""}_${t.price || ""}_${t.solAmount || t.sol_amount || ""}`;
         if (isK3 && !seenK3.has(uKey) && parseFloat(t.solAmount || t.sol_amount || 0) > 0) {
@@ -14338,7 +15294,7 @@ function updateHyperTitanModalData(data, ctxOverride) {
     const avgEntry = totalSol > 0 ? (totalInvested / totalSol) : 0;
 
     const usersEl = document.getElementById("hyper-modal-total-users");
-    if (usersEl) usersEl.innerText = totalUsers + " ACTIVE · " + (unlocked ? "ACTIVE ($300+)" : "LOCKED (REQ $300)");
+    if (usersEl) usersEl.innerText = totalUsers + " ACTIVE · " + (unlocked ? "ACTIVE ($120+)" : "LOCKED (REQ $120)");
 
     const poolInvEl = document.getElementById("hyper-modal-total-pool-invest");
     if (poolInvEl) poolInvEl.innerText = "$" + totalInitialPool.toFixed(2) + " USDT";
@@ -14412,7 +15368,7 @@ function updateHyperTitanModalData(data, ctxOverride) {
         const ord = String(t.orderId || t.order_id || "").toUpperCase();
         const lbl = String(t.label || "").toUpperCase();
         const exec = String(t.execType || t.exec_type || "").toUpperCase();
-        const isOther = ord.startsWith("SNG_") || ord.startsWith("M_") || ord.startsWith("K2_") || ord.startsWith("K3_") || exec.includes("SINGULARITY") || exec.includes("MICRO") || exec.includes("KILLER");
+        const isOther = ord.startsWith("SNG_") || ord.startsWith("M_") || ord.startsWith("K2_") || ord.startsWith("K3_") || ord.startsWith("K7_") || ord.startsWith("K8_") || ord.startsWith("K9_") || ord.startsWith("K10_") || ord.startsWith("K11_") || ord.startsWith("K12_") || exec.includes("SINGULARITY") || exec.includes("MICRO") || exec.includes("KILLER");
         const isHyp = !isOther && (ord.startsWith("HYPER_") || lbl.includes("HYPER") || exec.includes("HYPER") || (Array.isArray(data.hyperTradesHistory) && data.hyperTradesHistory.length > 0));
         const uKey = ord || `${t.timestamp || t.created_at || ""}_${t.side || ""}_${t.price || ""}_${t.solAmount || t.sol_amount || ""}`;
         if (isHyp && !seenHyper.has(uKey) && parseFloat(t.solAmount || t.sol_amount || 0) > 0) {
@@ -18630,7 +19586,7 @@ startCosmeticMarketTicker();
 <div class="bot-card" style="margin-bottom: 0; background: rgba(0, 229, 255, 0.04); border: 1px solid rgba(0, 229, 255, 0.2);">
             <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255,255,255,0.06); padding-bottom: 8px; margin-bottom: 10px;">
                 <span style="color: #00e5ff; font-weight: 900; font-size: 12px; letter-spacing: 0.5px;">SHARED VAULT ENGINE</span>
-                <span id="hyper-modal-total-users" style="background: rgba(0, 229, 255, 0.15); color: #00e5ff; padding: 2px 8px; border-radius: 6px; font-size: 10px; font-weight: 900; font-family: monospace;">UNLOCK AT $300+</span>
+                <span id="hyper-modal-total-users" style="background: rgba(0, 229, 255, 0.15); color: #00e5ff; padding: 2px 8px; border-radius: 6px; font-size: 10px; font-weight: 900; font-family: monospace;">UNLOCK AT $120+</span>
             </div>
             <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; font-family: monospace;">
                 <div style="background: rgba(0,0,0,0.3); padding: 8px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.04);">
@@ -18648,7 +19604,7 @@ startCosmeticMarketTicker();
                     </div>
                     <div style="text-align: right;">
                         <div style="color: #8c8ca1; font-size: 9px; font-weight: bold;">THRESHOLD</div>
-                        <div style="color: #00e5ff; font-size: 12px; font-weight: 900;">$300.00 MIN</div>
+                        <div style="color: #00e5ff; font-size: 12px; font-weight: 900;">$120.00 MIN</div>
                     </div>
                 </div>
             </div>
@@ -18945,7 +19901,7 @@ startCosmeticMarketTicker();
         <div class="bot-card" style="margin-bottom: 0; background: rgba(224, 64, 251, 0.04); border: 1px solid rgba(224, 64, 251, 0.2);">
             <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255,255,255,0.06); padding-bottom: 8px; margin-bottom: 10px;">
                 <span style="color: #e040fb; font-weight: 900; font-size: 12px; letter-spacing: 0.5px;">SHARED VAULT ENGINE</span>
-                <span id="sng-modal-total-users" style="background: rgba(224, 64, 251, 0.15); color: #e040fb; padding: 2px 8px; border-radius: 6px; font-size: 10px; font-weight: 900; font-family: monospace;">UNLOCK AT $500+</span>
+                <span id="sng-modal-total-users" style="background: rgba(224, 64, 251, 0.15); color: #e040fb; padding: 2px 8px; border-radius: 6px; font-size: 10px; font-weight: 900; font-family: monospace;">UNLOCK AT $168+</span>
             </div>
             <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; font-family: monospace;">
                 <div style="background: rgba(0,0,0,0.3); padding: 8px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.04);">
@@ -18963,7 +19919,7 @@ startCosmeticMarketTicker();
                     </div>
                     <div style="text-align: right;">
                         <div style="color: #8c8ca1; font-size: 9px; font-weight: bold;">THRESHOLD</div>
-                        <div style="color: #e040fb; font-size: 12px; font-weight: 900;">$500.00 MIN</div>
+                        <div style="color: #e040fb; font-size: 12px; font-weight: 900;">$168.00 MIN</div>
                     </div>
                 </div>
             </div>
@@ -19009,6 +19965,83 @@ startCosmeticMarketTicker();
                 <div id="sng-realized-pnl-val" style="color: #4CAF50; font-size: 16px; font-weight: 900; font-family: monospace; margin-top: 4px;">+$0.0000</div>
             </div>
             <div id="sng-modal-history-list" style="display: flex; flex-direction: column; gap: 8px;">
+                <div class="empty-msg">NO BOT TRADES RECORDED</div>
+            </div>
+        </div>
+    </div>
+</div>
+<div id="vipBotDetailsModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #0b0e14; z-index: 18500; overflow-y: auto; padding: 20px 16px 80px; box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;">
+    <div style="max-width: 440px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #1a202c; padding-bottom: 14px;">
+            <div style="display: flex; align-items: center; gap: 8px;">
+                <div id="vip-modal-dot" style="width: 10px; height: 10px; background: #10b981; border-radius: 50%; box-shadow: 0 0 12px #10b981;"></div>
+                <span id="vip-modal-title" style="color: #ffffff; font-size: 16px; font-weight: 900; letter-spacing: 0.5px; text-transform: uppercase;">SHINE VIP ENGINE</span>
+            </div>
+            <button onclick="closeVipBotDetailsModal()" style="background: #1a202c; border: none; border-radius: 50%; width: 32px; height: 32px; color: #e2e8f0; cursor: pointer; display: flex; align-items: center; justify-content: center;">✕</button>
+        </div>
+        <div class="bot-card" style="margin-bottom: 0; background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.1);">
+            <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255,255,255,0.06); padding-bottom: 8px; margin-bottom: 10px;">
+                <span style="color: #fff; font-weight: 900; font-size: 12px; letter-spacing: 0.5px;">SHARED VAULT ENGINE</span>
+                <span id="vip-modal-total-users" style="background: rgba(255, 255, 255, 0.08); color: #10b981; padding: 2px 8px; border-radius: 6px; font-size: 10px; font-weight: 900; font-family: monospace;">UNLOCK AT $224+</span>
+            </div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; font-family: monospace;">
+                <div style="background: rgba(0,0,0,0.3); padding: 8px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.04);">
+                    <div style="color: #8c8ca1; font-size: 9px; font-weight: bold;">SHARED POOL CAPITAL</div>
+                    <div id="vip-modal-total-pool-invest" style="color: #ffffff; font-size: 15px; font-weight: 900; margin-top: 2px;">$0.00 USDT</div>
+                </div>
+                <div style="background: rgba(0,0,0,0.3); padding: 8px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.04);">
+                    <div style="color: #8c8ca1; font-size: 9px; font-weight: bold;">VIP REALIZED PROFIT</div>
+                    <div id="vip-modal-pool-profit" style="color: #4CAF50; font-size: 15px; font-weight: 900; margin-top: 2px;">+$0.00 USDT</div>
+                </div>
+                <div style="background: rgba(0,0,0,0.3); padding: 8px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.04); grid-column: span 2; display: flex; justify-content: space-between; align-items: center;">
+                    <div>
+                        <div style="color: #8c8ca1; font-size: 9px; font-weight: bold;">VIP NET PROFIT</div>
+                        <div id="vip-modal-user-profit" style="color: #00e676; font-size: 16px; font-weight: 900; margin-top: 2px;">+$0.0000 USDT</div>
+                    </div>
+                    <div style="text-align: right;">
+                        <div style="color: #8c8ca1; font-size: 9px; font-weight: bold;">THRESHOLD</div>
+                        <div id="vip-modal-threshold" style="color: #10b981; font-size: 12px; font-weight: 900;">$224.00 MIN</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="bot-card" style="margin-bottom: 0;">
+            <div class="card-label">PORTFOLIO BALANCES <i class="material-icons" style="font-size:16px;">account_balance_wallet</i></div>
+            <div style="margin-bottom: 12px;">
+                <div style="color: #00e676; font-size: 11px; font-weight: bold; margin-bottom: 6px;">POOL TRADING ASSETS</div>
+                <div class="portfolio-row">
+                    <div class="port-coin">POOL USDT</div>
+                    <div class="port-amt" id="vip-modal-port-usdt">$0.00</div>
+                </div>
+                <div class="portfolio-row">
+                    <div class="port-coin">POOL SOL</div>
+                    <div class="port-amt" id="vip-modal-port-sol">0.0000</div>
+                </div>
+            </div>
+        </div>
+        <div class="bot-card" style="margin-bottom: 0;">
+            <div class="card-label">BOT AVG ENTRY PRICE <i class="material-icons" style="font-size:16px;">track_changes</i></div>
+            <div class="avg-main-val" id="vip-modal-avg-price">$0.00</div>
+            <div class="invested-row">POOL INVESTED: <span class="invested-white" id="vip-modal-invested">$0.00</span> / <span id="vip-modal-capital">$0.00</span></div>
+        </div>
+        <div class="trade-status-card bot-card" style="margin: 0;">
+            <div class="trade-card-header">
+                <h3>VIP ENGINE SAFETY ORDERS</h3>
+                <div class="open-badge" id="vip-modal-positions-badge">0 OPEN</div>
+            </div>
+            <div class="empty-msg" id="vip-modal-positions-container">NO ACTIVE BOT POSITIONS</div>
+        </div>
+        <div class="bot-card" style="margin-bottom: 0;">
+            <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; margin-bottom: 16px; text-align: center;">
+                <h3 style="margin: 0; font-size: 14px; font-weight: 900; color: #fff; letter-spacing: 0.5px;">VIP AUDIT LOG</h3>
+                <div style="display: flex; align-items: center; justify-content: center; gap: 20px; font-size: 12px; font-family: monospace; font-weight: 800;">
+                    <span style="color: #8c8ca1;">Exits <span id="vip-modal-trade-count" style="color: #fff; margin-left: 4px;">0</span></span>
+                    <span style="color: #4CAF50;">Profit <span id="vip-modal-win-tag" style="margin-left: 4px;">0</span></span>
+                    <span style="color: #f6465d;">Lose <span id="vip-modal-loss-tag" style="margin-left: 4px;">0</span></span>
+                </div>
+                <div id="vip-realized-pnl-val" style="color: #4CAF50; font-size: 16px; font-weight: 900; font-family: monospace; margin-top: 4px;">+$0.0000</div>
+            </div>
+            <div id="vip-modal-history-list" style="display: flex; flex-direction: column; gap: 8px;">
                 <div class="empty-msg">NO BOT TRADES RECORDED</div>
             </div>
         </div>
