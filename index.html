@@ -4083,8 +4083,8 @@ input:checked + .tw-slider:before {
                     <div style="display:flex; justify-content:space-between; align-items:center; font-size:12px;">
                         <span style="color:#8c8ca1;">SHINE Protocol</span>
                         <div style="display:flex; align-items:center; gap:8px;">
-                            <a id="contractLinkMain" href="https://testnet.bscscan.com/address/0xDD23c849915d01844099fDAcF85ab365Dbbe960b" target="_blank" style="color:#5C6BC0; font-family:monospace; font-weight:bold; text-decoration:none;">0xDD23...960b</a>
-                            <i class="material-icons" style="font-size:15px; color:#8c8ca1; cursor:pointer;" onclick="copyContractAddress('0xDD23c849915d01844099fDAcF85ab365Dbbe960b')">content_copy</i>
+                            <a id="contractLinkMain" href="https://testnet.bscscan.com/address/0xBC40d31ba4F7a7e5536CD1E1705Ac015228EF02c" target="_blank" style="color:#5C6BC0; font-family:monospace; font-weight:bold; text-decoration:none;">0xBC40...F02c</a>
+                            <i class="material-icons" style="font-size:15px; color:#8c8ca1; cursor:pointer;" onclick="copyContractAddress('0xBC40d31ba4F7a7e5536CD1E1705Ac015228EF02c')">content_copy</i>
                         </div>
                     </div>
                     <div style="display:flex; justify-content:space-between; align-items:center; font-size:12px;">
@@ -4097,15 +4097,15 @@ input:checked + .tw-slider:before {
                     <div style="display:flex; justify-content:space-between; align-items:center; font-size:12px;">
                         <span style="color:#8c8ca1;">SHINE Token</span>
                         <div style="display:flex; align-items:center; gap:8px;">
-                            <a id="contractLinkShine" href="https://testnet.bscscan.com/address/0x68b721ca5860A8d45e2B3522Ef6967479D7c6A7E" target="_blank" style="color:#5C6BC0; font-family:monospace; font-weight:bold; text-decoration:none;">0x68b7...6A7E</a>
-                            <i class="material-icons" style="font-size:15px; color:#8c8ca1; cursor:pointer;" onclick="copyContractAddress('0x68b721ca5860A8d45e2B3522Ef6967479D7c6A7E')">content_copy</i>
+                            <a id="contractLinkShine" href="https://testnet.bscscan.com/address/0x080205bE391Ad86a31F7cc1A947c3c438188ae71" target="_blank" style="color:#5C6BC0; font-family:monospace; font-weight:bold; text-decoration:none;">0x0802...ae71</a>
+                            <i class="material-icons" style="font-size:15px; color:#8c8ca1; cursor:pointer;" onclick="copyContractAddress('0x080205bE391Ad86a31F7cc1A947c3c438188ae71')">content_copy</i>
                         </div>
                     </div>
                     <div style="display:flex; justify-content:space-between; align-items:center; font-size:12px;">
                         <span style="color:#8c8ca1;">Trading Bot Vault</span>
                         <div style="display:flex; align-items:center; gap:8px;">
-                            <a id="contractLinkVault" href="https://testnet.bscscan.com/address/0x34bF65eFD420182dE41AE9E0213e53Aebe5F8ABB" target="_blank" style="color:#5C6BC0; font-family:monospace; font-weight:bold; text-decoration:none;">0x34bF...8ABB</a>
-                            <i class="material-icons" style="font-size:15px; color:#8c8ca1; cursor:pointer;" onclick="copyContractAddress('0x34bF65eFD420182dE41AE9E0213e53Aebe5F8ABB')">content_copy</i>
+                            <a id="contractLinkVault" href="https://testnet.bscscan.com/address/0x17b7f022e4E881ea3d0847E980AEaaFa6b2cC04e" target="_blank" style="color:#5C6BC0; font-family:monospace; font-weight:bold; text-decoration:none;">0x17b7...C04e</a>
+                            <i class="material-icons" style="font-size:15px; color:#8c8ca1; cursor:pointer;" onclick="copyContractAddress('0x17b7f022e4E881ea3d0847E980AEaaFa6b2cC04e')">content_copy</i>
                         </div>
                     </div>
                 </div>
@@ -7082,8 +7082,8 @@ input:checked + .tw-slider:before {
     </div>
     <script>
         const ROOT_OWNER_ADDRESS = "0x1BCb5a7D8a987eADBe7fE63b4746E51Bb5B01138";
-        const SHINE_CONTRACT_ADDRESS = "0xDD23c849915d01844099fDAcF85ab365Dbbe960b";
-        const SHINE_VAULT_ADDRESS = "0x34bF65eFD420182dE41AE9E0213e53Aebe5F8ABB";
+        const SHINE_CONTRACT_ADDRESS = "0xBC40d31ba4F7a7e5536CD1E1705Ac015228EF02c";
+        const SHINE_VAULT_ADDRESS = "0x17b7f022e4E881ea3d0847E980AEaaFa6b2cC04e";
         const REAL_USDT_CONTRACT = "0xA4022172e561028ee946837B05CdAE7f0b065e31";
         const CONTRACT_DEPLOY_CUTOFF_ISO = "2026-12-03T08:40:00Z";
         const CONTRACT_DEPLOY_CUTOFF_MS = Date.parse(CONTRACT_DEPLOY_CUTOFF_ISO);
@@ -7141,7 +7141,7 @@ input:checked + .tw-slider:before {
         let cachedBscGasPriceHex = null;
         let cachedBscGasPriceAt = 0;
         let activeUsdtTokenAddress = "0xA4022172e561028ee946837B05CdAE7f0b065e31";
-        let activeShineTokenAddress = "0x68b721ca5860A8d45e2B3522Ef6967479D7c6A7E";
+        let activeShineTokenAddress = "0x080205bE391Ad86a31F7cc1A947c3c438188ae71";
         
 
         async function publicBscRpcCall(method, params) {
