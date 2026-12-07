@@ -352,7 +352,8 @@
         }
         .inner-page-header {
             background-color: var(--primary-blue);
-            padding: 12px 14px;
+            height: 54px;
+            padding: 0 16px;
             border-bottom-left-radius: 20px;
             border-bottom-right-radius: 20px;
             margin: -20px -20px 14px -20px;
@@ -361,9 +362,8 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 8px;
+            position: relative;
             flex-wrap: nowrap;
-            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
         }
         .tw-sheet-backdrop {
             display: none;
@@ -4323,16 +4323,16 @@ input:checked + .tw-slider:before {
             </section>
             <div id="tradingOverlay" class="trading-overlay">
         <div class="bot-container" style="padding-bottom: 80px;">
-            <div class="bot-header inner-page-header">
-                <button type="button" onclick="toggleTrading()" style="background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.22); border-radius: 50%; width: 34px; height: 34px; color: #ffffff; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; outline: none;">
-                    <i class="material-icons" style="font-size: 20px; color: #ffffff;">arrow_back</i>
+            <div id="innerPageTopHeader" class="bot-header inner-page-header">
+                <button type="button" onclick="toggleTrading()" style="background: transparent; border: none; padding: 0; width: 32px; height: 32px; color: #ffffff; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; outline: none; z-index: 2;">
+                    <i class="material-icons" style="font-size: 23px; line-height: 1; color: #ffffff;">arrow_back</i>
                 </button>
-                <div style="display: flex; align-items: center; justify-content: center; gap: 6px; min-width: 0; flex: 1; overflow: hidden;">
-                    <svg viewBox="0 0 24 24" fill="#ffffff" style="width: 18px; height: 18px; flex-shrink: 0;"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
-                    <span style="font-size: 14px; font-weight: 900; color: #ffffff; letter-spacing: 0.9px; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">SHINE CRYPTO.IO</span>
+                <div style="position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: flex; align-items: center; justify-content: center; gap: 7px; line-height: 1; pointer-events: none; max-width: 68%;">
+                    <svg viewBox="0 0 24 24" fill="#ffffff" style="width: 21px; height: 21px; flex-shrink: 0; display: block;"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+                    <span style="font-size: 17px; font-weight: 900; line-height: 1; color: #ffffff; letter-spacing: 1px; text-transform: uppercase; white-space: nowrap; display: block;">SHINE CRYPTO.IO</span>
                 </div>
-                <div class="bot-title-area" style="flex-shrink: 0;">
-                    <span id="innerHeaderIdBadge" style="background: rgba(0,0,0,0.22); border: 1px solid rgba(255,255,255,0.24); border-radius: 12px; padding: 5px 10px; font-size: 11px; font-weight: 800; color: #ffffff; white-space: nowrap; letter-spacing: 0.3px;">SHINE</span>
+                <div class="bot-title-area" style="display: flex; align-items: center; justify-content: flex-end; flex-shrink: 0; z-index: 2;">
+                    <span id="innerHeaderIdBadge" style="background: transparent; border: none; padding: 0; font-size: 14px; font-weight: 800; line-height: 1; color: #ffffff; white-space: nowrap; letter-spacing: 0.2px;">SHINE</span>
                     <div id="price-SOL" style="display: none;">0.00</div>
                 </div>
             </div>
@@ -6355,6 +6355,10 @@ input:checked + .tw-slider:before {
                         <i id="trust-main-balance-diff-icon" class="material-icons" style="font-size: 18px;">arrow_drop_up</i>
                         <span id="trust-main-balance-diff">$0.00 (0.00%)</span>
                     </div>
+                    <div id="walletNetSwitchRow" style="display: flex; align-items: center; gap: 6px; margin-top: 10px; flex-wrap: wrap;">
+                        <button type="button" id="wNetBtnMainnet" onclick="setWalletBalanceNetwork('MAINNET')" style="background: rgba(255,255,255,0.08); color: #cbd5e1; border: 1px solid rgba(255,255,255,0.12); border-radius: 999px; padding: 4px 11px; font-size: 11px; font-weight: 700; cursor: pointer;">Mainnet: <span id="wNetMainnetTot">$0.00</span></button>
+                        <button type="button" id="wNetBtnTestnet" onclick="setWalletBalanceNetwork('TESTNET')" style="background: #2563eb; color: #ffffff; border: 1px solid #3b82f6; border-radius: 999px; padding: 4px 11px; font-size: 11px; font-weight: 700; cursor: pointer;">Testnet: <span id="wNetTestnetTot">$0.00</span></button>
+                    </div>
                 </div>
 
                 <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 28px; width: 100%;">
@@ -6929,7 +6933,7 @@ input:checked + .tw-slider:before {
                         <div id="mwWatchFormWrap" style="display: none; background: #f2f3f5; border-radius: 18px; padding: 14px; margin-bottom: 12px;">
                             <div style="display: flex; flex-direction: column; gap: 10px;">
                                 <input type="text" id="mwWatchLabel" placeholder="Wallet name (optional)" style="width: 100%; box-sizing: border-box; background: #ffffff; border: 1px solid #e5e7eb; color: #0b0e11; border-radius: 12px; padding: 11px 13px; font-size: 13px; outline: none;">
-                                <input type="text" id="mwWatchAddr" placeholder="0x... BNB Smart Chain address" style="width: 100%; box-sizing: border-box; background: #ffffff; border: 1px solid #e5e7eb; color: #0b0e11; border-radius: 12px; padding: 11px 13px; font-size: 12.5px; font-family: monospace; outline: none;">
+                                <input type="text" id="mwWatchAddr" placeholder="0x... (BSC) or T... (TRON) address" style="width: 100%; box-sizing: border-box; background: #ffffff; border: 1px solid #e5e7eb; color: #0b0e11; border-radius: 12px; padding: 11px 13px; font-size: 12.5px; font-family: monospace; outline: none;">
                                 <button type="button" onclick="mwAddWatchWallet()" style="width: 100%; height: 46px; background: #0500ff; color: #ffffff; border: none; border-radius: 999px; font-size: 14px; font-weight: 800; cursor: pointer;">Import address</button>
                             </div>
                         </div>
@@ -14575,6 +14579,15 @@ let liveOnChainWallet = { usdt: 0.0, gas: 0.0, trx: 0.0, shine: 0.0, totalUsd: 0
                     } catch(e) {}
                 }
             } catch(e) {}
+            if (addr && addr.startsWith("0x") && window.walletNetCache) {
+                window.walletNetCache.TESTNET = {
+                    gas: Number(liveOnChainWallet.gas || 0),
+                    usdt: Number(liveOnChainWallet.usdt || 0),
+                    shine: Number(liveOnChainWallet.shine || 0),
+                    trx: Number(liveOnChainWallet.trx || 0)
+                };
+                if (typeof updateWalletNetSwitchPills === "function") updateWalletNetSwitchPills();
+            }
             updateWalletDrawerBalancesUI();
             renderWalletTabView();
         }
@@ -18191,6 +18204,8 @@ function showAddLoopSlotForm() {
     const normalizedTab = tab === 'Wallet' ? 'Assets' : tab;
     const navBar = document.getElementById('botBottomNavBar');
     if (navBar) navBar.classList.remove('nav-hidden');
+    const innerHdr = document.getElementById('innerPageTopHeader');
+    if (innerHdr) innerHdr.style.display = (normalizedTab === 'Home') ? 'flex' : 'none';
 
     document.querySelectorAll('.bot-nav-item').forEach(el => {
         const attr = el.getAttribute('onclick') || '';
@@ -18612,8 +18627,13 @@ function mwFindSavedWallet(addr) {
     return mwLoadSavedWallets().find(w => String(w.address || "").toLowerCase() === low) || null;
 }
 
+function mwIsTronAddress(addr) {
+    return /^T[1-9A-HJ-NP-Za-km-z]{33}$/.test(String(addr || "").trim());
+}
+
 function mwUpsertWallet(address, label, mode, provider) {
-    if (!address || !String(address).startsWith("0x")) return;
+    const clean = String(address || "").trim();
+    if (!clean || (!clean.startsWith("0x") && !mwIsTronAddress(clean))) return;
     const list = mwLoadSavedWallets();
     const low = String(address).toLowerCase();
     const idx = list.findIndex(w => String(w.address || "").toLowerCase() === low);
@@ -18667,9 +18687,157 @@ function mwToggleWatchForm() {
     if (chev) chev.innerText = open ? "expand_more" : "expand_less";
 }
 
+window.walletBalanceNetworkMode = window.walletBalanceNetworkMode || "TESTNET";
+window.walletNetCache = window.walletNetCache || {
+    TESTNET: { gas: 0, usdt: 0, shine: 0, trx: 0 },
+    MAINNET: { gas: 0, usdt: 0, shine: 0, trx: 0 }
+};
+
+function updateWalletNetSwitchPills() {
+    const mode = window.walletBalanceNetworkMode || "TESTNET";
+    const mp = window.liveMarketPrices || {};
+    const bnbR = (mp.BNB && mp.BNB.price > 0) ? mp.BNB.price : 600;
+    const trxR = (mp.TRX && mp.TRX.price > 0) ? mp.TRX.price : 0.1324;
+    const mC = window.walletNetCache.MAINNET || { gas: 0, usdt: 0, shine: 0, trx: 0 };
+    const tC = window.walletNetCache.TESTNET || { gas: 0, usdt: 0, shine: 0, trx: 0 };
+    const mTot = (mC.gas * bnbR) + mC.usdt + (mC.trx * trxR);
+    const tTot = (tC.gas * bnbR) + tC.usdt + (tC.shine * 0.01);
+    const mEl = document.getElementById("wNetMainnetTot");
+    const tEl = document.getElementById("wNetTestnetTot");
+    const mBtn = document.getElementById("wNetBtnMainnet");
+    const tBtn = document.getElementById("wNetBtnTestnet");
+    if (mEl) mEl.innerText = "$" + mTot.toFixed(2);
+    if (tEl) tEl.innerText = "$" + tTot.toFixed(2);
+    if (mBtn && tBtn) {
+        if (mode === "MAINNET") {
+            mBtn.style.background = "#2563eb"; mBtn.style.color = "#ffffff"; mBtn.style.borderColor = "#3b82f6";
+            tBtn.style.background = "rgba(255,255,255,0.08)"; tBtn.style.color = "#cbd5e1"; tBtn.style.borderColor = "rgba(255,255,255,0.12)";
+        } else {
+            tBtn.style.background = "#2563eb"; tBtn.style.color = "#ffffff"; tBtn.style.borderColor = "#3b82f6";
+            mBtn.style.background = "rgba(255,255,255,0.08)"; mBtn.style.color = "#cbd5e1"; mBtn.style.borderColor = "rgba(255,255,255,0.12)";
+        }
+    }
+}
+
+function setWalletBalanceNetwork(mode) {
+    window.walletBalanceNetworkMode = (mode === "MAINNET") ? "MAINNET" : "TESTNET";
+    const snap = window.walletNetCache[window.walletBalanceNetworkMode] || { gas: 0, usdt: 0, shine: 0, trx: 0 };
+    if (typeof liveOnChainWallet !== "undefined") {
+        liveOnChainWallet.gas = snap.gas || 0;
+        liveOnChainWallet.bnb = snap.gas || 0;
+        liveOnChainWallet.usdt = snap.usdt || 0;
+        liveOnChainWallet.trx = snap.trx || 0;
+        if (window.walletBalanceNetworkMode === "TESTNET") {
+            liveOnChainWallet.shine = snap.shine || 0;
+        }
+    }
+    updateWalletNetSwitchPills();
+    if (typeof updateWalletDrawerBalancesUI === "function") updateWalletDrawerBalancesUI();
+    renderWalletTabView();
+}
+
+async function fetchLiveTronBalancesForAddress(tronAddr) {
+    let trxBal = 0;
+    let usdtBal = 0;
+    try {
+        const res = await fetch("https://api.trongrid.io/v1/accounts/" + encodeURIComponent(tronAddr));
+        if (res.ok) {
+            const j = await res.json();
+            const acc = (j && Array.isArray(j.data) && j.data[0]) ? j.data[0] : null;
+            if (acc) {
+                trxBal = Number(acc.balance || 0) / 1e6;
+                if (Array.isArray(acc.trc20)) {
+                    for (const item of acc.trc20) {
+                        if (item && item["TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t"] !== undefined) {
+                            usdtBal = Number(item["TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t"]) / 1e6;
+                        }
+                    }
+                }
+                return { trx: trxBal, usdt: usdtBal };
+            }
+        }
+    } catch (e) {}
+    try {
+        const res2 = await fetch("https://apilist.tronscanapi.com/api/accountv2?address=" + encodeURIComponent(tronAddr));
+        if (res2.ok) {
+            const d = await res2.json();
+            if (d && d.balance !== undefined) trxBal = Number(d.balance || 0) / 1e6;
+            if (d && Array.isArray(d.withPriceTokens)) {
+                const u = d.withPriceTokens.find(t => t.tokenId === "TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t" || t.tokenAbbr === "USDT");
+                if (u && u.balance !== undefined) usdtBal = Number(u.balance) / Math.pow(10, Number(u.tokenDecimal || 6));
+            }
+        }
+    } catch (e) {}
+    return { trx: trxBal, usdt: usdtBal };
+}
+
+async function fetchBscMainnetBalances(evmAddr) {
+    const rpcs = ["https://bsc-rpc.publicnode.com", "https://bsc-dataseed.binance.org/"];
+    const usdtMain = "0x55d398326f99059fF775485246999027B3197955";
+    const padded = "0x70a08231" + evmAddr.slice(2).toLowerCase().padStart(64, "0");
+    for (const url of rpcs) {
+        try {
+            const r = await fetch(url, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify([
+                    { jsonrpc: "2.0", id: 1, method: "eth_getBalance", params: [evmAddr, "latest"] },
+                    { jsonrpc: "2.0", id: 2, method: "eth_call", params: [{ to: usdtMain, data: padded }, "latest"] }
+                ])
+            });
+            if (!r.ok) continue;
+            const arr = await r.json();
+            if (!Array.isArray(arr)) continue;
+            const bRes = arr.find(x => x.id === 1);
+            const uRes = arr.find(x => x.id === 2);
+            const bnb = (bRes && bRes.result) ? parseFloat(ethers.utils.formatEther(bRes.result)) : 0;
+            const usdt = (uRes && uRes.result && uRes.result !== "0x") ? parseFloat(ethers.utils.formatUnits(uRes.result, 18)) : 0;
+            return { gas: isNaN(bnb) ? 0 : bnb, usdt: isNaN(usdt) ? 0 : usdt };
+        } catch (e) {}
+    }
+    return { gas: 0, usdt: 0 };
+}
+
+async function lookupShineCoreUserIdOnChain(evmAddr) {
+    const coreAddr = (typeof SHINE_CORE_ADDRESS !== "undefined" && SHINE_CORE_ADDRESS) ? SHINE_CORE_ADDRESS : "0xBC40d31ba4F7a7e5536CD1E1705Ac015228EF02c";
+    const rpcs = ["https://bsc-testnet-rpc.publicnode.com", "https://data-seed-prebsc-1-s1.bnbchain.org:8545"];
+    const iface = new ethers.utils.Interface(["function users(address) view returns (uint256 id, address upline, uint256 partnersCount, uint256 joinDate, bool isRegistered)"]);
+    const callData = iface.encodeFunctionData("users", [evmAddr]);
+    for (const url of rpcs) {
+        try {
+            const r = await fetch(url, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "eth_call", params: [{ to: coreAddr, data: callData }, "latest"] })
+            });
+            if (!r.ok) continue;
+            const j = await r.json();
+            if (j && j.result && j.result !== "0x") {
+                const dec = iface.decodeFunctionResult("users", j.result);
+                if (dec && dec.isRegistered && Number(dec.id) > 0) return Number(dec.id);
+            }
+        } catch (e) {}
+    }
+    return 0;
+}
+
 async function mwSyncShineAccount(address) {
-    if (!address || !String(address).startsWith("0x")) return;
-    const wLower = String(address).toLowerCase();
+    const cleanAddr = String(address || "").trim();
+    if (!cleanAddr) return;
+    if (mwIsTronAddress(cleanAddr)) {
+        userWallet = cleanAddr;
+        isTradeWalletConnected = true;
+        window.walletBalanceNetworkMode = "MAINNET";
+        window.walletNetCache.TESTNET = { gas: 0, usdt: 0, shine: 0, trx: 0 };
+        const walletBtnSpan = document.querySelector("#walletBtn span");
+        if (walletBtnSpan) walletBtnSpan.innerText = mwShortAddr(cleanAddr);
+        const tb = await fetchLiveTronBalancesForAddress(cleanAddr);
+        window.walletNetCache.MAINNET = { gas: 0, usdt: tb.usdt, shine: 0, trx: tb.trx };
+        setWalletBalanceNetwork("MAINNET");
+        return;
+    }
+    if (!cleanAddr.startsWith("0x")) return;
+    const wLower = cleanAddr.toLowerCase();
     userWallet = address;
     isTradeWalletConnected = true;
     try { localStorage.setItem("shine_connected_wallet", address); } catch (e) {}
@@ -18716,13 +18884,48 @@ async function mwSyncShineAccount(address) {
     renderWalletTabView();
 
     const tasks = [];
-    if (typeof fetchRealWeb3WalletBalances === "function") tasks.push(fetchRealWeb3WalletBalances(address).catch(() => {}));
+    if (typeof fetchRealWeb3WalletBalances === "function") tasks.push(fetchRealWeb3WalletBalances(cleanAddr).catch(() => {}));
+    tasks.push(fetchBscMainnetBalances(cleanAddr).then(mb => {
+        window.walletNetCache.MAINNET = { gas: mb.gas, usdt: mb.usdt, shine: 0, trx: 0 };
+    }).catch(() => {}));
+    if (knownId === 0) {
+        tasks.push(lookupShineCoreUserIdOnChain(cleanAddr).then(foundId => {
+            if (foundId > 0) {
+                knownId = foundId;
+                window.currentLoggedInId = foundId;
+                try { localStorage.setItem("shine_instant_uid_" + wLower, String(foundId)); } catch (e) {}
+                const hEl2 = document.getElementById("headerIdDisplay");
+                if (hEl2) hEl2.innerText = "ID " + foundId;
+                const profIdEl2 = document.querySelector(".profile-id");
+                if (profIdEl2) {
+                    profIdEl2.innerHTML = "ID " + foundId + ' <span id="userRank" style="margin-left:8px; background:#3A47A6; color:#fff; padding:2px 8px; border-radius:10px; font-size:10px; font-weight:800;">MEMBER</span>';
+                }
+                if (typeof syncInnerHeaderId === "function") syncInnerHeaderId();
+                if (typeof loadUserNetworkStatsFromSupabase === "function") {
+                    loadUserNetworkStatsFromSupabase(wLower, foundId, true).catch(() => {});
+                }
+            }
+        }).catch(() => {}));
+    }
     if (typeof updateOnChainShineBalance === "function") tasks.push(updateOnChainShineBalance(true).catch(() => {}));
     if (typeof loadSavedProfileFromDB === "function") tasks.push(loadSavedProfileFromDB().catch(() => {}));
     if (knownId > 0 && typeof loadUserNetworkStatsFromSupabase === "function") {
         tasks.push(loadUserNetworkStatsFromSupabase(wLower, knownId, true).catch(() => {}));
     }
     await Promise.all(tasks);
+    window.walletNetCache.TESTNET = {
+        gas: Number(liveOnChainWallet.gas || 0),
+        usdt: Number(liveOnChainWallet.usdt || 0),
+        shine: Number(liveOnChainWallet.shine || 0),
+        trx: Number(liveOnChainWallet.trx || 0)
+    };
+    const tHas = (window.walletNetCache.TESTNET.gas > 0 || window.walletNetCache.TESTNET.usdt > 0);
+    const mHas = (window.walletNetCache.MAINNET.gas > 0 || window.walletNetCache.MAINNET.usdt > 0);
+    if (!tHas && mHas) {
+        setWalletBalanceNetwork("MAINNET");
+    } else {
+        setWalletBalanceNetwork(window.walletBalanceNetworkMode || "TESTNET");
+    }
 
     try {
         if (typeof ws !== "undefined" && ws && ws.readyState === 1) {
@@ -18798,18 +19001,22 @@ async function mwAddWatchWallet() {
     const addrEl = document.getElementById("mwWatchAddr");
     const addr = addrEl ? addrEl.value.trim() : "";
     const lbl = lblEl ? lblEl.value.trim() : "";
-    if (!addr || !ethers.utils.isAddress(addr)) {
-        mwShowStatus("Please enter a valid BNB Smart Chain (0x...) address.", true);
+    const isEvm = Boolean(addr && ethers.utils.isAddress(addr));
+    const isTrx = mwIsTronAddress(addr);
+    if (!isEvm && !isTrx) {
+        mwShowStatus("Enter a valid BSC (0x...) or TRON (T...) address.", true);
         return;
     }
-    const cs = ethers.utils.getAddress(addr);
+    const normalized = isEvm ? ethers.utils.getAddress(addr) : addr;
     const list = mwLoadSavedWallets();
-    mwUpsertWallet(cs, lbl || ("Wallet " + (list.length + 1)), "watch", "View-only");
+    const prov = isTrx ? "TRON View-only" : "BSC View-only";
+    mwUpsertWallet(normalized, lbl || ((isTrx ? "TRON Wallet " : "Wallet ") + (list.length + 1)), "watch", prov);
     if (lblEl) lblEl.value = "";
     if (addrEl) addrEl.value = "";
     window.activeWalletReadOnly = true;
-    mwShowStatus("Wallet imported. Loading balance & account...", false);
-    await mwSyncShineAccount(cs);
+    if (isTrx) window.walletBalanceNetworkMode = "MAINNET";
+    mwShowStatus("Wallet imported. Loading live balance...", false);
+    await mwSyncShineAccount(normalized);
     setTimeout(closeMultiWalletManager, 350);
 }
 
