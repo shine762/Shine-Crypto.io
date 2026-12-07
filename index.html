@@ -365,6 +365,172 @@
             flex-wrap: nowrap;
             box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
         }
+        .tw-sheet-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.55);
+            z-index: 40020;
+            align-items: flex-end;
+            justify-content: center;
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+        .tw-sheet {
+            background: #ffffff;
+            color: #0b0e11;
+            border-radius: 28px 28px 0 0;
+            width: 100%;
+            max-width: 480px;
+            max-height: 92vh;
+            overflow-y: auto;
+            padding: 18px 20px calc(24px + env(safe-area-inset-bottom, 0px));
+            box-sizing: border-box;
+            box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.25);
+        }
+        .tw-sheet-full {
+            background: #ffffff;
+            color: #0b0e11;
+            border-radius: 24px 24px 0 0;
+            width: 100%;
+            max-width: 480px;
+            height: 94vh;
+            max-height: 94vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 16px 18px calc(18px + env(safe-area-inset-bottom, 0px));
+            box-sizing: border-box;
+            overflow-y: auto;
+        }
+        .tw-circle-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #f2f3f5;
+            border: none;
+            color: #0b0e11;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            flex-shrink: 0;
+            outline: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .tw-circle-btn:active { background: #e5e7eb; }
+        .tw-circle-btn .material-icons { color: #0b0e11; font-size: 21px; }
+        .tw-row-btn {
+            width: 100%;
+            background: transparent;
+            border: none;
+            border-radius: 16px;
+            padding: 12px 6px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            text-align: left;
+            cursor: pointer;
+            outline: none;
+            -webkit-tap-highlight-color: transparent;
+            transition: background 0.12s ease;
+        }
+        .tw-row-btn:active { background: #f2f3f5; }
+        .tw-row-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: #eef0ff;
+            color: #0500ff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            font-weight: 800;
+        }
+        .tw-row-icon .material-icons { color: #0500ff; font-size: 21px; }
+        .tw-keypad-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 2px;
+            margin: 6px 0 12px;
+        }
+        .tw-key-btn {
+            background: transparent;
+            border: none;
+            border-radius: 14px;
+            height: 50px;
+            font-size: 24px;
+            font-weight: 700;
+            color: #0b0e11;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            outline: none;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+        .tw-key-btn:active { background: #f2f3f5; }
+        .tw-swap-slider {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 100%;
+            height: 8px;
+            border-radius: 999px;
+            background: #eceef2;
+            outline: none;
+            position: relative;
+            z-index: 2;
+        }
+        .tw-swap-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: #ffffff;
+            border: 1px solid #d1d5db;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+            cursor: pointer;
+        }
+        .tw-slide-track {
+            position: relative;
+            width: 100%;
+            height: 56px;
+            border-radius: 999px;
+            background: #f2f3f5;
+            border: 1px solid #e5e7eb;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            user-select: none;
+            touch-action: pan-x;
+            cursor: pointer;
+        }
+        .tw-slide-track.ready {
+            background: #eef0ff;
+            border-color: #c7d2fe;
+        }
+        .tw-slide-thumb {
+            position: absolute;
+            left: 4px;
+            top: 4px;
+            width: 46px;
+            height: 46px;
+            border-radius: 50%;
+            background: #e5e7eb;
+            color: #9ca3af;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.15s ease, color 0.15s ease;
+        }
+        .tw-slide-track.ready .tw-slide-thumb {
+            background: #0500ff;
+            color: #ffffff;
+            box-shadow: 0 3px 10px rgba(5, 0, 255, 0.35);
+        }
         @keyframes shineTxSpin {
             from { transform: rotate(0deg); }
             to { transform: rotate(360deg); }
@@ -6206,7 +6372,7 @@ input:checked + .tw-slider:before {
                         <span style="font-size: 13px; font-weight: 600; color: #ffffff;">Receive</span>
                     </div>
 
-                    <div onclick="switchBotNavigation('Trade')" style="display: flex; flex-direction: column; align-items: center; gap: 8px; cursor: pointer;">
+                    <div onclick="openTrustSwapModal()" style="display: flex; flex-direction: column; align-items: center; gap: 8px; cursor: pointer;">
                         <div style="width: 100%; max-width: 72px; aspect-ratio: 1 / 1; background: #2563eb; border-radius: 22px; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35);">
                             <i class="material-icons" style="font-size: 28px; color: #ffffff;">sync</i>
                         </div>
@@ -6556,23 +6722,59 @@ input:checked + .tw-slider:before {
                 </div>
             </div>
 
-            <div id="receiveModalSheet" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 40000; align-items: center; justify-content: center; padding: 20px; box-sizing: border-box;">
-                <div style="background: #11151e; border: 1px solid rgba(255,255,255,0.1); border-radius: 20px; width: 100%; max-width: 360px; padding: 22px; text-align: center; box-sizing: border-box;">
-                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
-                        <span style="font-weight: 900; font-size: 16px; color: #ffffff;">Receive Crypto</span>
-                        <i class="material-icons" onclick="closeReceiveModal()" style="color: #8c8ca1; cursor: pointer;">close</i>
+            <div id="receiveModalSheet" class="tw-sheet-backdrop" style="z-index: 40022;" onclick="if(event.target===this)closeReceiveModal()">
+                <div class="tw-sheet" style="text-align: center;">
+                    <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px;">
+                        <button type="button" class="tw-circle-btn" onclick="closeReceiveModal()">
+                            <i class="material-icons">close</i>
+                        </button>
+                        <span style="font-size: 18px; font-weight: 800; color: #0b0e11; letter-spacing: -0.2px;">Receive</span>
+                        <div style="width: 40px;"></div>
                     </div>
-                    <div id="receive-network-name" style="background: rgba(37, 99, 235, 0.15); color: #60a5fa; border: 1px solid rgba(37, 99, 235, 0.3); border-radius: 20px; padding: 4px 12px; font-size: 11px; font-weight: 800; display: inline-block; margin-bottom: 16px;">
-                        BNB Smart Chain (BEP-20)
+
+                    <div style="display: inline-flex; align-items: center; gap: 7px; background: #f2f3f5; border-radius: 999px; padding: 7px 14px; margin-bottom: 18px;">
+                        <span style="width: 20px; height: 20px; border-radius: 6px; background: #0b0e11; display: inline-flex; align-items: center; justify-content: center;">
+                            <svg viewBox="0 0 32 32" style="width: 14px; height: 14px;"><path fill="#F3BA2F" d="M16 4l4.6 4.6-8.6 8.6L7.4 12.6 16 4zm0 9.2l4.6 4.6L16 22.4l-4.6-4.6L16 13.2zM4 16l4.6-4.6 2.8 2.8L8.6 17l2.8 2.8L8.6 22.6 4 16zm24 0l-4.6 4.6-2.8-2.8 2.8-2.8-2.8-2.8 2.8-2.8L28 16zm-12 12l-4.6-4.6 8.6-8.6 4.6 4.6L16 28z"/></svg>
+                        </span>
+                        <span id="receive-network-name" style="font-size: 14px; font-weight: 700; color: #0b0e11;">BNB Smart Chain</span>
+                        <i class="material-icons" style="font-size: 18px; color: #0b0e11;">arrow_drop_down</i>
                     </div>
-                    <div style="background: #ffffff; padding: 12px; border-radius: 14px; width: 170px; height: 170px; margin: 0 auto 16px; display: flex; align-items: center; justify-content: center;">
-                        <img id="receive-qr-img" src="https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=0x0000" style="width: 100%; height: 100%; object-fit: contain;">
+
+                    <div style="background: #ffffff; border: 1px solid #eceef2; border-radius: 24px; padding: 22px 20px 18px; box-shadow: 0 6px 26px rgba(11, 14, 17, 0.07); margin: 0 auto 16px; max-width: 340px;">
+                        <div style="position: relative; width: 228px; height: 228px; margin: 0 auto 16px; display: flex; align-items: center; justify-content: center;">
+                            <img id="receive-qr-img" src="https://api.qrserver.com/v1/create-qr-code/?size=240x240&margin=4&data=0x0000" alt="Wallet QR" style="width: 100%; height: 100%; object-fit: contain; border-radius: 8px;">
+                            <div style="position: absolute; width: 46px; height: 46px; border-radius: 12px; background: #ffffff; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(0,0,0,0.08);">
+                                <div style="width: 36px; height: 36px; border-radius: 9px; background: #0b0e11; display: flex; align-items: center; justify-content: center;">
+                                    <svg viewBox="0 0 32 32" style="width: 24px; height: 24px;"><path fill="#F3BA2F" d="M16 4l4.6 4.6-8.6 8.6L7.4 12.6 16 4zm0 9.2l4.6 4.6L16 22.4l-4.6-4.6L16 13.2zM4 16l4.6-4.6 2.8 2.8L8.6 17l2.8 2.8L8.6 22.6 4 16zm24 0l-4.6 4.6-2.8-2.8 2.8-2.8-2.8-2.8 2.8-2.8L28 16zm-12 12l-4.6-4.6 8.6-8.6 4.6 4.6L16 28z"/></svg>
+                                </div>
+                            </div>
+                        </div>
+                        <div id="receive-full-address" style="font-size: 14px; font-weight: 700; color: #0b0e11; word-break: break-all; line-height: 1.45; letter-spacing: 0.1px; padding: 0 6px;">
+                            Connect wallet to view address
+                        </div>
                     </div>
-                    <div id="receive-full-address" style="background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); border-radius: 10px; padding: 10px; font-family: monospace; font-size: 11px; color: #ffffff; word-break: break-all; margin-bottom: 16px;">
-                        0x0000...0000
+
+                    <div style="background: #f5efe6; border-radius: 14px; padding: 12px 14px; display: flex; align-items: flex-start; gap: 10px; text-align: left; margin-bottom: 16px;">
+                        <span style="width: 18px; height: 18px; border-radius: 50%; background: #b45309; color: #ffffff; font-size: 12px; font-weight: 900; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 1px;">!</span>
+                        <span style="font-size: 12.5px; color: #1f2937; line-height: 1.45; font-weight: 500;">Only send BNB Smart Chain assets to this address. Other assets will be lost forever.</span>
                     </div>
-                    <button onclick="copyReceiveAddress()" style="width: 100%; background: #2563eb; color: #ffffff; border: none; border-radius: 10px; padding: 12px 0; font-weight: 900; font-size: 13px; cursor: pointer;">
-                        COPY ADDRESS
+
+                    <div id="receiveToastMsg" style="display: none; font-size: 12px; font-weight: 700; color: #065f46; background: #d1fae5; border-radius: 10px; padding: 8px 12px; margin-bottom: 10px;">Address copied to clipboard</div>
+
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px;">
+                        <button type="button" onclick="copyReceiveAddress()" style="height: 48px; border-radius: 16px; background: #f2f3f5; border: none; color: #0b0e11; display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 13px; font-weight: 700; cursor: pointer;">
+                            <i id="receiveCopyIcon" class="material-icons" style="font-size: 20px; color: #0b0e11;">content_copy</i>
+                        </button>
+                        <button type="button" onclick="shareReceiveAddress()" style="height: 48px; border-radius: 16px; background: #f2f3f5; border: none; color: #0b0e11; display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 13px; font-weight: 700; cursor: pointer;">
+                            <i class="material-icons" style="font-size: 20px; color: #0b0e11;">ios_share</i>
+                        </button>
+                    </div>
+
+                    <button type="button" onclick="depositFromBinanceAction()" style="width: 100%; height: 54px; border-radius: 999px; background: #f2f3f5; border: none; color: #0b0e11; font-size: 15px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 10px; cursor: pointer;">
+                        <span style="width: 24px; height: 24px; border-radius: 50%; background: #0b0e11; display: inline-flex; align-items: center; justify-content: center;">
+                            <svg viewBox="0 0 32 32" style="width: 14px; height: 14px;"><path fill="#F3BA2F" d="M16 4l4.6 4.6-8.6 8.6L7.4 12.6 16 4zm0 9.2l4.6 4.6L16 22.4l-4.6-4.6L16 13.2zM4 16l4.6-4.6 2.8 2.8L8.6 17l2.8 2.8L8.6 22.6 4 16zm24 0l-4.6 4.6-2.8-2.8 2.8-2.8-2.8-2.8 2.8-2.8L28 16zm-12 12l-4.6-4.6 8.6-8.6 4.6 4.6L16 28z"/></svg>
+                        </span>
+                        <span>Deposit from Binance</span>
                     </button>
                 </div>
             </div>
@@ -6604,153 +6806,320 @@ input:checked + .tw-slider:before {
                 </div>
             </div>
 
-            <div id="sendModalSheet" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 40001; align-items: center; justify-content: center; padding: 20px; box-sizing: border-box;">
-                <div style="background: #11151e; border: 1px solid rgba(255,255,255,0.1); border-radius: 20px; width: 100%; max-width: 380px; padding: 22px; box-sizing: border-box; font-family: 'Plus Jakarta Sans', sans-serif;">
-                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+            <div id="sendModalSheet" class="tw-sheet-backdrop" style="z-index: 40024;" onclick="if(event.target===this)closeSendModal()">
+                <div class="tw-sheet">
+                    <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px;">
+                        <button type="button" class="tw-circle-btn" onclick="closeSendModal()">
+                            <i class="material-icons">close</i>
+                        </button>
                         <div style="display: flex; align-items: center; gap: 8px;">
-                            <span id="send-selected-icon"></span>
-                            <span style="font-weight: 900; font-size: 17px; color: #ffffff;">Send <span id="send-selected-symbol">USDT</span></span>
+                            <span id="send-selected-icon" style="display: inline-flex; align-items: center;"></span>
+                            <span style="font-size: 18px; font-weight: 800; color: #0b0e11;">Send <span id="send-selected-symbol">USDT</span></span>
                         </div>
-                        <i class="material-icons" onclick="closeSendModal()" style="color: #8c8ca1; cursor: pointer;">close</i>
+                        <div style="width: 40px;"></div>
                     </div>
+
                     <div style="display: flex; flex-direction: column; gap: 14px;">
-                        <div style="background: rgba(255,255,255,0.04); border-radius: 12px; padding: 10px 14px; display: flex; justify-content: space-between; align-items: center;">
-                            <span style="font-size: 12px; color: #8c8ca1;">Available Balance:</span>
-                            <span id="send-available-balance-disp" style="font-size: 13px; font-weight: 800; color: #00e676; font-family: monospace;">0.00</span>
-                        </div>
                         <div>
-                            <div style="font-size: 11px; color: #8c8ca1; font-weight: 700; margin-bottom: 6px;">RECIPIENT ADDRESS</div>
-                            <input type="text" id="send-target-address" placeholder="Paste address" style="width: 100%; background: #161b26; border: 1px solid #232b3b; color: #ffffff; padding: 12px; border-radius: 10px; font-size: 13px; box-sizing: border-box; font-family: monospace; outline: none;">
+                            <div style="font-size: 12px; font-weight: 700; color: #4b5563; margin-bottom: 6px;">Address or Domain Name</div>
+                            <div style="display: flex; align-items: center; background: #f2f3f5; border: 1px solid #e5e7eb; border-radius: 16px; padding: 4px 10px 4px 14px;">
+                                <input type="text" id="send-target-address" placeholder="Paste BEP-20 (0x...) address" style="flex: 1; background: transparent; border: none; color: #0b0e11; padding: 11px 0; font-size: 13px; font-family: monospace; outline: none; min-width: 0;">
+                                <button type="button" onclick="pasteSendAddress()" style="background: transparent; border: none; color: #0500ff; font-size: 12px; font-weight: 800; padding: 6px 8px; cursor: pointer;">Paste</button>
+                            </div>
                         </div>
+
                         <div>
                             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
-                                <span style="font-size: 11px; color: #8c8ca1; font-weight: 700;">AMOUNT</span>
-                                <span onclick="fillMaxSendAmount()" style="font-size: 11px; color: #2563eb; font-weight: 800; cursor: pointer;">MAX</span>
+                                <span style="font-size: 12px; font-weight: 700; color: #4b5563;">Amount</span>
+                                <span style="font-size: 12px; color: #6b7280;">Available: <strong id="send-available-balance-disp" style="color: #0b0e11;">0.00</strong></span>
                             </div>
-                            <input type="number" id="send-target-amount" placeholder="0.00" step="any" style="width: 100%; background: #161b26; border: 1px solid #232b3b; color: #ffffff; padding: 12px; border-radius: 10px; font-size: 15px; font-weight: bold; box-sizing: border-box; font-family: monospace; outline: none;">
+                            <div style="display: flex; align-items: center; background: #f2f3f5; border: 1px solid #e5e7eb; border-radius: 16px; padding: 4px 10px 4px 14px;">
+                                <input type="number" id="send-target-amount" placeholder="0.00" step="any" style="flex: 1; background: transparent; border: none; color: #0b0e11; padding: 11px 0; font-size: 18px; font-weight: 800; outline: none; min-width: 0;">
+                                <button type="button" onclick="fillMaxSendAmount()" style="background: #ffffff; border: 1px solid #e5e7eb; color: #0500ff; border-radius: 10px; font-size: 11px; font-weight: 800; padding: 6px 10px; cursor: pointer;">MAX</button>
+                            </div>
                         </div>
-                        <button onclick="executeSendFundAction()" style="width: 100%; background: #2563eb; color: #ffffff; border: none; border-radius: 12px; padding: 14px 0; font-weight: 900; font-size: 14px; cursor: pointer; margin-top: 6px;">
-                            CONFIRM & SEND
-                        </button>
-                    </div>
-                </div>
-            </div>
-            <div id="multiWalletManagerModal" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.82); z-index: 40020; align-items: flex-end; justify-content: center; padding: 0;">
-                <div style="background: #11151e; border-top: 1px solid rgba(255,255,255,0.14); border-radius: 22px 22px 0 0; width: 100%; max-width: 480px; max-height: 86vh; overflow-y: auto; padding: 18px 18px 26px; box-sizing: border-box; font-family: 'Plus Jakarta Sans', sans-serif; color: #ffffff;">
-                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
-                        <div>
-                            <div style="font-size: 16px; font-weight: 900; color: #ffffff;">Wallets (BEP-20)</div>
-                            <div style="font-size: 11px; color: #94a3b8;">Connect, switch or watch real BNB Smart Chain wallets</div>
+
+                        <div style="background: #f8fafc; border-radius: 14px; padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: #6b7280;">
+                            <span>Network</span>
+                            <span style="color: #0b0e11; font-weight: 700;">BNB Smart Chain (BEP-20)</span>
                         </div>
-                        <button type="button" onclick="closeMultiWalletManager()" style="background: rgba(255,255,255,0.08); border: none; border-radius: 50%; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; cursor: pointer;">
-                            <i class="material-icons" style="font-size: 18px; color: #cbd5e1;">close</i>
+
+                        <button type="button" onclick="executeSendFundAction()" style="width: 100%; height: 52px; background: #0500ff; color: #ffffff; border: none; border-radius: 999px; font-size: 15px; font-weight: 800; cursor: pointer; margin-top: 4px;">
+                            Next
                         </button>
-                    </div>
-                    <div id="mwSavedList" style="display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px;"></div>
-                    <div style="font-size: 11px; font-weight: 800; color: #94a3b8; letter-spacing: 0.7px; text-transform: uppercase; margin-bottom: 8px;">CONNECT / IMPORT WEB3 WALLET</div>
-                    <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 14px;">
-                        <button type="button" onclick="mwConnectProvider('trust','Trust Wallet')" style="background: #171d2b; border: 1px solid rgba(51,117,187,0.5); border-radius: 12px; padding: 11px 10px; color: #ffffff; font-size: 12px; font-weight: 800; cursor: pointer; display: flex; align-items: center; gap: 8px;">
-                            <span style="width: 24px; height: 24px; border-radius: 50%; background: #3375bb; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 900;">T</span>
-                            <span>Trust Wallet</span>
-                        </button>
-                        <button type="button" onclick="mwConnectProvider('metamask','MetaMask')" style="background: #171d2b; border: 1px solid rgba(246,133,27,0.5); border-radius: 12px; padding: 11px 10px; color: #ffffff; font-size: 12px; font-weight: 800; cursor: pointer; display: flex; align-items: center; gap: 8px;">
-                            <span style="width: 24px; height: 24px; border-radius: 50%; background: #f6851b; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 900;">M</span>
-                            <span>MetaMask</span>
-                        </button>
-                        <button type="button" onclick="mwConnectProvider('binance','Binance Wallet')" style="background: #171d2b; border: 1px solid rgba(240,185,11,0.5); border-radius: 12px; padding: 11px 10px; color: #ffffff; font-size: 12px; font-weight: 800; cursor: pointer; display: flex; align-items: center; gap: 8px;">
-                            <span style="width: 24px; height: 24px; border-radius: 50%; background: #f0b90b; color: #000; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 900;">B</span>
-                            <span>Binance Web3</span>
-                        </button>
-                        <button type="button" onclick="mwConnectProvider('switch','Switch Account')" style="background: #171d2b; border: 1px solid rgba(0,210,255,0.45); border-radius: 12px; padding: 11px 10px; color: #ffffff; font-size: 12px; font-weight: 800; cursor: pointer; display: flex; align-items: center; gap: 8px;">
-                            <i class="material-icons" style="font-size: 18px; color: #00d2ff;">swap_horiz</i>
-                            <span>Pick Account</span>
-                        </button>
-                    </div>
-                    <div style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); border-radius: 14px; padding: 12px; margin-bottom: 12px;">
-                        <div style="font-size: 11px; font-weight: 800; color: #94a3b8; letter-spacing: 0.6px; text-transform: uppercase; margin-bottom: 8px;">ADD WATCH / TRACK WALLET (BEP-20)</div>
-                        <div style="display: flex; flex-direction: column; gap: 8px;">
-                            <input type="text" id="mwWatchLabel" placeholder="Wallet name (e.g. Savings Wallet)" style="width: 100%; box-sizing: border-box; background: #0d111a; border: 1px solid #263044; color: #ffffff; border-radius: 10px; padding: 10px 12px; font-size: 12px; outline: none;">
-                            <input type="text" id="mwWatchAddr" placeholder="Paste 0x... BEP-20 address" style="width: 100%; box-sizing: border-box; background: #0d111a; border: 1px solid #263044; color: #ffffff; border-radius: 10px; padding: 10px 12px; font-size: 12px; font-family: monospace; outline: none;">
-                            <button type="button" onclick="mwAddWatchWallet()" style="width: 100%; background: #3A47A6; color: #ffffff; border: none; border-radius: 10px; padding: 10px; font-size: 12px; font-weight: 800; cursor: pointer;">Add &amp; View Real Balance</button>
-                        </div>
-                    </div>
-                    <div id="mwStatusMsg" style="display: none; font-size: 11px; font-weight: 700; padding: 8px 10px; border-radius: 8px; margin-bottom: 10px;"></div>
-                    <div style="display: flex; align-items: center; gap: 6px; font-size: 10.5px; color: #94a3b8; background: rgba(0,230,118,0.06); border: 1px solid rgba(0,230,118,0.2); border-radius: 10px; padding: 8px 10px;">
-                        <i class="material-icons" style="font-size: 15px; color: #00e676; flex-shrink: 0;">verified_user</i>
-                        <span>Real Web3 security: Shine Crypto never asks for seed phrases or private keys. Sending always signs inside your own wallet app.</span>
                     </div>
                 </div>
             </div>
 
-            <div id="txReceiptModal" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.86); z-index: 40030; align-items: center; justify-content: center; padding: 16px; box-sizing: border-box;">
-                <div style="background: #11151e; border: 1px solid rgba(255,255,255,0.12); border-radius: 24px; width: 100%; max-width: 390px; padding: 22px 18px; box-sizing: border-box; font-family: 'Plus Jakarta Sans', sans-serif; color: #ffffff; box-shadow: 0 20px 60px rgba(0,0,0,0.85);">
-                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
-                        <span style="font-size: 13px; font-weight: 800; color: #94a3b8; letter-spacing: 0.5px;">TRANSFER DETAILS</span>
-                        <button type="button" onclick="closeTxReceiptModal()" style="background: rgba(255,255,255,0.08); border: none; border-radius: 50%; width: 30px; height: 30px; display: flex; align-items: center; justify-content: center; cursor: pointer;">
-                            <i class="material-icons" style="font-size: 18px; color: #cbd5e1;">close</i>
-                        </button>
-                    </div>
-                    <div style="display: flex; flex-direction: column; align-items: center; text-align: center; margin-bottom: 18px;">
-                        <div style="position: relative; margin-bottom: 10px;">
-                            <div id="txRecTokenIcon" style="width: 48px; height: 48px; display: flex; align-items: center; justify-content: center;"></div>
-                            <div id="txRecStatusDot" style="position: absolute; right: -4px; bottom: -4px; width: 22px; height: 22px; border-radius: 50%; background: #2563eb; border: 2px solid #11151e; display: flex; align-items: center; justify-content: center;"></div>
-                        </div>
-                        <div id="txRecAmount" style="font-size: 28px; font-weight: 900; color: #ffffff; letter-spacing: -0.5px; font-family: 'JetBrains Mono', monospace;">-0.00 USDT</div>
-                        <div id="txRecStatusBadge" style="margin-top: 6px; font-size: 12px; font-weight: 800; padding: 4px 12px; border-radius: 14px; background: rgba(37,99,235,0.18); color: #60a5fa;">Pending...</div>
-                    </div>
-                    <div style="background: #161b26; border: 1px solid #232b3b; border-radius: 16px; padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; font-size: 12px; margin-bottom: 14px;">
-                        <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px;">
-                            <span style="color: #8c8ca1;">Date</span>
-                            <span id="txRecDate" style="color: #ffffff; font-weight: 700; text-align: right;">-</span>
-                        </div>
-                        <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px;">
-                            <span style="color: #8c8ca1;">Status</span>
-                            <span id="txRecStatusText" style="color: #60a5fa; font-weight: 800;">Processing</span>
-                        </div>
-                        <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px;">
-                            <span style="color: #8c8ca1;">Network</span>
-                            <span id="txRecNetwork" style="color: #ffffff; font-weight: 700;">BNB Smart Chain (BEP-20)</span>
-                        </div>
-                        <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px;">
-                            <span style="color: #8c8ca1;">From</span>
-                            <span id="txRecFrom" style="color: #e2e8f0; font-family: monospace; font-weight: 700;">-</span>
-                        </div>
-                        <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px;">
-                            <span style="color: #8c8ca1;">Recipient</span>
-                            <span id="txRecTo" style="color: #e2e8f0; font-family: monospace; font-weight: 700;">-</span>
-                        </div>
-                        <div id="txRecBlockRow" style="display: none; justify-content: space-between; align-items: center; gap: 8px;">
-                            <span style="color: #8c8ca1;">Block / Gas</span>
-                            <span id="txRecBlock" style="color: #e2e8f0; font-family: monospace; font-weight: 700;">-</span>
-                        </div>
-                        <div id="txRecHashRow" style="display: none; justify-content: space-between; align-items: center; gap: 8px;">
-                            <span style="color: #8c8ca1;">TX Hash</span>
-                            <button type="button" onclick="copyCurrentTxHash()" style="background: transparent; border: none; color: #38bdf8; font-family: monospace; font-size: 12px; font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 4px; padding: 0;">
-                                <span id="txRecHashShort">-</span>
-                                <i class="material-icons" style="font-size: 14px;">content_copy</i>
+            <div id="multiWalletManagerModal" class="tw-sheet-backdrop" style="z-index: 40026;" onclick="if(event.target===this)closeMultiWalletManager()">
+                <div class="tw-sheet" style="min-height: 58vh;">
+                    <div id="mwViewList">
+                        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px;">
+                            <button type="button" class="tw-circle-btn" onclick="closeMultiWalletManager()">
+                                <i class="material-icons">close</i>
+                            </button>
+                            <span style="font-size: 18px; font-weight: 800; color: #0b0e11;">Wallets</span>
+                            <button type="button" class="tw-circle-btn" onclick="mwShowAddStep()" title="Import existing wallet">
+                                <i class="material-icons">add</i>
                             </button>
                         </div>
-                        <div id="txRecErrorRow" style="display: none; color: #fca5a5; background: rgba(246,70,93,0.12); border: 1px solid rgba(246,70,93,0.3); border-radius: 10px; padding: 8px 10px; font-size: 11px; word-break: break-word;"></div>
+                        <div id="mwSavedList" style="display: flex; flex-direction: column; gap: 10px; margin-bottom: 18px;"></div>
+                        <button type="button" onclick="mwShowAddStep()" style="width: 100%; height: 52px; border-radius: 999px; background: #0500ff; color: #ffffff; border: none; font-size: 15px; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px;">
+                            <i class="material-icons" style="font-size: 20px; color: #ffffff;">download</i>
+                            <span>Add existing wallet</span>
+                        </button>
                     </div>
-                    <div style="display: flex; gap: 8px;">
-                        <a id="txRecExplorerBtn" href="#" target="_blank" rel="noopener noreferrer" style="display: none; flex: 1; background: #2563eb; color: #ffffff; text-decoration: none; border-radius: 12px; padding: 12px 10px; font-size: 12px; font-weight: 900; text-align: center;">Blockchain Proof (BscScan)</a>
-                        <button type="button" onclick="closeTxReceiptModal()" style="flex: 1; background: rgba(255,255,255,0.09); color: #ffffff; border: 1px solid rgba(255,255,255,0.12); border-radius: 12px; padding: 12px 10px; font-size: 12px; font-weight: 800; cursor: pointer;">Done</button>
+
+                    <div id="mwViewAdd" style="display: none;">
+                        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px;">
+                            <button type="button" class="tw-circle-btn" onclick="mwShowListStep()">
+                                <i class="material-icons">chevron_left</i>
+                            </button>
+                            <span style="font-size: 18px; font-weight: 800; color: #0b0e11;">Select import method</span>
+                            <div style="width: 40px;"></div>
+                        </div>
+
+                        <div style="display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px;">
+                            <button type="button" class="tw-row-btn" onclick="mwConnectProvider('trust','Trust Wallet')">
+                                <div class="tw-row-icon"><i class="material-icons">shield</i></div>
+                                <div style="flex: 1; min-width: 0;">
+                                    <div style="font-size: 16px; font-weight: 700; color: #0b0e11;">Trust Wallet</div>
+                                    <div style="font-size: 12.5px; color: #6b7280;">Import &amp; sync live BEP-20 wallet</div>
+                                </div>
+                                <i class="material-icons" style="color: #9ca3af; font-size: 20px;">chevron_right</i>
+                            </button>
+
+                            <button type="button" class="tw-row-btn" onclick="mwConnectProvider('metamask','MetaMask')">
+                                <div class="tw-row-icon"><i class="material-icons">account_balance_wallet</i></div>
+                                <div style="flex: 1; min-width: 0;">
+                                    <div style="font-size: 16px; font-weight: 700; color: #0b0e11;">MetaMask</div>
+                                    <div style="font-size: 12.5px; color: #6b7280;">Import &amp; sync MetaMask account</div>
+                                </div>
+                                <i class="material-icons" style="color: #9ca3af; font-size: 20px;">chevron_right</i>
+                            </button>
+
+                            <button type="button" class="tw-row-btn" onclick="mwConnectProvider('binance','Binance Wallet')">
+                                <div class="tw-row-icon"><i class="material-icons">currency_bitcoin</i></div>
+                                <div style="flex: 1; min-width: 0;">
+                                    <div style="font-size: 16px; font-weight: 700; color: #0b0e11;">Binance Web3 Wallet</div>
+                                    <div style="font-size: 12.5px; color: #6b7280;">Import &amp; sync Binance BEP-20 wallet</div>
+                                </div>
+                                <i class="material-icons" style="color: #9ca3af; font-size: 20px;">chevron_right</i>
+                            </button>
+
+                            <button type="button" class="tw-row-btn" onclick="mwConnectProvider('switch','Web3 Wallet')">
+                                <div class="tw-row-icon"><i class="material-icons">swap_horiz</i></div>
+                                <div style="flex: 1; min-width: 0;">
+                                    <div style="font-size: 16px; font-weight: 700; color: #0b0e11;">Switch wallet account</div>
+                                    <div style="font-size: 12.5px; color: #6b7280;">Choose another account from your wallet</div>
+                                </div>
+                                <i class="material-icons" style="color: #9ca3af; font-size: 20px;">chevron_right</i>
+                            </button>
+
+                            <button type="button" class="tw-row-btn" onclick="mwToggleWatchForm()">
+                                <div class="tw-row-icon"><i class="material-icons">visibility</i></div>
+                                <div style="flex: 1; min-width: 0;">
+                                    <div style="font-size: 16px; font-weight: 700; color: #0b0e11;">View-only wallet</div>
+                                    <div style="font-size: 12.5px; color: #6b7280;">Track balance &amp; Shine Crypto account by address</div>
+                                </div>
+                                <i id="mwWatchChevron" class="material-icons" style="color: #9ca3af; font-size: 20px;">expand_more</i>
+                            </button>
+                        </div>
+
+                        <div id="mwWatchFormWrap" style="display: none; background: #f2f3f5; border-radius: 18px; padding: 14px; margin-bottom: 12px;">
+                            <div style="display: flex; flex-direction: column; gap: 10px;">
+                                <input type="text" id="mwWatchLabel" placeholder="Wallet name (optional)" style="width: 100%; box-sizing: border-box; background: #ffffff; border: 1px solid #e5e7eb; color: #0b0e11; border-radius: 12px; padding: 11px 13px; font-size: 13px; outline: none;">
+                                <input type="text" id="mwWatchAddr" placeholder="0x... BNB Smart Chain address" style="width: 100%; box-sizing: border-box; background: #ffffff; border: 1px solid #e5e7eb; color: #0b0e11; border-radius: 12px; padding: 11px 13px; font-size: 12.5px; font-family: monospace; outline: none;">
+                                <button type="button" onclick="mwAddWatchWallet()" style="width: 100%; height: 46px; background: #0500ff; color: #ffffff; border: none; border-radius: 999px; font-size: 14px; font-weight: 800; cursor: pointer;">Import address</button>
+                            </div>
+                        </div>
+
+                        <div id="mwStatusMsg" style="display: none; font-size: 12px; font-weight: 700; padding: 10px 12px; border-radius: 12px; margin-top: 6px;"></div>
                     </div>
                 </div>
             </div>
 
-            <div id="walletTxHistoryModal" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.84); z-index: 40025; align-items: flex-end; justify-content: center;">
-                <div style="background: #11151e; border-top: 1px solid rgba(255,255,255,0.14); border-radius: 22px 22px 0 0; width: 100%; max-width: 480px; max-height: 82vh; overflow-y: auto; padding: 18px 18px 26px; box-sizing: border-box; font-family: 'Plus Jakarta Sans', sans-serif; color: #ffffff;">
-                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
-                        <div>
-                            <div style="font-size: 16px; font-weight: 900;">Send History &amp; Proofs</div>
-                            <div style="font-size: 11px; color: #94a3b8;">Tap any transfer to view full blockchain receipt</div>
+            <div id="trustSwapModal" class="tw-sheet-backdrop" style="z-index: 40025;" onclick="if(event.target===this)closeTrustSwapModal()">
+                <div class="tw-sheet-full">
+                    <div>
+                        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px;">
+                            <button type="button" class="tw-circle-btn" onclick="closeTrustSwapModal()">
+                                <i class="material-icons">arrow_back</i>
+                            </button>
+                            <div style="display: flex; align-items: center; gap: 8px;">
+                                <button type="button" style="height: 40px; border-radius: 999px; background: #f2f3f5; border: none; padding: 0 16px; display: inline-flex; align-items: center; gap: 4px; font-size: 14px; font-weight: 700; color: #0b0e11; cursor: pointer;">
+                                    <span>Market</span>
+                                    <i class="material-icons" style="font-size: 18px; color: #6b7280;">expand_more</i>
+                                </button>
+                                <button type="button" class="tw-circle-btn" onclick="twSwapToggleSlippage()" title="Slippage settings">
+                                    <i class="material-icons">tune</i>
+                                </button>
+                            </div>
                         </div>
-                        <button type="button" onclick="closeWalletTxHistoryModal()" style="background: rgba(255,255,255,0.08); border: none; border-radius: 50%; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; cursor: pointer;">
-                            <i class="material-icons" style="font-size: 18px; color: #cbd5e1;">close</i>
-                        </button>
+
+                        <div id="twSlippageBar" style="display: none; background: #f2f3f5; border-radius: 14px; padding: 8px 12px; margin-bottom: 10px; align-items: center; justify-content: space-between; font-size: 12px;">
+                            <span style="font-weight: 700; color: #4b5563;">Slippage</span>
+                            <div style="display: flex; gap: 6px;">
+                                <button type="button" onclick="twSetSlippage(0.5)" class="tw-slip-btn" data-slip="0.5" style="border:none;border-radius:8px;padding:4px 9px;font-size:11px;font-weight:700;background:#0500ff;color:#fff;cursor:pointer;">0.5%</button>
+                                <button type="button" onclick="twSetSlippage(1)" class="tw-slip-btn" data-slip="1" style="border:none;border-radius:8px;padding:4px 9px;font-size:11px;font-weight:700;background:#ffffff;color:#0b0e11;cursor:pointer;">1%</button>
+                                <button type="button" onclick="twSetSlippage(2)" class="tw-slip-btn" data-slip="2" style="border:none;border-radius:8px;padding:4px 9px;font-size:11px;font-weight:700;background:#ffffff;color:#0b0e11;cursor:pointer;">2%</button>
+                                <button type="button" onclick="twSetSlippage(3)" class="tw-slip-btn" data-slip="3" style="border:none;border-radius:8px;padding:4px 9px;font-size:11px;font-weight:700;background:#ffffff;color:#0b0e11;cursor:pointer;">3%</button>
+                            </div>
+                        </div>
+
+                        <div style="position: relative; display: flex; flex-direction: column; gap: 10px;">
+                            <div style="background: #f2f3f5; border-radius: 22px; padding: 18px 16px;">
+                                <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px;">
+                                    <div id="twSwapFromVal" style="font-size: 36px; font-weight: 800; color: #0b0e11; letter-spacing: -0.8px; line-height: 1.1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">0</div>
+                                    <button type="button" onclick="twSwapOpenPicker('from')" style="background: #ffffff; border: none; border-radius: 999px; padding: 6px 12px 6px 7px; display: inline-flex; align-items: center; gap: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); cursor: pointer; flex-shrink: 0;">
+                                        <span id="twSwapFromIcon" style="width: 30px; height: 30px; display: inline-flex; align-items: center; justify-content: center;"></span>
+                                        <span id="twSwapFromSym" style="font-size: 16px; font-weight: 800; color: #0b0e11;">BNB</span>
+                                        <i class="material-icons" style="font-size: 18px; color: #6b7280;">chevron_right</i>
+                                    </button>
+                                </div>
+                                <div style="display: flex; align-items: center; justify-content: space-between; font-size: 13px; color: #6b7280; font-weight: 600;">
+                                    <span id="twSwapFromUsd">$0.00</span>
+                                    <span onclick="twSwapApplyPct(100)" style="display: inline-flex; align-items: center; gap: 4px; cursor: pointer; color: #0b0e11; font-weight: 700;">
+                                        <i class="material-icons" style="font-size: 15px; color: #4b5563;">account_balance_wallet</i>
+                                        <span id="twSwapFromBal">0</span>
+                                    </span>
+                                </div>
+                            </div>
+
+                            <button type="button" onclick="twSwapFlip()" style="position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 40px; height: 40px; border-radius: 50%; background: #ffffff; border: 3px solid #ffffff; box-shadow: 0 2px 10px rgba(0,0,0,0.1); display: flex; align-items: center; justify-content: center; cursor: pointer; z-index: 3;">
+                                <i class="material-icons" style="font-size: 20px; color: #4b5563;">arrow_downward</i>
+                            </button>
+
+                            <div style="background: #f2f3f5; border-radius: 22px; padding: 18px 16px;">
+                                <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px;">
+                                    <div id="twSwapToVal" style="font-size: 36px; font-weight: 800; color: #0b0e11; letter-spacing: -0.8px; line-height: 1.1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">0</div>
+                                    <button type="button" onclick="twSwapOpenPicker('to')" style="background: #ffffff; border: none; border-radius: 999px; padding: 6px 12px 6px 7px; display: inline-flex; align-items: center; gap: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); cursor: pointer; flex-shrink: 0;">
+                                        <span id="twSwapToIcon" style="width: 30px; height: 30px; display: inline-flex; align-items: center; justify-content: center;"></span>
+                                        <span id="twSwapToSym" style="font-size: 16px; font-weight: 800; color: #0b0e11;">USDT</span>
+                                        <i class="material-icons" style="font-size: 18px; color: #6b7280;">chevron_right</i>
+                                    </button>
+                                </div>
+                                <div style="display: flex; align-items: center; justify-content: space-between; font-size: 13px; color: #6b7280; font-weight: 600;">
+                                    <span id="twSwapToUsd">$0.00</span>
+                                    <span style="display: inline-flex; align-items: center; gap: 4px; color: #0b0e11; font-weight: 700;">
+                                        <i class="material-icons" style="font-size: 15px; color: #4b5563;">account_balance_wallet</i>
+                                        <span id="twSwapToBal">0</span>
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="twSwapPickerWrap" style="display: none; margin-top: 10px; background: #f8fafc; border: 1px solid #e5e7eb; border-radius: 16px; padding: 8px;">
+                            <div id="twSwapPickerList" style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px;"></div>
+                        </div>
+                        <div id="twSwapStatusMsg" style="display: none; margin-top: 8px; font-size: 12px; font-weight: 700; text-align: center; padding: 8px 10px; border-radius: 10px;"></div>
                     </div>
-                    <div id="walletTxHistoryList" style="display: flex; flex-direction: column; gap: 8px;"></div>
+
+                    <div>
+                        <div style="position: relative; padding: 14px 4px 10px; display: flex; align-items: center;">
+                            <div style="position: absolute; left: 10px; right: 10px; display: flex; justify-content: space-between; pointer-events: none; z-index: 1;">
+                                <span style="width: 5px; height: 5px; border-radius: 50%; background: #c5cad3;"></span>
+                                <span style="width: 5px; height: 5px; border-radius: 50%; background: #c5cad3;"></span>
+                                <span style="width: 5px; height: 5px; border-radius: 50%; background: #c5cad3;"></span>
+                                <span style="width: 5px; height: 5px; border-radius: 50%; background: #c5cad3;"></span>
+                                <span style="width: 5px; height: 5px; border-radius: 50%; background: #c5cad3;"></span>
+                            </div>
+                            <input type="range" id="twSwapRange" class="tw-swap-slider" min="0" max="100" step="1" value="0" oninput="twSwapApplyPct(this.value)">
+                        </div>
+
+                        <div class="tw-keypad-grid">
+                            <button type="button" class="tw-key-btn" onclick="twSwapKey('1')">1</button>
+                            <button type="button" class="tw-key-btn" onclick="twSwapKey('2')">2</button>
+                            <button type="button" class="tw-key-btn" onclick="twSwapKey('3')">3</button>
+                            <button type="button" class="tw-key-btn" onclick="twSwapKey('4')">4</button>
+                            <button type="button" class="tw-key-btn" onclick="twSwapKey('5')">5</button>
+                            <button type="button" class="tw-key-btn" onclick="twSwapKey('6')">6</button>
+                            <button type="button" class="tw-key-btn" onclick="twSwapKey('7')">7</button>
+                            <button type="button" class="tw-key-btn" onclick="twSwapKey('8')">8</button>
+                            <button type="button" class="tw-key-btn" onclick="twSwapKey('9')">9</button>
+                            <button type="button" class="tw-key-btn" onclick="twSwapKey('.')">.</button>
+                            <button type="button" class="tw-key-btn" onclick="twSwapKey('0')">0</button>
+                            <button type="button" class="tw-key-btn" onclick="twSwapKey('DEL')"><i class="material-icons" style="font-size: 22px; color: #0b0e11;">backspace</i></button>
+                        </div>
+
+                        <div id="twSlideTrack" class="tw-slide-track" onclick="twSwapExecute()">
+                            <div id="twSlideThumb" class="tw-slide-thumb">
+                                <i class="material-icons" style="font-size: 22px; color: inherit;">chevron_right</i>
+                            </div>
+                            <span id="twSlideLabel" style="font-size: 16px; font-weight: 700; color: #9ca3af;">Slide to Swap</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="txReceiptModal" class="tw-sheet-backdrop" style="z-index: 40030; align-items: center; padding: 16px; box-sizing: border-box;" onclick="if(event.target===this)closeTxReceiptModal()">
+                <div style="background: #ffffff; color: #0b0e11; border-radius: 26px; width: 100%; max-width: 390px; padding: 20px 18px; box-sizing: border-box; box-shadow: 0 20px 60px rgba(0,0,0,0.3);">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                        <button type="button" class="tw-circle-btn" onclick="closeTxReceiptModal()" style="width: 34px; height: 34px;">
+                            <i class="material-icons" style="font-size: 19px;">close</i>
+                        </button>
+                        <span style="font-size: 16px; font-weight: 800; color: #0b0e11;">Transfer Details</span>
+                        <div style="width: 34px;"></div>
+                    </div>
+                    <div style="display: flex; flex-direction: column; align-items: center; text-align: center; margin-bottom: 16px;">
+                        <div style="position: relative; margin-bottom: 10px;">
+                            <div id="txRecTokenIcon" style="width: 50px; height: 50px; display: flex; align-items: center; justify-content: center;"></div>
+                            <div id="txRecStatusDot" style="position: absolute; right: -4px; bottom: -4px; width: 22px; height: 22px; border-radius: 50%; background: #0500ff; border: 2px solid #ffffff; display: flex; align-items: center; justify-content: center;"></div>
+                        </div>
+                        <div id="txRecAmount" style="font-size: 28px; font-weight: 900; color: #0b0e11; letter-spacing: -0.5px;">-0.00 USDT</div>
+                        <div id="txRecStatusBadge" style="margin-top: 6px; font-size: 12px; font-weight: 700; padding: 4px 12px; border-radius: 999px; background: #eef0ff; color: #0500ff;">Pending...</div>
+                    </div>
+                    <div style="background: #f2f3f5; border-radius: 18px; padding: 14px; display: flex; flex-direction: column; gap: 11px; font-size: 13px; margin-bottom: 16px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px;">
+                            <span style="color: #6b7280;">Date</span>
+                            <span id="txRecDate" style="color: #0b0e11; font-weight: 700; text-align: right;">-</span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px;">
+                            <span style="color: #6b7280;">Status</span>
+                            <span id="txRecStatusText" style="color: #0500ff; font-weight: 700;">Processing</span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px;">
+                            <span style="color: #6b7280;">Network</span>
+                            <span id="txRecNetwork" style="color: #0b0e11; font-weight: 700;">BNB Smart Chain (BEP-20)</span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px;">
+                            <span style="color: #6b7280;">From</span>
+                            <span id="txRecFrom" style="color: #0b0e11; font-family: monospace; font-weight: 700;">-</span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px;">
+                            <span style="color: #6b7280;">Recipient</span>
+                            <span id="txRecTo" style="color: #0b0e11; font-family: monospace; font-weight: 700;">-</span>
+                        </div>
+                        <div id="txRecBlockRow" style="display: none; justify-content: space-between; align-items: center; gap: 8px;">
+                            <span style="color: #6b7280;">Block / Gas</span>
+                            <span id="txRecBlock" style="color: #0b0e11; font-family: monospace; font-weight: 700;">-</span>
+                        </div>
+                        <div id="txRecHashRow" style="display: none; justify-content: space-between; align-items: center; gap: 8px;">
+                            <span style="color: #6b7280;">TX Hash</span>
+                            <button type="button" onclick="copyCurrentTxHash()" style="background: transparent; border: none; color: #0500ff; font-family: monospace; font-size: 12px; font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 4px; padding: 0;">
+                                <span id="txRecHashShort">-</span>
+                                <i class="material-icons" style="font-size: 14px; color: #0500ff;">content_copy</i>
+                            </button>
+                        </div>
+                        <div id="txRecErrorRow" style="display: none; color: #991b1b; background: #fee2e2; border-radius: 10px; padding: 9px 11px; font-size: 12px; word-break: break-word;"></div>
+                    </div>
+                    <div style="display: flex; gap: 10px;">
+                        <a id="txRecExplorerBtn" href="#" target="_blank" rel="noopener noreferrer" style="display: none; flex: 1; background: #0500ff; color: #ffffff; text-decoration: none; border-radius: 999px; padding: 13px 10px; font-size: 13px; font-weight: 800; text-align: center;">View on BscScan</a>
+                        <button type="button" onclick="closeTxReceiptModal()" style="flex: 1; background: #f2f3f5; color: #0b0e11; border: none; border-radius: 999px; padding: 13px 10px; font-size: 13px; font-weight: 800; cursor: pointer;">Done</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="walletTxHistoryModal" class="tw-sheet-backdrop" style="z-index: 40028;" onclick="if(event.target===this)closeWalletTxHistoryModal()">
+                <div class="tw-sheet" style="min-height: 50vh;">
+                    <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px;">
+                        <button type="button" class="tw-circle-btn" onclick="closeWalletTxHistoryModal()">
+                            <i class="material-icons">close</i>
+                        </button>
+                        <span style="font-size: 18px; font-weight: 800; color: #0b0e11;">History</span>
+                        <div style="width: 40px;"></div>
+                    </div>
+                    <div id="walletTxHistoryList" style="display: flex; flex-direction: column; gap: 10px;"></div>
                 </div>
             </div>
         </div>
@@ -18207,6 +18576,11 @@ function closeSendModal() {
 const SHINE_SAVED_WALLETS_KEY = "shine_saved_wallets_v1";
 const SHINE_TX_HISTORY_KEY = "shine_wallet_tx_history_v1";
 let currentReceiptTxHash = "";
+let twSwapFromToken = "BNB";
+let twSwapToToken = "USDT";
+let twSwapInputStr = "0";
+let twSwapSlippage = 0.5;
+let twSwapPickerSide = null;
 
 function mwEscapeHtml(str) {
     return String(str || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -18263,9 +18637,101 @@ function mwShowStatus(msg, isErr) {
     if (!el) return;
     el.style.display = "block";
     el.innerText = msg;
-    el.style.background = isErr ? "rgba(246,70,93,0.14)" : "rgba(0,230,118,0.14)";
-    el.style.color = isErr ? "#fca5a5" : "#6ee7b7";
-    el.style.border = isErr ? "1px solid rgba(246,70,93,0.35)" : "1px solid rgba(0,230,118,0.35)";
+    el.style.background = isErr ? "#fee2e2" : "#d1fae5";
+    el.style.color = isErr ? "#991b1b" : "#065f46";
+}
+
+function mwShowListStep() {
+    const vList = document.getElementById("mwViewList");
+    const vAdd = document.getElementById("mwViewAdd");
+    if (vList) vList.style.display = "block";
+    if (vAdd) vAdd.style.display = "none";
+    renderMultiWalletList();
+}
+
+function mwShowAddStep() {
+    const vList = document.getElementById("mwViewList");
+    const vAdd = document.getElementById("mwViewAdd");
+    const st = document.getElementById("mwStatusMsg");
+    if (st) st.style.display = "none";
+    if (vList) vList.style.display = "none";
+    if (vAdd) vAdd.style.display = "block";
+}
+
+function mwToggleWatchForm() {
+    const wrap = document.getElementById("mwWatchFormWrap");
+    const chev = document.getElementById("mwWatchChevron");
+    if (!wrap) return;
+    const open = wrap.style.display === "block";
+    wrap.style.display = open ? "none" : "block";
+    if (chev) chev.innerText = open ? "expand_more" : "expand_less";
+}
+
+async function mwSyncShineAccount(address) {
+    if (!address || !String(address).startsWith("0x")) return;
+    const wLower = String(address).toLowerCase();
+    userWallet = address;
+    isTradeWalletConnected = true;
+    try { localStorage.setItem("shine_connected_wallet", address); } catch (e) {}
+
+    const walletBtnSpan = document.querySelector("#walletBtn span");
+    if (walletBtnSpan) walletBtnSpan.innerText = mwShortAddr(address);
+
+    let knownId = 0;
+    if (typeof ROOT_OWNER_ADDRESS !== "undefined" && wLower === String(ROOT_OWNER_ADDRESS).toLowerCase()) {
+        knownId = 1;
+    } else {
+        const cached = Number(localStorage.getItem("shine_instant_uid_" + wLower) || 0);
+        const memHit = (window.allNetworkMembersCache || []).find(m => String(m.wallet_address || "").toLowerCase() === wLower);
+        knownId = cached || (memHit ? Number(memHit.user_id) : 0);
+    }
+
+    if (knownId > 0) {
+        window.currentLoggedInId = knownId;
+        const hEl = document.getElementById("headerIdDisplay");
+        if (hEl) hEl.innerText = "ID " + knownId;
+        const profIdEl = document.querySelector(".profile-id");
+        if (profIdEl) {
+            profIdEl.innerHTML = "ID " + knownId + ' <span id="userRank" style="margin-left:8px; background:#3A47A6; color:#fff; padding:2px 8px; border-radius:10px; font-size:10px; font-weight:800;">MEMBER</span>';
+        }
+        const savedLocalSlots = localStorage.getItem("shine_active_slots_" + wLower);
+        if (savedLocalSlots) {
+            try {
+                activeUserLevels = JSON.parse(savedLocalSlots);
+                if (typeof renderDashboardSlots === "function") renderDashboardSlots();
+            } catch (e) {}
+        }
+        if (typeof applyUserAvatarAndRankUI === "function") {
+            try { applyUserAvatarAndRankUI(wLower, knownId, false); } catch (e) {}
+        }
+        if (typeof computeAndApplyInstantNetworkStats === "function") {
+            try { computeAndApplyInstantNetworkStats(wLower, knownId); } catch (e) {}
+        }
+    } else {
+        const hEl = document.getElementById("headerIdDisplay");
+        if (hEl) hEl.innerText = mwShortAddr(address);
+    }
+
+    if (typeof syncInnerHeaderId === "function") syncInnerHeaderId();
+    renderWalletTabView();
+
+    const tasks = [];
+    if (typeof fetchRealWeb3WalletBalances === "function") tasks.push(fetchRealWeb3WalletBalances(address).catch(() => {}));
+    if (typeof updateOnChainShineBalance === "function") tasks.push(updateOnChainShineBalance(true).catch(() => {}));
+    if (typeof loadSavedProfileFromDB === "function") tasks.push(loadSavedProfileFromDB().catch(() => {}));
+    if (knownId > 0 && typeof loadUserNetworkStatsFromSupabase === "function") {
+        tasks.push(loadUserNetworkStatsFromSupabase(wLower, knownId, true).catch(() => {}));
+    }
+    await Promise.all(tasks);
+
+    try {
+        if (typeof ws !== "undefined" && ws && ws.readyState === 1) {
+            ws.send(JSON.stringify({ action: "SYNC_WALLET", walletAddress: address }));
+        }
+    } catch (e) {}
+
+    renderWalletTabView();
+    if (typeof syncInnerHeaderId === "function") syncInnerHeaderId();
 }
 
 function renderMultiWalletList() {
@@ -18278,34 +18744,29 @@ function renderMultiWalletList() {
     }
     const list = mwLoadSavedWallets();
     if (!list.length) {
-        box.innerHTML = '<div style="text-align:center; padding:16px; background:rgba(255,255,255,0.03); border-radius:12px; color:#94a3b8; font-size:12px;">No saved wallets yet. Connect Trust Wallet, MetaMask, Binance Web3 or add a watch address below.</div>';
+        box.innerHTML = '<div style="text-align:center; padding:26px 14px; background:#f2f3f5; border-radius:18px; color:#6b7280; font-size:13px; font-weight:600;">No wallets imported yet. Tap Add existing wallet below.</div>';
         return;
     }
     const curLow = (typeof userWallet !== "undefined" && userWallet) ? String(userWallet).toLowerCase() : "";
     box.innerHTML = list.map((w, i) => {
         const isAct = curLow && String(w.address).toLowerCase() === curLow;
-        const badge = w.mode === "watch" ? "WATCH" : (w.provider || "WEB3").toUpperCase();
-        return '<div style="display:flex; align-items:center; justify-content:space-between; gap:8px; background:' + (isAct ? 'rgba(58,71,166,0.28)' : '#161b26') + '; border:1px solid ' + (isAct ? '#5C6BC0' : '#232b3b') + '; border-radius:14px; padding:11px 12px;">'
-            + '<div onclick="mwSelectWallet(' + i + ')" style="display:flex; align-items:center; gap:10px; flex:1; min-width:0; cursor:pointer;">'
-            + '<div style="width:32px; height:32px; border-radius:50%; background:' + (isAct ? '#00c087' : '#f39c12') + '; display:flex; align-items:center; justify-content:center; flex-shrink:0;"><i class="material-icons" style="font-size:17px; color:#fff;">' + (isAct ? 'check' : 'account_balance_wallet') + '</i></div>'
+        const sub = w.mode === "watch" ? "View-only · " + mwShortAddr(w.address) : (w.provider || "BEP-20") + " · " + mwShortAddr(w.address);
+        return '<div style="display:flex; align-items:center; justify-content:space-between; gap:10px; background:' + (isAct ? '#eef0ff' : '#f2f3f5') + '; border:1px solid ' + (isAct ? '#c7d2fe' : 'transparent') + '; border-radius:18px; padding:12px 14px;">'
+            + '<div onclick="mwSelectWallet(' + i + ')" style="display:flex; align-items:center; gap:12px; flex:1; min-width:0; cursor:pointer;">'
+            + '<div style="width:40px; height:40px; border-radius:50%; background:' + (isAct ? '#0500ff' : '#ffffff') + '; display:flex; align-items:center; justify-content:center; flex-shrink:0; box-shadow:0 1px 4px rgba(0,0,0,0.06);"><i class="material-icons" style="font-size:20px; color:' + (isAct ? '#ffffff' : '#0b0e11') + ';">' + (isAct ? 'check' : 'account_balance_wallet') + '</i></div>'
             + '<div style="min-width:0;">'
-            + '<div style="font-size:13px; font-weight:800; color:#fff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">' + mwEscapeHtml(w.label) + '</div>'
-            + '<div style="font-size:11px; color:#94a3b8; font-family:monospace;">' + mwEscapeHtml(mwShortAddr(w.address)) + ' · <span style="color:#60a5fa;">' + mwEscapeHtml(badge) + '</span></div>'
+            + '<div style="font-size:15px; font-weight:700; color:#0b0e11; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">' + mwEscapeHtml(w.label) + '</div>'
+            + '<div style="font-size:12px; color:#6b7280; font-weight:500;">' + mwEscapeHtml(sub) + '</div>'
             + '</div></div>'
-            + '<div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">'
-            + (isAct ? '<span style="font-size:10px; font-weight:900; color:#00e676; background:rgba(0,230,118,0.14); border:1px solid rgba(0,230,118,0.35); border-radius:8px; padding:3px 7px;">ACTIVE</span>'
-                : '<button type="button" onclick="mwSelectWallet(' + i + ')" style="background:#2563eb; color:#fff; border:none; border-radius:8px; padding:5px 10px; font-size:11px; font-weight:800; cursor:pointer;">Use</button>')
-            + '<button type="button" onclick="mwRemoveWallet(' + i + ')" style="background:rgba(255,255,255,0.06); border:none; border-radius:8px; width:28px; height:28px; display:flex; align-items:center; justify-content:center; cursor:pointer;"><i class="material-icons" style="font-size:15px; color:#94a3b8;">delete_outline</i></button>'
-            + '</div></div>';
+            + '<button type="button" onclick="mwRemoveWallet(' + i + ')" style="background:transparent; border:none; border-radius:50%; width:32px; height:32px; display:flex; align-items:center; justify-content:center; cursor:pointer; flex-shrink:0;"><i class="material-icons" style="font-size:18px; color:#9ca3af;">delete_outline</i></button>'
+            + '</div>';
     }).join("");
 }
 
 function openMultiWalletManager() {
     const m = document.getElementById("multiWalletManagerModal");
     if (!m) return;
-    const st = document.getElementById("mwStatusMsg");
-    if (st) st.style.display = "none";
-    renderMultiWalletList();
+    mwShowListStep();
     m.style.display = "flex";
 }
 
@@ -18319,16 +18780,8 @@ async function mwSelectWallet(idx) {
     const item = list[idx];
     if (!item || !item.address) return;
     window.activeWalletReadOnly = (item.mode === "watch");
-    userWallet = item.address;
-    isTradeWalletConnected = true;
-    renderMultiWalletList();
-    renderWalletTabView();
-    try { await fetchRealWeb3WalletBalances(userWallet); } catch (e) {}
-    renderWalletTabView();
-    if (typeof syncWalletWithBackend === "function") {
-        try { syncWalletWithBackend(userWallet); } catch (e) {}
-    }
     closeMultiWalletManager();
+    await mwSyncShineAccount(item.address);
 }
 
 function mwRemoveWallet(idx) {
@@ -18346,21 +18799,18 @@ async function mwAddWatchWallet() {
     const addr = addrEl ? addrEl.value.trim() : "";
     const lbl = lblEl ? lblEl.value.trim() : "";
     if (!addr || !ethers.utils.isAddress(addr)) {
-        mwShowStatus("Valid BEP-20 (0x...) address paste karein.", true);
+        mwShowStatus("Please enter a valid BNB Smart Chain (0x...) address.", true);
         return;
     }
     const cs = ethers.utils.getAddress(addr);
-    mwUpsertWallet(cs, lbl || ("Watch " + mwShortAddr(cs)), "watch", "Watch");
+    const list = mwLoadSavedWallets();
+    mwUpsertWallet(cs, lbl || ("Wallet " + (list.length + 1)), "watch", "View-only");
     if (lblEl) lblEl.value = "";
     if (addrEl) addrEl.value = "";
     window.activeWalletReadOnly = true;
-    userWallet = cs;
-    isTradeWalletConnected = true;
-    renderMultiWalletList();
-    renderWalletTabView();
-    mwShowStatus("Wallet added. Live balance load ho raha hai...", false);
-    try { await fetchRealWeb3WalletBalances(cs); } catch (e) {}
-    renderWalletTabView();
+    mwShowStatus("Wallet imported. Loading balance & account...", false);
+    await mwSyncShineAccount(cs);
+    setTimeout(closeMultiWalletManager, 350);
 }
 
 async function mwConnectProvider(kind, labelName) {
@@ -18380,23 +18830,238 @@ async function mwConnectProvider(kind, labelName) {
         }
         const accounts = await eth.request({ method: "eth_requestAccounts" });
         if (!accounts || !accounts.length) {
-            mwShowStatus("Koi account select nahi hua.", true);
+            mwShowStatus("No wallet account selected.", true);
             return;
         }
         const chosen = ethers.utils.getAddress(accounts[0]);
         window.activeWalletReadOnly = false;
-        mwUpsertWallet(chosen, labelName === "Switch Account" ? ("Wallet " + mwShortAddr(chosen)) : labelName, "web3", labelName);
-        userWallet = chosen;
-        isTradeWalletConnected = true;
-        renderMultiWalletList();
-        renderWalletTabView();
+        const existing = mwFindSavedWallet(chosen);
+        const list = mwLoadSavedWallets();
+        const finalLabel = existing ? existing.label : (kind === "switch" ? ("Main Wallet " + (list.length + 1)) : labelName);
+        mwUpsertWallet(chosen, finalLabel, "web3", labelName);
         mwShowStatus("Connected: " + mwShortAddr(chosen), false);
-        try { await fetchRealWeb3WalletBalances(chosen); } catch (e) {}
-        renderWalletTabView();
-        setTimeout(closeMultiWalletManager, 450);
+        await mwSyncShineAccount(chosen);
+        setTimeout(closeMultiWalletManager, 300);
     } catch (err) {
         mwShowStatus((err && err.message) ? err.message : "Wallet connection cancelled.", true);
     }
+}
+
+async function pasteSendAddress() {
+    try {
+        const txt = await navigator.clipboard.readText();
+        const inp = document.getElementById("send-target-address");
+        if (inp && txt) inp.value = txt.trim();
+    } catch (e) {}
+}
+
+function twGetSwapTokens() {
+    const bnbPrice = (window.liveMarketPrices && window.liveMarketPrices.BNB && window.liveMarketPrices.BNB.price > 0) ? window.liveMarketPrices.BNB.price : 600;
+    const trxPrice = (window.liveMarketPrices && window.liveMarketPrices.TRX && window.liveMarketPrices.TRX.price > 0) ? window.liveMarketPrices.TRX.price : 0.1324;
+    const w = (typeof liveOnChainWallet !== "undefined" && liveOnChainWallet) ? liveOnChainWallet : {};
+    return [
+        { symbol: "BNB", name: "BNB Smart Chain", price: bnbPrice, bal: Number(w.bnb || 0) },
+        { symbol: "USDT", name: "Tether USD", price: 1.0, bal: Number(w.usdt || 0) },
+        { symbol: "SHINE", name: "Shine Token", price: 0.01, bal: Number(w.shine || 0) },
+        { symbol: "TRX", name: "Tron", price: trxPrice, bal: Number(w.trx || 0) }
+    ];
+}
+
+function twSwapTokenIcon(sym) {
+    if (sym === "SHINE") return '<span class="shine-real-coin-icon" style="width:28px;height:28px;"></span>';
+    if (sym === "BNB") return '<span style="width:28px;height:28px;border-radius:50%;background:#0b0e11;display:inline-flex;align-items:center;justify-content:center;"><svg viewBox="0 0 32 32" style="width:17px;height:17px;"><path fill="#F3BA2F" d="M16 4l4.6 4.6-8.6 8.6L7.4 12.6 16 4zm0 9.2l4.6 4.6L16 22.4l-4.6-4.6L16 13.2zM4 16l4.6-4.6 2.8 2.8L8.6 17l2.8 2.8L8.6 22.6 4 16zm24 0l-4.6 4.6-2.8-2.8 2.8-2.8-2.8-2.8 2.8-2.8L28 16zm-12 12l-4.6-4.6 8.6-8.6 4.6 4.6L16 28z"/></svg></span>';
+    if (sym === "USDT") return '<span style="width:28px;height:28px;border-radius:50%;background:#009393;color:#fff;font-size:13px;font-weight:900;display:inline-flex;align-items:center;justify-content:center;">T</span>';
+    if (sym === "TRX") return '<span style="width:28px;height:28px;border-radius:50%;background:#ef0027;color:#fff;font-size:11px;font-weight:900;display:inline-flex;align-items:center;justify-content:center;">TRX</span>';
+    return '<span style="width:28px;height:28px;border-radius:50%;background:#0500ff;color:#fff;font-size:10px;font-weight:900;display:inline-flex;align-items:center;justify-content:center;">' + mwEscapeHtml(sym) + '</span>';
+}
+
+function twRenderSwapUI() {
+    const list = twGetSwapTokens();
+    const fromTok = list.find(t => t.symbol === twSwapFromToken) || list[0];
+    const toTok = list.find(t => t.symbol === twSwapToToken) || list[1];
+    const amt = parseFloat(twSwapInputStr) || 0;
+    const usdIn = amt * fromTok.price;
+    const outAmt = toTok.price > 0 ? (usdIn * (1 - 0.0025)) / toTok.price : 0;
+    const usdOut = outAmt * toTok.price;
+
+    const set = (id, v) => { const e = document.getElementById(id); if (e) e.innerText = v; };
+    const setH = (id, v) => { const e = document.getElementById(id); if (e) e.innerHTML = v; };
+
+    set("twSwapFromVal", twSwapInputStr || "0");
+    set("twSwapFromSym", fromTok.symbol);
+    setH("twSwapFromIcon", twSwapTokenIcon(fromTok.symbol));
+    set("twSwapFromUsd", "$" + usdIn.toFixed(2));
+    set("twSwapFromBal", fromTok.bal > 0 ? fromTok.bal.toFixed(4).replace(/\.?0+$/, "") : "0");
+
+    set("twSwapToVal", amt > 0 ? (outAmt >= 1 ? outAmt.toFixed(4) : outAmt.toFixed(6)).replace(/\.?0+$/, "") : "0");
+    set("twSwapToSym", toTok.symbol);
+    setH("twSwapToIcon", twSwapTokenIcon(toTok.symbol));
+    set("twSwapToUsd", "$" + usdOut.toFixed(2));
+    set("twSwapToBal", toTok.bal > 0 ? toTok.bal.toFixed(4).replace(/\.?0+$/, "") : "0");
+
+    const track = document.getElementById("twSlideTrack");
+    const lbl = document.getElementById("twSlideLabel");
+    if (track && lbl) {
+        if (amt > 0 && amt <= fromTok.bal) {
+            track.classList.add("ready");
+            lbl.style.color = "#0500ff";
+            lbl.innerText = "Tap or Slide to Swap";
+        } else if (amt > fromTok.bal) {
+            track.classList.remove("ready");
+            lbl.style.color = "#dc2626";
+            lbl.innerText = "Insufficient " + fromTok.symbol + " balance";
+        } else {
+            track.classList.remove("ready");
+            lbl.style.color = "#9ca3af";
+            lbl.innerText = "Slide to Swap";
+        }
+    }
+}
+
+function openTrustSwapModal() {
+    const m = document.getElementById("trustSwapModal");
+    if (!m) return;
+    twSwapInputStr = "0";
+    const r = document.getElementById("twSwapRange");
+    if (r) r.value = "0";
+    const st = document.getElementById("twSwapStatusMsg");
+    if (st) st.style.display = "none";
+    const pw = document.getElementById("twSwapPickerWrap");
+    if (pw) pw.style.display = "none";
+    twRenderSwapUI();
+    m.style.display = "flex";
+}
+
+function closeTrustSwapModal() {
+    const m = document.getElementById("trustSwapModal");
+    if (m) m.style.display = "none";
+}
+
+function twSwapToggleSlippage() {
+    const b = document.getElementById("twSlippageBar");
+    if (!b) return;
+    b.style.display = b.style.display === "flex" ? "none" : "flex";
+}
+
+function twSetSlippage(val) {
+    twSwapSlippage = val;
+    document.querySelectorAll(".tw-slip-btn").forEach(btn => {
+        const active = parseFloat(btn.getAttribute("data-slip")) === val;
+        btn.style.background = active ? "#0500ff" : "#ffffff";
+        btn.style.color = active ? "#ffffff" : "#0b0e11";
+    });
+}
+
+function twSwapFlip() {
+    const tmp = twSwapFromToken;
+    twSwapFromToken = twSwapToToken;
+    twSwapToToken = tmp;
+    twSwapInputStr = "0";
+    const r = document.getElementById("twSwapRange");
+    if (r) r.value = "0";
+    twRenderSwapUI();
+}
+
+function twSwapOpenPicker(side) {
+    const wrap = document.getElementById("twSwapPickerWrap");
+    const listEl = document.getElementById("twSwapPickerList");
+    if (!wrap || !listEl) return;
+    if (twSwapPickerSide === side && wrap.style.display === "block") {
+        wrap.style.display = "none";
+        return;
+    }
+    twSwapPickerSide = side;
+    listEl.innerHTML = twGetSwapTokens().map(t =>
+        '<button type="button" onclick="twSwapPickToken(\'' + t.symbol + '\')" style="background:#ffffff;border:1px solid #e5e7eb;border-radius:12px;padding:8px 10px;display:flex;align-items:center;gap:8px;cursor:pointer;text-align:left;">'
+        + twSwapTokenIcon(t.symbol)
+        + '<div><div style="font-size:13px;font-weight:800;color:#0b0e11;">' + t.symbol + '</div><div style="font-size:10.5px;color:#6b7280;">' + t.bal.toFixed(3) + '</div></div>'
+        + '</button>'
+    ).join("");
+    wrap.style.display = "block";
+}
+
+function twSwapPickToken(sym) {
+    if (twSwapPickerSide === "from") {
+        if (sym === twSwapToToken) twSwapToToken = twSwapFromToken;
+        twSwapFromToken = sym;
+    } else if (twSwapPickerSide === "to") {
+        if (sym === twSwapFromToken) twSwapFromToken = twSwapToToken;
+        twSwapToToken = sym;
+    }
+    const wrap = document.getElementById("twSwapPickerWrap");
+    if (wrap) wrap.style.display = "none";
+    twSwapInputStr = "0";
+    const r = document.getElementById("twSwapRange");
+    if (r) r.value = "0";
+    twRenderSwapUI();
+}
+
+function twSwapKey(k) {
+    if (k === "DEL") {
+        twSwapInputStr = twSwapInputStr.length <= 1 ? "0" : twSwapInputStr.slice(0, -1);
+    } else if (k === ".") {
+        if (!twSwapInputStr.includes(".")) twSwapInputStr += ".";
+    } else {
+        if (twSwapInputStr === "0") twSwapInputStr = k;
+        else if (twSwapInputStr.length < 14) twSwapInputStr += k;
+    }
+    const fromTok = twGetSwapTokens().find(t => t.symbol === twSwapFromToken);
+    const r = document.getElementById("twSwapRange");
+    if (r && fromTok && fromTok.bal > 0) {
+        r.value = String(Math.min(100, Math.round(((parseFloat(twSwapInputStr) || 0) / fromTok.bal) * 100)));
+    }
+    twRenderSwapUI();
+}
+
+function twSwapApplyPct(pct) {
+    const p = Math.max(0, Math.min(100, Number(pct) || 0));
+    const fromTok = twGetSwapTokens().find(t => t.symbol === twSwapFromToken);
+    if (!fromTok) return;
+    const v = (fromTok.bal * p) / 100;
+    twSwapInputStr = v > 0 ? v.toFixed(6).replace(/\.?0+$/, "") : "0";
+    const r = document.getElementById("twSwapRange");
+    if (r) r.value = String(Math.round(p));
+    twRenderSwapUI();
+}
+
+function twSwapExecute() {
+    const st = document.getElementById("twSwapStatusMsg");
+    const fromTok = twGetSwapTokens().find(t => t.symbol === twSwapFromToken);
+    const amt = parseFloat(twSwapInputStr) || 0;
+    if (!isTradeWalletConnected || !userWallet) {
+        closeTrustSwapModal();
+        openMultiWalletManager();
+        return;
+    }
+    if (amt <= 0) {
+        if (st) {
+            st.style.display = "block";
+            st.style.background = "#f2f3f5";
+            st.style.color = "#4b5563";
+            st.innerText = "Enter an amount to swap.";
+        }
+        return;
+    }
+    if (fromTok && amt > fromTok.bal) {
+        if (st) {
+            st.style.display = "block";
+            st.style.background = "#fee2e2";
+            st.style.color = "#991b1b";
+            st.innerText = "Insufficient " + fromTok.symbol + " balance.";
+        }
+        return;
+    }
+    if (window.activeWalletReadOnly) {
+        if (st) {
+            st.style.display = "block";
+            st.style.background = "#fef3c7";
+            st.style.color = "#92400e";
+            st.innerText = "View-only wallet cannot sign swaps. Connect your Web3 wallet first.";
+        }
+        return;
+    }
+    closeTrustSwapModal();
+    if (typeof switchBotNavigation === "function") switchBotNavigation("Trade");
 }
 
 function loadWalletTxHistory() {
@@ -18412,23 +19077,20 @@ function loadWalletTxHistory() {
 function saveWalletTxRecord(rec) {
     const list = loadWalletTxHistory();
     const idx = list.findIndex(x => x.id === rec.id);
-    if (idx >= 0) {
-        list[idx] = Object.assign({}, list[idx], rec);
-    } else {
-        list.unshift(rec);
-    }
+    if (idx >= 0) list[idx] = Object.assign({}, list[idx], rec);
+    else list.unshift(rec);
     try { localStorage.setItem(SHINE_TX_HISTORY_KEY, JSON.stringify(list.slice(0, 60))); } catch (e) {}
 }
 
 function getTokenIconMarkup(symbol) {
+    if (symbol === "SHINE") {
+        return '<span class="shine-real-coin-icon" style="width:48px; height:48px;"></span>';
+    }
     const found = (typeof AVAILABLE_SEND_TOKENS !== "undefined")
         ? AVAILABLE_SEND_TOKENS.find(t => t.symbol === symbol)
         : null;
-    if (symbol === "SHINE") {
-        return '<span class="shine-real-coin-icon" style="width:46px; height:46px;"></span>';
-    }
     if (found && found.iconSvg) return found.iconSvg;
-    return '<span style="width:44px;height:44px;border-radius:50%;background:#2563eb;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:13px;color:#fff;">' + mwEscapeHtml(symbol) + '</span>';
+    return '<span style="width:46px;height:46px;border-radius:50%;background:#0500ff;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:13px;color:#fff;">' + mwEscapeHtml(symbol) + '</span>';
 }
 
 function renderTxReceiptModal(rec) {
@@ -18459,45 +19121,27 @@ function renderTxReceiptModal(rec) {
     if (toEl) toEl.innerText = mwShortAddr(rec.to || "");
 
     if (rec.status === "confirmed") {
-        if (dotEl) {
-            dotEl.style.background = "#00c087";
-            dotEl.innerHTML = '<i class="material-icons" style="font-size:14px;color:#fff;">check</i>';
-        }
-        if (badgeEl) {
-            badgeEl.innerText = "Confirmed on Blockchain";
-            badgeEl.style.background = "rgba(0,192,135,0.18)";
-            badgeEl.style.color = "#00e676";
-        }
-        if (stTextEl) { stTextEl.innerText = "Completed"; stTextEl.style.color = "#00e676"; }
+        if (dotEl) { dotEl.style.background = "#10b981"; dotEl.innerHTML = '<i class="material-icons" style="font-size:14px;color:#fff;">check</i>'; }
+        if (badgeEl) { badgeEl.innerText = "Confirmed"; badgeEl.style.background = "#d1fae5"; badgeEl.style.color = "#065f46"; }
+        if (stTextEl) { stTextEl.innerText = "Completed"; stTextEl.style.color = "#059669"; }
     } else if (rec.status === "failed") {
-        if (dotEl) {
-            dotEl.style.background = "#f6465d";
-            dotEl.innerHTML = '<i class="material-icons" style="font-size:14px;color:#fff;">close</i>';
-        }
-        if (badgeEl) {
-            badgeEl.innerText = "Transaction Failed";
-            badgeEl.style.background = "rgba(246,70,93,0.18)";
-            badgeEl.style.color = "#f6465d";
-        }
-        if (stTextEl) { stTextEl.innerText = "Failed"; stTextEl.style.color = "#f6465d"; }
+        if (dotEl) { dotEl.style.background = "#ef4444"; dotEl.innerHTML = '<i class="material-icons" style="font-size:14px;color:#fff;">close</i>'; }
+        if (badgeEl) { badgeEl.innerText = "Failed"; badgeEl.style.background = "#fee2e2"; badgeEl.style.color = "#991b1b"; }
+        if (stTextEl) { stTextEl.innerText = "Failed"; stTextEl.style.color = "#dc2626"; }
     } else {
-        if (dotEl) {
-            dotEl.style.background = "#2563eb";
-            dotEl.innerHTML = '<i class="material-icons" style="font-size:13px;color:#fff;animation:shineTxSpin 1.1s linear infinite;">sync</i>';
-        }
-        const label = rec.status === "submitted" ? "Submitted · Confirming..." : "Confirm in Wallet...";
+        if (dotEl) { dotEl.style.background = "#0500ff"; dotEl.innerHTML = '<i class="material-icons" style="font-size:13px;color:#fff;animation:shineTxSpin 1.1s linear infinite;">sync</i>'; }
         if (badgeEl) {
-            badgeEl.innerText = label;
-            badgeEl.style.background = "rgba(37,99,235,0.2)";
-            badgeEl.style.color = "#60a5fa";
+            badgeEl.innerText = rec.status === "submitted" ? "Submitted · Confirming..." : "Confirm in Wallet...";
+            badgeEl.style.background = "#eef0ff";
+            badgeEl.style.color = "#0500ff";
         }
-        if (stTextEl) { stTextEl.innerText = rec.status === "submitted" ? "Pending Block" : "Awaiting Signature"; stTextEl.style.color = "#60a5fa"; }
+        if (stTextEl) { stTextEl.innerText = rec.status === "submitted" ? "Pending" : "Awaiting Signature"; stTextEl.style.color = "#0500ff"; }
     }
 
     if (blkRow && blkEl) {
         if (rec.blockNumber) {
             blkRow.style.display = "flex";
-            blkEl.innerText = "#" + rec.blockNumber + (rec.gasUsed ? (" · " + rec.gasUsed + " gas") : "");
+            blkEl.innerText = "#" + rec.blockNumber + (rec.gasUsed ? (" · " + rec.gasUsed) : "");
         } else {
             blkRow.style.display = "none";
         }
@@ -18516,12 +19160,8 @@ function renderTxReceiptModal(rec) {
     }
 
     if (errRow) {
-        if (rec.error) {
-            errRow.style.display = "block";
-            errRow.innerText = rec.error;
-        } else {
-            errRow.style.display = "none";
-        }
+        if (rec.error) { errRow.style.display = "block"; errRow.innerText = rec.error; }
+        else { errRow.style.display = "none"; }
     }
 
     modal.style.display = "flex";
@@ -18547,7 +19187,7 @@ function copyCurrentTxHash() {
     const el = document.getElementById("txRecHashShort");
     if (el) {
         const prev = el.innerText;
-        el.innerText = "Copied!";
+        el.innerText = "Copied";
         setTimeout(() => { el.innerText = prev; }, 1200);
     }
 }
@@ -18560,23 +19200,23 @@ function openWalletTxHistoryModal() {
     const curLow = (typeof userWallet !== "undefined" && userWallet) ? String(userWallet).toLowerCase() : "";
     const filtered = curLow ? all.filter(x => !x.from || String(x.from).toLowerCase() === curLow) : all;
     if (!filtered.length) {
-        box.innerHTML = '<div style="text-align:center; padding:26px 12px; color:#94a3b8; font-size:13px;">Abhi tak koi send transaction history nahi hai.</div>';
+        box.innerHTML = '<div style="text-align:center; padding:32px 12px; color:#6b7280; font-size:14px; font-weight:600;">No transactions yet.</div>';
     } else {
         box.innerHTML = filtered.map(r => {
-            const stColor = r.status === "confirmed" ? "#00e676" : (r.status === "failed" ? "#f6465d" : "#60a5fa");
+            const stColor = r.status === "confirmed" ? "#059669" : (r.status === "failed" ? "#dc2626" : "#0500ff");
             const stLbl = r.status === "confirmed" ? "Confirmed" : (r.status === "failed" ? "Failed" : "Pending");
             const dt = new Date(r.timestamp || Date.now()).toLocaleString();
-            return '<div onclick="openSavedTxReceipt(\'' + mwEscapeHtml(r.id) + '\')" style="display:flex; align-items:center; justify-content:space-between; gap:10px; background:#161b26; border:1px solid #232b3b; border-radius:14px; padding:12px; cursor:pointer;">'
+            return '<div onclick="openSavedTxReceipt(\'' + mwEscapeHtml(r.id) + '\')" style="display:flex; align-items:center; justify-content:space-between; gap:10px; background:#f2f3f5; border-radius:16px; padding:12px 14px; cursor:pointer;">'
                 + '<div style="display:flex; align-items:center; gap:10px; min-width:0;">'
-                + '<div style="width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,0.06);display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0;">' + (r.symbol === "SHINE" ? '<span class="shine-real-coin-icon" style="width:34px;height:34px;"></span>' : '<i class="material-icons" style="font-size:18px;color:#fff;">north_east</i>') + '</div>'
+                + '<div style="width:38px;height:38px;border-radius:50%;background:#ffffff;display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0;">' + (r.symbol === "SHINE" ? '<span class="shine-real-coin-icon" style="width:36px;height:36px;"></span>' : '<i class="material-icons" style="font-size:19px;color:#0b0e11;">north_east</i>') + '</div>'
                 + '<div style="min-width:0;">'
-                + '<div style="font-size:13px;font-weight:800;color:#fff;">Send ' + mwEscapeHtml(r.symbol) + '</div>'
-                + '<div style="font-size:11px;color:#94a3b8;font-family:monospace;">To: ' + mwEscapeHtml(mwShortAddr(r.to)) + '</div>'
-                + '<div style="font-size:10px;color:#64748b;">' + mwEscapeHtml(dt) + '</div>'
+                + '<div style="font-size:14px;font-weight:700;color:#0b0e11;">Transfer ' + mwEscapeHtml(r.symbol) + '</div>'
+                + '<div style="font-size:11.5px;color:#6b7280;font-family:monospace;">To: ' + mwEscapeHtml(mwShortAddr(r.to)) + '</div>'
+                + '<div style="font-size:10.5px;color:#9ca3af;">' + mwEscapeHtml(dt) + '</div>'
                 + '</div></div>'
                 + '<div style="text-align:right; flex-shrink:0;">'
-                + '<div style="font-size:13px;font-weight:900;color:#fff;font-family:monospace;">-' + mwEscapeHtml(r.amount) + ' ' + mwEscapeHtml(r.symbol) + '</div>'
-                + '<div style="font-size:10px;font-weight:800;color:' + stColor + ';">' + stLbl + '</div>'
+                + '<div style="font-size:14px;font-weight:800;color:#0b0e11;">-' + mwEscapeHtml(r.amount) + ' ' + mwEscapeHtml(r.symbol) + '</div>'
+                + '<div style="font-size:11px;font-weight:700;color:' + stColor + ';">' + stLbl + '</div>'
                 + '</div></div>';
         }).join("");
     }
@@ -18641,7 +19281,7 @@ async function executeSendFundAction() {
             network: "BNB Smart Chain (BEP-20)",
             status: "failed",
             timestamp: Date.now(),
-            error: "Yeh Watch (read-only) wallet hai. Send karne ke liye Main Wallet 1 se Trust Wallet / MetaMask / Binance Web3 connect karein."
+            error: "View-only wallet cannot sign transfers. Connect Trust Wallet, MetaMask, or Binance Web3 from Wallets."
         });
         return;
     }
@@ -18679,7 +19319,7 @@ async function executeSendFundAction() {
             }
         } else {
             rec.status = "failed";
-            rec.error = "Please connect TronLink wallet to send TRX on TRON network.";
+            rec.error = "Please connect TronLink wallet to send TRX on the TRON network.";
             renderTxReceiptModal(rec);
             return;
         }
@@ -18696,7 +19336,7 @@ async function executeSendFundAction() {
             network: "BNB Smart Chain (BEP-20)",
             status: "failed",
             timestamp: Date.now(),
-            error: "SOL is traded on BSC Spot Bot Engine. Use USDT, BNB or SHINE for wallet transfers."
+            error: "SOL is traded on the BSC Spot Bot Engine. Use USDT, BNB, or SHINE for wallet transfers."
         });
         return;
     }
@@ -18711,7 +19351,7 @@ async function executeSendFundAction() {
             network: "BNB Smart Chain (BEP-20)",
             status: "failed",
             timestamp: Date.now(),
-            error: "Invalid BEP-20 recipient address. Address 0x se start aur 42 characters ka hona chahiye."
+            error: "Invalid BEP-20 recipient address. Address must start with 0x and be 42 characters long."
         });
         return;
     }
@@ -18733,7 +19373,7 @@ async function executeSendFundAction() {
             const activeEthProvider = getSafeRegistrationProvider();
             if (!activeEthProvider) {
                 rec.status = "failed";
-                rec.error = "No Web3 wallet provider found. Connect Trust Wallet, MetaMask or Binance Web3 first.";
+                rec.error = "No Web3 wallet provider detected. Connect Trust Wallet, MetaMask, or Binance Web3 first.";
                 renderTxReceiptModal(rec);
                 return;
             }
@@ -18793,21 +19433,29 @@ async function executeSendFundAction() {
         }
     }
 }
+
+function showReceiveToast(text) {
+    const t = document.getElementById("receiveToastMsg");
+    if (!t) return;
+    t.innerText = text;
+    t.style.display = "block";
+    clearTimeout(window._twRecToastTimer);
+    window._twRecToastTimer = setTimeout(() => { t.style.display = "none"; }, 2200);
+}
+
 function openReceiveModal() {
     const modal = document.getElementById("receiveModalSheet");
     if (!modal) return;
-
     const netEl = document.getElementById("receive-network-name");
     const addrEl = document.getElementById("receive-full-address");
     const qrImg = document.getElementById("receive-qr-img");
-
-    const targetAddr = (isTradeWalletConnected && userWallet) ? userWallet : "0xConnectWalletFirst";
-    const netName = "BNB Smart Chain (BEP-20)";
-
-    if (netEl) netEl.innerText = netName;
+    const hasWallet = Boolean(isTradeWalletConnected && userWallet && String(userWallet).startsWith("0x"));
+    const targetAddr = hasWallet ? userWallet : "Connect wallet first";
+    if (netEl) netEl.innerText = "BNB Smart Chain";
     if (addrEl) addrEl.innerText = targetAddr;
-    if (qrImg) qrImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${encodeURIComponent(targetAddr)}`;
-
+    if (qrImg) qrImg.src = "https://api.qrserver.com/v1/create-qr-code/?size=240x240&margin=4&data=" + encodeURIComponent(hasWallet ? userWallet : "https://shine-crypto.io");
+    const t = document.getElementById("receiveToastMsg");
+    if (t) t.style.display = "none";
     modal.style.display = "flex";
 }
 
@@ -18818,9 +19466,48 @@ function closeReceiveModal() {
 
 function copyReceiveAddress() {
     const addrEl = document.getElementById("receive-full-address");
-    if (!addrEl) return;
-    navigator.clipboard.writeText(addrEl.innerText);
-    alert("Address copied to clipboard:\n" + addrEl.innerText);
+    if (!addrEl || !addrEl.innerText.startsWith("0x")) {
+        showReceiveToast("Connect your wallet first.");
+        return;
+    }
+    const txt = addrEl.innerText.trim();
+    try {
+        navigator.clipboard.writeText(txt);
+    } catch (e) {
+        const ta = document.createElement("textarea");
+        ta.value = txt;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+    }
+    const ic = document.getElementById("receiveCopyIcon");
+    if (ic) {
+        ic.innerText = "check";
+        setTimeout(() => { ic.innerText = "content_copy"; }, 1400);
+    }
+    showReceiveToast("Address copied to clipboard.");
+}
+
+async function shareReceiveAddress() {
+    const addrEl = document.getElementById("receive-full-address");
+    if (!addrEl || !addrEl.innerText.startsWith("0x")) {
+        showReceiveToast("Connect your wallet first.");
+        return;
+    }
+    const txt = addrEl.innerText.trim();
+    if (navigator.share) {
+        try {
+            await navigator.share({ title: "My BNB Smart Chain Address", text: txt });
+            return;
+        } catch (e) {}
+    }
+    copyReceiveAddress();
+}
+
+function depositFromBinanceAction() {
+    copyReceiveAddress();
+    showReceiveToast("Address copied. Paste in Binance Withdraw (BEP-20).");
 }
 window.suppressNavClick = false;
 
