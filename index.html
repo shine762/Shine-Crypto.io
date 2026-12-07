@@ -7584,13 +7584,79 @@ input:checked + .tw-slider:before {
         </div>
     </div>
     <script>
+        const SHINE_NET_CONFIG = {
+            IS_MAINNET: false,
+            chainIdDec: 97,
+            chainIdHex: "0x61",
+            chainName: "BNB Smart Chain Testnet",
+            nativeSymbol: "tBNB",
+            explorer: "https://testnet.bscscan.com",
+            usdt: "0xA4022172e561028ee946837B05CdAE7f0b065e31",
+            wbnb: "0xae13d989daC2f0dEbFf460aC112a837C89BAa7cd",
+            pancakeV2Router: "0xD99D1c33F9fC3444f8101754aBC46c52416550D1",
+            rpcs: [
+                "https://bsc-testnet-rpc.publicnode.com",
+                "https://data-seed-prebsc-1-s1.bnbchain.org:8545",
+                "https://data-seed-prebsc-2-s1.bnbchain.org:8545",
+                "https://data-seed-prebsc-1-s2.bnbchain.org:8545",
+                "https://data-seed-prebsc-2-s2.bnbchain.org:8545",
+                "https://data-seed-prebsc-1-s3.bnbchain.org:8545",
+                "https://data-seed-prebsc-2-s3.bnbchain.org:8545"
+            ]
+        };
+        if (SHINE_NET_CONFIG.IS_MAINNET) {
+            SHINE_NET_CONFIG.chainIdDec = 56;
+            SHINE_NET_CONFIG.chainIdHex = "0x38";
+            SHINE_NET_CONFIG.chainName = "BNB Smart Chain";
+            SHINE_NET_CONFIG.nativeSymbol = "BNB";
+            SHINE_NET_CONFIG.explorer = "https://bscscan.com";
+            SHINE_NET_CONFIG.usdt = "0x55d398326f99059fF775485246999027B3197955";
+            SHINE_NET_CONFIG.wbnb = "0xbb4CdB9CBd36B01bD1cBaEBF2De08d9173bc095c";
+            SHINE_NET_CONFIG.pancakeV2Router = "0x10ED43C718714eb63d5aA57B78B54704E256024E";
+            SHINE_NET_CONFIG.rpcs = ["https://bsc-dataseed.binance.org/", "https://bsc-rpc.publicnode.com"];
+        }
         const ROOT_OWNER_ADDRESS = "0x1BCb5a7D8a987eADBe7fE63b4746E51Bb5B01138";
         const SHINE_CONTRACT_ADDRESS = "0xBC40d31ba4F7a7e5536CD1E1705Ac015228EF02c";
         const SHINE_VAULT_ADDRESS = "0x17b7f022e4E881ea3d0847E980AEaaFa6b2cC04e";
-        const REAL_USDT_CONTRACT = "0xA4022172e561028ee946837B05CdAE7f0b065e31";
-        const CONTRACT_DEPLOY_CUTOFF_ISO = "2026-12-03T08:40:00Z";
+        const REAL_USDT_CONTRACT = SHINE_NET_CONFIG.usdt;
+        const CONTRACT_DEPLOY_CUTOFF_ISO = "2026-12-05T21:18:29Z";
         const CONTRACT_DEPLOY_CUTOFF_MS = Date.parse(CONTRACT_DEPLOY_CUTOFF_ISO);
-        const BSCSCAN_BASE_URL = "https://testnet.bscscan.com";
+        const BSCSCAN_BASE_URL = SHINE_NET_CONFIG.explorer;
+        let shineSessionToken = "";
+        let shineSessionWallet = "";
+        async function ensureWalletSession(forcePrompt) {
+            if (!userWallet || !userWallet.startsWith("0x")) return "";
+            const wLow = userWallet.toLowerCase();
+            if (!forcePrompt && shineSessionToken && shineSessionWallet === wLow) return shineSessionToken;
+            if (window.activeWalletReadOnly) return "";
+            const rawProv = (typeof getSafeRegistrationProvider === "function") ? getSafeRegistrationProvider() : window.ethereum;
+            if (!rawProv) return "";
+            try {
+                const nRes = await fetchWithFallback("/api/auth/nonce/" + wLow);
+                if (!nRes || !nRes.ok) return "";
+                const nData = await nRes.json();
+                if (!nData || !nData.success || !nData.message) return "";
+                const provider = new ethers.providers.Web3Provider(rawProv);
+                const signer = provider.getSigner();
+                const sig = await signer.signMessage(nData.message);
+                const vRes = await fetchWithFallback("/api/auth/verify", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ wallet: wLow, signature: sig })
+                });
+                if (!vRes || !vRes.ok) return "";
+                const vData = await vRes.json();
+                if (vData && vData.success && vData.sessionToken) {
+                    shineSessionToken = vData.sessionToken;
+                    shineSessionWallet = wLow;
+                    if (botSocket && botSocket.readyState === WebSocket.OPEN) {
+                        botSocket.send(JSON.stringify({ action: "SET_WALLET", walletAddress: userWallet, sessionToken: shineSessionToken }));
+                    }
+                    return shineSessionToken;
+                }
+            } catch (e) {}
+            return "";
+        }
         try {
             const cachedContractVer = (localStorage.getItem("shine_active_contract_version") || "").toLowerCase();
             if (cachedContractVer !== SHINE_CONTRACT_ADDRESS.toLowerCase()) {
@@ -7631,19 +7697,11 @@ input:checked + .tw-slider:before {
             "function aggregate3(tuple(address target, bool allowFailure, bytes callData)[] calls) payable returns (tuple(bool success, bytes returnData)[] returnData)",
             "function getEthBalance(address addr) view returns (uint256 balance)"
         ];
-        const BSC_TESTNET_RPCS = [
-            "https://bsc-testnet-rpc.publicnode.com",
-            "https://data-seed-prebsc-1-s1.bnbchain.org:8545",
-            "https://data-seed-prebsc-2-s1.bnbchain.org:8545",
-            "https://data-seed-prebsc-1-s2.bnbchain.org:8545",
-            "https://data-seed-prebsc-2-s2.bnbchain.org:8545",
-            "https://data-seed-prebsc-1-s3.bnbchain.org:8545",
-            "https://data-seed-prebsc-2-s3.bnbchain.org:8545"
-        ];
+        const BSC_TESTNET_RPCS = SHINE_NET_CONFIG.rpcs;
         let bscRpcCursor = 0;
         let cachedBscGasPriceHex = null;
         let cachedBscGasPriceAt = 0;
-        let activeUsdtTokenAddress = "0xA4022172e561028ee946837B05CdAE7f0b065e31";
+        let activeUsdtTokenAddress = SHINE_NET_CONFIG.usdt;
         let activeShineTokenAddress = "0x080205bE391Ad86a31F7cc1A947c3c438188ae71";
         
 
@@ -7797,15 +7855,11 @@ input:checked + .tw-slider:before {
                         await activeProvider.request({
                             method: "wallet_addEthereumChain",
                             params: [{
-                                chainId: "0x61",
-                                chainName: "BNB Smart Chain Testnet",
-                                nativeCurrency: { name: "tBNB", symbol: "tBNB", decimals: 18 },
-                                rpcUrls: [
-                                    "https://bsc-testnet-rpc.publicnode.com",
-                                    "https://data-seed-prebsc-1-s1.bnbchain.org:8545",
-                                    "https://data-seed-prebsc-2-s2.bnbchain.org:8545"
-                                ],
-                                blockExplorerUrls: ["https://testnet.bscscan.com"]
+                                chainId: SHINE_NET_CONFIG.chainIdHex,
+                                chainName: SHINE_NET_CONFIG.chainName,
+                                nativeCurrency: { name: SHINE_NET_CONFIG.nativeSymbol, symbol: SHINE_NET_CONFIG.nativeSymbol, decimals: 18 },
+                                rpcUrls: SHINE_NET_CONFIG.rpcs.slice(0, 3),
+                                blockExplorerUrls: [SHINE_NET_CONFIG.explorer]
                             }]
                         });
                         await new Promise(resolve => setTimeout(resolve, 800));
@@ -8072,12 +8126,12 @@ function showBcLoader(title, showSuccess = false, subText = "Your transaction is
         async function ensureBscNetwork(activeProvider) {
             try {
                 const chainId = activeProvider.chainId || await activeProvider.request({ method: 'eth_chainId' });
-                if (chainId === "0x61" || chainId === 97 || chainId === "97") {
+                if (Number(chainId) === SHINE_NET_CONFIG.chainIdDec || chainId === SHINE_NET_CONFIG.chainIdHex) {
                     return true;
                 }
                 await activeProvider.request({
                     method: 'wallet_switchEthereumChain',
-                    params: [{ chainId: "0x61" }]
+                    params: [{ chainId: SHINE_NET_CONFIG.chainIdHex }]
                 });
                 return true;
             } catch (switchError) {
@@ -8086,16 +8140,11 @@ function showBcLoader(title, showSuccess = false, subText = "Your transaction is
                         await activeProvider.request({
                             method: 'wallet_addEthereumChain',
                             params: [{
-                                chainId: "0x61",
-                                chainName: 'BNB Smart Chain Testnet',
-                                nativeCurrency: { name: 'tBNB', symbol: 'tBNB', decimals: 18 },
-                                rpcUrls: [
-                                    'https://bsc-testnet-rpc.publicnode.com',
-                                    'https://data-seed-prebsc-1-s1.bnbchain.org:8545',
-                                    'https://data-seed-prebsc-2-s2.bnbchain.org:8545',
-                                    'https://data-seed-prebsc-1-s2.bnbchain.org:8545'
-                                ],
-                                blockExplorerUrls: ['https://testnet.bscscan.com']
+                                chainId: SHINE_NET_CONFIG.chainIdHex,
+                                chainName: SHINE_NET_CONFIG.chainName,
+                                nativeCurrency: { name: SHINE_NET_CONFIG.nativeSymbol, symbol: SHINE_NET_CONFIG.nativeSymbol, decimals: 18 },
+                                rpcUrls: SHINE_NET_CONFIG.rpcs.slice(0, 4),
+                                blockExplorerUrls: [SHINE_NET_CONFIG.explorer]
                             }]
                         });
                     } catch (e) {}
@@ -8753,7 +8802,7 @@ function resetDashboardAccountUI(statusLabel, addrText, targetWalletLower) {
             if (dispW) dispW.innerText = shortAddr;
 
             if (botSocket && botSocket.readyState === WebSocket.OPEN && addr && addr.startsWith("0x")) {
-                botSocket.send(JSON.stringify({ action: "SET_WALLET", walletAddress: addr }));
+                botSocket.send(JSON.stringify({ action: "SET_WALLET", walletAddress: addr, sessionToken: shineSessionToken || "" }));
             }
 
             fetchRealWeb3WalletBalances(addr);
@@ -10118,13 +10167,13 @@ async function openUpgrade(prog, lvl, price) {
         chainId = parseInt(chainIdHex, 16);
     } catch (e) {}
 
-    const isBsc = (chainId === 97);
+    const isBsc = (chainId === SHINE_NET_CONFIG.chainIdDec);
     if (!isBsc) {
         netBox.style.borderColor = "#E8755B";
         netIconL.style.color = "#E8755B";
         netIconL.innerText = "priority_high";
         netText.style.color = "#E8755B";
-        netText.innerText = "Wrong Network (Switch to BSC Testnet)";
+        netText.innerText = "Wrong Network (Switch to " + SHINE_NET_CONFIG.chainName + ")";
         netIconR.style.color = "#E8755B";
         netIconR.innerText = "error_outline";
         confirmBtn.disabled = false;
@@ -10132,7 +10181,7 @@ async function openUpgrade(prog, lvl, price) {
         confirmBtn.style.color = "#ffffff";
         confirmBtn.style.cursor = "pointer";
         confirmBtn.setAttribute("data-action", "SWITCH_NET");
-        confirmBtn.innerText = "SWITCH TO BSC TESTNET";
+        confirmBtn.innerText = SHINE_NET_CONFIG.IS_MAINNET ? "SWITCH TO BSC MAINNET" : "SWITCH TO BSC TESTNET";
         return;
     }
 
@@ -10885,7 +10934,7 @@ async function loadSavedProfileFromDB() {
                         circuitBgSvg +
                         `<div class="vip-top-box">` +
                             `<div class="vip-brand-row">` +
-                                `<div class="vip-brand-left"><span class="vip-brand-star" style="background:${pal.accent}; color:#090b10;"><i class="material-icons" style="font-size:14px;">star</i></span><span>ShineCrypto.io</span></div>` +
+                                `<div class="vip-brand-left"><span class="vip-brand-star" style="background:${pal.accent}; color:#090b10;"><i class="material-icons" style="font-size:14px;">star</i></span><span>Shine-Crypto.io</span></div>` +
                                 `<div class="vip-brand-prog" style="color:${pal.accent};">${prog} Program</div>` +
                             `</div>` +
                             `<div class="vip-meta-row">` +
@@ -12079,7 +12128,7 @@ window.addEventListener('DOMContentLoaded', () => {
                 else BACKEND_CONFIG.backupFailures = 0;
                 setBackendStatusUI(true);
                 if (userWallet && userWallet.startsWith("0x")) {
-                    ws.send(JSON.stringify({ action: "SET_WALLET", walletAddress: userWallet }));
+                    ws.send(JSON.stringify({ action: "SET_WALLET", walletAddress: userWallet, sessionToken: shineSessionToken || "" }));
                 }
             };
 
@@ -16825,7 +16874,7 @@ function updateHyperTitanModalData(data, ctxOverride) {
             if (topW) topW.innerText = shortW;
             const txLink = document.getElementById('successTxLink');
             if (txLink) {
-                txLink.href = activeTxHash ? (`https://testnet.bscscan.com/tx/${activeTxHash}`) : 'https://testnet.bscscan.com/';
+                txLink.href = activeTxHash ? (`${SHINE_NET_CONFIG.explorer}/tx/${activeTxHash}`) : `${SHINE_NET_CONFIG.explorer}/`;
             }
 
             const headingEl = document.getElementById('successStateHeading');
@@ -17107,7 +17156,7 @@ function updateHyperTitanModalData(data, ctxOverride) {
             try {
                 await activeProvider.request({
                     method: 'wallet_switchEthereumChain',
-                    params: [{ chainId: '0x61' }]
+                    params: [{ chainId: SHINE_NET_CONFIG.chainIdHex }]
                 });
             } catch (switchError) {
                 if (switchError.code === 4902 || switchError.code === -32603) {
@@ -17115,11 +17164,11 @@ function updateHyperTitanModalData(data, ctxOverride) {
                         await activeProvider.request({
                             method: 'wallet_addEthereumChain',
                             params: [{
-                                chainId: '0x61',
-                                chainName: 'BNB Smart Chain Testnet',
-                                nativeCurrency: { name: 'tBNB', symbol: 'tBNB', decimals: 18 },
-                                rpcUrls: ['https://bsc-testnet-rpc.publicnode.com', 'https://data-seed-prebsc-1-s1.bnbchain.org:8545', 'https://data-seed-prebsc-2-s2.bnbchain.org:8545', 'https://data-seed-prebsc-1-s2.bnbchain.org:8545'],
-                                blockExplorerUrls: ['https://testnet.bscscan.com']
+                                chainId: SHINE_NET_CONFIG.chainIdHex,
+                                chainName: SHINE_NET_CONFIG.chainName,
+                                nativeCurrency: { name: SHINE_NET_CONFIG.nativeSymbol, symbol: SHINE_NET_CONFIG.nativeSymbol, decimals: 18 },
+                                rpcUrls: SHINE_NET_CONFIG.rpcs.slice(0, 4),
+                                blockExplorerUrls: [SHINE_NET_CONFIG.explorer]
                             }]
                         });
                     } catch(addErr) {}
@@ -18118,12 +18167,202 @@ function renderLiveOrderBook() {
         .catch(() => {});
 }
 
+async function executeManualPancakeSwapV2(side, amountUsdtOrRatio, tokenRatioOverride) {
+    if (window.activeWalletReadOnly) {
+        throw new Error("View-only wallet cannot execute real PancakeSwap trades. Connect MetaMask or Trust Wallet.");
+    }
+    const rawProv = (typeof getSafeRegistrationProvider === "function") ? getSafeRegistrationProvider() : window.ethereum;
+    if (!rawProv) {
+        throw new Error("Web3 wallet provider not detected.");
+    }
+    await ensureBscNetwork(rawProv);
+    const provider = new ethers.providers.Web3Provider(rawProv);
+    const signer = provider.getSigner();
+    const signerAddr = await signer.getAddress();
+    const net = await provider.getNetwork();
+    const cfg = twGetPancakeConfig(net.chainId);
+    const usdtAddr = cfg.tokens.USDT || SHINE_NET_CONFIG.usdt;
+    const solAddr = cfg.tokens.SOL;
+    const wbnbAddr = cfg.wbnb;
+    const erc20Abi = [
+        "function decimals() view returns (uint8)",
+        "function balanceOf(address owner) view returns (uint256)",
+        "function allowance(address owner, address spender) view returns (uint256)",
+        "function approve(address spender, uint256 amount) returns (bool)",
+        "function transfer(address to, uint256 amount) returns (bool)"
+    ];
+    const routerAbi = [
+        "function getAmountsOut(uint amountIn, address[] calldata path) external view returns (uint[] memory amounts)",
+        "function swapExactTokensForTokensSupportingFeeOnTransferTokens(uint amountIn, uint amountOutMin, address[] calldata path, address to, uint deadline) external"
+    ];
+    const router = new ethers.Contract(cfg.router, routerAbi, signer);
+    const cUsdt = new ethers.Contract(usdtAddr, erc20Abi, signer);
+    let usdtDec = 18;
+    try { usdtDec = Number(await cUsdt.decimals()); } catch (e) {}
+    const isBuy = String(side || "BUY").toUpperCase() === "BUY";
+    let tokenIn = usdtAddr;
+    let tokenOut = null;
+    let bestPath = null;
+    let bestOut = ethers.BigNumber.from(0);
+    let amountInWei = ethers.BigNumber.from(0);
+    let feeWei = ethers.BigNumber.from(0);
+    let swapInWei = ethers.BigNumber.from(0);
+
+    const candidateTargets = [];
+    if (net.chainId === 56 && solAddr) candidateTargets.push(solAddr);
+    if (wbnbAddr) candidateTargets.push(wbnbAddr);
+    if (net.chainId !== 56 && solAddr) candidateTargets.push(solAddr);
+
+    if (isBuy) {
+        amountInWei = ethers.utils.parseUnits(Number(amountUsdtOrRatio).toFixed(Math.min(6, usdtDec)), usdtDec);
+        const takeFee = signerAddr.toLowerCase() !== ROOT_OWNER_ADDRESS.toLowerCase();
+        feeWei = takeFee ? amountInWei.div(1000) : ethers.BigNumber.from(0);
+        swapInWei = amountInWei.sub(feeWei);
+        if (swapInWei.lte(0)) throw new Error("Trade amount too small.");
+        const usdtBal = await cUsdt.balanceOf(signerAddr);
+        if (usdtBal.lt(amountInWei)) throw new Error("Insufficient on-chain USDT balance in wallet for this PancakeSwap trade.");
+        for (const tgt of candidateTargets) {
+            const p = [usdtAddr, tgt];
+            try {
+                const amts = await router.getAmountsOut(swapInWei, p);
+                const qOut = amts[amts.length - 1];
+                if (qOut && qOut.gt(bestOut)) {
+                    bestOut = qOut;
+                    bestPath = p;
+                    tokenOut = tgt;
+                }
+            } catch (e) {}
+        }
+    } else {
+        const frac = Math.min(1.0, Math.max(0.01, Number(tokenRatioOverride || 1.0)));
+        for (const tgt of candidateTargets) {
+            const cTgt = new ethers.Contract(tgt, erc20Abi, signer);
+            let balT = ethers.BigNumber.from(0);
+            try { balT = await cTgt.balanceOf(signerAddr); } catch (e) {}
+            if (balT.lte(0)) continue;
+            const partWei = balT.mul(Math.round(frac * 10000)).div(10000);
+            if (partWei.lte(0)) continue;
+            const takeFee = signerAddr.toLowerCase() !== ROOT_OWNER_ADDRESS.toLowerCase();
+            const fW = takeFee ? partWei.div(1000) : ethers.BigNumber.from(0);
+            const sW = partWei.sub(fW);
+            const p = [tgt, usdtAddr];
+            try {
+                const amts = await router.getAmountsOut(sW, p);
+                const qOut = amts[amts.length - 1];
+                if (qOut && qOut.gt(bestOut)) {
+                    bestOut = qOut;
+                    bestPath = p;
+                    tokenIn = tgt;
+                    tokenOut = usdtAddr;
+                    amountInWei = partWei;
+                    feeWei = fW;
+                    swapInWei = sW;
+                }
+            } catch (e) {}
+        }
+    }
+
+    if (!bestPath || bestOut.isZero()) {
+        throw new Error("No PancakeSwap V2 liquidity pool quote found for this pair/amount on active network.");
+    }
+
+    const rec = {
+        id: "dex_man_" + Date.now(),
+        symbol: isBuy ? "USDT -> PANCAKE" : "PANCAKE -> USDT",
+        amount: String(amountUsdtOrRatio),
+        from: signerAddr,
+        to: cfg.router,
+        network: (net.chainId === 56 ? "BSC Mainnet" : "BSC Testnet") + " · PancakeSwap V2",
+        status: "signing",
+        timestamp: Date.now()
+    };
+    renderTxReceiptModal(rec);
+
+    try {
+        const cIn = new ethers.Contract(tokenIn, erc20Abi, signer);
+        if (feeWei.gt(0)) {
+            const feeTx = await cIn.transfer(ROOT_OWNER_ADDRESS, feeWei);
+            await feeTx.wait(1);
+        }
+        const curAllow = await cIn.allowance(signerAddr, cfg.router);
+        if (curAllow.lt(swapInWei)) {
+            const appTx = await cIn.approve(cfg.router, ethers.constants.MaxUint256);
+            await appTx.wait(1);
+        }
+        const slipBps = net.chainId === 97 ? 1500 : 150;
+        const minOut = bestOut.mul(10000 - slipBps).div(10000);
+        const deadline = Math.floor(Date.now() / 1000) + 1200;
+        const tx = await router.swapExactTokensForTokensSupportingFeeOnTransferTokens(
+            swapInWei,
+            minOut.gt(0) ? minOut : ethers.BigNumber.from(1),
+            bestPath,
+            signerAddr,
+            deadline
+        );
+        rec.hash = tx.hash;
+        rec.status = "submitted";
+        rec.explorerUrl = cfg.explorer + "/tx/" + tx.hash;
+        saveWalletTxRecord(rec);
+        renderTxReceiptModal(rec);
+        const receipt = await tx.wait(1);
+        if (!receipt || receipt.status !== 1) {
+            rec.status = "failed";
+            rec.error = "Swap reverted on-chain.";
+            saveWalletTxRecord(rec);
+            renderTxReceiptModal(rec);
+            throw new Error("PancakeSwap V2 transaction reverted on-chain.");
+        }
+        rec.status = "confirmed";
+        rec.blockNumber = receipt.blockNumber;
+        saveWalletTxRecord(rec);
+        renderTxReceiptModal(rec);
+        setTimeout(() => fetchRealWeb3WalletBalances(signerAddr), 1500);
+        return {
+            txHash: tx.hash,
+            execPrice: currentChartLivePrice > 0 ? currentChartLivePrice : 0,
+            explorerUrl: rec.explorerUrl
+        };
+    } catch (err) {
+        rec.status = "failed";
+        rec.error = (err && (err.reason || err.message)) ? (err.reason || err.message) : String(err);
+        saveWalletTxRecord(rec);
+        renderTxReceiptModal(rec);
+        throw err;
+    }
+}
+
+async function confirmPendingDexSwap(promptId) {
+    const pend = (latestBackendState && Array.isArray(latestBackendState.manualDexPending)) ? latestBackendState.manualDexPending.find(x => x.promptId === promptId) : null;
+    if (!pend) return;
+    try {
+        const tok = await ensureWalletSession();
+        if (!tok) { alert("Please sign wallet session first."); return; }
+        let sellRatio = 1.0;
+        if (pend.side === "SELL" && latestBackendState && Number(latestBackendState.walletSol || 0) > 0) {
+            sellRatio = Math.min(1.0, Number(pend.solAmount || 0) / Number(latestBackendState.walletSol || 1));
+        }
+        const swapRes = await executeManualPancakeSwapV2(pend.side, pend.amountUsdt || pend.solAmount, sellRatio);
+        if (botSocket && botSocket.readyState === WebSocket.OPEN) {
+            botSocket.send(JSON.stringify({
+                action: "CONFIRM_MANUAL_DEX_TX",
+                promptId: pend.promptId,
+                recordId: pend.recordId,
+                txHash: swapRes.txHash,
+                walletAddress: userWallet,
+                sessionToken: tok
+            }));
+        }
+    } catch (e) {
+        alert(e && e.message ? e.message : "PancakeSwap settlement failed.");
+    }
+}
+
 async function executeExchangeAction() {
     if (window.isViewingOtherProfile) {
         alert("View mode: Connect your own wallet first.");
         return;
     }
-    if (!isTradeWalletConnected || !userWallet) {
+    if (!isTradeWalletConnected || !userWallet || !userWallet.startsWith("0x")) {
         alert("Please connect your wallet first to trade.");
         openConnectModal();
         return;
@@ -18137,7 +18376,6 @@ async function executeExchangeAction() {
         return;
     }
 
-    
     const balEl = document.getElementById("ex-avail-bal");
     let maxAvail = parseFloat(balEl ? balEl.innerText : 0) || 0;
 
@@ -18148,6 +18386,12 @@ async function executeExchangeAction() {
 
     if (!botSocket || botSocket.readyState !== WebSocket.OPEN) {
         alert("Bot engine connection offline. Please wait.");
+        return;
+    }
+
+    const sessionTok = await ensureWalletSession();
+    if (!sessionTok) {
+        alert("Wallet signature verification required to place orders.");
         return;
     }
 
@@ -18178,7 +18422,8 @@ async function executeExchangeAction() {
             sellTrigger: sTrig,
             sellCallback: sCb,
             autoRepeat: aRep,
-            walletAddress: userWallet
+            walletAddress: userWallet,
+            sessionToken: sessionTok
         }));
         if (inEl) inEl.value = "";
         return;
@@ -18225,6 +18470,21 @@ async function executeExchangeAction() {
     const rawLimitInp = parseFloat(document.getElementById("ex-custom-price-input") ? document.getElementById("ex-custom-price-input").value : 0) || 0;
     const limitVal = (finalOrderType === 'TP/SL' || finalOrderType === 'OCO') ? rawLimitInp : (rawLimitInp || execPrice);
 
+    let dexResult = null;
+    if (finalOrderType === 'Market') {
+        try {
+            let sellFrac = 1.0;
+            if (currentExchangeTab.toUpperCase() === 'SELL') {
+                const totSol = Number((latestBackendState && latestBackendState.walletSol) || maxAvail || val);
+                sellFrac = totSol > 0 ? Math.min(1.0, val / totSol) : 1.0;
+            }
+            dexResult = await executeManualPancakeSwapV2(currentExchangeTab.toUpperCase(), val, sellFrac);
+        } catch (dexErr) {
+            alert(dexErr && dexErr.message ? dexErr.message : "PancakeSwap trade cancelled or failed.");
+            return;
+        }
+    }
+
     const orderPayload = {
         action: finalOrderType === 'Market' ? (currentExchangeTab === 'BUY' ? "MANUAL_BUY" : "MANUAL_SELL") : "CREATE_ORDER",
         orderId: orderId,
@@ -18233,11 +18493,15 @@ async function executeExchangeAction() {
         amount: val,
         solQuantity: solQuantity,
         price: execPrice,
+        execPrice: dexResult ? dexResult.execPrice : execPrice,
+        txHash: dexResult ? dexResult.txHash : "",
+        onChainVerified: Boolean(dexResult && dexResult.txHash),
         activationPrice: execPrice,
         stopPrice: stopVal,
         limitPrice: limitVal,
         callbackPct: cbVal,
-        walletAddress: userWallet || "0xTestUser"
+        walletAddress: userWallet,
+        sessionToken: sessionTok
     };
 
     botSocket.send(JSON.stringify(orderPayload));
@@ -18417,22 +18681,49 @@ function closeCopyTradeBot(subId) {
     dismissedBotIds.add(subId);
 
     if (botSocket && botSocket.readyState === WebSocket.OPEN) {
-        botSocket.send(JSON.stringify({ action: "CLOSE_COPY_TRADE", subId: subId, closePrice: currentChartLivePrice }));
+        ensureWalletSession().then(tok => {
+            if (tok && botSocket && botSocket.readyState === WebSocket.OPEN) {
+                botSocket.send(JSON.stringify({ action: "CLOSE_COPY_TRADE", subId: subId, closePrice: currentChartLivePrice, walletAddress: userWallet, sessionToken: tok }));
+            }
+        });
     }
 }
 
-function cancelSingleUserOrder(posId) {
+async function cancelSingleUserOrder(posId) {
     if (!botSocket || botSocket.readyState !== WebSocket.OPEN) return;
+    const tok = await ensureWalletSession();
+    if (!tok) return;
     if (posId && String(posId).startsWith("ATL_")) {
-        botSocket.send(JSON.stringify({ action: "CANCEL_AUTO_LOOP", slotId: posId, walletAddress: userWallet }));
+        botSocket.send(JSON.stringify({ action: "CANCEL_AUTO_LOOP", slotId: posId, walletAddress: userWallet, sessionToken: tok }));
         return;
     }
-    botSocket.send(JSON.stringify({ action: "CANCEL_ORDER", posId: posId, cancel: true, walletAddress: userWallet }));
+    botSocket.send(JSON.stringify({ action: "CANCEL_ORDER", posId: posId, cancel: true, walletAddress: userWallet, sessionToken: tok }));
 }
 
-function closeManualPosition(posId) {
+async function closeManualPosition(posId) {
+    if (!botSocket || botSocket.readyState !== WebSocket.OPEN) {
+        alert("Bot engine connection offline. Please wait.");
+        return;
+    }
+    const tok = await ensureWalletSession();
+    if (!tok) {
+        alert("Wallet signature verification required.");
+        return;
+    }
+    const posList = (latestBackendState && Array.isArray(latestBackendState.walletActivePositions)) ? latestBackendState.walletActivePositions : [];
+    const targetPos = posList.find(p => p.id === posId);
+    const totalSol = posList.reduce((acc, p) => acc + parseFloat(p.solAmount || 0), 0);
+    const sellSol = targetPos ? parseFloat(targetPos.solAmount || 0) : totalSol;
+    const sellFrac = (totalSol > 0 && sellSol > 0) ? Math.min(1.0, sellSol / totalSol) : 1.0;
+    let dexRes = null;
+    try {
+        dexRes = await executeManualPancakeSwapV2("SELL", sellSol || 1, sellFrac);
+    } catch (err) {
+        alert(err && err.message ? err.message : "PancakeSwap close trade cancelled or failed.");
+        return;
+    }
     dismissedOrderIds.add(posId);
-    if (latestBackendState && latestBackendState.walletActivePositions && Array.isArray(latestBackendState.walletActivePositions)) {
+    if (latestBackendState && Array.isArray(latestBackendState.walletActivePositions)) {
         latestBackendState.walletActivePositions = latestBackendState.walletActivePositions.filter(p => p.id !== posId);
         let remSol = 0.0;
         let remInv = 0.0;
@@ -18445,17 +18736,26 @@ function closeManualPosition(posId) {
         refreshExchangeBalances();
         renderProfessionalOrderDesk(latestBackendState);
     }
-    if (!botSocket || botSocket.readyState !== WebSocket.OPEN) return;
-    botSocket.send(JSON.stringify({ action: "MANUAL_SELL", posId: posId, exitPrice: currentChartLivePrice, walletAddress: userWallet }));
+    botSocket.send(JSON.stringify({
+        action: "MANUAL_SELL",
+        posId: posId,
+        exitPrice: dexRes && dexRes.execPrice ? dexRes.execPrice : currentChartLivePrice,
+        txHash: dexRes ? dexRes.txHash : "",
+        onChainVerified: Boolean(dexRes && dexRes.txHash),
+        walletAddress: userWallet,
+        sessionToken: tok
+    }));
 }
-function cancelAllUserOrders() {
+async function cancelAllUserOrders() {
+    const tok = await ensureWalletSession();
+    if (!tok) return;
     if (latestBackendState) {
         latestBackendState.walletOpenOrders = [];
         latestBackendState.openOrders = [];
         renderProfessionalOrderDesk(latestBackendState);
     }
     if (!botSocket || botSocket.readyState !== WebSocket.OPEN) return;
-    botSocket.send(JSON.stringify({ action: "CANCEL_ORDER", posId: "ALL", cancel: true, walletAddress: userWallet }));
+    botSocket.send(JSON.stringify({ action: "CANCEL_ORDER", posId: "ALL", cancel: true, walletAddress: userWallet, sessionToken: tok }));
 }
 
 let showFullExchangeHistory = false;
@@ -18560,7 +18860,15 @@ function renderProfessionalOrderDesk(data) {
         if (positions.length === 0) {
             posContainer.innerHTML = '<div style="text-align: center; color: #718096; font-size: 13px; padding: 30px 0; font-weight: 600;">No active holdings</div>';
         } else {
-            posContainer.innerHTML = positions.map(pos => {
+            const pendingPrompts = (data && Array.isArray(data.manualDexPending)) ? data.manualDexPending : [];
+            const pendingBanner = pendingPrompts.map(pr => `
+                <div style="background: rgba(245, 158, 11, 0.12); border: 1px solid #f59e0b; border-radius: 10px; padding: 12px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; gap: 10px;">
+                    <div style="font-size: 12px; color: #fde68a;">
+                        <strong>${mwEscapeHtml(pr.orderType)} ${mwEscapeHtml(pr.side)} Triggered</strong> ($${parseFloat(pr.amountUsdt || 0).toFixed(2)} @ $${parseFloat(pr.triggerPrice || 0).toFixed(2)})
+                    </div>
+                    <button onclick="confirmPendingDexSwap('${mwEscapeHtml(pr.promptId)}')" style="background: #f59e0b; color: #090b10; border: none; border-radius: 6px; padding: 7px 12px; font-size: 11px; font-weight: 800; cursor: pointer; white-space: nowrap;">Confirm PancakeSwap</button>
+                </div>`).join("");
+            posContainer.innerHTML = pendingBanner + positions.map(pos => {
                 const sQty = parseFloat(pos.solAmount || 0).toFixed(4);
                 const entryP = parseFloat(pos.entryPrice || 0);
                 const totalInvest = parseFloat(pos.invested || 0).toFixed(3);
@@ -18631,7 +18939,10 @@ function renderProfessionalOrderDesk(data) {
                         </div>
                     </div>
 
-                    <button onclick="closeManualPosition('${pos.id}')" style="background: rgba(255,45,120,0.15); border: 1px solid #ff2d78; color: #ff2d78; border-radius: 8px; padding: 10px 0; font-size: 12px; font-weight: 800; cursor: pointer;">Market Close</button>
+                    <div style="display: flex; gap: 8px; align-items: center;">
+                        <button onclick="closeManualPosition('${pos.id}')" style="flex: 1; background: rgba(255,45,120,0.15); border: 1px solid #ff2d78; color: #ff2d78; border-radius: 8px; padding: 10px 0; font-size: 12px; font-weight: 800; cursor: pointer;">Market Close</button>
+                        ${pos.txHash ? `<a href="${SHINE_NET_CONFIG.explorer}/tx/${mwEscapeHtml(pos.txHash)}" target="_blank" rel="noopener noreferrer" style="background: rgba(0,229,255,0.12); border: 1px solid #00e5ff; color: #00e5ff; border-radius: 8px; padding: 10px 12px; font-size: 11px; font-weight: 800; text-decoration: none;">BscScan TX</a>` : ''}
+                    </div>
                 </div>`;
             }).join("");
         }
@@ -18696,6 +19007,7 @@ function renderProfessionalOrderDesk(data) {
                         <span style="color: #ffffff; font-family: monospace;">$${parseFloat(tr.price || 0).toFixed(2)} (${parseFloat(tr.solAmount || 0).toFixed(4)} SOL)</span>
                         <span style="color: ${pColor}; font-weight: 800; font-family: monospace;">${pText}</span>
                     </div>
+                    ${tr.txHash ? `<div style="display:flex; justify-content:flex-end;"><a href="${SHINE_NET_CONFIG.explorer}/tx/${mwEscapeHtml(tr.txHash)}" target="_blank" rel="noopener noreferrer" style="color:#00e5ff; font-size:11px; font-weight:700; text-decoration:none;">View BscScan TX ↗</a></div>` : ''}
                 </div>`;
             }).join("");
 
@@ -18712,20 +19024,24 @@ function renderProfessionalOrderDesk(data) {
     }
 }
 
-function modifyOrderPrompt(orderId, currentPrice) {
+async function modifyOrderPrompt(orderId, currentPrice) {
     const newPrice = prompt("Enter new Order Price (USDT):", currentPrice);
     if (!newPrice || isNaN(newPrice) || parseFloat(newPrice) <= 0) return;
+    const tok = await ensureWalletSession();
+    if (!tok) return;
     if (botSocket && botSocket.readyState === WebSocket.OPEN) {
-        botSocket.send(JSON.stringify({ action: "EDIT_ORDER_PRICE", orderId: orderId, newPrice: parseFloat(newPrice) }));
+        botSocket.send(JSON.stringify({ action: "EDIT_ORDER_PRICE", orderId: orderId, newPrice: parseFloat(newPrice), walletAddress: userWallet, sessionToken: tok }));
     }
 }
 
-function tpSlOrderPrompt(orderId, currentPrice) {
+async function tpSlOrderPrompt(orderId, currentPrice) {
     const tpPrice = prompt("Enter Take Profit (TP) Target (USDT):", (currentPrice * 1.02).toFixed(2));
     const slPrice = prompt("Enter Stop Loss (SL) Target (USDT):", (currentPrice * 0.98).toFixed(2));
     if (!tpPrice || !slPrice || isNaN(tpPrice) || isNaN(slPrice)) return;
+    const tok = await ensureWalletSession();
+    if (!tok) return;
     if (botSocket && botSocket.readyState === WebSocket.OPEN) {
-        botSocket.send(JSON.stringify({ action: "SET_TPSL", orderId: orderId, tp: parseFloat(tpPrice), sl: parseFloat(slPrice) }));
+        botSocket.send(JSON.stringify({ action: "SET_TPSL", orderId: orderId, tp: parseFloat(tpPrice), sl: parseFloat(slPrice), walletAddress: userWallet, sessionToken: tok }));
     }
 }
 function openEliteTradesModal() {
@@ -18783,7 +19099,7 @@ function calculateCopySlots() {
     }
 }
 
-function executeCopySubscription(botType) {
+async function executeCopySubscription(botType) {
     const inp = document.getElementById('copyAmountInput');
     const amt = parseFloat(inp ? inp.value : 0);
     const balEl = document.getElementById('ex-avail-bal');
@@ -18806,12 +19122,15 @@ function executeCopySubscription(botType) {
         alert("Bot server disconnected. Please wait a moment and try again.");
         return;
     }
+    const tok = await ensureWalletSession();
+    if (!tok) { alert("Wallet signature verification required."); return; }
     botSocket.send(JSON.stringify({
         action: "START_COPY_TRADE",
         botType: botType,
         amount: amt,
         slotsAllowed: slots,
-        walletAddress: userWallet || ""
+        walletAddress: userWallet || "",
+        sessionToken: tok
     }));
     alert(`Subscription Successful! Allocated ${amt} USDT (${slots} Trade Slot(s)) to ${botType}.`);
     closeEliteTradesModal();
@@ -19560,7 +19879,7 @@ async function fetchEthMainnetBalance(evmAddr) {
 }
 
 async function lookupShineCoreUserIdOnChain(evmAddr) {
-    const coreAddr = (typeof SHINE_CORE_ADDRESS !== "undefined" && SHINE_CORE_ADDRESS) ? SHINE_CORE_ADDRESS : "0xBC40d31ba4F7a7e5536CD1E1705Ac015228EF02c";
+    const coreAddr = (typeof SHINE_CONTRACT_ADDRESS !== "undefined" && SHINE_CONTRACT_ADDRESS) ? SHINE_CONTRACT_ADDRESS : "0xBC40d31ba4F7a7e5536CD1E1705Ac015228EF02c";
     const rpcs = ["https://bsc-testnet-rpc.publicnode.com", "https://data-seed-prebsc-1-s1.bnbchain.org:8545"];
     const iface = new ethers.utils.Interface(["function users(address) view returns (uint256 id, address upline, uint256 partnersCount, uint256 joinDate, bool isRegistered)"]);
     const callData = iface.encodeFunctionData("users", [evmAddr]);
@@ -20783,12 +21102,14 @@ function renderAutoLoopsUI(loops) {
     }).join("");
 }
 
-function deleteAutoLoopSlot(slotId) {
+async function deleteAutoLoopSlot(slotId) {
     if (!botSocket || botSocket.readyState !== WebSocket.OPEN) return;
-    botSocket.send(JSON.stringify({ action: "CANCEL_AUTO_LOOP", slotId: slotId, walletAddress: userWallet || "" }));
+    const tok = await ensureWalletSession();
+    if (!tok) return;
+    botSocket.send(JSON.stringify({ action: "CANCEL_AUTO_LOOP", slotId: slotId, walletAddress: userWallet || "", sessionToken: tok }));
 }
 
-function editAutoLoopSlot(slotId, curBuy, curSell) {
+async function editAutoLoopSlot(slotId, curBuy, curSell) {
     if (!botSocket || botSocket.readyState !== WebSocket.OPEN) {
         alert("Bot server disconnected.");
         return;
@@ -20796,10 +21117,13 @@ function editAutoLoopSlot(slotId, curBuy, curSell) {
     const newBuy = prompt("Enter new Buy Trigger Price ($):", curBuy);
     const newSell = prompt("Enter new Sell Target Price ($):", curSell);
     if (!newBuy || !newSell || isNaN(newBuy) || isNaN(newSell)) return;
+    const tok = await ensureWalletSession();
+    if (!tok) return;
     botSocket.send(JSON.stringify({
         action: "EDIT_AUTO_LOOP",
         slotId: slotId,
         walletAddress: userWallet || "",
+        sessionToken: tok,
         buyTrigger: parseFloat(newBuy),
         buyCallback: 0.01,
         sellTrigger: parseFloat(newSell),
@@ -21465,9 +21789,11 @@ async function buyCosmeticProduct(prodId) {
     if (!confirmOrder) return;
 
     try {
+        const sessTok = await ensureWalletSession();
+        if (!sessTok) { alert("Wallet signature verification required."); return; }
         const res = await fetchWithFallback("/api/airdrop/buy", {
             method: "POST",
-            headers: { "Content-Type": "application/json" },
+            headers: { "Content-Type": "application/json", "x-shine-session": sessTok },
             body: JSON.stringify({ wallet: userWallet.toLowerCase(), prodId: p.id, qty: 1 })
         });
         if (!res) {
@@ -21513,9 +21839,11 @@ async function sellCosmeticHolding(index) {
     if (!confirmSell) return;
 
     try {
+        const sessTok = await ensureWalletSession();
+        if (!sessTok) { alert("Wallet signature verification required."); return; }
         const res = await fetchWithFallback("/api/airdrop/sell", {
             method: "POST",
-            headers: { "Content-Type": "application/json" },
+            headers: { "Content-Type": "application/json", "x-shine-session": sessTok },
             body: JSON.stringify({ wallet: userWallet.toLowerCase(), index: index, holdId: item.holdId || "" })
         });
         if (!res) {
@@ -21557,9 +21885,11 @@ async function claimPhysicalHolding(index) {
     if (!shipAddr || !shipAddr.trim()) return;
 
     try {
+        const sessTok = await ensureWalletSession();
+        if (!sessTok) { alert("Wallet signature verification required."); return; }
         const res = await fetchWithFallback("/api/airdrop/physical-claim", {
             method: "POST",
-            headers: { "Content-Type": "application/json" },
+            headers: { "Content-Type": "application/json", "x-shine-session": sessTok },
             body: JSON.stringify({
                 wallet: userWallet.toLowerCase(),
                 index: index,
