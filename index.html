@@ -1214,47 +1214,62 @@
         }
         .trading-overlay.active { display: flex; }
         .bot-nav-bar {
-            position: absolute;
+            position: fixed;
             bottom: 0;
             left: 0;
             right: 0;
             width: 100%;
+            max-width: 480px;
+            margin: 0 auto;
             background: transparent;
             border-top: none;
             display: flex;
             justify-content: space-around;
             align-items: flex-end;
-            gap: 6px;
+            gap: 4px;
             z-index: 20000;
             box-sizing: border-box;
-            padding: 6px 10px calc(10px + env(safe-area-inset-bottom, 0px));
+            padding: 2px 6px 2px;
             pointer-events: none;
             transform: translate3d(0, 0, 0);
             -webkit-transform: translate3d(0, 0, 0);
+            opacity: 1;
+            will-change: transform, opacity;
+            transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s ease;
+        }
+        .bot-nav-bar.nav-hidden {
+            transform: translate3d(0, 130%, 0);
+            -webkit-transform: translate3d(0, 130%, 0);
+            opacity: 0;
+            pointer-events: none;
+        }
+        .bot-nav-bar.nav-hidden .bot-nav-item {
+            pointer-events: none;
         }
         .bot-nav-item {
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            color: #cbd5e1;
+            color: #e2e8f0;
             cursor: pointer;
             flex: 1;
-            gap: 3px;
-            background: rgba(13, 17, 26, 0.88);
-            border: 1px solid rgba(255, 255, 255, 0.12);
-            border-radius: 14px;
-            backdrop-filter: blur(8px);
-            -webkit-backdrop-filter: blur(8px);
-            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.55);
+            gap: 2px;
+            background: transparent;
+            border: none;
+            border-radius: 12px;
+            backdrop-filter: none;
+            -webkit-backdrop-filter: none;
+            box-shadow: none;
             outline: none;
-            padding: 7px 4px;
+            padding: 5px 2px;
             touch-action: manipulation;
             -webkit-tap-highlight-color: transparent;
             user-select: none;
             pointer-events: auto;
-            text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
-            transition: transform 0.12s ease, color 0.12s ease, background 0.15s ease;
+            text-shadow: 0 2px 6px rgba(0, 0, 0, 0.95);
+            filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.85));
+            transition: transform 0.1s ease, color 0.1s ease;
         }
         .bot-nav-item.dragging-nav-btn {
             transform: scale(1.18);
@@ -1315,7 +1330,7 @@
             gap: 4px;
             z-index: 900;
             box-sizing: border-box;
-            padding: 2px 6px calc(4px + env(safe-area-inset-bottom, 0px));
+            padding: 2px 6px 2px;
             pointer-events: none;
             transform: translate3d(0, 0, 0);
             -webkit-transform: translate3d(0, 0, 0);
@@ -4323,16 +4338,16 @@ input:checked + .tw-slider:before {
             </section>
             <div id="tradingOverlay" class="trading-overlay">
         <div class="bot-container" style="padding-bottom: 80px;">
-            <div id="innerPageTopHeader" class="bot-header inner-page-header">
-                <button type="button" onclick="toggleTrading()" style="background: transparent; border: none; padding: 0; width: 32px; height: 32px; color: #ffffff; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; outline: none; z-index: 2;">
-                    <i class="material-icons" style="font-size: 23px; line-height: 1; color: #ffffff;">arrow_back</i>
+            <div id="innerPageTopHeader" class="inner-page-header" style="display: flex; align-items: center; justify-content: space-between; height: 54px; padding: 0 16px; position: relative;">
+                <button type="button" onclick="toggleTrading()" style="background: transparent; border: none; padding: 0; margin: 0; width: 34px; height: 34px; color: #ffffff; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; outline: none; z-index: 2; align-self: center;">
+                    <i class="material-icons" style="font-size: 24px; line-height: 1; color: #ffffff; display: block;">arrow_back</i>
                 </button>
-                <div style="position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: flex; align-items: center; justify-content: center; gap: 7px; line-height: 1; pointer-events: none; max-width: 68%;">
+                <div style="position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: inline-flex; align-items: center; justify-content: center; gap: 6px; line-height: 1; pointer-events: none; max-width: 64%;">
                     <svg viewBox="0 0 24 24" fill="#ffffff" style="width: 21px; height: 21px; flex-shrink: 0; display: block;"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
-                    <span style="font-size: 17px; font-weight: 900; line-height: 1; color: #ffffff; letter-spacing: 1px; text-transform: uppercase; white-space: nowrap; display: block;">SHINE CRYPTO.IO</span>
+                    <span style="font-size: 17px; font-weight: 900; line-height: 1; color: #ffffff; letter-spacing: 0.9px; text-transform: uppercase; white-space: nowrap; display: block;">SHINE CRYPTO.IO</span>
                 </div>
-                <div class="bot-title-area" style="display: flex; align-items: center; justify-content: flex-end; flex-shrink: 0; z-index: 2;">
-                    <span id="innerHeaderIdBadge" style="background: transparent; border: none; padding: 0; font-size: 14px; font-weight: 800; line-height: 1; color: #ffffff; white-space: nowrap; letter-spacing: 0.2px;">SHINE</span>
+                <div style="display: inline-flex; align-items: center; justify-content: flex-end; flex-shrink: 0; z-index: 2; align-self: center; height: 34px;">
+                    <span id="innerHeaderIdBadge" style="background: transparent; border: none; padding: 0; margin: 0; font-size: 17px; font-weight: 900; line-height: 1; color: #ffffff; white-space: nowrap; letter-spacing: 0.4px; display: block;">SHINE</span>
                     <div id="price-SOL" style="display: none;">0.00</div>
                 </div>
             </div>
@@ -5133,7 +5148,7 @@ input:checked + .tw-slider:before {
                             </div>
                             <div style="flex: 1; padding-left: 12px;">
                                 <div style="font-size: 10px; color: #8c8ca1; font-weight: 800; text-transform: uppercase; white-space: nowrap;">MICRO SOL HOLDING</div>
-                                <div id="micro-sol-pos" style="font-size: 16px; font-weight: 900; color: #fff; font-family: monospace; margin-top: 2px; white-space: nowrap;">0.0000 SOL</div>
+                                <div id="micro-sol-pos" style="font-size: 16px; font-weight: 900; color: #fff; font-family: monospace; margin-top: 2px; white-space: nowrap;">0.0000</div>
                             </div>
                         </div>
                         <div style="border-top: 1px dashed rgba(255,255,255,0.08); padding-top: 10px; display: flex; justify-content: space-between; align-items: flex-start;">
@@ -6331,19 +6346,19 @@ input:checked + .tw-slider:before {
                 <div id="airdropHistoryView" style="display: none; flex-direction: column; gap: 10px;"></div>
             </div>
             <div id="tabViewWallet" class="bot-tab-view" style="display: none; width: 100vw !important; margin-left: calc(-50vw + 50%) !important; margin-right: calc(-50vw + 50%) !important; padding: 2px 16px 85px 16px !important; box-sizing: border-box !important; font-family: 'Plus Jakarta Sans', -apple-system, sans-serif;">
-                <div style="display: flex; justify-content: space-between; align-items: center; margin-top: -2px; margin-bottom: 18px; gap: 8px;">
-                    <button type="button" onclick="openMultiWalletManager()" style="display: flex; align-items: center; gap: 8px; background: rgba(255, 255, 255, 0.09); padding: 6px 11px; border-radius: 20px; border: 1px solid rgba(255, 255, 255, 0.14); cursor: pointer; outline: none; min-width: 0;">
-                        <div style="width: 22px; height: 22px; background: #f39c12; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
-                            <i class="material-icons" style="font-size: 14px; color: #fff;">account_balance_wallet</i>
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 2px; margin-bottom: 18px; gap: 8px;">
+                    <button type="button" onclick="openMultiWalletManager()" style="display: flex; align-items: center; gap: 8px; background: transparent; padding: 4px 2px; border-radius: 20px; border: none; cursor: pointer; outline: none; min-width: 0;">
+                        <div id="trust-wallet-pill-avatar" style="width: 26px; height: 26px; background: #f39c12; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 14px;">
+                            <i class="material-icons" style="font-size: 15px; color: #fff;">account_balance_wallet</i>
                         </div>
-                        <span id="trust-wallet-pill-label" style="font-size: 13px; font-weight: 700; color: #ffffff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 145px;">Main Wallet 1</span>
-                        <i class="material-icons" style="font-size: 17px; color: #cbd5e1; flex-shrink: 0;">expand_more</i>
+                        <span id="trust-wallet-pill-label" style="font-size: 15px; font-weight: 800; color: #ffffff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 165px;">Main Wallet 1</span>
+                        <i class="material-icons" style="font-size: 19px; color: #cbd5e1; flex-shrink: 0;">expand_more</i>
                     </button>
-                    <div style="display: flex; align-items: center; gap: 6px; flex-shrink: 0;">
-                        <button type="button" onclick="openWalletTxHistoryModal()" title="Transaction History" style="background: rgba(255,255,255,0.09); border: 1px solid rgba(255,255,255,0.14); border-radius: 50%; width: 33px; height: 33px; display: flex; align-items: center; justify-content: center; cursor: pointer; outline: none;">
-                            <i class="material-icons" style="font-size: 18px; color: #ffffff;">history</i>
+                    <div style="display: flex; align-items: center; gap: 8px; flex-shrink: 0;">
+                        <button type="button" onclick="openWalletTxHistoryModal()" title="Transaction History" style="background: transparent; border: none; border-radius: 50%; width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; cursor: pointer; outline: none; padding: 0;">
+                            <i class="material-icons" style="font-size: 22px; color: #ffffff;">history</i>
                         </button>
-                        <button id="trust-wallet-connect-btn" onclick="handleWalletTabBtnAction()" style="background: #2563eb; color: #ffffff; border: none; border-radius: 18px; padding: 7px 14px; font-size: 11px; font-weight: 900; letter-spacing: 0.7px; cursor: pointer;">
+                        <button id="trust-wallet-connect-btn" onclick="handleWalletTabBtnAction()" style="background: rgba(37, 99, 235, 0.22); color: #60a5fa; border: none; border-radius: 18px; padding: 6px 12px; font-size: 11px; font-weight: 900; letter-spacing: 0.6px; cursor: pointer; outline: none;">
                             CONNECT
                         </button>
                     </div>
@@ -6354,10 +6369,6 @@ input:checked + .tw-slider:before {
                     <div id="trust-main-balance-diff-row" style="display: flex; align-items: center; gap: 2px; color: #00c087; font-size: 13px; font-weight: 700; margin-top: 4px;">
                         <i id="trust-main-balance-diff-icon" class="material-icons" style="font-size: 18px;">arrow_drop_up</i>
                         <span id="trust-main-balance-diff">$0.00 (0.00%)</span>
-                    </div>
-                    <div id="walletNetSwitchRow" style="display: flex; align-items: center; gap: 6px; margin-top: 10px; flex-wrap: wrap;">
-                        <button type="button" id="wNetBtnMainnet" onclick="setWalletBalanceNetwork('MAINNET')" style="background: rgba(255,255,255,0.08); color: #cbd5e1; border: 1px solid rgba(255,255,255,0.12); border-radius: 999px; padding: 4px 11px; font-size: 11px; font-weight: 700; cursor: pointer;">Mainnet: <span id="wNetMainnetTot">$0.00</span></button>
-                        <button type="button" id="wNetBtnTestnet" onclick="setWalletBalanceNetwork('TESTNET')" style="background: #2563eb; color: #ffffff; border: 1px solid #3b82f6; border-radius: 999px; padding: 4px 11px; font-size: 11px; font-weight: 700; cursor: pointer;">Testnet: <span id="wNetTestnetTot">$0.00</span></button>
                     </div>
                 </div>
 
@@ -6406,7 +6417,7 @@ input:checked + .tw-slider:before {
                             </div>
                         </div>
                         <div style="text-align: right;">
-                            <div id="trust-shine-amount" style="font-size: 15px; font-weight: 800; color: #ffffff; font-family: monospace;">100.00 SHINE</div>
+                            <div id="trust-shine-amount" style="font-size: 15px; font-weight: 800; color: #ffffff; font-family: monospace;">100.00</div>
                             <div id="trust-shine-fiat" style="font-size: 12px; color: #718096; font-family: monospace;">$1.00</div>
                         </div>
                     </div>
@@ -6424,7 +6435,7 @@ input:checked + .tw-slider:before {
                             </div>
                         </div>
                         <div style="text-align: right;">
-                            <div id="trust-usdt-amount" style="font-size: 15px; font-weight: 800; color: #ffffff; font-family: monospace;">0.00 USDT</div>
+                            <div id="trust-usdt-amount" style="font-size: 15px; font-weight: 800; color: #ffffff; font-family: monospace;">0.00</div>
                             <div id="trust-usdt-fiat" style="font-size: 12px; color: #718096; font-family: monospace;">$0.00</div>
                         </div>
                     </div>
@@ -6455,7 +6466,7 @@ input:checked + .tw-slider:before {
                             </div>
                         </div>
                         <div style="text-align: right;">
-                            <div id="trust-bnb-amount" style="font-size: 15px; font-weight: 800; color: #ffffff; font-family: monospace;">0.0000 BNB</div>
+                            <div id="trust-bnb-amount" style="font-size: 15px; font-weight: 800; color: #ffffff; font-family: monospace;">0.0000</div>
                             <div id="trust-bnb-fiat" style="font-size: 12px; color: #718096; font-family: monospace;">$0.00</div>
                         </div>
                     </div>
@@ -6469,7 +6480,7 @@ input:checked + .tw-slider:before {
                             </div>
                         </div>
                         <div style="text-align: right;">
-                            <div id="trust-btc-amount" style="font-size: 15px; font-weight: 800; color: #ffffff; font-family: monospace;">0.0000 BTC</div>
+                            <div id="trust-btc-amount" style="font-size: 15px; font-weight: 800; color: #ffffff; font-family: monospace;">0.0000</div>
                             <div id="trust-btc-fiat" style="font-size: 12px; color: #718096; font-family: monospace;">$0.00</div>
                         </div>
                     </div>
@@ -6483,7 +6494,7 @@ input:checked + .tw-slider:before {
                             </div>
                         </div>
                         <div style="text-align: right;">
-                            <div id="trust-eth-amount" style="font-size: 15px; font-weight: 800; color: #ffffff; font-family: monospace;">0.0000 ETH</div>
+                            <div id="trust-eth-amount" style="font-size: 15px; font-weight: 800; color: #ffffff; font-family: monospace;">0.0000</div>
                             <div id="trust-eth-fiat" style="font-size: 12px; color: #718096; font-family: monospace;">$0.00</div>
                         </div>
                     </div>
@@ -6940,6 +6951,33 @@ input:checked + .tw-slider:before {
 
                         <div id="mwStatusMsg" style="display: none; font-size: 12px; font-weight: 700; padding: 10px 12px; border-radius: 12px; margin-top: 6px;"></div>
                     </div>
+
+                    <div id="mwViewEdit" style="display: none;">
+                        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px;">
+                            <button type="button" class="tw-circle-btn" onclick="mwShowListStep()">
+                                <i class="material-icons">chevron_left</i>
+                            </button>
+                            <span style="font-size: 18px; font-weight: 800; color: #0b0e11;">Wallet Settings</span>
+                            <div style="width: 40px;"></div>
+                        </div>
+                        <div style="display: flex; flex-direction: column; align-items: center; margin-bottom: 16px;">
+                            <div id="mwEditEmojiPreview" style="width: 64px; height: 64px; border-radius: 50%; background: #eef0ff; display: flex; align-items: center; justify-content: center; font-size: 30px; margin-bottom: 8px;">💼</div>
+                            <div id="mwEditAddrText" style="font-size: 12px; color: #6b7280; font-family: monospace;">0x...</div>
+                        </div>
+                        <div style="margin-bottom: 14px;">
+                            <div style="font-size: 12px; font-weight: 700; color: #4b5563; margin-bottom: 6px;">Wallet Name</div>
+                            <input type="text" id="mwEditNameInput" maxlength="28" placeholder="Enter wallet name" style="width: 100%; box-sizing: border-box; background: #f2f3f5; border: 1px solid #e5e7eb; color: #0b0e11; border-radius: 14px; padding: 12px 14px; font-size: 15px; font-weight: 700; outline: none;">
+                        </div>
+                        <div style="margin-bottom: 18px;">
+                            <div style="font-size: 12px; font-weight: 700; color: #4b5563; margin-bottom: 8px;">Choose Emoji</div>
+                            <div id="mwEmojiGrid" style="display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px;"></div>
+                        </div>
+                        <button type="button" onclick="mwSaveEditedWallet()" style="width: 100%; height: 50px; border-radius: 999px; background: #0500ff; color: #ffffff; border: none; font-size: 15px; font-weight: 800; cursor: pointer; margin-bottom: 10px;">Save Changes</button>
+                        <button type="button" onclick="mwDeleteEditedWallet()" style="width: 100%; height: 48px; border-radius: 999px; background: #fee2e2; color: #dc2626; border: none; font-size: 14px; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px;">
+                            <i class="material-icons" style="font-size: 19px; color: #dc2626;">delete_outline</i>
+                            <span>Delete Wallet</span>
+                        </button>
+                    </div>
                 </div>
             </div>
 
@@ -7046,11 +7084,12 @@ input:checked + .tw-slider:before {
                             <button type="button" class="tw-key-btn" onclick="twSwapKey('DEL')"><i class="material-icons" style="font-size: 22px; color: #0b0e11;">backspace</i></button>
                         </div>
 
-                        <div id="twSlideTrack" class="tw-slide-track" onclick="twSwapExecute()">
+                        <div id="twSlideTrack" class="tw-slide-track">
+                            <div id="twSlideFill" style="position: absolute; left: 0; top: 0; bottom: 0; width: 0%; background: rgba(5, 0, 255, 0.14); pointer-events: none;"></div>
                             <div id="twSlideThumb" class="tw-slide-thumb">
                                 <i class="material-icons" style="font-size: 22px; color: inherit;">chevron_right</i>
                             </div>
-                            <span id="twSlideLabel" style="font-size: 16px; font-weight: 700; color: #9ca3af;">Slide to Swap</span>
+                            <span id="twSlideLabel" style="font-size: 16px; font-weight: 700; color: #9ca3af; pointer-events: none;">Slide to Swap</span>
                         </div>
                     </div>
                 </div>
@@ -11302,10 +11341,50 @@ function openTradingAtTab(tab) {
                     new MutationObserver(syncInnerHeaderId).observe(srcEl, { childList: true, characterData: true, subtree: true });
                 }
             };
-            if (document.readyState === 'loading') {
-                document.addEventListener('DOMContentLoaded', attachIdObserver);
-            } else {
+            const attachInnerNavScroll = function() {
+                const box = document.querySelector('#tradingOverlay .bot-container');
+                if (!box || box.dataset.navScrollBound === '1') return;
+                box.dataset.navScrollBound = '1';
+                let lastInnerY = 0;
+                let innerTick = false;
+                box.addEventListener('scroll', function() {
+                    if (innerTick) return;
+                    innerTick = true;
+                    requestAnimationFrame(function() {
+                        const bNav = document.getElementById('botBottomNavBar');
+                        const cy = box.scrollTop || 0;
+                        if (bNav) {
+                            if (cy <= 28) bNav.classList.remove('nav-hidden');
+                            else if (cy > lastInnerY + 6) bNav.classList.add('nav-hidden');
+                            else if (cy < lastInnerY - 6) bNav.classList.remove('nav-hidden');
+                        }
+                        lastInnerY = cy < 0 ? 0 : cy;
+                        innerTick = false;
+                    });
+                }, { passive: true });
+            };
+            const pinNavToViewport = function() {
+                if (!window.visualViewport) return;
+                const vv = window.visualViewport;
+                const offsetBottom = Math.max(0, Math.round(window.innerHeight - (vv.height + vv.offsetTop)));
+                const hNav = document.getElementById('homeBottomNavBar');
+                const bNav = document.getElementById('botBottomNavBar');
+                if (hNav) hNav.style.bottom = offsetBottom + 'px';
+                if (bNav) bNav.style.bottom = offsetBottom + 'px';
+            };
+            if (window.visualViewport) {
+                window.visualViewport.addEventListener('resize', pinNavToViewport, { passive: true });
+                window.visualViewport.addEventListener('scroll', pinNavToViewport, { passive: true });
+            }
+            const bootAll = function() {
                 attachIdObserver();
+                attachInnerNavScroll();
+                pinNavToViewport();
+            };
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', bootAll);
+            } else {
+                bootAll();
             }
         })();
 let currentBotCoin = 'SOL';
@@ -14579,15 +14658,7 @@ let liveOnChainWallet = { usdt: 0.0, gas: 0.0, trx: 0.0, shine: 0.0, totalUsd: 0
                     } catch(e) {}
                 }
             } catch(e) {}
-            if (addr && addr.startsWith("0x") && window.walletNetCache) {
-                window.walletNetCache.TESTNET = {
-                    gas: Number(liveOnChainWallet.gas || 0),
-                    usdt: Number(liveOnChainWallet.usdt || 0),
-                    shine: Number(liveOnChainWallet.shine || 0),
-                    trx: Number(liveOnChainWallet.trx || 0)
-                };
-                if (typeof updateWalletNetSwitchPills === "function") updateWalletNetSwitchPills();
-            }
+
             updateWalletDrawerBalancesUI();
             renderWalletTabView();
         }
@@ -18326,19 +18397,32 @@ function renderWalletTabView() {
     const shineVal = isTradeWalletConnected ? (liveOnChainWallet.shine > 0 ? liveOnChainWallet.shine : (!isNaN(parsedShine) ? parsedShine : 0.0)) : 0.0;
     const shineFiat = shineVal * 0.01;
 
-    const totalWorth = effectiveUsdt + bnbFiat + solFiat + shineFiat + trxFiat;
+    const btcVal = Number(liveOnChainWallet.btc || 0);
+    const ethVal = Number(liveOnChainWallet.eth || 0);
+    const btcFiat = btcVal * btcPrice;
+    const ethFiat = ethVal * ethPrice;
+    const totalWorth = effectiveUsdt + bnbFiat + solFiat + shineFiat + trxFiat + btcFiat + ethFiat;
+
+    const btcAmtEl = document.getElementById("trust-btc-amount");
+    const btcFiatEl = document.getElementById("trust-btc-fiat");
+    const ethAmtEl = document.getElementById("trust-eth-amount");
+    const ethFiatEl = document.getElementById("trust-eth-fiat");
 
     if (mainTotalEl) mainTotalEl.innerText = "$" + totalWorth.toFixed(2);
-    if (usdtAmtEl) usdtAmtEl.innerText = effectiveUsdt.toFixed(2) + " USDT";
+    if (usdtAmtEl) usdtAmtEl.innerText = effectiveUsdt.toFixed(2);
     if (usdtFiatEl) usdtFiatEl.innerText = "$" + effectiveUsdt.toFixed(2);
-    if (bnbAmtEl) bnbAmtEl.innerText = bnbVal.toFixed(4) + " BNB";
+    if (bnbAmtEl) bnbAmtEl.innerText = bnbVal.toFixed(4);
     if (bnbFiatEl) bnbFiatEl.innerText = "$" + bnbFiat.toFixed(2);
-    if (solAmtEl) solAmtEl.innerText = solVal.toFixed(4) + " SOL";
+    if (solAmtEl) solAmtEl.innerText = solVal.toFixed(4);
     if (solFiatEl) solFiatEl.innerText = "$" + solFiat.toFixed(2);
-    if (trxAmtEl) trxAmtEl.innerText = trxVal.toFixed(4) + " TRX";
+    if (trxAmtEl) trxAmtEl.innerText = trxVal.toFixed(4);
     if (trxFiatEl) trxFiatEl.innerText = "$" + trxFiat.toFixed(2);
-    if (shineAmtEl) shineAmtEl.innerText = shineVal.toFixed(2) + " SHINE";
+    if (shineAmtEl) shineAmtEl.innerText = shineVal.toFixed(2);
     if (shineFiatEl) shineFiatEl.innerText = "$" + shineFiat.toFixed(2);
+    if (btcAmtEl) btcAmtEl.innerText = btcVal.toFixed(5);
+    if (btcFiatEl) btcFiatEl.innerText = "$" + btcFiat.toFixed(2);
+    if (ethAmtEl) ethAmtEl.innerText = ethVal.toFixed(5);
+    if (ethFiatEl) ethFiatEl.innerText = "$" + ethFiat.toFixed(2);
 
     const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.innerText = val; };
     const formatPct = (id, pct) => {
@@ -18399,34 +18483,43 @@ function renderWalletTabView() {
         diffIcon.innerText = isUp ? "arrow_drop_up" : "arrow_drop_down";
         diffTxt.innerText = `${isUp ? '+' : '-'}$${Math.abs(wPnl).toFixed(2)} (${isUp ? '+' : ''}${wPct.toFixed(2)}%)`;
     }
+    const pillAvatar = document.getElementById("trust-wallet-pill-avatar");
     if (isTradeWalletConnected && userWallet) {
         const activeMeta = (typeof mwFindSavedWallet === 'function') ? mwFindSavedWallet(userWallet) : null;
         const shortAddr = userWallet.substring(0, 6) + '...' + userWallet.substring(userWallet.length - 4);
         if (pillLabel) pillLabel.innerText = (activeMeta && activeMeta.label) ? activeMeta.label : shortAddr;
+        if (pillAvatar) {
+            if (activeMeta && activeMeta.emoji) {
+                pillAvatar.style.background = "rgba(255,255,255,0.14)";
+                pillAvatar.innerText = activeMeta.emoji;
+            } else {
+                pillAvatar.style.background = "#f39c12";
+                pillAvatar.innerHTML = '<i class="material-icons" style="font-size: 15px; color: #fff;">account_balance_wallet</i>';
+            }
+        }
         if (connBtn) {
-            connBtn.innerText = "DISCONNECT";
-            connBtn.style.background = "rgba(246, 70, 93, 0.2)";
-            connBtn.style.color = "#f6465d";
-            connBtn.style.border = "1px solid #f6465d";
+            connBtn.innerText = "CONNECTED";
+            connBtn.style.background = "rgba(0, 192, 135, 0.16)";
+            connBtn.style.color = "#00e676";
+            connBtn.style.border = "none";
         }
     } else {
         if (pillLabel) pillLabel.innerText = "Main Wallet 1";
+        if (pillAvatar) {
+            pillAvatar.style.background = "#f39c12";
+            pillAvatar.innerHTML = '<i class="material-icons" style="font-size: 15px; color: #fff;">account_balance_wallet</i>';
+        }
         if (connBtn) {
             connBtn.innerText = "CONNECT";
-            connBtn.style.background = "#2563eb";
-            connBtn.style.color = "#ffffff";
+            connBtn.style.background = "rgba(37, 99, 235, 0.22)";
+            connBtn.style.color = "#60a5fa";
             connBtn.style.border = "none";
         }
     }
 }
 
 function handleWalletTabBtnAction() {
-    if (isTradeWalletConnected && userWallet) {
-        disconnectCurrentWallet();
-        renderWalletTabView();
-    } else {
-        openWalletSelection();
-    }
+    openMultiWalletManager();
 }
 
 let currentSendSelectedToken = "USDT";
@@ -18661,21 +18754,88 @@ function mwShowStatus(msg, isErr) {
     el.style.color = isErr ? "#991b1b" : "#065f46";
 }
 
+const MW_EMOJI_CHOICES = ["💼", "🔥", "🚀", "💎", "👑", "⚡", "🪙", "🌟", "🦊", "🛡️", "💰", "🎯"];
+let mwEditingIdx = -1;
+let mwEditingEmoji = "💼";
+
 function mwShowListStep() {
     const vList = document.getElementById("mwViewList");
     const vAdd = document.getElementById("mwViewAdd");
+    const vEdit = document.getElementById("mwViewEdit");
     if (vList) vList.style.display = "block";
     if (vAdd) vAdd.style.display = "none";
+    if (vEdit) vEdit.style.display = "none";
     renderMultiWalletList();
 }
 
 function mwShowAddStep() {
     const vList = document.getElementById("mwViewList");
     const vAdd = document.getElementById("mwViewAdd");
+    const vEdit = document.getElementById("mwViewEdit");
     const st = document.getElementById("mwStatusMsg");
     if (st) st.style.display = "none";
     if (vList) vList.style.display = "none";
     if (vAdd) vAdd.style.display = "block";
+    if (vEdit) vEdit.style.display = "none";
+}
+
+function mwOpenEditStep(idx) {
+    const list = mwLoadSavedWallets();
+    const w = list[idx];
+    if (!w) return;
+    mwEditingIdx = idx;
+    mwEditingEmoji = w.emoji || "💼";
+    const vList = document.getElementById("mwViewList");
+    const vAdd = document.getElementById("mwViewAdd");
+    const vEdit = document.getElementById("mwViewEdit");
+    const inp = document.getElementById("mwEditNameInput");
+    const prev = document.getElementById("mwEditEmojiPreview");
+    const addrEl = document.getElementById("mwEditAddrText");
+    if (inp) inp.value = w.label || "";
+    if (prev) prev.innerText = mwEditingEmoji;
+    if (addrEl) addrEl.innerText = mwShortAddr(w.address);
+    mwRenderEmojiGrid();
+    if (vList) vList.style.display = "none";
+    if (vAdd) vAdd.style.display = "none";
+    if (vEdit) vEdit.style.display = "block";
+}
+
+function mwRenderEmojiGrid() {
+    const grid = document.getElementById("mwEmojiGrid");
+    if (!grid) return;
+    grid.innerHTML = MW_EMOJI_CHOICES.map(em => {
+        const sel = em === mwEditingEmoji;
+        return '<button type="button" onclick="mwPickEmoji(\'' + em + '\')" style="height:44px;border-radius:12px;border:' + (sel ? '2px solid #0500ff' : '1px solid #e5e7eb') + ';background:' + (sel ? '#eef0ff' : '#f8fafc') + ';font-size:21px;cursor:pointer;display:flex;align-items:center;justify-content:center;">' + em + '</button>';
+    }).join("");
+}
+
+function mwPickEmoji(em) {
+    mwEditingEmoji = em;
+    const prev = document.getElementById("mwEditEmojiPreview");
+    if (prev) prev.innerText = em;
+    mwRenderEmojiGrid();
+}
+
+function mwSaveEditedWallet() {
+    const list = mwLoadSavedWallets();
+    if (mwEditingIdx < 0 || mwEditingIdx >= list.length) return;
+    const inp = document.getElementById("mwEditNameInput");
+    const newName = inp ? inp.value.trim().slice(0, 28) : "";
+    if (newName) list[mwEditingIdx].label = newName;
+    list[mwEditingIdx].emoji = mwEditingEmoji;
+    mwSaveWallets(list);
+    renderWalletTabView();
+    mwShowListStep();
+}
+
+function mwDeleteEditedWallet() {
+    const list = mwLoadSavedWallets();
+    if (mwEditingIdx < 0 || mwEditingIdx >= list.length) return;
+    list.splice(mwEditingIdx, 1);
+    mwSaveWallets(list);
+    mwEditingIdx = -1;
+    renderWalletTabView();
+    mwShowListStep();
 }
 
 function mwToggleWatchForm() {
@@ -18685,55 +18845,6 @@ function mwToggleWatchForm() {
     const open = wrap.style.display === "block";
     wrap.style.display = open ? "none" : "block";
     if (chev) chev.innerText = open ? "expand_more" : "expand_less";
-}
-
-window.walletBalanceNetworkMode = window.walletBalanceNetworkMode || "TESTNET";
-window.walletNetCache = window.walletNetCache || {
-    TESTNET: { gas: 0, usdt: 0, shine: 0, trx: 0 },
-    MAINNET: { gas: 0, usdt: 0, shine: 0, trx: 0 }
-};
-
-function updateWalletNetSwitchPills() {
-    const mode = window.walletBalanceNetworkMode || "TESTNET";
-    const mp = window.liveMarketPrices || {};
-    const bnbR = (mp.BNB && mp.BNB.price > 0) ? mp.BNB.price : 600;
-    const trxR = (mp.TRX && mp.TRX.price > 0) ? mp.TRX.price : 0.1324;
-    const mC = window.walletNetCache.MAINNET || { gas: 0, usdt: 0, shine: 0, trx: 0 };
-    const tC = window.walletNetCache.TESTNET || { gas: 0, usdt: 0, shine: 0, trx: 0 };
-    const mTot = (mC.gas * bnbR) + mC.usdt + (mC.trx * trxR);
-    const tTot = (tC.gas * bnbR) + tC.usdt + (tC.shine * 0.01);
-    const mEl = document.getElementById("wNetMainnetTot");
-    const tEl = document.getElementById("wNetTestnetTot");
-    const mBtn = document.getElementById("wNetBtnMainnet");
-    const tBtn = document.getElementById("wNetBtnTestnet");
-    if (mEl) mEl.innerText = "$" + mTot.toFixed(2);
-    if (tEl) tEl.innerText = "$" + tTot.toFixed(2);
-    if (mBtn && tBtn) {
-        if (mode === "MAINNET") {
-            mBtn.style.background = "#2563eb"; mBtn.style.color = "#ffffff"; mBtn.style.borderColor = "#3b82f6";
-            tBtn.style.background = "rgba(255,255,255,0.08)"; tBtn.style.color = "#cbd5e1"; tBtn.style.borderColor = "rgba(255,255,255,0.12)";
-        } else {
-            tBtn.style.background = "#2563eb"; tBtn.style.color = "#ffffff"; tBtn.style.borderColor = "#3b82f6";
-            mBtn.style.background = "rgba(255,255,255,0.08)"; mBtn.style.color = "#cbd5e1"; mBtn.style.borderColor = "rgba(255,255,255,0.12)";
-        }
-    }
-}
-
-function setWalletBalanceNetwork(mode) {
-    window.walletBalanceNetworkMode = (mode === "MAINNET") ? "MAINNET" : "TESTNET";
-    const snap = window.walletNetCache[window.walletBalanceNetworkMode] || { gas: 0, usdt: 0, shine: 0, trx: 0 };
-    if (typeof liveOnChainWallet !== "undefined") {
-        liveOnChainWallet.gas = snap.gas || 0;
-        liveOnChainWallet.bnb = snap.gas || 0;
-        liveOnChainWallet.usdt = snap.usdt || 0;
-        liveOnChainWallet.trx = snap.trx || 0;
-        if (window.walletBalanceNetworkMode === "TESTNET") {
-            liveOnChainWallet.shine = snap.shine || 0;
-        }
-    }
-    updateWalletNetSwitchPills();
-    if (typeof updateWalletDrawerBalancesUI === "function") updateWalletDrawerBalancesUI();
-    renderWalletTabView();
 }
 
 async function fetchLiveTronBalancesForAddress(tronAddr) {
@@ -18771,10 +18882,45 @@ async function fetchLiveTronBalancesForAddress(tronAddr) {
     return { trx: trxBal, usdt: usdtBal };
 }
 
-async function fetchBscMainnetBalances(evmAddr) {
+async function fetchBscMainnetAllTokens(evmAddr) {
     const rpcs = ["https://bsc-rpc.publicnode.com", "https://bsc-dataseed.binance.org/"];
-    const usdtMain = "0x55d398326f99059fF775485246999027B3197955";
-    const padded = "0x70a08231" + evmAddr.slice(2).toLowerCase().padStart(64, "0");
+    const pad = "0x70a08231" + evmAddr.slice(2).toLowerCase().padStart(64, "0");
+    const tokens = [
+        { id: 2, key: "usdt", addr: "0x55d398326f99059fF775485246999027B3197955", dec: 18 },
+        { id: 3, key: "eth",  addr: "0x2170ed0880ac9a755fd29b2688956bd959f933f8", dec: 18 },
+        { id: 4, key: "btc",  addr: "0x7130d2a12b9bcbfae4f2634d864a1f1ce33eac9c", dec: 18 },
+        { id: 5, key: "sol",  addr: "0x570A5D26f7765Ecb712C0924E4De545B89fD43dF", dec: 18 },
+        { id: 6, key: "trx1", addr: "0xCE7de646e7208a4Ef112cb6ed5038FA6cC6b12e3", dec: 6 },
+        { id: 7, key: "trx2", addr: "0x85EAC5Ac2F758618dFa09bDbe0cf174e7d574D5B", dec: 18 }
+    ];
+    const batch = [{ jsonrpc: "2.0", id: 1, method: "eth_getBalance", params: [evmAddr, "latest"] }]
+        .concat(tokens.map(t => ({ jsonrpc: "2.0", id: t.id, method: "eth_call", params: [{ to: t.addr, data: pad }, "latest"] })));
+    for (const url of rpcs) {
+        try {
+            const r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(batch) });
+            if (!r.ok) continue;
+            const arr = await r.json();
+            if (!Array.isArray(arr)) continue;
+            const getHex = (id) => { const f = arr.find(x => x.id === id); return (f && f.result && f.result !== "0x") ? f.result : null; };
+            const bHex = getHex(1);
+            const out = { bnb: bHex ? parseFloat(ethers.utils.formatEther(bHex)) : 0, usdt: 0, eth: 0, btc: 0, sol: 0, trx: 0 };
+            for (const t of tokens) {
+                const h = getHex(t.id);
+                if (!h) continue;
+                const v = parseFloat(ethers.utils.formatUnits(h, t.dec));
+                if (isNaN(v)) continue;
+                if (t.key === "trx1" || t.key === "trx2") out.trx += v;
+                else out[t.key] += v;
+            }
+            return out;
+        } catch (e) {}
+    }
+    return { bnb: 0, usdt: 0, eth: 0, btc: 0, sol: 0, trx: 0 };
+}
+
+async function fetchEthMainnetBalance(evmAddr) {
+    const rpcs = ["https://ethereum-rpc.publicnode.com", "https://cloudflare-eth.com"];
+    const pad = "0x70a08231" + evmAddr.slice(2).toLowerCase().padStart(64, "0");
     for (const url of rpcs) {
         try {
             const r = await fetch(url, {
@@ -18782,20 +18928,20 @@ async function fetchBscMainnetBalances(evmAddr) {
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify([
                     { jsonrpc: "2.0", id: 1, method: "eth_getBalance", params: [evmAddr, "latest"] },
-                    { jsonrpc: "2.0", id: 2, method: "eth_call", params: [{ to: usdtMain, data: padded }, "latest"] }
+                    { jsonrpc: "2.0", id: 2, method: "eth_call", params: [{ to: "0xdAC17F958D2ee523a2206206994597C13D831ec7", data: pad }, "latest"] }
                 ])
             });
             if (!r.ok) continue;
             const arr = await r.json();
             if (!Array.isArray(arr)) continue;
-            const bRes = arr.find(x => x.id === 1);
-            const uRes = arr.find(x => x.id === 2);
-            const bnb = (bRes && bRes.result) ? parseFloat(ethers.utils.formatEther(bRes.result)) : 0;
-            const usdt = (uRes && uRes.result && uRes.result !== "0x") ? parseFloat(ethers.utils.formatUnits(uRes.result, 18)) : 0;
-            return { gas: isNaN(bnb) ? 0 : bnb, usdt: isNaN(usdt) ? 0 : usdt };
+            const eHex = (arr.find(x => x.id === 1) || {}).result;
+            const uHex = (arr.find(x => x.id === 2) || {}).result;
+            const eth = (eHex && eHex !== "0x") ? parseFloat(ethers.utils.formatEther(eHex)) : 0;
+            const usdt = (uHex && uHex !== "0x") ? parseFloat(ethers.utils.formatUnits(uHex, 6)) : 0;
+            return { eth: isNaN(eth) ? 0 : eth, usdt: isNaN(usdt) ? 0 : usdt };
         } catch (e) {}
     }
-    return { gas: 0, usdt: 0 };
+    return { eth: 0, usdt: 0 };
 }
 
 async function lookupShineCoreUserIdOnChain(evmAddr) {
@@ -18824,26 +18970,25 @@ async function lookupShineCoreUserIdOnChain(evmAddr) {
 async function mwSyncShineAccount(address) {
     const cleanAddr = String(address || "").trim();
     if (!cleanAddr) return;
+    userWallet = cleanAddr;
+    isTradeWalletConnected = true;
+    try { localStorage.setItem("shine_connected_wallet", cleanAddr); } catch (e) {}
+    const walletBtnSpan = document.querySelector("#walletBtn span");
+    if (walletBtnSpan) walletBtnSpan.innerText = mwShortAddr(cleanAddr);
+
     if (mwIsTronAddress(cleanAddr)) {
-        userWallet = cleanAddr;
-        isTradeWalletConnected = true;
-        window.walletBalanceNetworkMode = "MAINNET";
-        window.walletNetCache.TESTNET = { gas: 0, usdt: 0, shine: 0, trx: 0 };
-        const walletBtnSpan = document.querySelector("#walletBtn span");
-        if (walletBtnSpan) walletBtnSpan.innerText = mwShortAddr(cleanAddr);
+        liveOnChainWallet.gas = 0; liveOnChainWallet.bnb = 0; liveOnChainWallet.shine = 0;
+        liveOnChainWallet.eth = 0; liveOnChainWallet.btc = 0; liveOnChainWallet.sol = 0;
         const tb = await fetchLiveTronBalancesForAddress(cleanAddr);
-        window.walletNetCache.MAINNET = { gas: 0, usdt: tb.usdt, shine: 0, trx: tb.trx };
-        setWalletBalanceNetwork("MAINNET");
+        liveOnChainWallet.trx = tb.trx || 0;
+        liveOnChainWallet.usdt = tb.usdt || 0;
+        if (typeof updateWalletDrawerBalancesUI === "function") updateWalletDrawerBalancesUI();
+        renderWalletTabView();
         return;
     }
+
     if (!cleanAddr.startsWith("0x")) return;
     const wLower = cleanAddr.toLowerCase();
-    userWallet = address;
-    isTradeWalletConnected = true;
-    try { localStorage.setItem("shine_connected_wallet", address); } catch (e) {}
-
-    const walletBtnSpan = document.querySelector("#walletBtn span");
-    if (walletBtnSpan) walletBtnSpan.innerText = mwShortAddr(address);
 
     let knownId = 0;
     if (typeof ROOT_OWNER_ADDRESS !== "undefined" && wLower === String(ROOT_OWNER_ADDRESS).toLowerCase()) {
@@ -18877,17 +19022,21 @@ async function mwSyncShineAccount(address) {
         }
     } else {
         const hEl = document.getElementById("headerIdDisplay");
-        if (hEl) hEl.innerText = mwShortAddr(address);
+        if (hEl) hEl.innerText = mwShortAddr(cleanAddr);
     }
 
     if (typeof syncInnerHeaderId === "function") syncInnerHeaderId();
     renderWalletTabView();
 
+    liveOnChainWallet.gas = 0; liveOnChainWallet.bnb = 0; liveOnChainWallet.usdt = 0;
+    liveOnChainWallet.trx = 0; liveOnChainWallet.eth = 0; liveOnChainWallet.btc = 0; liveOnChainWallet.sol = 0;
+
+    let bscMain = { bnb: 0, usdt: 0, eth: 0, btc: 0, sol: 0, trx: 0 };
+    let ethMain = { eth: 0, usdt: 0 };
     const tasks = [];
     if (typeof fetchRealWeb3WalletBalances === "function") tasks.push(fetchRealWeb3WalletBalances(cleanAddr).catch(() => {}));
-    tasks.push(fetchBscMainnetBalances(cleanAddr).then(mb => {
-        window.walletNetCache.MAINNET = { gas: mb.gas, usdt: mb.usdt, shine: 0, trx: 0 };
-    }).catch(() => {}));
+    tasks.push(fetchBscMainnetAllTokens(cleanAddr).then(r => { bscMain = r; }).catch(() => {}));
+    tasks.push(fetchEthMainnetBalance(cleanAddr).then(r => { ethMain = r; }).catch(() => {}));
     if (knownId === 0) {
         tasks.push(lookupShineCoreUserIdOnChain(cleanAddr).then(foundId => {
             if (foundId > 0) {
@@ -18913,26 +19062,22 @@ async function mwSyncShineAccount(address) {
         tasks.push(loadUserNetworkStatsFromSupabase(wLower, knownId, true).catch(() => {}));
     }
     await Promise.all(tasks);
-    window.walletNetCache.TESTNET = {
-        gas: Number(liveOnChainWallet.gas || 0),
-        usdt: Number(liveOnChainWallet.usdt || 0),
-        shine: Number(liveOnChainWallet.shine || 0),
-        trx: Number(liveOnChainWallet.trx || 0)
-    };
-    const tHas = (window.walletNetCache.TESTNET.gas > 0 || window.walletNetCache.TESTNET.usdt > 0);
-    const mHas = (window.walletNetCache.MAINNET.gas > 0 || window.walletNetCache.MAINNET.usdt > 0);
-    if (!tHas && mHas) {
-        setWalletBalanceNetwork("MAINNET");
-    } else {
-        setWalletBalanceNetwork(window.walletBalanceNetworkMode || "TESTNET");
-    }
+
+    liveOnChainWallet.gas = Number(liveOnChainWallet.gas || 0) + Number(bscMain.bnb || 0);
+    liveOnChainWallet.bnb = liveOnChainWallet.gas;
+    liveOnChainWallet.usdt = Number(liveOnChainWallet.usdt || 0) + Number(bscMain.usdt || 0) + Number(ethMain.usdt || 0);
+    liveOnChainWallet.eth = Number(bscMain.eth || 0) + Number(ethMain.eth || 0);
+    liveOnChainWallet.btc = Number(bscMain.btc || 0);
+    liveOnChainWallet.sol = Number(liveOnChainWallet.sol || 0) + Number(bscMain.sol || 0);
+    liveOnChainWallet.trx = Number(liveOnChainWallet.trx || 0) + Number(bscMain.trx || 0);
 
     try {
         if (typeof ws !== "undefined" && ws && ws.readyState === 1) {
-            ws.send(JSON.stringify({ action: "SYNC_WALLET", walletAddress: address }));
+            ws.send(JSON.stringify({ action: "SYNC_WALLET", walletAddress: cleanAddr }));
         }
     } catch (e) {}
 
+    if (typeof updateWalletDrawerBalancesUI === "function") updateWalletDrawerBalancesUI();
     renderWalletTabView();
     if (typeof syncInnerHeaderId === "function") syncInnerHeaderId();
 }
@@ -18940,7 +19085,7 @@ async function mwSyncShineAccount(address) {
 function renderMultiWalletList() {
     const box = document.getElementById("mwSavedList");
     if (!box) return;
-    if (typeof userWallet !== "undefined" && userWallet && String(userWallet).startsWith("0x")) {
+    if (typeof userWallet !== "undefined" && userWallet && (String(userWallet).startsWith("0x") || mwIsTronAddress(userWallet))) {
         if (!mwFindSavedWallet(userWallet)) {
             mwUpsertWallet(userWallet, "Main Wallet 1", "web3", "Connected");
         }
@@ -18953,15 +19098,20 @@ function renderMultiWalletList() {
     const curLow = (typeof userWallet !== "undefined" && userWallet) ? String(userWallet).toLowerCase() : "";
     box.innerHTML = list.map((w, i) => {
         const isAct = curLow && String(w.address).toLowerCase() === curLow;
-        const sub = w.mode === "watch" ? "View-only · " + mwShortAddr(w.address) : (w.provider || "BEP-20") + " · " + mwShortAddr(w.address);
+        const sub = w.mode === "watch" ? (w.provider || "View-only") + " · " + mwShortAddr(w.address) : (w.provider || "BEP-20") + " · " + mwShortAddr(w.address);
+        const avHtml = w.emoji
+            ? '<span style="font-size:20px;line-height:1;">' + mwEscapeHtml(w.emoji) + '</span>'
+            : '<i class="material-icons" style="font-size:20px; color:' + (isAct ? '#ffffff' : '#0b0e11') + ';">' + (isAct ? 'check' : 'account_balance_wallet') + '</i>';
         return '<div style="display:flex; align-items:center; justify-content:space-between; gap:10px; background:' + (isAct ? '#eef0ff' : '#f2f3f5') + '; border:1px solid ' + (isAct ? '#c7d2fe' : 'transparent') + '; border-radius:18px; padding:12px 14px;">'
             + '<div onclick="mwSelectWallet(' + i + ')" style="display:flex; align-items:center; gap:12px; flex:1; min-width:0; cursor:pointer;">'
-            + '<div style="width:40px; height:40px; border-radius:50%; background:' + (isAct ? '#0500ff' : '#ffffff') + '; display:flex; align-items:center; justify-content:center; flex-shrink:0; box-shadow:0 1px 4px rgba(0,0,0,0.06);"><i class="material-icons" style="font-size:20px; color:' + (isAct ? '#ffffff' : '#0b0e11') + ';">' + (isAct ? 'check' : 'account_balance_wallet') + '</i></div>'
+            + '<div style="position:relative; width:42px; height:42px; border-radius:50%; background:' + (w.emoji ? '#ffffff' : (isAct ? '#0500ff' : '#ffffff')) + '; display:flex; align-items:center; justify-content:center; flex-shrink:0; box-shadow:0 1px 4px rgba(0,0,0,0.06);">' + avHtml
+            + (isAct && w.emoji ? '<span style="position:absolute;right:-2px;bottom:-2px;width:16px;height:16px;border-radius:50%;background:#0500ff;border:2px solid #ffffff;display:flex;align-items:center;justify-content:center;"><i class="material-icons" style="font-size:10px;color:#fff;">check</i></span>' : '')
+            + '</div>'
             + '<div style="min-width:0;">'
             + '<div style="font-size:15px; font-weight:700; color:#0b0e11; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">' + mwEscapeHtml(w.label) + '</div>'
             + '<div style="font-size:12px; color:#6b7280; font-weight:500;">' + mwEscapeHtml(sub) + '</div>'
             + '</div></div>'
-            + '<button type="button" onclick="mwRemoveWallet(' + i + ')" style="background:transparent; border:none; border-radius:50%; width:32px; height:32px; display:flex; align-items:center; justify-content:center; cursor:pointer; flex-shrink:0;"><i class="material-icons" style="font-size:18px; color:#9ca3af;">delete_outline</i></button>'
+            + '<button type="button" onclick="mwOpenEditStep(' + i + ')" title="Wallet options" style="background:transparent; border:none; border-radius:50%; width:36px; height:36px; display:flex; align-items:center; justify-content:center; cursor:pointer; flex-shrink:0;"><i class="material-icons" style="font-size:21px; color:#4b5563;">menu</i></button>'
             + '</div>';
     }).join("");
 }
@@ -18987,15 +19137,6 @@ async function mwSelectWallet(idx) {
     await mwSyncShineAccount(item.address);
 }
 
-function mwRemoveWallet(idx) {
-    const list = mwLoadSavedWallets();
-    if (idx < 0 || idx >= list.length) return;
-    list.splice(idx, 1);
-    mwSaveWallets(list);
-    renderMultiWalletList();
-    renderWalletTabView();
-}
-
 async function mwAddWatchWallet() {
     const lblEl = document.getElementById("mwWatchLabel");
     const addrEl = document.getElementById("mwWatchAddr");
@@ -19004,18 +19145,17 @@ async function mwAddWatchWallet() {
     const isEvm = Boolean(addr && ethers.utils.isAddress(addr));
     const isTrx = mwIsTronAddress(addr);
     if (!isEvm && !isTrx) {
-        mwShowStatus("Enter a valid BSC (0x...) or TRON (T...) address.", true);
+        mwShowStatus("Enter a valid BSC/ETH (0x...) or TRON (T...) address.", true);
         return;
     }
     const normalized = isEvm ? ethers.utils.getAddress(addr) : addr;
     const list = mwLoadSavedWallets();
-    const prov = isTrx ? "TRON View-only" : "BSC View-only";
-    mwUpsertWallet(normalized, lbl || ((isTrx ? "TRON Wallet " : "Wallet ") + (list.length + 1)), "watch", prov);
+    const prov = isTrx ? "TRON" : "Multi-Chain";
+    mwUpsertWallet(normalized, lbl || ((isTrx ? "TRON Wallet " : "Main Wallet ") + (list.length + 1)), "watch", prov);
     if (lblEl) lblEl.value = "";
     if (addrEl) addrEl.value = "";
     window.activeWalletReadOnly = true;
-    if (isTrx) window.walletBalanceNetworkMode = "MAINNET";
-    mwShowStatus("Wallet imported. Loading live balance...", false);
+    mwShowStatus("Wallet imported. Loading all balances...", false);
     await mwSyncShineAccount(normalized);
     setTimeout(closeMultiWalletManager, 350);
 }
@@ -19063,13 +19203,20 @@ async function pasteSendAddress() {
 }
 
 function twGetSwapTokens() {
-    const bnbPrice = (window.liveMarketPrices && window.liveMarketPrices.BNB && window.liveMarketPrices.BNB.price > 0) ? window.liveMarketPrices.BNB.price : 600;
-    const trxPrice = (window.liveMarketPrices && window.liveMarketPrices.TRX && window.liveMarketPrices.TRX.price > 0) ? window.liveMarketPrices.TRX.price : 0.1324;
+    const mp = window.liveMarketPrices || {};
+    const bnbPrice = (mp.BNB && mp.BNB.price > 0) ? mp.BNB.price : 600;
+    const solPrice = (typeof currentChartLivePrice !== "undefined" && currentChartLivePrice > 0) ? currentChartLivePrice : ((mp.SOL && mp.SOL.price > 0) ? mp.SOL.price : 100);
+    const ethPrice = (mp.ETH && mp.ETH.price > 0) ? mp.ETH.price : 2500;
+    const btcPrice = (mp.BTC && mp.BTC.price > 0) ? mp.BTC.price : 70000;
+    const trxPrice = (mp.TRX && mp.TRX.price > 0) ? mp.TRX.price : 0.1324;
     const w = (typeof liveOnChainWallet !== "undefined" && liveOnChainWallet) ? liveOnChainWallet : {};
     return [
-        { symbol: "BNB", name: "BNB Smart Chain", price: bnbPrice, bal: Number(w.bnb || 0) },
+        { symbol: "BNB", name: "BNB Smart Chain", price: bnbPrice, bal: Number(w.gas || w.bnb || 0) },
         { symbol: "USDT", name: "Tether USD", price: 1.0, bal: Number(w.usdt || 0) },
         { symbol: "SHINE", name: "Shine Token", price: 0.01, bal: Number(w.shine || 0) },
+        { symbol: "SOL", name: "Solana", price: solPrice, bal: Number(w.sol || 0) },
+        { symbol: "ETH", name: "Ethereum", price: ethPrice, bal: Number(w.eth || 0) },
+        { symbol: "BTC", name: "Bitcoin", price: btcPrice, bal: Number(w.btc || 0) },
         { symbol: "TRX", name: "Tron", price: trxPrice, bal: Number(w.trx || 0) }
     ];
 }
@@ -19078,8 +19225,113 @@ function twSwapTokenIcon(sym) {
     if (sym === "SHINE") return '<span class="shine-real-coin-icon" style="width:28px;height:28px;"></span>';
     if (sym === "BNB") return '<span style="width:28px;height:28px;border-radius:50%;background:#0b0e11;display:inline-flex;align-items:center;justify-content:center;"><svg viewBox="0 0 32 32" style="width:17px;height:17px;"><path fill="#F3BA2F" d="M16 4l4.6 4.6-8.6 8.6L7.4 12.6 16 4zm0 9.2l4.6 4.6L16 22.4l-4.6-4.6L16 13.2zM4 16l4.6-4.6 2.8 2.8L8.6 17l2.8 2.8L8.6 22.6 4 16zm24 0l-4.6 4.6-2.8-2.8 2.8-2.8-2.8-2.8 2.8-2.8L28 16zm-12 12l-4.6-4.6 8.6-8.6 4.6 4.6L16 28z"/></svg></span>';
     if (sym === "USDT") return '<span style="width:28px;height:28px;border-radius:50%;background:#009393;color:#fff;font-size:13px;font-weight:900;display:inline-flex;align-items:center;justify-content:center;">T</span>';
-    if (sym === "TRX") return '<span style="width:28px;height:28px;border-radius:50%;background:#ef0027;color:#fff;font-size:11px;font-weight:900;display:inline-flex;align-items:center;justify-content:center;">TRX</span>';
+    if (sym === "TRX") return '<span style="width:28px;height:28px;border-radius:50%;background:#ef0027;color:#fff;font-size:10px;font-weight:900;display:inline-flex;align-items:center;justify-content:center;">TRX</span>';
+    if (sym === "SOL") return '<span style="width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,#9945FF,#14F195);color:#fff;font-size:10px;font-weight:900;display:inline-flex;align-items:center;justify-content:center;">SOL</span>';
+    if (sym === "ETH") return '<span style="width:28px;height:28px;border-radius:50%;background:#627eea;color:#fff;font-size:10px;font-weight:900;display:inline-flex;align-items:center;justify-content:center;">ETH</span>';
+    if (sym === "BTC") return '<span style="width:28px;height:28px;border-radius:50%;background:#f7931a;color:#fff;font-size:11px;font-weight:900;display:inline-flex;align-items:center;justify-content:center;">₿</span>';
     return '<span style="width:28px;height:28px;border-radius:50%;background:#0500ff;color:#fff;font-size:10px;font-weight:900;display:inline-flex;align-items:center;justify-content:center;">' + mwEscapeHtml(sym) + '</span>';
+}
+
+function twResetSlideThumb() {
+    const thumb = document.getElementById("twSlideThumb");
+    const fill = document.getElementById("twSlideFill");
+    if (thumb) { thumb.style.transition = "transform 0.2s ease"; thumb.style.transform = "translateX(0px)"; }
+    if (fill) { fill.style.transition = "width 0.2s ease"; fill.style.width = "0%"; }
+}
+
+function twInitSlideToSwap() {
+    const track = document.getElementById("twSlideTrack");
+    const thumb = document.getElementById("twSlideThumb");
+    const fill = document.getElementById("twSlideFill");
+    if (!track || !thumb || track.dataset.slideBound === "1") return;
+    track.dataset.slideBound = "1";
+    let dragging = false;
+    let startX = 0;
+    let maxDx = 0;
+    let curDx = 0;
+
+    const begin = (clientX) => {
+        if (!track.classList.contains("ready")) {
+            twSwapShowStatus("Enter a valid amount within your balance.", false);
+            return;
+        }
+        dragging = true;
+        startX = clientX;
+        maxDx = Math.max(1, track.clientWidth - thumb.clientWidth - 8);
+        curDx = 0;
+        thumb.style.transition = "none";
+        if (fill) fill.style.transition = "none";
+    };
+    const move = (clientX) => {
+        if (!dragging) return;
+        curDx = Math.max(0, Math.min(maxDx, clientX - startX));
+        thumb.style.transform = "translateX(" + curDx + "px)";
+        if (fill) fill.style.width = Math.round(((curDx + thumb.clientWidth) / track.clientWidth) * 100) + "%";
+    };
+    const end = () => {
+        if (!dragging) return;
+        dragging = false;
+        if (curDx >= maxDx * 0.72) {
+            thumb.style.transition = "transform 0.12s ease";
+            thumb.style.transform = "translateX(" + maxDx + "px)";
+            if (fill) { fill.style.transition = "width 0.12s ease"; fill.style.width = "100%"; }
+            twSwapExecutePancake().finally(() => setTimeout(twResetSlideThumb, 500));
+        } else {
+            twResetSlideThumb();
+        }
+    };
+
+    track.addEventListener("touchstart", e => { if (e.touches && e.touches[0]) begin(e.touches[0].clientX); }, { passive: true });
+    window.addEventListener("touchmove", e => { if (dragging && e.touches && e.touches[0]) move(e.touches[0].clientX); }, { passive: true });
+    window.addEventListener("touchend", end);
+    track.addEventListener("mousedown", e => { e.preventDefault(); begin(e.clientX); });
+    window.addEventListener("mousemove", e => { if (dragging) move(e.clientX); });
+    window.addEventListener("mouseup", end);
+}
+
+function twSwapShowStatus(msg, isErr) {
+    const st = document.getElementById("twSwapStatusMsg");
+    if (!st) return;
+    st.style.display = "block";
+    st.style.background = isErr ? "#fee2e2" : "#eef0ff";
+    st.style.color = isErr ? "#991b1b" : "#0500ff";
+    st.innerText = msg;
+}
+
+function twGetPancakeConfig(chainId) {
+    const isMain = Number(chainId) === 56;
+    const shineAddr = (typeof activeShineTokenAddress !== "undefined" && activeShineTokenAddress) ? activeShineTokenAddress : "0x080205bE391Ad86a31F7cc1A947c3c438188ae71";
+    const testUsdt = (typeof activeUsdtTokenAddress !== "undefined" && activeUsdtTokenAddress) ? activeUsdtTokenAddress : "0xA4022172e561028ee946837B05CdAE7f0b065e31";
+    if (isMain) {
+        return {
+            router: "0x10ED43C718714eb63d5aA57B78B54704E256024E",
+            wbnb: "0xbb4CdB9CBd36B01bD1cBaEBF2De08d9173bc095c",
+            explorer: "https://bscscan.com",
+            tokens: {
+                BNB: "NATIVE",
+                USDT: "0x55d398326f99059fF775485246999027B3197955",
+                SHINE: shineAddr,
+                SOL: "0x570A5D26f7765Ecb712C0924E4De545B89fD43dF",
+                ETH: "0x2170ed0880ac9a755fd29b2688956bd959f933f8",
+                BTC: "0x7130d2a12b9bcbfae4f2634d864a1f1ce33eac9c",
+                TRX: "0xCE7de646e7208a4Ef112cb6ed5038FA6cC6b12e3"
+            }
+        };
+    }
+    return {
+        router: "0xD99D1c33F9fC3444f8101754aBC46c52416550D1",
+        wbnb: "0xae13d989daC2f0dEbFf460aC112a837C89BAa7cd",
+        explorer: "https://testnet.bscscan.com",
+        tokens: {
+            BNB: "NATIVE",
+            USDT: testUsdt,
+            SHINE: shineAddr,
+            SOL: "0x570A5D26f7765Ecb712C0924E4De545B89fD43dF",
+            ETH: "0xd66c6B4F0be8CE5b39D52E0Fd1344c389929B378",
+            BTC: "0x6ce8dA28E2f864420840cF74474eFf5fD80E65B8",
+            TRX: "0xCE7de646e7208a4Ef112cb6ed5038FA6cC6b12e3"
+        }
+    };
 }
 
 function twRenderSwapUI() {
@@ -19112,7 +19364,7 @@ function twRenderSwapUI() {
         if (amt > 0 && amt <= fromTok.bal) {
             track.classList.add("ready");
             lbl.style.color = "#0500ff";
-            lbl.innerText = "Tap or Slide to Swap";
+            lbl.innerText = "Slide to Swap";
         } else if (amt > fromTok.bal) {
             track.classList.remove("ready");
             lbl.style.color = "#dc2626";
@@ -19135,7 +19387,9 @@ function openTrustSwapModal() {
     if (st) st.style.display = "none";
     const pw = document.getElementById("twSwapPickerWrap");
     if (pw) pw.style.display = "none";
+    twResetSlideThumb();
     twRenderSwapUI();
+    twInitSlideToSwap();
     m.style.display = "flex";
 }
 
@@ -19166,6 +19420,7 @@ function twSwapFlip() {
     twSwapInputStr = "0";
     const r = document.getElementById("twSwapRange");
     if (r) r.value = "0";
+    twResetSlideThumb();
     twRenderSwapUI();
 }
 
@@ -19181,7 +19436,7 @@ function twSwapOpenPicker(side) {
     listEl.innerHTML = twGetSwapTokens().map(t =>
         '<button type="button" onclick="twSwapPickToken(\'' + t.symbol + '\')" style="background:#ffffff;border:1px solid #e5e7eb;border-radius:12px;padding:8px 10px;display:flex;align-items:center;gap:8px;cursor:pointer;text-align:left;">'
         + twSwapTokenIcon(t.symbol)
-        + '<div><div style="font-size:13px;font-weight:800;color:#0b0e11;">' + t.symbol + '</div><div style="font-size:10.5px;color:#6b7280;">' + t.bal.toFixed(3) + '</div></div>'
+        + '<div><div style="font-size:13px;font-weight:800;color:#0b0e11;">' + t.symbol + '</div><div style="font-size:10.5px;color:#6b7280;">' + t.bal.toFixed(4) + '</div></div>'
         + '</button>'
     ).join("");
     wrap.style.display = "block";
@@ -19200,6 +19455,7 @@ function twSwapPickToken(sym) {
     twSwapInputStr = "0";
     const r = document.getElementById("twSwapRange");
     if (r) r.value = "0";
+    twResetSlideThumb();
     twRenderSwapUI();
 }
 
@@ -19217,6 +19473,8 @@ function twSwapKey(k) {
     if (r && fromTok && fromTok.bal > 0) {
         r.value = String(Math.min(100, Math.round(((parseFloat(twSwapInputStr) || 0) / fromTok.bal) * 100)));
     }
+    const st = document.getElementById("twSwapStatusMsg");
+    if (st) st.style.display = "none";
     twRenderSwapUI();
 }
 
@@ -19231,44 +19489,153 @@ function twSwapApplyPct(pct) {
     twRenderSwapUI();
 }
 
-function twSwapExecute() {
-    const st = document.getElementById("twSwapStatusMsg");
+async function twSwapExecutePancake() {
     const fromTok = twGetSwapTokens().find(t => t.symbol === twSwapFromToken);
-    const amt = parseFloat(twSwapInputStr) || 0;
+    const amtStr = twSwapInputStr;
+    const amt = parseFloat(amtStr) || 0;
     if (!isTradeWalletConnected || !userWallet) {
         closeTrustSwapModal();
         openMultiWalletManager();
         return;
     }
-    if (amt <= 0) {
-        if (st) {
-            st.style.display = "block";
-            st.style.background = "#f2f3f5";
-            st.style.color = "#4b5563";
-            st.innerText = "Enter an amount to swap.";
-        }
-        return;
-    }
-    if (fromTok && amt > fromTok.bal) {
-        if (st) {
-            st.style.display = "block";
-            st.style.background = "#fee2e2";
-            st.style.color = "#991b1b";
-            st.innerText = "Insufficient " + fromTok.symbol + " balance.";
-        }
+    if (amt <= 0 || (fromTok && amt > fromTok.bal)) {
+        twSwapShowStatus("Enter a valid amount within your balance.", true);
         return;
     }
     if (window.activeWalletReadOnly) {
-        if (st) {
-            st.style.display = "block";
-            st.style.background = "#fef3c7";
-            st.style.color = "#92400e";
-            st.innerText = "View-only wallet cannot sign swaps. Connect your Web3 wallet first.";
-        }
+        twSwapShowStatus("View-only wallet cannot sign swaps. Connect Trust Wallet, MetaMask, or Binance Web3.", true);
         return;
     }
+    const rawProv = (typeof getSafeRegistrationProvider === "function") ? getSafeRegistrationProvider() : window.ethereum;
+    if (!rawProv) {
+        twSwapShowStatus("No Web3 wallet detected. Open inside Trust Wallet, MetaMask, or Binance Web3.", true);
+        return;
+    }
+
+    const rec = {
+        id: "swap_" + Date.now(),
+        symbol: twSwapFromToken + " -> " + twSwapToToken,
+        amount: amtStr,
+        from: userWallet,
+        to: "PancakeSwap V2",
+        network: "BNB Smart Chain (PancakeSwap)",
+        status: "signing",
+        timestamp: Date.now()
+    };
     closeTrustSwapModal();
-    if (typeof switchBotNavigation === "function") switchBotNavigation("Trade");
+    renderTxReceiptModal(rec);
+
+    try {
+        const provider = new ethers.providers.Web3Provider(rawProv);
+        const signer = provider.getSigner();
+        const signerAddr = await signer.getAddress();
+        rec.from = signerAddr;
+        const net = await provider.getNetwork();
+        if (net.chainId !== 56 && net.chainId !== 97) {
+            throw new Error("Switch your wallet network to BNB Smart Chain (Mainnet or Testnet).");
+        }
+        const cfg = twGetPancakeConfig(net.chainId);
+        rec.to = cfg.router;
+        rec.network = net.chainId === 56 ? "BSC Mainnet · PancakeSwap V2" : "BSC Testnet · PancakeSwap V2";
+
+        const inAddr = cfg.tokens[twSwapFromToken];
+        const outAddr = cfg.tokens[twSwapToToken];
+        if (!inAddr || !outAddr) {
+            throw new Error("Token pair is not configured on this network.");
+        }
+
+        const erc20Abi = [
+            "function decimals() view returns (uint8)",
+            "function allowance(address owner, address spender) view returns (uint256)",
+            "function approve(address spender, uint256 amount) returns (bool)"
+        ];
+        const routerAbi = [
+            "function getAmountsOut(uint amountIn, address[] calldata path) external view returns (uint[] memory amounts)",
+            "function swapExactETHForTokensSupportingFeeOnTransferTokens(uint amountOutMin, address[] calldata path, address to, uint deadline) external payable",
+            "function swapExactTokensForETHSupportingFeeOnTransferTokens(uint amountIn, uint amountOutMin, address[] calldata path, address to, uint deadline) external",
+            "function swapExactTokensForTokensSupportingFeeOnTransferTokens(uint amountIn, uint amountOutMin, address[] calldata path, address to, uint deadline) external"
+        ];
+        const router = new ethers.Contract(cfg.router, routerAbi, signer);
+
+        let decIn = 18;
+        if (inAddr !== "NATIVE") {
+            const cIn = new ethers.Contract(inAddr, erc20Abi, signer);
+            try { decIn = Number(await cIn.decimals()); } catch (e) {}
+        }
+        const amountInWei = ethers.utils.parseUnits(amtStr, decIn);
+
+        const realIn = inAddr === "NATIVE" ? cfg.wbnb : inAddr;
+        const realOut = outAddr === "NATIVE" ? cfg.wbnb : outAddr;
+        const candidatePaths = [[realIn, realOut]];
+        if (realIn.toLowerCase() !== cfg.wbnb.toLowerCase() && realOut.toLowerCase() !== cfg.wbnb.toLowerCase()) {
+            candidatePaths.push([realIn, cfg.wbnb, realOut]);
+        }
+        if (cfg.tokens.USDT && realIn.toLowerCase() !== cfg.tokens.USDT.toLowerCase() && realOut.toLowerCase() !== cfg.tokens.USDT.toLowerCase()) {
+            candidatePaths.push([realIn, cfg.tokens.USDT, realOut]);
+        }
+
+        let bestPath = null;
+        let bestOut = ethers.BigNumber.from(0);
+        for (const p of candidatePaths) {
+            try {
+                const amounts = await router.getAmountsOut(amountInWei, p);
+                const last = amounts[amounts.length - 1];
+                if (last && last.gt(bestOut)) {
+                    bestOut = last;
+                    bestPath = p;
+                }
+            } catch (e) {}
+        }
+        if (!bestPath || bestOut.isZero()) {
+            throw new Error("No PancakeSwap liquidity pool found for " + twSwapFromToken + "/" + twSwapToToken + " on this network yet.");
+        }
+
+        const slipBps = Math.max(10, Math.round((Number(twSwapSlippage) || 0.5) * 100));
+        const amountOutMin = bestOut.mul(10000 - slipBps).div(10000);
+        const deadline = Math.floor(Date.now() / 1000) + 1200;
+
+        if (inAddr !== "NATIVE") {
+            const cIn = new ethers.Contract(inAddr, erc20Abi, signer);
+            const curAllow = await cIn.allowance(signerAddr, cfg.router);
+            if (curAllow.lt(amountInWei)) {
+                const appTx = await cIn.approve(cfg.router, ethers.constants.MaxUint256);
+                await appTx.wait(1);
+            }
+        }
+
+        let tx = null;
+        if (inAddr === "NATIVE") {
+            tx = await router.swapExactETHForTokensSupportingFeeOnTransferTokens(amountOutMin, bestPath, signerAddr, deadline, { value: amountInWei });
+        } else if (outAddr === "NATIVE") {
+            tx = await router.swapExactTokensForETHSupportingFeeOnTransferTokens(amountInWei, amountOutMin, bestPath, signerAddr, deadline);
+        } else {
+            tx = await router.swapExactTokensForTokensSupportingFeeOnTransferTokens(amountInWei, amountOutMin, bestPath, signerAddr, deadline);
+        }
+
+        rec.hash = tx.hash;
+        rec.status = "submitted";
+        rec.explorerUrl = cfg.explorer + "/tx/" + tx.hash;
+        saveWalletTxRecord(rec);
+        renderTxReceiptModal(rec);
+
+        const receipt = await tx.wait(1);
+        if (receipt && receipt.status === 1) {
+            rec.status = "confirmed";
+            rec.blockNumber = receipt.blockNumber;
+            rec.gasUsed = receipt.gasUsed ? receipt.gasUsed.toString() : "";
+        } else {
+            rec.status = "failed";
+            rec.error = "Swap reverted on-chain.";
+        }
+        saveWalletTxRecord(rec);
+        renderTxReceiptModal(rec);
+        setTimeout(() => mwSyncShineAccount(signerAddr), 2500);
+    } catch (err) {
+        rec.status = "failed";
+        rec.error = (err && (err.reason || err.message)) ? (err.reason || err.message) : String(err);
+        saveWalletTxRecord(rec);
+        renderTxReceiptModal(rec);
+    }
 }
 
 function loadWalletTxHistory() {
