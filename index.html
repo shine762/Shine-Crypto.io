@@ -3491,11 +3491,11 @@ input:checked + .tw-slider:before {
                     <span style="color: #FFD700; font-size: 11px; font-weight: 900; letter-spacing: 0.8px;">VIP 9:16 PERFORMANCE CARD</span>
                     <button class="close-edit-btn" onclick="closePnlShareModal()" style="position: static; width: 34px; height: 34px;"><i class="material-icons" style="font-size: 18px;">close</i></button>
                 </div>
-                <div id="pnlPosterTarget" style="background: radial-gradient(circle at top right, #1f2740 0%, #151726 55%, #0c0e18 100%); border: 1px solid rgba(255, 215, 0, 0.25); border-radius: 24px; padding: 18px 16px; min-height: 600px; display: flex; flex-direction: column; justify-content: space-between; box-shadow: 0 20px 60px rgba(0,0,0,0.9); box-sizing: border-box;">
+                <div id="pnlPosterTarget" style="background: radial-gradient(circle at top right, #1f2740 0%, #151726 55%, #0c0e18 100%); border: none; outline: none; border-radius: 24px; padding: 18px 16px; min-height: 600px; display: flex; flex-direction: column; justify-content: space-between; box-shadow: 0 20px 60px rgba(0,0,0,0.9); box-sizing: border-box;">
                     <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 12px;">
                         <div style="position: relative; width: 66px; height: 66px; flex-shrink: 0;">
-                            <div id="posterAvatarBorder" class="avatar-gradient-border" style="width: 100%; height: 100%;">
-                                <div id="posterUserAvatar" class="avatar" style="width: 100%; height: 100%;"></div>
+                            <div id="posterAvatarBorder" class="avatar-gradient-border" style="width: 100%; height: 100%; border: none; box-shadow: none; background: transparent; padding: 0;">
+                                <div id="posterUserAvatar" class="avatar" style="width: 100%; height: 100%; border: none; box-shadow: none;"></div>
                             </div>
                         </div>
                         <div style="min-width: 0; flex: 1;">
@@ -3510,34 +3510,34 @@ input:checked + .tw-slider:before {
                         </div>
                     </div>
 
-                    <div style="background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 215, 0, 0.22); border-radius: 16px; padding: 12px 14px; text-align: center; margin-bottom: 12px;">
+                    <div style="background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 16px; padding: 12px 14px; text-align: center; margin-bottom: 12px;">
                         <div style="color: #FFD700; font-size: 10px; font-weight: 900; letter-spacing: 1px; text-transform: uppercase;">TOTAL COMBINED PROFIT (4 STREAMS)</div>
                         <div id="poster-profit-val" style="font-size: 34px; font-weight: 900; color: #00e676; margin: 4px 0 2px 0; font-family: monospace; text-shadow: 0 0 20px rgba(0, 230, 118, 0.35);">+$0.00</div>
                         <div style="color: #a0aec0; font-size: 10px; font-family: monospace;">24H GROWTH: <span id="poster-24h-profit" style="color: #00e676; font-weight: 800;">+$0.00</span></div>
                     </div>
 
                     <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px;">
-                        <div class="stat-card" style="padding: 11px 12px; min-height: 72px;">
+                        <div class="stat-card" style="padding: 11px 12px; min-height: 72px; border: 1px solid rgba(255, 255, 255, 0.06);">
                             <div class="stat-header"><div class="stat-title" style="font-size: 11px;"><span>Total Profit</span></div><i class="material-icons" style="font-size: 16px; color: #FFD700;">stars</i></div>
                             <div class="stat-value" id="posterCardTotal" style="font-size: 18px; margin-top: 4px;">$0.00</div>
                         </div>
-                        <div class="stat-card" style="padding: 11px 12px; min-height: 72px;">
+                        <div class="stat-card" style="padding: 11px 12px; min-height: 72px; border: 1px solid rgba(255, 255, 255, 0.06);">
                             <div class="stat-header"><div class="stat-title" style="font-size: 11px;"><span>Team Profit</span></div><i class="material-icons" style="font-size: 16px;">trending_up</i></div>
                             <div class="stat-value" id="posterCardTeam" style="font-size: 18px; margin-top: 4px;">$0.00</div>
                         </div>
-                        <div class="stat-card" style="padding: 11px 12px; min-height: 72px;">
+                        <div class="stat-card" style="padding: 11px 12px; min-height: 72px; border: 1px solid rgba(255, 255, 255, 0.06);">
                             <div class="stat-header"><div class="stat-title" style="font-size: 11px;"><span>Unconditional</span></div><i class="material-icons" style="font-size: 16px;">payments</i></div>
                             <div class="stat-value" id="posterCardUncond" style="font-size: 18px; margin-top: 4px;">$0.00</div>
                         </div>
-                        <div class="stat-card" style="padding: 11px 12px; min-height: 72px;">
+                        <div class="stat-card" style="padding: 11px 12px; min-height: 72px; border: 1px solid rgba(255, 255, 255, 0.06);">
                             <div class="stat-header"><div class="stat-title" style="font-size: 11px;"><span>Trading Profit</span></div><i class="material-icons" style="font-size: 16px;">account_balance_wallet</i></div>
                             <div class="stat-value" id="posterCardTrading" style="font-size: 18px; margin-top: 4px;">$0.00</div>
                         </div>
-                        <div class="stat-card" style="padding: 11px 12px; min-height: 72px;">
+                        <div class="stat-card" style="padding: 11px 12px; min-height: 72px; border: 1px solid rgba(255, 255, 255, 0.06);">
                             <div class="stat-header"><div class="stat-title" style="font-size: 11px;"><span>Success Trades</span></div><i class="material-icons" style="font-size: 16px;">candlestick_chart</i></div>
                             <div class="stat-value" id="posterCardTrades" style="font-size: 18px; margin-top: 4px;">0</div>
                         </div>
-                        <div class="stat-card" style="padding: 11px 12px; min-height: 72px;">
+                        <div class="stat-card" style="padding: 11px 12px; min-height: 72px; border: 1px solid rgba(255, 255, 255, 0.06);">
                             <div class="stat-header"><div class="stat-title" style="font-size: 11px;"><span>Global Profit</span></div><i class="material-icons" style="font-size: 16px;">public</i></div>
                             <div class="stat-value" id="posterCardGlobal" style="font-size: 18px; margin-top: 4px;">$0.00</div>
                         </div>
@@ -3549,20 +3549,28 @@ input:checked + .tw-slider:before {
                             <div style="color: #ffffff; font-size: 15px; font-weight: 800; margin-top: 2px;">Shine-crypto.io</div>
                             <div style="color: #718096; font-size: 10.5px; margin-top: 2px;">100% Decentralized · Zero Liquidation</div>
                         </div>
-                        <div style="width: 56px; height: 56px; background: #ffffff; border-radius: 10px; padding: 3px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
-                            <img src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=https://shine-crypto.io" style="width: 100%; height: 100%; object-fit: contain;">
+                        <div style="width: 68px; height: 68px; background: #ffffff; border-radius: 10px; padding: 4px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                            <img id="posterQrImg" alt="Shine Referral QR" style="width: 100%; height: 100%; object-fit: contain; image-rendering: pixelated; display: block;">
                         </div>
                     </div>
                 </div>
 
                 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
-                    <button onclick="shareDirectToSocial()" style="background: #2563eb; color: #ffffff; border: none; padding: 14px 0; border-radius: 12px; font-weight: 800; font-size: 13px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px;">
+                    <button id="posterShareMainBtn" onclick="shareDirectToSocial()" style="background: #2563eb; color: #ffffff; border: none; padding: 13px 0; border-radius: 12px; font-weight: 800; font-size: 13px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px;">
                         <i class="material-icons" style="font-size: 18px;">share</i> SHARE IMAGE
                     </button>
-                    <button onclick="downloadPnlPoster()" style="background: #1c2433; color: #ffffff; border: 1px solid #2d3748; padding: 14px 0; border-radius: 12px; font-weight: 800; font-size: 13px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px;">
+                    <button id="posterDownloadMainBtn" onclick="downloadPnlPoster()" style="background: #1c2433; color: #ffffff; border: 1px solid #2d3748; padding: 13px 0; border-radius: 12px; font-weight: 800; font-size: 13px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px;">
                         <i class="material-icons" style="font-size: 18px;">file_download</i> DOWNLOAD
                     </button>
                 </div>
+                <div style="display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px;">
+                    <button onclick="shareToPlatform('whatsapp')" style="background: #16a34a; color: #ffffff; border: none; padding: 10px 4px; border-radius: 10px; font-weight: 800; font-size: 11px; cursor: pointer;">WhatsApp</button>
+                    <button onclick="shareToPlatform('telegram')" style="background: #0284c7; color: #ffffff; border: none; padding: 10px 4px; border-radius: 10px; font-weight: 800; font-size: 11px; cursor: pointer;">Telegram</button>
+                    <button onclick="shareToPlatform('facebook')" style="background: #1d4ed8; color: #ffffff; border: none; padding: 10px 4px; border-radius: 10px; font-weight: 800; font-size: 11px; cursor: pointer;">Facebook</button>
+                    <button onclick="shareToPlatform('tiktok')" style="background: #111827; color: #ffffff; border: 1px solid #374151; padding: 10px 4px; border-radius: 10px; font-weight: 800; font-size: 11px; cursor: pointer;">TikTok</button>
+                    <button onclick="copySharePosterLink()" style="background: #1e293b; color: #e2e8f0; border: 1px solid #334155; padding: 10px 4px; border-radius: 10px; font-weight: 800; font-size: 11px; cursor: pointer;">Copy Link</button>
+                </div>
+                <div id="posterShareStatus" style="display: none; text-align: center; font-size: 11px; font-weight: 700; color: #00e676; background: rgba(0, 230, 118, 0.1); border-radius: 8px; padding: 6px 10px;"></div>
             </div>
         </div>
         <div id="notificationOverlay" class="notif-overlay">
@@ -16216,7 +16224,359 @@ function updateHyperTitanModalData(data, ctxOverride) {
             
         }
 
-        function openPnlShareModal() {
+        function shineEscapeHtml(val) {
+            return String(val == null ? "" : val).replace(/[&<>"']/g, function(ch) {
+                return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[ch];
+            });
+        }
+
+        function shineMakeQrDataUrl(text) {
+            const raw = String(text || "https://shine-crypto.io").trim();
+            const bytes = Array.from(new TextEncoder().encode(raw));
+            const specs = [
+                { v: 1, cap: 14, dc: 16, b: 1, dpb: 16, epb: 10, rem: 0, align: [] },
+                { v: 2, cap: 26, dc: 28, b: 1, dpb: 28, epb: 16, rem: 7, align: [6, 18] },
+                { v: 3, cap: 42, dc: 44, b: 1, dpb: 44, epb: 26, rem: 7, align: [6, 22] },
+                { v: 4, cap: 62, dc: 64, b: 2, dpb: 32, epb: 18, rem: 7, align: [6, 26] },
+                { v: 5, cap: 84, dc: 86, b: 2, dpb: 43, epb: 24, rem: 7, align: [6, 30] },
+                { v: 6, cap: 106, dc: 108, b: 4, dpb: 27, epb: 16, rem: 7, align: [6, 34] }
+            ];
+            let spec = specs.find(function(s) { return bytes.length <= s.cap; });
+            if (!spec) spec = specs[specs.length - 1];
+            const dataBytes = bytes.slice(0, spec.cap);
+            const v = spec.v;
+            const size = 17 + 4 * v;
+            const bits = [];
+            const pushBits = function(val, len) {
+                for (let i = len - 1; i >= 0; i--) bits.push((val >> i) & 1);
+            };
+            pushBits(4, 4);
+            pushBits(dataBytes.length, 8);
+            for (let i = 0; i < dataBytes.length; i++) pushBits(dataBytes[i], 8);
+            const maxBits = spec.dc * 8;
+            for (let i = 0; i < 4 && bits.length < maxBits; i++) bits.push(0);
+            while (bits.length % 8 !== 0) bits.push(0);
+            const pads = [0xec, 0x11];
+            let pIdx = 0;
+            while (bits.length < maxBits) {
+                pushBits(pads[pIdx % 2], 8);
+                pIdx++;
+            }
+            const codewords = [];
+            for (let i = 0; i < bits.length; i += 8) {
+                let bw = 0;
+                for (let j = 0; j < 8; j++) bw = (bw << 1) | bits[i + j];
+                codewords.push(bw);
+            }
+            const gfExp = new Array(512);
+            const gfLog = new Array(256).fill(0);
+            let gx = 1;
+            for (let i = 0; i < 255; i++) {
+                gfExp[i] = gx;
+                gfLog[gx] = i;
+                gx <<= 1;
+                if (gx & 0x100) gx ^= 0x11d;
+            }
+            for (let i = 255; i < 512; i++) gfExp[i] = gfExp[i - 255];
+            const gfMul = function(a, b) {
+                return (a === 0 || b === 0) ? 0 : gfExp[gfLog[a] + gfLog[b]];
+            };
+            const rsGen = function(deg) {
+                let g = [1];
+                for (let i = 0; i < deg; i++) {
+                    const next = new Array(g.length + 1).fill(0);
+                    const root = gfExp[i];
+                    for (let j = 0; j < g.length; j++) {
+                        next[j] ^= g[j];
+                        next[j + 1] ^= gfMul(g[j], root);
+                    }
+                    g = next;
+                }
+                return g;
+            };
+            const rsEncode = function(data, ecLen) {
+                const gen = rsGen(ecLen);
+                const res = data.concat(new Array(ecLen).fill(0));
+                for (let i = 0; i < data.length; i++) {
+                    const coef = res[i];
+                    if (coef !== 0) {
+                        for (let j = 0; j < gen.length; j++) res[i + j] ^= gfMul(gen[j], coef);
+                    }
+                }
+                return res.slice(data.length);
+            };
+            const dBlocks = [];
+            const eBlocks = [];
+            for (let bi = 0; bi < spec.b; bi++) {
+                const db = codewords.slice(bi * spec.dpb, (bi + 1) * spec.dpb);
+                dBlocks.push(db);
+                eBlocks.push(rsEncode(db, spec.epb));
+            }
+            const allBytes = [];
+            for (let i = 0; i < spec.dpb; i++) {
+                for (let bi = 0; bi < spec.b; bi++) allBytes.push(dBlocks[bi][i]);
+            }
+            for (let i = 0; i < spec.epb; i++) {
+                for (let bi = 0; bi < spec.b; bi++) allBytes.push(eBlocks[bi][i]);
+            }
+            const grid = Array.from({ length: size }, function() { return new Array(size).fill(-1); });
+            const isFunc = Array.from({ length: size }, function() { return new Array(size).fill(false); });
+            const setFinder = function(r0, c0) {
+                for (let dr = -1; dr <= 7; dr++) {
+                    for (let dc = -1; dc <= 7; dc++) {
+                        const r = r0 + dr, c = c0 + dc;
+                        if (r < 0 || r >= size || c < 0 || c >= size) continue;
+                        const on = dr >= 0 && dr <= 6 && dc >= 0 && dc <= 6 &&
+                            (dr === 0 || dr === 6 || dc === 0 || dc === 6 || (dr >= 2 && dr <= 4 && dc >= 2 && dc <= 4));
+                        grid[r][c] = on ? 1 : 0;
+                        isFunc[r][c] = true;
+                    }
+                }
+            };
+            setFinder(0, 0);
+            setFinder(0, size - 7);
+            setFinder(size - 7, 0);
+            if (spec.align.length >= 2) {
+                const ar = spec.align[1], ac = spec.align[1];
+                for (let dr = -2; dr <= 2; dr++) {
+                    for (let dc = -2; dc <= 2; dc++) {
+                        const on = Math.abs(dr) === 2 || Math.abs(dc) === 2 || (dr === 0 && dc === 0);
+                        grid[ar + dr][ac + dc] = on ? 1 : 0;
+                        isFunc[ar + dr][ac + dc] = true;
+                    }
+                }
+            }
+            for (let i = 8; i < size - 8; i++) {
+                grid[6][i] = i % 2 === 0 ? 1 : 0;
+                isFunc[6][i] = true;
+                grid[i][6] = i % 2 === 0 ? 1 : 0;
+                isFunc[i][6] = true;
+            }
+            grid[4 * v + 9][8] = 1;
+            isFunc[4 * v + 9][8] = true;
+            for (let i = 0; i < 9; i++) {
+                if (i !== 6) {
+                    isFunc[8][i] = true;
+                    isFunc[i][8] = true;
+                }
+            }
+            for (let i = 0; i < 8; i++) {
+                isFunc[8][size - 1 - i] = true;
+                if (i < 7) isFunc[size - 1 - i][8] = true;
+            }
+            const finalBits = [];
+            for (let i = 0; i < allBytes.length; i++) {
+                const b = allBytes[i];
+                for (let k = 7; k >= 0; k--) finalBits.push((b >> k) & 1);
+            }
+            for (let i = 0; i < spec.rem; i++) finalBits.push(0);
+            let bIdx = 0;
+            let dir = -1;
+            for (let right = size - 1; right >= 1; right -= 2) {
+                if (right === 6) right = 5;
+                for (let step = 0; step < size; step++) {
+                    const r = dir === -1 ? (size - 1 - step) : step;
+                    for (let lr = 0; lr < 2; lr++) {
+                        const c = right - lr;
+                        if (!isFunc[r][c]) {
+                            grid[r][c] = bIdx < finalBits.length ? finalBits[bIdx++] : 0;
+                        }
+                    }
+                }
+                dir = -dir;
+            }
+            const applyMask = function(maskId) {
+                const m = grid.map(function(row) { return row.slice(); });
+                for (let r = 0; r < size; r++) {
+                    for (let c = 0; c < size; c++) {
+                        if (!isFunc[r][c]) {
+                            let inv = false;
+                            if (maskId === 0) inv = (r + c) % 2 === 0;
+                            else if (maskId === 1) inv = r % 2 === 0;
+                            else if (maskId === 2) inv = c % 3 === 0;
+                            else if (maskId === 3) inv = (r + c) % 3 === 0;
+                            else if (maskId === 4) inv = (Math.floor(r / 2) + Math.floor(c / 3)) % 2 === 0;
+                            else if (maskId === 5) inv = ((r * c) % 2 + (r * c) % 3) === 0;
+                            else if (maskId === 6) inv = (((r * c) % 2) + ((r * c) % 3)) % 2 === 0;
+                            else inv = (((r + c) % 2) + ((r * c) % 3)) % 2 === 0;
+                            if (inv) m[r][c] ^= 1;
+                        }
+                    }
+                }
+                let rem = maskId << 10;
+                const gp = 0x537;
+                for (let i = 14; i >= 10; i--) {
+                    if ((rem >> i) & 1) rem ^= gp << (i - 10);
+                }
+                const fmtBits = ((maskId << 10) | rem) ^ 0x5412;
+                for (let k = 0; k < 15; k++) {
+                    const bit = (fmtBits >> (14 - k)) & 1;
+                    if (k < 6) m[8][k] = bit;
+                    else if (k === 6) m[8][7] = bit;
+                    else if (k === 7) m[8][8] = bit;
+                    else if (k === 8) m[7][8] = bit;
+                    else m[14 - k][8] = bit;
+                    if (k < 7) m[size - 1 - k][8] = bit;
+                    else m[8][size - 15 + k] = bit;
+                }
+                return m;
+            };
+            let bestM = null, bestPen = 1e9;
+            for (let mid = 0; mid < 8; mid++) {
+                const m = applyMask(mid);
+                let pen = 0, dark = 0;
+                for (let r = 0; r < size; r++) {
+                    let run = 1;
+                    if (m[r][0]) dark++;
+                    for (let c = 1; c < size; c++) {
+                        if (m[r][c]) dark++;
+                        if (m[r][c] === m[r][c - 1]) run++;
+                        else { if (run >= 5) pen += 3 + (run - 5); run = 1; }
+                    }
+                    if (run >= 5) pen += 3 + (run - 5);
+                }
+                for (let c = 0; c < size; c++) {
+                    let run = 1;
+                    for (let r = 1; r < size; r++) {
+                        if (m[r][c] === m[r - 1][c]) run++;
+                        else { if (run >= 5) pen += 3 + (run - 5); run = 1; }
+                    }
+                    if (run >= 5) pen += 3 + (run - 5);
+                }
+                for (let r = 0; r < size - 1; r++) {
+                    for (let c = 0; c < size - 1; c++) {
+                        const v0 = m[r][c];
+                        if (v0 === m[r][c + 1] && v0 === m[r + 1][c] && v0 === m[r + 1][c + 1]) pen += 3;
+                    }
+                }
+                for (let r = 0; r < size; r++) {
+                    for (let c = 0; c <= size - 11; c++) {
+                        const s = m[r].slice(c, c + 11).join("");
+                        if (s === "10111010000" || s === "00001011101") pen += 40;
+                    }
+                }
+                for (let c = 0; c < size; c++) {
+                    for (let r = 0; r <= size - 11; r++) {
+                        let s = "";
+                        for (let k = 0; k < 11; k++) s += m[r + k][c];
+                        if (s === "10111010000" || s === "00001011101") pen += 40;
+                    }
+                }
+                pen += Math.floor(Math.abs(((dark * 100) / (size * size)) - 50) / 5) * 10;
+                if (pen < bestPen) { bestPen = pen; bestM = m; }
+            }
+            const pad = 3;
+            const scale = 6;
+            const dim = (size + pad * 2) * scale;
+            const c = document.createElement("canvas");
+            c.width = dim;
+            c.height = dim;
+            const ctx = c.getContext("2d");
+            ctx.fillStyle = "#ffffff";
+            ctx.fillRect(0, 0, dim, dim);
+            ctx.fillStyle = "#000000";
+            for (let r = 0; r < size; r++) {
+                for (let col = 0; col < size; col++) {
+                    if (bestM[r][col]) ctx.fillRect((col + pad) * scale, (r + pad) * scale, scale, scale);
+                }
+            }
+            return c.toDataURL("image/png");
+        }
+
+        function setPosterShareStatus(msg, isErr) {
+            const el = document.getElementById("posterShareStatus");
+            if (!el) return;
+            el.innerText = msg;
+            el.style.color = isErr ? "#f87171" : "#00e676";
+            el.style.background = isErr ? "rgba(248, 113, 113, 0.12)" : "rgba(0, 230, 118, 0.12)";
+            el.style.display = "block";
+            clearTimeout(window._posterStatusTimer);
+            window._posterStatusTimer = setTimeout(function() {
+                el.style.display = "none";
+            }, 3200);
+        }
+
+        function getActiveShareMeta() {
+            const curIdTxt = document.getElementById("headerIdDisplay") ? document.getElementById("headerIdDisplay").innerText.trim() : "ID 1";
+            const refNum = curIdTxt.replace(/^ID\s*/i, "").trim() || "1";
+            const link = window.currentGeneratedReferralLink || ("https://shine-crypto.io/?ref=" + encodeURIComponent(refNum));
+            const profEl = document.getElementById("poster-profit-val");
+            const profTxt = profEl ? profEl.innerText.trim() : "+$0.00";
+            return {
+                url: link,
+                profit: profTxt,
+                title: "SHINE Protocol Quantitative Spot Profit",
+                text: "My live SHINE Protocol quantitative spot profit: " + profTxt + ". Join now: " + link
+            };
+        }
+
+        async function resolvePosterAvatarSafe(curAvatar, postAvatar) {
+            if (!curAvatar || !postAvatar) return;
+            const bg = window.getComputedStyle(curAvatar).backgroundImage;
+            if (!bg || bg === "none") return;
+            const match = bg.match(/url\(["']?(.*?)["']?\)/);
+            if (!match || !match[1]) {
+                postAvatar.style.backgroundImage = bg;
+                return;
+            }
+            const srcUrl = match[1];
+            if (srcUrl.startsWith("data:")) {
+                postAvatar.style.backgroundImage = 'url("' + srcUrl + '")';
+                return;
+            }
+            try {
+                const res = await fetch(srcUrl, { mode: "cors" });
+                if (res.ok) {
+                    const blob = await res.blob();
+                    const dataUri = await new Promise(function(resolve) {
+                        const fr = new FileReader();
+                        fr.onloadend = function() { resolve(fr.result || ""); };
+                        fr.readAsDataURL(blob);
+                    });
+                    if (dataUri) {
+                        postAvatar.style.backgroundImage = 'url("' + dataUri + '")';
+                        return;
+                    }
+                }
+            } catch (e) {}
+            postAvatar.style.backgroundImage = "linear-gradient(135deg, #2563eb 0%, #0ea5e9 100%)";
+        }
+
+        async function preparePnlPosterCache(forceRebuild) {
+            if (!forceRebuild && window._cachedPnlBlob && window._cachedPnlDataUrl) {
+                return { blob: window._cachedPnlBlob, dataUrl: window._cachedPnlDataUrl };
+            }
+            if (window._posterRenderPromise && !forceRebuild) {
+                return await window._posterRenderPromise;
+            }
+            const target = document.getElementById("pnlPosterTarget");
+            if (!target || typeof html2canvas !== "function") return null;
+            window._posterRenderPromise = (async function() {
+                try {
+                    const canvas = await html2canvas(target, {
+                        backgroundColor: "#0c0e18",
+                        scale: 2,
+                        useCORS: true,
+                        allowTaint: false,
+                        logging: false
+                    });
+                    const dataUrl = canvas.toDataURL("image/png");
+                    const blob = await new Promise(function(resolve) {
+                        canvas.toBlob(function(b) { resolve(b); }, "image/png");
+                    });
+                    window._cachedPnlDataUrl = dataUrl;
+                    window._cachedPnlBlob = blob;
+                    return { blob: blob, dataUrl: dataUrl };
+                } catch (e) {
+                    return null;
+                } finally {
+                    window._posterRenderPromise = null;
+                }
+            })();
+            return await window._posterRenderPromise;
+        }
+
+        async function openPnlShareModal() {
             const modal = document.getElementById('pnlShareModal');
             const parseMoney = (id) => {
                 const el = document.getElementById(id);
@@ -16258,27 +16618,36 @@ function updateHyperTitanModalData(data, ctxOverride) {
                 pRank.style.color = rInfo.rankColor;
             }
             const pBorder = document.getElementById('posterAvatarBorder');
-            const mainBorder = document.getElementById('profileAvatarBorder');
-            if (pBorder && mainBorder) {
-                pBorder.className = mainBorder.className;
+            if (pBorder) {
+                pBorder.className = "avatar-gradient-border";
                 pBorder.style.background = "transparent";
                 pBorder.style.boxShadow = "none";
+                pBorder.style.border = "none";
                 pBorder.style.padding = "0";
             }
 
+            const qrEl = document.getElementById("posterQrImg");
+            if (qrEl) {
+                const meta = getActiveShareMeta();
+                try {
+                    qrEl.src = shineMakeQrDataUrl(meta.url);
+                } catch (e) {}
+            }
+
+            window._cachedPnlBlob = null;
+            window._cachedPnlDataUrl = null;
+
             const curAvatar = document.getElementById('profileAvatar');
             const postAvatar = document.getElementById('posterUserAvatar');
-            if (curAvatar && postAvatar) {
-                const bg = window.getComputedStyle(curAvatar).backgroundImage;
-                if (bg && bg !== 'none') {
-                    postAvatar.style.backgroundImage = bg;
-                }
-            }
+            await resolvePosterAvatarSafe(curAvatar, postAvatar);
 
             if (modal) {
                 modal.classList.add('active');
                 modal.style.display = 'flex';
             }
+            requestAnimationFrame(function() {
+                setTimeout(function() { preparePnlPosterCache(true); }, 60);
+            });
         }
 
         function closePnlShareModal() {
@@ -16289,65 +16658,135 @@ function updateHyperTitanModalData(data, ctxOverride) {
             }
         }
 
+        function triggerBlobDownload(blob, dataUrl, filename) {
+            if (blob && typeof URL !== "undefined" && URL.createObjectURL) {
+                const objUrl = URL.createObjectURL(blob);
+                const link = document.createElement("a");
+                link.href = objUrl;
+                link.download = filename;
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                setTimeout(function() { URL.revokeObjectURL(objUrl); }, 4000);
+                return true;
+            }
+            if (dataUrl) {
+                const link = document.createElement("a");
+                link.href = dataUrl;
+                link.download = filename;
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                return true;
+            }
+            return false;
+        }
+
         async function shareDirectToSocial() {
-            const target = document.getElementById('pnlPosterTarget');
-            if (!target) return;
-
-            try {
-                const canvas = await html2canvas(target, {
-                    backgroundColor: '#07090e',
-                    scale: 3,
-                    useCORS: true,
-                    allowTaint: true
-                });
-
-                canvas.toBlob(async (blob) => {
-                    if (!blob) {
-                        downloadPnlPoster();
+            const meta = getActiveShareMeta();
+            const rendered = await preparePnlPosterCache(false);
+            if (rendered && rendered.blob) {
+                try {
+                    const file = new File([rendered.blob], "SHINE-Profit-Poster.png", { type: "image/png" });
+                    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+                        await navigator.share({
+                            title: meta.title,
+                            text: meta.text,
+                            url: meta.url,
+                            files: [file]
+                        });
+                        setPosterShareStatus("Shared successfully.", false);
                         return;
                     }
-                    const file = new File([blob], 'shine-profit.png', { type: 'image/png' });
-                    if (navigator.canShare && navigator.canShare({ files: [file] })) {
-                        try {
-                            await navigator.share({
-                                title: 'SHINE Quantitative Trading Profit',
-                                text: 'Check out my automated spot trading profit on SHINE Protocol! https://shinecrypto.io',
-                                files: [file]
-                            });
-                        } catch (err) {
-                            downloadPnlPoster();
+                } catch (err) {
+                    if (err && err.name === "AbortError") return;
+                }
+            }
+            if (navigator.share) {
+                try {
+                    await navigator.share({
+                        title: meta.title,
+                        text: meta.text,
+                        url: meta.url
+                    });
+                    setPosterShareStatus("Link shared.", false);
+                    return;
+                } catch (err) {
+                    if (err && err.name === "AbortError") return;
+                }
+            }
+            await downloadPnlPoster();
+        }
+
+        async function shareToPlatform(platform) {
+            const meta = getActiveShareMeta();
+            const encText = encodeURIComponent(meta.text);
+            const encUrl = encodeURIComponent(meta.url);
+            if (platform === "whatsapp") {
+                window.open("https://wa.me/?text=" + encText, "_blank", "noopener,noreferrer");
+                setPosterShareStatus("Opening WhatsApp share...", false);
+                return;
+            }
+            if (platform === "telegram") {
+                window.open("https://t.me/share/url?url=" + encUrl + "&text=" + encodeURIComponent("My live SHINE Protocol spot profit: " + meta.profit), "_blank", "noopener,noreferrer");
+                setPosterShareStatus("Opening Telegram share...", false);
+                return;
+            }
+            if (platform === "facebook") {
+                try { navigator.clipboard.writeText(meta.text); } catch (e) {}
+                window.open("https://www.facebook.com/sharer/sharer.php?u=" + encUrl + "&quote=" + encText, "_blank", "noopener,noreferrer");
+                setPosterShareStatus("Opening Facebook share & copied caption.", false);
+                return;
+            }
+            if (platform === "tiktok") {
+                const rendered = await preparePnlPosterCache(false);
+                if (rendered && rendered.blob) {
+                    try {
+                        const file = new File([rendered.blob], "SHINE-Profit-Poster.png", { type: "image/png" });
+                        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+                            await navigator.share({ title: meta.title, text: meta.text, files: [file] });
+                            return;
                         }
-                    } else {
-                        downloadPnlPoster();
+                    } catch (err) {
+                        if (err && err.name === "AbortError") return;
                     }
-                }, 'image/png');
-            } catch (e) {
-                downloadPnlPoster();
+                    triggerBlobDownload(rendered.blob, rendered.dataUrl, "SHINE-Profit-Poster.png");
+                }
+                try { navigator.clipboard.writeText(meta.text); } catch (e) {}
+                window.open("https://www.tiktok.com/upload", "_blank", "noopener,noreferrer");
+                setPosterShareStatus("Poster downloaded & caption copied for TikTok.", false);
+            }
+        }
+
+        function copySharePosterLink() {
+            const meta = getActiveShareMeta();
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(meta.url).then(function() {
+                    setPosterShareStatus("Referral link copied.", false);
+                }).catch(function() {
+                    setPosterShareStatus("Copy failed. Long-press QR link.", true);
+                });
+            } else {
+                const ta = document.createElement("textarea");
+                ta.value = meta.url;
+                document.body.appendChild(ta);
+                ta.select();
+                document.execCommand("copy");
+                document.body.removeChild(ta);
+                setPosterShareStatus("Referral link copied.", false);
             }
         }
 
         async function downloadPnlPoster() {
-            const target = document.getElementById('pnlPosterTarget');
-            if (!target) return;
-
-            try {
-                const canvas = await html2canvas(target, {
-                    backgroundColor: '#07090e',
-                    scale: 3,
-                    useCORS: true,
-                    allowTaint: true
-                });
-
-                const imgData = canvas.toDataURL('image/png');
-                const link = document.createElement('a');
-                link.download = 'SHINE-Profit-Poster.png';
-                link.href = imgData;
-                document.body.appendChild(link);
-                link.click();
-                document.body.removeChild(link);
-            } catch (e) {
-                alert('Downloading image failed. Please take a screenshot.');
+            const btn = document.getElementById("posterDownloadMainBtn");
+            if (btn) btn.style.opacity = "0.75";
+            const rendered = await preparePnlPosterCache(false);
+            if (btn) btn.style.opacity = "1";
+            if (rendered && triggerBlobDownload(rendered.blob, rendered.dataUrl, "SHINE-Profit-Poster.png")) {
+                setPosterShareStatus("Poster saved to your device.", false);
+                return;
             }
+            setPosterShareStatus("Could not generate poster. Please try again.", true);
         }
 
         function changeInterval(int) {
@@ -18363,15 +18802,17 @@ function executeCopySubscription(botType) {
     const confirmMsg = `Confirm Copy Trading Subscription:\n\nAllocated Capital: ${amt} USDT\nTrade Slots: ${slots} Slot(s)\nSelected Algorithm: ${botType}\n\nDo you want to proceed?`;
     if (!confirm(confirmMsg)) return;
 
-    if (botSocket && botSocket.readyState === WebSocket.OPEN) {
-        botSocket.send(JSON.stringify({
-            action: "START_COPY_TRADE",
-            botType: botType,
-            amount: amt,
-            slotsAllowed: slots,
-            walletAddress: userWallet || ""
-        }));
+    if (!botSocket || botSocket.readyState !== WebSocket.OPEN) {
+        alert("Bot server disconnected. Please wait a moment and try again.");
+        return;
     }
+    botSocket.send(JSON.stringify({
+        action: "START_COPY_TRADE",
+        botType: botType,
+        amount: amt,
+        slotsAllowed: slots,
+        walletAddress: userWallet || ""
+    }));
     alert(`Subscription Successful! Allocated ${amt} USDT (${slots} Trade Slot(s)) to ${botType}.`);
     closeEliteTradesModal();
 }
@@ -20217,7 +20658,7 @@ function openReceiveModal() {
     const targetAddr = hasWallet ? userWallet : "Connect wallet first";
     if (netEl) netEl.innerText = "BNB Smart Chain";
     if (addrEl) addrEl.innerText = targetAddr;
-    if (qrImg) qrImg.src = "https://api.qrserver.com/v1/create-qr-code/?size=240x240&margin=4&data=" + encodeURIComponent(hasWallet ? userWallet : "https://shine-crypto.io");
+    if (qrImg) qrImg.src = shineMakeQrDataUrl(hasWallet ? userWallet : "https://shine-crypto.io");
     const t = document.getElementById("receiveToastMsg");
     if (t) t.style.display = "none";
     modal.style.display = "flex";
@@ -20316,37 +20757,49 @@ function renderAutoLoopsUI(loops) {
         return;
     }
 
-    listEl.innerHTML = items.map((lp, idx) => `
+    listEl.innerHTML = items.map((lp, idx) => {
+        const safeId = shineEscapeHtml(lp.id);
+        const safeBuy = Number(lp.buyTrigger) || 0;
+        const safeSell = Number(lp.sellTrigger) || 0;
+        const safeUsdt = Number(lp.usdtAmount) || 0;
+        const safeStatus = shineEscapeHtml(lp.status || 'ACTIVE');
+        return `
         <div style="background: #11151e; border: 1px solid #1a202c; border-radius: 8px; padding: 8px 10px; display: flex; flex-direction: column; gap: 4px;">
             <div style="display: flex; justify-content: space-between; align-items: center;">
                 <span style="color: #00c087; font-weight: 900; font-size: 11px;">#${idx + 1} LOOP [${lp.autoRepeat ? 'AUTO' : 'ONCE'}]</span>
                 <div style="display: flex; gap: 6px; align-items: center;">
-                    <button onclick="editAutoLoopSlot('${lp.id}', ${lp.buyTrigger}, ${lp.sellTrigger})" style="background: rgba(255,255,255,0.06); border: 1px solid #333; color: #fff; padding: 2px 6px; border-radius: 4px; font-size: 9px; cursor: pointer;">EDIT</button>
-                    <button onclick="deleteAutoLoopSlot('${lp.id}')" style="background: rgba(246,70,93,0.15); border: 1px solid #f6465d; color: #f6465d; padding: 2px 6px; border-radius: 4px; font-size: 9px; cursor: pointer;">✕</button>
+                    <button onclick="editAutoLoopSlot('${safeId}', ${safeBuy}, ${safeSell})" style="background: rgba(255,255,255,0.06); border: 1px solid #333; color: #fff; padding: 2px 6px; border-radius: 4px; font-size: 9px; cursor: pointer;">EDIT</button>
+                    <button onclick="deleteAutoLoopSlot('${safeId}')" style="background: rgba(246,70,93,0.15); border: 1px solid #f6465d; color: #f6465d; padding: 2px 6px; border-radius: 4px; font-size: 9px; cursor: pointer;">✕</button>
                 </div>
             </div>
             <div style="display: flex; justify-content: space-between; font-size: 11px; color: #fff;">
-                <span>Buy: $${lp.buyTrigger}</span>
-                <span>Sell: $${lp.sellTrigger}</span>
-                <span style="color: #00c087;">$${lp.usdtAmount}</span>
+                <span>Buy: $${safeBuy}</span>
+                <span>Sell: $${safeSell}</span>
+                <span style="color: #00c087;">$${safeUsdt}</span>
             </div>
-            <div style="color: #FFD700; font-size: 10px; font-weight: bold; margin-top: 2px;">${lp.status || 'ACTIVE'}</div>
+            <div style="color: #FFD700; font-size: 10px; font-weight: bold; margin-top: 2px;">${safeStatus}</div>
         </div>
-    `).join("");
+    `;
+    }).join("");
 }
 
 function deleteAutoLoopSlot(slotId) {
     if (!botSocket || botSocket.readyState !== WebSocket.OPEN) return;
-    botSocket.send(JSON.stringify({ action: "CANCEL_AUTO_LOOP", slotId: slotId }));
+    botSocket.send(JSON.stringify({ action: "CANCEL_AUTO_LOOP", slotId: slotId, walletAddress: userWallet || "" }));
 }
 
 function editAutoLoopSlot(slotId, curBuy, curSell) {
+    if (!botSocket || botSocket.readyState !== WebSocket.OPEN) {
+        alert("Bot server disconnected.");
+        return;
+    }
     const newBuy = prompt("Enter new Buy Trigger Price ($):", curBuy);
     const newSell = prompt("Enter new Sell Target Price ($):", curSell);
     if (!newBuy || !newSell || isNaN(newBuy) || isNaN(newSell)) return;
     botSocket.send(JSON.stringify({
         action: "EDIT_AUTO_LOOP",
         slotId: slotId,
+        walletAddress: userWallet || "",
         buyTrigger: parseFloat(newBuy),
         buyCallback: 0.01,
         sellTrigger: parseFloat(newSell),
@@ -20917,7 +21370,7 @@ function renderAirdropInventoryView() {
                 <div style="display: flex; gap: 12px; align-items: center;">
                     <img src="${prod ? prod.img : ''}" style="width: 55px; height: 55px; border-radius: 10px; object-fit: cover;">
                     <div style="flex: 1;">
-                        <div style="font-size: 14px; font-weight: 800; color: #fff;">${item.name}</div>
+                        <div style="font-size: 14px; font-weight: 800; color: #fff;">${shineEscapeHtml(item.name)}</div>
                         <div style="font-size: 11px; color: #8c8ca1; font-family: monospace;">Qty: ${item.qty} | Bought: ${parseFloat(item.buyPrice).toFixed(2)} SHINE</div>
                     </div>
                     <div style="text-align: right;">
@@ -20956,10 +21409,10 @@ function renderAirdropHistoryView() {
             <div style="background: #11151e; border: 1px solid #1a202c; border-radius: 12px; padding: 12px; display: flex; justify-content: space-between; align-items: center; font-family: monospace;">
                 <div>
                     <div style="display: flex; align-items: center; gap: 6px;">
-                        <span style="background: ${isBuy ? 'rgba(0, 229, 255, 0.15)' : 'rgba(0, 230, 118, 0.15)'}; color: ${color}; padding: 2px 6px; border-radius: 4px; font-size: 10px; font-weight: 900;">${tr.type}</span>
-                        <span style="color: #fff; font-weight: bold; font-size: 12px;">${tr.name}</span>
+                        <span style="background: ${isBuy ? 'rgba(0, 229, 255, 0.15)' : 'rgba(0, 230, 118, 0.15)'}; color: ${color}; padding: 2px 6px; border-radius: 4px; font-size: 10px; font-weight: 900;">${shineEscapeHtml(tr.type)}</span>
+                        <span style="color: #fff; font-weight: bold; font-size: 12px;">${shineEscapeHtml(tr.name)}</span>
                     </div>
-                    <div style="color: #718096; font-size: 10px; margin-top: 3px;">${tr.time}</div>
+                    <div style="color: #718096; font-size: 10px; margin-top: 3px;">${shineEscapeHtml(tr.time)}</div>
                 </div>
                 <div style="text-align: right;">
                     <div style="color: #fff; font-weight: 900; font-size: 13px;">${parseFloat(tr.total || 0).toFixed(2)} SHINE</div>
