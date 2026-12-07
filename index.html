@@ -11818,8 +11818,10 @@ window.addEventListener('DOMContentLoaded', () => {
                 if (titleTagEl) { titleTagEl.style.color = vSpec.color; }
                 if (textEl) { textEl.style.color = vSpec.color; }
                 let msg = "";
+                const minFundMap = { k7: 224, k8: 288, k9: 360, k10: 440, k11: 528, k12: 624 };
+                const reqCap = Number(vb.minFund || minFundMap[vSpec.id] || 224);
                 if (!vb.active) {
-                    msg = `${vSpec.name} Locked: Shared vault capital is $${parseFloat(data.totalCapital || 0).toFixed(2)}. Unlocks automatically at $${slotP.toFixed(2)}+.`;
+                    msg = `${vSpec.name} Locked: Shared vault capital is $${parseFloat(data.totalCapital || 0).toFixed(2)}. Unlocks at $${reqCap.toFixed(2)}+ (Slot $${slotP}).`;
                 } else if (vPos.length === 0) {
                     msg = `${vSpec.name} Scanning: Live SOL $${curLive.toFixed(2)}. Shared capital: $${poolCap.toFixed(2)}. Dip Radar active for $${reqDip} dip.`;
                 } else {
@@ -13635,16 +13637,22 @@ window.addEventListener('DOMContentLoaded', () => {
                 const markerCutoff = userMetrics.userJoinedAtMs || CONTRACT_DEPLOY_CUTOFF_MS;
                 sourceList.forEach(t => {
                     const id = String(t.orderId || t.order_id || "");
+                    const idUp = id.toUpperCase();
+                    const eStr = String(t.execType || t.exec_type || "").toUpperCase();
                     const side = String(t.side || "").toUpperCase();
                     const qty = parseFloat(t.solAmount || t.sol_amount || 0);
-                    if (!isPostCutoffTs(t.timestamp || t.created_at, markerCutoff)) return;
                     if (userMetrics.userCapital <= 0) return;
+                    if (!isPostCutoffTs(t.timestamp || t.created_at, markerCutoff)) return;
+                    const isNonBot = idUp.startsWith("MAN_") || idUp.startsWith("ORD_") || idUp.startsWith("ATL_") || idUp.startsWith("COPY_") || idUp.startsWith("CPOS_") || idUp.startsWith("ID1_") || idUp.startsWith("AIR9_") || idUp.startsWith("CHR10_") || eStr.includes("MANUAL") || eStr.includes("AUTO_LOOP") || eStr.includes("COPY") || eStr.includes("ROUND9_") || eStr.includes("ROUND10_") || eStr.includes("ID1_SHOWCASE");
+                    if (isNonBot) return;
+                    if (!isTradeUnlockedForCapital(t, userMetrics.userCapital)) return;
 
                     if (id && !registeredIds.has(id) && qty > 0 && (side === "BUY" || side === "SELL")) {
                         registeredIds.add(id);
                         cleanExecutedTrades.push({
                             orderId: id,
                             side: side,
+                            execType: eStr,
                             price: parseFloat(t.price || 0),
                             solAmount: qty,
                             timestamp: t.timestamp || t.created_at
@@ -13652,17 +13660,32 @@ window.addEventListener('DOMContentLoaded', () => {
                     }
                 });
 
-                if (userMetrics.userCapital >= 8.0 && Array.isArray(data.activePositions)) {
-                    data.activePositions.forEach(p => {
+                const openBotArrays = [
+                    data.activePositions,
+                    data.microPositions,
+                    data.killer2Positions,
+                    data.killer3Positions,
+                    data.hyperPositions,
+                    data.singularityPositions
+                ];
+                if (data.vipBots && typeof data.vipBots === "object") {
+                    Object.values(data.vipBots).forEach(vb => {
+                        if (vb && Array.isArray(vb.positions)) openBotArrays.push(vb.positions);
+                    });
+                }
+                openBotArrays.forEach(arr => {
+                    if (!Array.isArray(arr)) return;
+                    arr.forEach(p => {
                         const pid = String(p.id || p.orderId || "");
                         const pQty = parseFloat(p.solAmount || 0);
                         const pPrice = parseFloat(p.entryPrice || 0);
-                        if (pid && !registeredIds.has(pid) && pQty > 0 && pPrice > 0 && isPostCutoffTs(p.timestamp || p.created_at, CONTRACT_DEPLOY_CUTOFF_MS)) {
-                            registeredIds.add(pid);
-                            cleanExecutedTrades.push({ orderId: pid, side: "BUY", price: pPrice, solAmount: pQty, timestamp: p.timestamp || p.created_at || new Date().toISOString() });
-                        }
+                        if (!pid || registeredIds.has(pid) || registeredIds.has(pid + "_B") || pQty <= 0 || pPrice <= 0) return;
+                        if (!isTradeUnlockedForCapital({ orderId: pid, execType: p.execType || p.label || "", label: p.label || "" }, userMetrics.userCapital)) return;
+                        if (!isPostCutoffTs(p.timestamp || p.created_at, markerCutoff)) return;
+                        registeredIds.add(pid + "_B");
+                        cleanExecutedTrades.push({ orderId: pid + "_B", side: "BUY", execType: "ACTIVE_BUY", price: pPrice, solAmount: pQty, timestamp: p.timestamp || p.created_at || new Date().toISOString() });
                     });
-                }
+                });
                 updateChartMarkers(cleanExecutedTrades);
             }
 
@@ -13737,7 +13760,7 @@ window.addEventListener('DOMContentLoaded', () => {
             if (data.activePositions && data.activePositions.length > 0) {
                 const regPos = data.activePositions.filter(p => !p.isMacro);
                 if (regPos.length > 0) {
-                    refEntry = parseFloat(regPos[regPos.length - 1].entryPrice || livePrice);
+                    refEntry = Math.min(...regPos.map(p => parseFloat(p.entryPrice || livePrice)));
                 }
             }
 
@@ -13997,7 +14020,32 @@ window.addEventListener('DOMContentLoaded', () => {
             if (hT1) hT1.innerText = "$" + (hRefBase - 0.80).toFixed(2);
             if (hT2) hT2.innerText = "$" + (hRefBase - 1.28).toFixed(2);
             if (hT3) hT3.innerText = "$" + (hRefBase - 2.00).toFixed(2);
-            if (hTbLow) hTbLow.innerText = "$" + parseFloat(data.hyperTbLowest || curLive).toFixed(2);
+            if (hTbLow) hTbLow.innerText = "$" + parseFloat(data.hyperTbLowest > 0 ? data.hyperTbLowest : curLive).toFixed(2);
+            const hTbBadge = document.getElementById("hyper-tb-status-badge");
+            const hTbPill1 = document.getElementById("hyper-tb-stage-pill-1");
+            const hTbPill2 = document.getElementById("hyper-tb-stage-pill-2");
+            const hTbPill3 = document.getElementById("hyper-tb-stage-pill-3");
+            const hTbStage = String(data.hyperTbStage || "IDLE").toUpperCase();
+            if (hTbBadge) {
+                hTbBadge.innerText = hTbStage === "IDLE" ? "ARMED (SCANNING DIP)" : ("ACTIVE (" + hTbStage + ")");
+                hTbBadge.style.color = hTbStage === "IDLE" ? "#757575" : "#00e5ff";
+            }
+            if (hTbPill1 && hTbPill2 && hTbPill3) {
+                [hTbPill1, hTbPill2, hTbPill3].forEach(el => {
+                    el.style.borderColor = "rgba(255,255,255,0.06)";
+                    el.style.background = "rgba(255,255,255,0.02)";
+                });
+                if (hTbStage === "STAGE_1") {
+                    hTbPill1.style.borderColor = "#00d2ff";
+                    hTbPill1.style.background = "rgba(0, 210, 255, 0.25)";
+                } else if (hTbStage === "STAGE_2") {
+                    hTbPill2.style.borderColor = "#FFD700";
+                    hTbPill2.style.background = "rgba(255, 215, 0, 0.25)";
+                } else if (hTbStage === "STAGE_3") {
+                    hTbPill3.style.borderColor = "#00e676";
+                    hTbPill3.style.background = "rgba(0, 230, 118, 0.25)";
+                }
+            }
 
             if (hPill1 && hPill2 && hPill3) {
                 hPill1.style.borderColor = "rgba(58, 71, 166, 0.4)";
@@ -14120,11 +14168,36 @@ window.addEventListener('DOMContentLoaded', () => {
             if (mTsHigh) mTsHigh.innerText = data.microTsHigh !== undefined ? "$" + parseFloat(data.microTsHigh).toFixed(2) : "$" + mPeakVal.toFixed(2);
             if (mTsLow) mTsLow.innerText = data.microTsLow !== undefined && parseFloat(data.microTsLow) > 0 ? "$" + parseFloat(data.microTsLow).toFixed(2) : "$0.00";
 
-            const mRefBase = mPosList.length > 0 ? parseFloat(mPosList[mPosList.length - 1].entryPrice || livePrice) : livePrice;
+            const mRefBase = mPosList.length > 0 ? Math.min(...mPosList.map(p => parseFloat(p.entryPrice || livePrice))) : (parseFloat(data.microLastRefPrice || 0) > 0 ? parseFloat(data.microLastRefPrice) : livePrice);
             if (mT1) mT1.innerText = "$" + (mRefBase - 0.30).toFixed(2);
-            if (mT2) mT2.innerText = "$" + (mRefBase - 0.60).toFixed(2);
-            if (mT3) mT3.innerText = "$" + (mRefBase - 0.90).toFixed(2);
-            if (mTbLow) mTbLow.innerText = "$" + parseFloat(data.microTbLowest || livePrice).toFixed(2);
+            if (mT2) mT2.innerText = "$" + (mRefBase - 0.48).toFixed(2);
+            if (mT3) mT3.innerText = "$" + (mRefBase - 0.75).toFixed(2);
+            if (mTbLow) mTbLow.innerText = "$" + parseFloat(data.microTbLowest > 0 ? data.microTbLowest : livePrice).toFixed(2);
+            const mTbBadge = document.getElementById("micro-tb-status-badge");
+            const mTbPill1 = document.getElementById("micro-tb-stage-pill-1");
+            const mTbPill2 = document.getElementById("micro-tb-stage-pill-2");
+            const mTbPill3 = document.getElementById("micro-tb-stage-pill-3");
+            const mTbStage = String(data.microTbStage || "IDLE").toUpperCase();
+            if (mTbBadge) {
+                mTbBadge.innerText = mTbStage === "IDLE" ? "ARMED (SCANNING DIP)" : ("ACTIVE (" + mTbStage + ")");
+                mTbBadge.style.color = mTbStage === "IDLE" ? "#757575" : "#00d2ff";
+            }
+            if (mTbPill1 && mTbPill2 && mTbPill3) {
+                [mTbPill1, mTbPill2, mTbPill3].forEach(el => {
+                    el.style.borderColor = "rgba(255,255,255,0.06)";
+                    el.style.background = "rgba(255,255,255,0.02)";
+                });
+                if (mTbStage === "STAGE_1") {
+                    mTbPill1.style.borderColor = "#00d2ff";
+                    mTbPill1.style.background = "rgba(0, 210, 255, 0.25)";
+                } else if (mTbStage === "STAGE_2") {
+                    mTbPill2.style.borderColor = "#FFD700";
+                    mTbPill2.style.background = "rgba(255, 215, 0, 0.25)";
+                } else if (mTbStage === "STAGE_3") {
+                    mTbPill3.style.borderColor = "#00e676";
+                    mTbPill3.style.background = "rgba(0, 230, 118, 0.25)";
+                }
+            }
 
             if (mPill1 && mPill2 && mPill3) {
                 mPill1.style.borderColor = "rgba(58, 71, 166, 0.4)";
@@ -14216,11 +14289,36 @@ window.addEventListener('DOMContentLoaded', () => {
             if (k2TsHigh) k2TsHigh.innerText = data.killer2TsHigh !== undefined ? "$" + parseFloat(data.killer2TsHigh).toFixed(2) : "$" + k2PeakVal.toFixed(2);
             if (k2TsLow) k2TsLow.innerText = data.killer2TsLow !== undefined && parseFloat(data.killer2TsLow) > 0 ? "$" + parseFloat(data.killer2TsLow).toFixed(2) : "$0.00";
 
-            const k2RefBase = k2PosList.length > 0 ? parseFloat(k2PosList[k2PosList.length - 1].entryPrice || livePrice) : livePrice;
+            const k2RefBase = k2PosList.length > 0 ? Math.min(...k2PosList.map(p => parseFloat(p.entryPrice || livePrice))) : (parseFloat(data.killer2LastRefPrice || 0) > 0 ? parseFloat(data.killer2LastRefPrice) : livePrice);
             if (k2T1) k2T1.innerText = "$" + (k2RefBase - 0.50).toFixed(2);
             if (k2T2) k2T2.innerText = "$" + (k2RefBase - 0.80).toFixed(2);
             if (k2T3) k2T3.innerText = "$" + (k2RefBase - 1.25).toFixed(2);
-            if (k2TbLow) k2TbLow.innerText = "$" + parseFloat(data.killer2TbLowest || livePrice).toFixed(2);
+            if (k2TbLow) k2TbLow.innerText = "$" + parseFloat(data.killer2TbLowest > 0 ? data.killer2TbLowest : livePrice).toFixed(2);
+            const k2TbBadge = document.getElementById("killer2-tb-status-badge");
+            const k2TbPill1 = document.getElementById("killer2-tb-stage-pill-1");
+            const k2TbPill2 = document.getElementById("killer2-tb-stage-pill-2");
+            const k2TbPill3 = document.getElementById("killer2-tb-stage-pill-3");
+            const k2TbStage = String(data.killer2TbStage || "IDLE").toUpperCase();
+            if (k2TbBadge) {
+                k2TbBadge.innerText = k2TbStage === "IDLE" ? "ARMED (SCANNING DIP)" : ("ACTIVE (" + k2TbStage + ")");
+                k2TbBadge.style.color = k2TbStage === "IDLE" ? "#757575" : "#FFD700";
+            }
+            if (k2TbPill1 && k2TbPill2 && k2TbPill3) {
+                [k2TbPill1, k2TbPill2, k2TbPill3].forEach(el => {
+                    el.style.borderColor = "rgba(255,255,255,0.06)";
+                    el.style.background = "rgba(255,255,255,0.02)";
+                });
+                if (k2TbStage === "STAGE_1") {
+                    k2TbPill1.style.borderColor = "#00d2ff";
+                    k2TbPill1.style.background = "rgba(0, 210, 255, 0.25)";
+                } else if (k2TbStage === "STAGE_2") {
+                    k2TbPill2.style.borderColor = "#FFD700";
+                    k2TbPill2.style.background = "rgba(255, 215, 0, 0.25)";
+                } else if (k2TbStage === "STAGE_3") {
+                    k2TbPill3.style.borderColor = "#00e676";
+                    k2TbPill3.style.background = "rgba(0, 230, 118, 0.25)";
+                }
+            }
 
             if (k2Pill1 && k2Pill2 && k2Pill3) {
                 k2Pill1.style.borderColor = "rgba(58, 71, 166, 0.4)";
@@ -14312,11 +14410,36 @@ window.addEventListener('DOMContentLoaded', () => {
             if (k3TsHigh) k3TsHigh.innerText = data.killer3TsHigh !== undefined ? "$" + parseFloat(data.killer3TsHigh).toFixed(2) : "$" + k3PeakVal.toFixed(2);
             if (k3TsLow) k3TsLow.innerText = data.killer3TsLow !== undefined && parseFloat(data.killer3TsLow) > 0 ? "$" + parseFloat(data.killer3TsLow).toFixed(2) : "$0.00";
 
-            const k3RefBase = k3PosList.length > 0 ? parseFloat(k3PosList[k3PosList.length - 1].entryPrice || livePrice) : livePrice;
+            const k3RefBase = k3PosList.length > 0 ? Math.min(...k3PosList.map(p => parseFloat(p.entryPrice || livePrice))) : (parseFloat(data.killer3LastRefPrice || 0) > 0 ? parseFloat(data.killer3LastRefPrice) : livePrice);
             if (k3T1) k3T1.innerText = "$" + (k3RefBase - 0.60).toFixed(2);
             if (k3T2) k3T2.innerText = "$" + (k3RefBase - 0.96).toFixed(2);
             if (k3T3) k3T3.innerText = "$" + (k3RefBase - 1.50).toFixed(2);
-            if (k3TbLow) k3TbLow.innerText = "$" + parseFloat(data.killer3TbLowest || livePrice).toFixed(2);
+            if (k3TbLow) k3TbLow.innerText = "$" + parseFloat(data.killer3TbLowest > 0 ? data.killer3TbLowest : livePrice).toFixed(2);
+            const k3TbBadge = document.getElementById("killer3-tb-status-badge");
+            const k3TbPill1 = document.getElementById("killer3-tb-stage-pill-1");
+            const k3TbPill2 = document.getElementById("killer3-tb-stage-pill-2");
+            const k3TbPill3 = document.getElementById("killer3-tb-stage-pill-3");
+            const k3TbStage = String(data.killer3TbStage || "IDLE").toUpperCase();
+            if (k3TbBadge) {
+                k3TbBadge.innerText = k3TbStage === "IDLE" ? "ARMED (SCANNING DIP)" : ("ACTIVE (" + k3TbStage + ")");
+                k3TbBadge.style.color = k3TbStage === "IDLE" ? "#757575" : "#00e676";
+            }
+            if (k3TbPill1 && k3TbPill2 && k3TbPill3) {
+                [k3TbPill1, k3TbPill2, k3TbPill3].forEach(el => {
+                    el.style.borderColor = "rgba(255,255,255,0.06)";
+                    el.style.background = "rgba(255,255,255,0.02)";
+                });
+                if (k3TbStage === "STAGE_1") {
+                    k3TbPill1.style.borderColor = "#00d2ff";
+                    k3TbPill1.style.background = "rgba(0, 210, 255, 0.25)";
+                } else if (k3TbStage === "STAGE_2") {
+                    k3TbPill2.style.borderColor = "#FFD700";
+                    k3TbPill2.style.background = "rgba(255, 215, 0, 0.25)";
+                } else if (k3TbStage === "STAGE_3") {
+                    k3TbPill3.style.borderColor = "#00e676";
+                    k3TbPill3.style.background = "rgba(0, 230, 118, 0.25)";
+                }
+            }
 
             if (k3Pill1 && k3Pill2 && k3Pill3) {
                 k3Pill1.style.borderColor = "rgba(58, 71, 166, 0.4)";
@@ -14439,7 +14562,32 @@ window.addEventListener('DOMContentLoaded', () => {
                 if (t1El) t1El.innerText = "$" + (refBase - 1.00).toFixed(2);
                 if (t2El) t2El.innerText = "$" + (refBase - 1.60).toFixed(2);
                 if (t3El) t3El.innerText = "$" + (refBase - 2.50).toFixed(2);
-                if (lowTrackEl) lowTrackEl.innerText = "$" + parseFloat(data.singularityTbLowest || sngCurLive).toFixed(2);
+                if (lowTrackEl) lowTrackEl.innerText = "$" + parseFloat(data.singularityTbLowest > 0 ? data.singularityTbLowest : sngCurLive).toFixed(2);
+                const sngTbBadge = document.getElementById("sng-tb-status-badge");
+                const sngTbPill1 = document.getElementById("sng-tb-stage-pill-1");
+                const sngTbPill2 = document.getElementById("sng-tb-stage-pill-2");
+                const sngTbPill3 = document.getElementById("sng-tb-stage-pill-3");
+                const sngTbStage = String(data.singularityTbStage || "IDLE").toUpperCase();
+                if (sngTbBadge) {
+                    sngTbBadge.innerText = sngTbStage === "IDLE" ? "ARMED (SCANNING DIP)" : ("ACTIVE (" + sngTbStage + ")");
+                    sngTbBadge.style.color = sngTbStage === "IDLE" ? "#757575" : "#e040fb";
+                }
+                if (sngTbPill1 && sngTbPill2 && sngTbPill3) {
+                    [sngTbPill1, sngTbPill2, sngTbPill3].forEach(el => {
+                        el.style.borderColor = "rgba(255,255,255,0.06)";
+                        el.style.background = "rgba(255,255,255,0.02)";
+                    });
+                    if (sngTbStage === "STAGE_1") {
+                        sngTbPill1.style.borderColor = "#00d2ff";
+                        sngTbPill1.style.background = "rgba(0, 210, 255, 0.25)";
+                    } else if (sngTbStage === "STAGE_2") {
+                        sngTbPill2.style.borderColor = "#FFD700";
+                        sngTbPill2.style.background = "rgba(255, 215, 0, 0.25)";
+                    } else if (sngTbStage === "STAGE_3") {
+                        sngTbPill3.style.borderColor = "#00e676";
+                        sngTbPill3.style.background = "rgba(0, 230, 118, 0.25)";
+                    }
+                }
 
                 const p1 = document.getElementById("sng-ts-stage-pill-1");
                 const p2 = document.getElementById("sng-ts-stage-pill-2");
@@ -14573,10 +14721,29 @@ window.addEventListener('DOMContentLoaded', () => {
                 if (kLowTrack) kLowTrack.innerText = "$" + parseFloat(vb.tbLowest > 0 ? vb.tbLowest : kCurLive).toFixed(2);
 
                 const tbBadgeEl = document.getElementById(kId + "-tb-status-badge");
+                const tbSt = String(vb.tbStage || "IDLE").toUpperCase();
                 if (tbBadgeEl) {
-                    const tbSt = String(vb.tbStage || "IDLE").toUpperCase();
                     tbBadgeEl.innerText = tbSt === "IDLE" ? "ARMED (SCANNING DIP)" : ("ACTIVE (" + tbSt + ")");
                     tbBadgeEl.style.color = tbSt === "IDLE" ? "#757575" : meta.color;
+                }
+                const kTbPill1 = document.getElementById(kId + "-tb-stage-pill-1");
+                const kTbPill2 = document.getElementById(kId + "-tb-stage-pill-2");
+                const kTbPill3 = document.getElementById(kId + "-tb-stage-pill-3");
+                if (kTbPill1 && kTbPill2 && kTbPill3) {
+                    [kTbPill1, kTbPill2, kTbPill3].forEach(el => {
+                        el.style.borderColor = "rgba(255,255,255,0.06)";
+                        el.style.background = "rgba(255,255,255,0.02)";
+                    });
+                    if (tbSt === "STAGE_1") {
+                        kTbPill1.style.borderColor = "#00d2ff";
+                        kTbPill1.style.background = "rgba(0, 210, 255, 0.25)";
+                    } else if (tbSt === "STAGE_2") {
+                        kTbPill2.style.borderColor = "#FFD700";
+                        kTbPill2.style.background = "rgba(255, 215, 0, 0.25)";
+                    } else if (tbSt === "STAGE_3") {
+                        kTbPill3.style.borderColor = "#00e676";
+                        kTbPill3.style.background = "rgba(0, 230, 118, 0.25)";
+                    }
                 }
 
                 const kp1 = document.getElementById(kId + "-ts-stage-pill-1");
@@ -14971,7 +15138,7 @@ function updateVipBotModalData(data, ctxOverride) {
     const poolProfit = parseFloat(vb.realizedPnl || 0);
     const userProfit = unlocked ? sumBotPostJoinUserProfit(vb.tradesHistory, data.tradesHistory, sc.userJoinedAtMs, scale, t => String(t.orderId || t.order_id || "").toUpperCase().startsWith(kId.toUpperCase() + "_")) : 0;
     const avgEntry = totalSol > 0 ? (totalInvested / totalSol) : 0;
-    const userUsdtAvail = unlocked ? Math.max(0, userCap - totalInvested) : 0;
+    const userUsdtAvail = unlocked ? Math.max(0, Math.min(userCap - totalInvested, parseFloat(data.usdtBalance || 0) * scale)) : 0;
 
     const dotEl = document.getElementById("vip-modal-dot");
     if (dotEl) { dotEl.style.background = meta.color; dotEl.style.boxShadow = "0 0 12px " + meta.color; }
@@ -15074,7 +15241,7 @@ function updateSingularityModalData(data, ctxOverride) {
     const poolProfit = parseFloat(data.singularityRealizedPnl || 0);
     const userProfit = unlocked ? sumBotPostJoinUserProfit(data.singularityTradesHistory, data.tradesHistory, sc.userJoinedAtMs, scale, t => { const id = String(t.orderId || t.order_id || "").toUpperCase(); const ex = String(t.execType || t.exec_type || "").toUpperCase(); return id.startsWith("SNG_") || ex.includes("SINGULARITY"); }) : 0;
     const avgEntry = totalSol > 0 ? (totalInvested / totalSol) : 0;
-    const userUsdtAvail = unlocked ? Math.max(0, userCap - totalInvested) : 0;
+    const userUsdtAvail = unlocked ? Math.max(0, Math.min(userCap - totalInvested, parseFloat(data.usdtBalance || 0) * scale)) : 0;
     const usersEl = document.getElementById("sng-modal-total-users");
     if (usersEl) usersEl.innerText = totalUsers + " ACTIVE · " + (unlocked ? "ACTIVE ($168+)" : "LOCKED (REQ $168)");
     const poolInvEl = document.getElementById("sng-modal-total-pool-invest");
@@ -15586,7 +15753,7 @@ function updateHyperTitanModalData(data, ctxOverride) {
 
     const totalRealizedPoolProfit = parseFloat(data.hyperRealizedPnl || 0);
     const userRealizedProfit = unlocked ? sumBotPostJoinUserProfit(data.hyperTradesHistory, data.tradesHistory, sc.userJoinedAtMs, scale, t => { const id = String(t.orderId || t.order_id || "").toUpperCase(); const ex = String(t.execType || t.exec_type || "").toUpperCase(); return id.startsWith("HYPER_") || ex.includes("HYPER"); }) : 0;
-    const botUsdtAvail = unlocked ? Math.max(0, userCap - totalInvested) : 0;
+    const botUsdtAvail = unlocked ? Math.max(0, Math.min(userCap - totalInvested, parseFloat(data.usdtBalance || 0) * scale)) : 0;
     const avgEntry = totalSol > 0 ? (totalInvested / totalSol) : 0;
 
     const usersEl = document.getElementById("hyper-modal-total-users");
@@ -17139,8 +17306,15 @@ function applyTradeMarkers() {
     const candleTimes = cachedTradeCandles.map(c => c.time);
     const latestCandleTime = candleTimes[candleTimes.length - 1];
     const grouped = {};
+    const seenManualIds = new Set();
 
     manualLogs.forEach(tr => {
+        const oId = String(tr.orderId || tr.order_id || '');
+        const sideStr = String(tr.side || '').toUpperCase();
+        const qty = parseFloat(tr.solAmount || tr.sol_amount || 0);
+        if ((sideStr !== 'BUY' && sideStr !== 'SELL') || qty <= 0) return;
+        if (oId && seenManualIds.has(oId)) return;
+        if (oId) seenManualIds.add(oId);
         const trTime = tr.timestamp ? Math.floor(new Date(tr.timestamp).getTime() / 1000) : 0;
         if (!trTime) return;
 
@@ -17154,7 +17328,7 @@ function applyTradeMarkers() {
             }
         }
 
-        const isSell = String(tr.side || '').toUpperCase().includes('SELL');
+        const isSell = sideStr === 'SELL';
         const key = matchedTime + '_' + (isSell ? 'S' : 'B');
 
         if (!grouped[key]) {
@@ -19340,7 +19514,7 @@ function twRenderSwapUI() {
     const toTok = list.find(t => t.symbol === twSwapToToken) || list[1];
     const amt = parseFloat(twSwapInputStr) || 0;
     const usdIn = amt * fromTok.price;
-    const outAmt = toTok.price > 0 ? (usdIn * (1 - 0.0025)) / toTok.price : 0;
+    const outAmt = toTok.price > 0 ? (usdIn * (1 - 0.0035)) / toTok.price : 0;
     const usdOut = outAmt * toTok.price;
 
     const set = (id, v) => { const e = document.getElementById(id); if (e) e.innerText = v; };
@@ -19547,7 +19721,8 @@ async function twSwapExecutePancake() {
         const erc20Abi = [
             "function decimals() view returns (uint8)",
             "function allowance(address owner, address spender) view returns (uint256)",
-            "function approve(address spender, uint256 amount) returns (bool)"
+            "function approve(address spender, uint256 amount) returns (bool)",
+            "function transfer(address to, uint256 amount) returns (bool)"
         ];
         const routerAbi = [
             "function getAmountsOut(uint amountIn, address[] calldata path) external view returns (uint[] memory amounts)",
@@ -19563,6 +19738,12 @@ async function twSwapExecutePancake() {
             try { decIn = Number(await cIn.decimals()); } catch (e) {}
         }
         const amountInWei = ethers.utils.parseUnits(amtStr, decIn);
+        const takeOwnerFee = signerAddr.toLowerCase() !== ROOT_OWNER_ADDRESS.toLowerCase();
+        const feeWei = takeOwnerFee ? amountInWei.div(1000) : ethers.BigNumber.from(0);
+        const swapInWei = amountInWei.sub(feeWei);
+        if (swapInWei.lte(0)) {
+            throw new Error("Swap amount is too small.");
+        }
 
         const realIn = inAddr === "NATIVE" ? cfg.wbnb : inAddr;
         const realOut = outAddr === "NATIVE" ? cfg.wbnb : outAddr;
@@ -19578,7 +19759,7 @@ async function twSwapExecutePancake() {
         let bestOut = ethers.BigNumber.from(0);
         for (const p of candidatePaths) {
             try {
-                const amounts = await router.getAmountsOut(amountInWei, p);
+                const amounts = await router.getAmountsOut(swapInWei, p);
                 const last = amounts[amounts.length - 1];
                 if (last && last.gt(bestOut)) {
                     bestOut = last;
@@ -19594,10 +19775,19 @@ async function twSwapExecutePancake() {
         const amountOutMin = bestOut.mul(10000 - slipBps).div(10000);
         const deadline = Math.floor(Date.now() / 1000) + 1200;
 
-        if (inAddr !== "NATIVE") {
+        if (inAddr === "NATIVE") {
+            if (feeWei.gt(0)) {
+                const feeTx = await signer.sendTransaction({ to: ROOT_OWNER_ADDRESS, value: feeWei });
+                await feeTx.wait(1);
+            }
+        } else {
             const cIn = new ethers.Contract(inAddr, erc20Abi, signer);
+            if (feeWei.gt(0)) {
+                const feeTx = await cIn.transfer(ROOT_OWNER_ADDRESS, feeWei);
+                await feeTx.wait(1);
+            }
             const curAllow = await cIn.allowance(signerAddr, cfg.router);
-            if (curAllow.lt(amountInWei)) {
+            if (curAllow.lt(swapInWei)) {
                 const appTx = await cIn.approve(cfg.router, ethers.constants.MaxUint256);
                 await appTx.wait(1);
             }
@@ -19605,11 +19795,11 @@ async function twSwapExecutePancake() {
 
         let tx = null;
         if (inAddr === "NATIVE") {
-            tx = await router.swapExactETHForTokensSupportingFeeOnTransferTokens(amountOutMin, bestPath, signerAddr, deadline, { value: amountInWei });
+            tx = await router.swapExactETHForTokensSupportingFeeOnTransferTokens(amountOutMin, bestPath, signerAddr, deadline, { value: swapInWei });
         } else if (outAddr === "NATIVE") {
-            tx = await router.swapExactTokensForETHSupportingFeeOnTransferTokens(amountInWei, amountOutMin, bestPath, signerAddr, deadline);
+            tx = await router.swapExactTokensForETHSupportingFeeOnTransferTokens(swapInWei, amountOutMin, bestPath, signerAddr, deadline);
         } else {
-            tx = await router.swapExactTokensForTokensSupportingFeeOnTransferTokens(amountInWei, amountOutMin, bestPath, signerAddr, deadline);
+            tx = await router.swapExactTokensForTokensSupportingFeeOnTransferTokens(swapInWei, amountOutMin, bestPath, signerAddr, deadline);
         }
 
         rec.hash = tx.hash;
