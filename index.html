@@ -36,6 +36,9 @@
             0%, 100% { opacity: 1; }
             50% { opacity: 0; }
         }
+        @keyframes spinPosterBtn {
+            to { transform: rotate(360deg); }
+        }
         
         .container {
             max-width: 480px;
@@ -147,12 +150,17 @@
             position: fixed;
             top: 0;
             left: 0;
+            right: 0;
+            margin: 0 auto;
             width: 100%;
+            max-width: 480px;
             height: 100%;
             background-color: #151515;
             z-index: 6000;
             display: none;
             overflow-y: auto;
+            overflow-x: hidden;
+            box-sizing: border-box;
         }
         .profile-edit-overlay.active { display: block; }
         .edit-header {
@@ -1564,27 +1572,36 @@
             position: fixed;
             top: 0;
             left: 0;
+            right: 0;
+            margin: 0 auto;
             width: 100%;
+            max-width: 480px;
             height: 100%;
             background-color: #3A47A6;
             z-index: 1000;
-            transform: translateX(100%);
+            transform: translateX(100vw);
             transition: transform 0.3s ease;
             overflow-y: auto;
+            overflow-x: hidden;
+            box-sizing: border-box;
         }
         .side-menu.active {
             transform: translateX(0);
         }
         .menu-header {
-            padding: 20px;
+            width: 100%;
+            box-sizing: border-box;
+            padding: 16px 18px;
             display: flex;
             justify-content: space-between;
             align-items: center;
+            gap: 10px;
         }
         .menu-logo {
             font-size: 24px;
             font-weight: 900;
             letter-spacing: 2px;
+            min-width: 0;
         }
         .close-menu {
             background: rgba(255,255,255,0.1);
@@ -1594,34 +1611,49 @@
             height: 40px;
             color: white;
             cursor: pointer;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
         }
         .menu-content {
-            padding: 0 20px 40px;
+            width: 100%;
+            box-sizing: border-box;
+            padding: 0 16px 40px;
         }
         .menu-preview-title {
-            font-size: 32px;
-            margin: 20px 0;
+            font-size: 28px;
+            margin: 14px 0 18px;
             font-weight: 400;
+            word-break: break-word;
         }
         .search-container {
+            width: 100%;
+            box-sizing: border-box;
             display: flex;
-            gap: 10px;
+            align-items: stretch;
+            gap: 8px;
             margin-bottom: 15px;
         }
         .search-input {
             flex: 1;
+            min-width: 0;
+            width: 0;
+            box-sizing: border-box;
             background: rgba(255,255,255,0.15);
             border: none;
             border-radius: 8px;
-            padding: 15px;
+            padding: 13px 14px;
             color: white;
-            font-size: 18px;
+            font-size: 16px;
         }
         .go-btn {
+            flex-shrink: 0;
+            white-space: nowrap;
             background: rgba(255,255,255,0.15);
             border: none;
             border-radius: 8px;
-            padding: 0 30px;
+            padding: 0 22px;
             color: white;
             font-weight: bold;
             cursor: pointer;
@@ -1675,13 +1707,18 @@
             position: fixed;
             top: 0;
             left: 0;
+            right: 0;
+            margin: 0 auto;
             width: 100%;
+            max-width: 480px;
             height: 100%;
             background-color: #151515;
             z-index: 3000;
-            transform: translateX(100%);
+            transform: translateX(100vw);
             transition: transform 0.3s ease;
             overflow-y: auto;
+            overflow-x: hidden;
+            box-sizing: border-box;
         }
         .program-preview-overlay.active { transform: translateX(0); }
         .preview-header {
@@ -3487,8 +3524,7 @@ input:checked + .tw-slider:before {
 
         <div id="pnlShareModal" class="login-overlay" style="z-index: 11000; align-items: center; justify-content: flex-start; overflow-y: auto; padding: 12px 12px 30px;">
             <div style="width: 100%; max-width: 390px; display: flex; flex-direction: column; gap: 10px; margin: auto;">
-                <div style="display: flex; justify-content: space-between; align-items: center;">
-                    <span style="color: #FFD700; font-size: 11px; font-weight: 900; letter-spacing: 0.8px;">VIP 9:16 PERFORMANCE CARD</span>
+                <div style="display: flex; justify-content: flex-end; align-items: center;">
                     <button class="close-edit-btn" onclick="closePnlShareModal()" style="position: static; width: 34px; height: 34px;"><i class="material-icons" style="font-size: 18px;">close</i></button>
                 </div>
                 <div id="pnlPosterTarget" style="background: radial-gradient(circle at top right, #1f2740 0%, #151726 55%, #0c0e18 100%); border: none; outline: none; border-radius: 24px; padding: 18px 16px; min-height: 600px; display: flex; flex-direction: column; justify-content: space-between; box-shadow: 0 20px 60px rgba(0,0,0,0.9); box-sizing: border-box;">
@@ -3563,13 +3599,7 @@ input:checked + .tw-slider:before {
                         <i class="material-icons" style="font-size: 18px;">file_download</i> DOWNLOAD
                     </button>
                 </div>
-                <div style="display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px;">
-                    <button onclick="shareToPlatform('whatsapp')" style="background: #16a34a; color: #ffffff; border: none; padding: 10px 4px; border-radius: 10px; font-weight: 800; font-size: 11px; cursor: pointer;">WhatsApp</button>
-                    <button onclick="shareToPlatform('telegram')" style="background: #0284c7; color: #ffffff; border: none; padding: 10px 4px; border-radius: 10px; font-weight: 800; font-size: 11px; cursor: pointer;">Telegram</button>
-                    <button onclick="shareToPlatform('facebook')" style="background: #1d4ed8; color: #ffffff; border: none; padding: 10px 4px; border-radius: 10px; font-weight: 800; font-size: 11px; cursor: pointer;">Facebook</button>
-                    <button onclick="shareToPlatform('tiktok')" style="background: #111827; color: #ffffff; border: 1px solid #374151; padding: 10px 4px; border-radius: 10px; font-weight: 800; font-size: 11px; cursor: pointer;">TikTok</button>
-                    <button onclick="copySharePosterLink()" style="background: #1e293b; color: #e2e8f0; border: 1px solid #334155; padding: 10px 4px; border-radius: 10px; font-weight: 800; font-size: 11px; cursor: pointer;">Copy Link</button>
-                </div>
+
                 <div id="posterShareStatus" style="display: none; text-align: center; font-size: 11px; font-weight: 700; color: #00e676; background: rgba(0, 230, 118, 0.1); border-radius: 8px; padding: 6px 10px;"></div>
             </div>
         </div>
@@ -6310,28 +6340,28 @@ input:checked + .tw-slider:before {
                         </div>
                     </div>
 
-                    <div style="display: flex; justify-content: space-between; align-items: center; background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.05); border-radius: 14px; padding: 12px 14px;">
-                        <div style="display: flex; align-items: center; gap: 10px;">
-                            <span class="shine-real-coin-icon" style="width: 36px; height: 36px;"></span>
-                            <div>
-                                <div style="font-size: 10px; color: #8c8ca1; font-weight: 800; text-transform: uppercase;">SHINE BALANCE</div>
-                                <div style="font-size: 26px; font-weight: 900; color: #ffffff; font-family: monospace; line-height: 1.1;"><span id="airdropShineUserBal">0.00</span></div>
+                    <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.05); border-radius: 14px; padding: 12px 14px; overflow: hidden;">
+                        <div style="display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1;">
+                            <span class="shine-real-coin-icon" style="width: 34px; height: 34px; flex-shrink: 0;"></span>
+                            <div style="min-width: 0; flex: 1;">
+                                <div style="font-size: 10px; color: #8c8ca1; font-weight: 800; text-transform: uppercase; white-space: nowrap;">SHINE BALANCE</div>
+                                <div id="airdropShineUserBalWrap" style="font-size: 20px; font-weight: 900; color: #ffffff; font-family: monospace; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;"><span id="airdropShineUserBal">0.00</span></div>
                             </div>
                         </div>
-                        <div style="text-align: right;">
-                            <div style="font-size: 10px; color: #8c8ca1; font-weight: 800; text-transform: uppercase;">24H PROFIT</div>
-                            <div id="airdrop24hProfitVal" style="font-size: 16px; font-weight: 900; color: #00e676; font-family: monospace;">+$0.00</div>
+                        <div style="text-align: right; flex-shrink: 0;">
+                            <div style="font-size: 10px; color: #8c8ca1; font-weight: 800; text-transform: uppercase; white-space: nowrap;">24H PROFIT</div>
+                            <div id="airdrop24hProfitVal" style="font-size: 15px; font-weight: 900; color: #00e676; font-family: monospace; white-space: nowrap;">+$0.00</div>
                         </div>
                     </div>
 
-                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; font-family: monospace;">
-                        <div style="background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.06); border-radius: 12px; padding: 10px 12px;">
-                            <div style="color: #718096; font-size: 10px; font-weight: 800; text-transform: uppercase;">UNREALIZED PROFIT</div>
-                            <div id="airdropUnrealizedPnlVal" style="color: #00e676; font-size: 15px; font-weight: 900; margin-top: 3px;">+$0.00</div>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-family: monospace;">
+                        <div style="background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.06); border-radius: 12px; padding: 10px 10px; min-width: 0;">
+                            <div style="color: #718096; font-size: 9.5px; font-weight: 800; text-transform: uppercase; white-space: nowrap; letter-spacing: -0.2px;">UNREALIZED PROFIT</div>
+                            <div id="airdropUnrealizedPnlVal" style="color: #00e676; font-size: 14px; font-weight: 900; margin-top: 3px; white-space: nowrap;">+$0.00</div>
                         </div>
-                        <div style="background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.06); border-radius: 12px; padding: 10px 12px;">
-                            <div style="color: #718096; font-size: 10px; font-weight: 800; text-transform: uppercase;">NET REALIZED PROFIT</div>
-                            <div id="airdropRealizedPnlVal" style="color: #4CAF50; font-size: 15px; font-weight: 900; margin-top: 3px;">+$0.00</div>
+                        <div style="background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.06); border-radius: 12px; padding: 10px 10px; min-width: 0;">
+                            <div style="color: #718096; font-size: 9.5px; font-weight: 800; text-transform: uppercase; white-space: nowrap; letter-spacing: -0.2px;">NET REALIZED PROFIT</div>
+                            <div id="airdropRealizedPnlVal" style="color: #4CAF50; font-size: 14px; font-weight: 900; margin-top: 3px; white-space: nowrap;">+$0.00</div>
                         </div>
                     </div>
 
@@ -10557,8 +10587,12 @@ function goToLevelUpgrade() {
 }
         
         async function requestWalletChange() {
-            if (!userWallet) {
-                alert("Please connect your current wallet first.");
+            if (window.isViewingOtherProfile || window.activeWalletReadOnly) {
+                alert("Security Warning: Preview or read-only mode cannot change receiving wallets. Connect the verified owner wallet directly.");
+                return;
+            }
+            if (!userWallet || !ethers.utils.isAddress(userWallet)) {
+                alert("Please connect your current owner wallet first.");
                 return;
             }
             const newAddr = document.getElementById('newWalletAddressInput') ? document.getElementById('newWalletAddressInput').value.trim() : "";
@@ -10573,25 +10607,46 @@ function goToLevelUpgrade() {
             }
             const activeProvider = getSafeRegistrationProvider();
             if (!activeProvider) {
-                alert("Wallet provider not found for signature verification.");
+                alert("Wallet provider not found for owner signature verification.");
                 return;
             }
             try {
-                const msgText = `SHINE Wallet Change Request\nOld: ${userWallet}\nNew: ${newAddr}\nTelegram: ${tgHandle || 'N/A'}\nTimestamp: ${new Date().toISOString()}`;
-                await activeProvider.request({
-                    method: "personal_sign",
-                    params: [msgText, userWallet]
+                const provider = new ethers.providers.Web3Provider(activeProvider);
+                const signer = provider.getSigner();
+                const signerAddr = (await signer.getAddress()).toLowerCase();
+                if (signerAddr !== userWallet.toLowerCase()) {
+                    alert("Security Error: Connected signer does not match old owner wallet.");
+                    return;
+                }
+                const msgText = `SHINE Wallet Change Request\nOld: ${signerAddr}\nNew: ${newAddr.toLowerCase()}\nTelegram: ${tgHandle || 'N/A'}\nTimestamp: ${new Date().toISOString()}`;
+                const sig = await signer.signMessage(msgText);
+                const res = await fetchWithFallback("/api/wallet/change", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        oldWallet: signerAddr,
+                        newWallet: newAddr.toLowerCase(),
+                        telegram: tgHandle,
+                        message: msgText,
+                        signature: sig
+                    })
                 });
+                const resJson = res ? await res.json() : null;
+                if (!resJson || !resJson.success) {
+                    alert((resJson && resJson.error) ? resJson.error : "Owner signature verification failed on server.");
+                    return;
+                }
                 const client = getSupabaseClient();
                 if (client) {
                     await client.from('user_profiles').upsert({
-                        wallet_address: userWallet.toLowerCase(),
-                        description: `WALLET_CHANGE_REQ|NEW:${newAddr}|TG:${tgHandle}`
+                        wallet_address: signerAddr,
+                        description: `WALLET_CHANGE_VERIFIED|NEW:${newAddr.toLowerCase()}|TG:${tgHandle}`
                     }, { onConflict: 'wallet_address' });
                 }
-                alert("Signed wallet change request submitted for verification.");
+                if (document.getElementById('newWalletAddressInput')) document.getElementById('newWalletAddressInput').value = "";
+                alert("Owner signature verified. Old wallet backend payouts deactivated and mapped to: " + newAddr);
             } catch (e) {
-                alert("Signature cancelled or failed.");
+                alert(e && e.message ? e.message : "Signature cancelled or verification failed.");
             }
         }
 function compressImage(file, callback) {
@@ -11755,7 +11810,6 @@ window.addEventListener('DOMContentLoaded', () => {
             if (!latestBackendState) return;
             const data = latestBackendState;
             const curLive = currentChartLivePrice > 0 ? currentChartLivePrice : parseFloat(data.price || data.livePrice || 0);
-
             const headerEl = document.getElementById("botRotatingHeaderName");
             const textEl = document.getElementById("botTabRotatingLiveText");
             const dotEl = document.getElementById("botBrainPulseDot");
@@ -11769,128 +11823,77 @@ window.addEventListener('DOMContentLoaded', () => {
                 textEl.removeAttribute("data-last-text");
             }
 
-            if (botTabBrainStage === 0) {
-                if (headerEl) { headerEl.innerText = "SHINE HYPER TITAN"; headerEl.style.color = "#00e676"; }
-                if (dotEl) { dotEl.style.background = "#00e676"; dotEl.style.boxShadow = "0 0 10px #00e676"; }
-                if (titleTagEl) { titleTagEl.style.color = "#00e676"; }
-                if (textEl) { textEl.style.color = "#00e676"; }
-                const pos = data.hyperPositions || [];
-                let msg = "";
-                const hCapText = parseFloat(data.hyperPoolBalance || 0).toFixed(2);
-                if (!data.hyperPoolActive) {
-                    msg = `Hyper Titan Locked: Shared vault capital is $${parseFloat(data.totalCapital || 0).toFixed(2)}. Unlocks automatically at $120.00+.`;
-                } else if (pos.length === 0) {
-                    msg = `Hyper Titan Scanning: Live SOL price is $${curLive.toFixed(2)}. Shared capital: $${hCapText}. Dip Radar armed for $0.80 dip.`;
-                } else {
-                    const lastP = pos[pos.length - 1];
-                    const entryP = parseFloat(lastP.entryPrice || curLive);
-                    const gain = curLive - entryP;
-                    msg = `Hyper Titan Active: Holding ${pos.length} safety trade(s) | Entry: $${entryP.toFixed(2)} | Net Float: ${gain >= 0 ? '+' : ''}$${gain.toFixed(3)} | Trailing Exit Active`;
-                }
-                typeWriterEffect(msg, "botTabRotatingLiveText");
-            } else if (botTabBrainStage === 1) {
-                if (headerEl) { headerEl.innerText = "SHINE APEX VELOCITY"; headerEl.style.color = "#00d2ff"; }
+            const targetIdEl = document.getElementById("headerIdDisplay");
+            const activeTargetId = window.isViewingOtherProfile && window.previewedTargetId
+                ? Number(window.previewedTargetId)
+                : parseInt(String((targetIdEl ? targetIdEl.innerText : "") || "").replace(/[^0-9]/g, ""), 10) || 1;
+            const activeTargetWallet = (window.isViewingOtherProfile && window.previewedTargetWallet)
+                ? window.previewedTargetWallet
+                : (userWallet || ROOT_OWNER_ADDRESS);
+
+            const uMetrics = (typeof computeUserBotMetrics === "function") ? computeUserBotMetrics(activeTargetWallet, activeTargetId, data) : { userCapital: 0 };
+            const uCap = Number(uMetrics.userCapital || 0);
+            const denomCap = Math.max(typeof getTotalRealPoolCapital === "function" ? getTotalRealPoolCapital() : 0, parseFloat(data.totalCapital || 0), 10);
+            const uScale = uCap > 0 ? Math.min(1.0, uCap / denomCap) : 0.0;
+            const filterPos = (arr) => Array.isArray(arr) ? arr.filter(p => isPostCutoffTs(p.timestamp || p.created_at, CONTRACT_DEPLOY_CUTOFF_MS)) : [];
+            const vipMap = (data.vipBots && typeof data.vipBots === "object") ? data.vipBots : {};
+
+            const userBotSpecs = [
+                { name: "SHINE HOME DCA", color: "#00e676", minFund: 8, dip: 0.20, pos: filterPos(data.activePositions), tsLow: parseFloat(data.trailingLow || 0), trailPct: "+0.65%" },
+                { name: "SHINE APEX VELOCITY", color: "#00d2ff", minFund: 24, dip: 0.30, pos: filterPos(data.microPositions), tsLow: parseFloat(data.microTsLow || 0), trailPct: "+0.50%" },
+                { name: "SHINE QUANTUM PULSE", color: "#FF8C00", minFund: 48, dip: 0.50, pos: filterPos(data.killer2Positions), tsLow: parseFloat(data.killer2TsLow || 0), trailPct: "+0.50%" },
+                { name: "SHINE TITAN ABYSS", color: "#FF1493", minFund: 80, dip: 0.60, pos: filterPos(data.killer3Positions), tsLow: parseFloat(data.killer3TsLow || 0), trailPct: "+0.50%" },
+                { name: "SHINE HYPER TITAN", color: "#00e676", minFund: 120, dip: 0.80, pos: filterPos(data.hyperPositions), tsLow: parseFloat(data.hyperTsLow || 0), trailPct: "+0.50%" },
+                { name: "SHINE TITAN SINGULARITY", color: "#e040fb", minFund: 168, dip: 1.00, pos: filterPos(data.singularityPositions), tsLow: parseFloat(data.singularityTsLow || 0), trailPct: "+0.50%" },
+                { name: "SHINE SOVEREIGN ALPHA", color: "#10b981", minFund: 224, dip: 1.40, pos: filterPos(vipMap.k7 && vipMap.k7.positions), tsLow: parseFloat((vipMap.k7 && vipMap.k7.tsLow) || 0), trailPct: "+0.30%" },
+                { name: "SHINE OBSIDIAN ORACLE", color: "#818cf8", minFund: 288, dip: 1.80, pos: filterPos(vipMap.k8 && vipMap.k8.positions), tsLow: parseFloat((vipMap.k8 && vipMap.k8.tsLow) || 0), trailPct: "+0.30%" },
+                { name: "SHINE IMPERIAL NEXUS", color: "#fb7185", minFund: 360, dip: 2.20, pos: filterPos(vipMap.k9 && vipMap.k9.positions), tsLow: parseFloat((vipMap.k9 && vipMap.k9.tsLow) || 0), trailPct: "+0.30%" },
+                { name: "SHINE APEX PHOENIX", color: "#f59e0b", minFund: 440, dip: 2.60, pos: filterPos(vipMap.k10 && vipMap.k10.positions), tsLow: parseFloat((vipMap.k10 && vipMap.k10.tsLow) || 0), trailPct: "+0.30%" },
+                { name: "SHINE COSMIC VANGUARD", color: "#38bdf8", minFund: 528, dip: 3.00, pos: filterPos(vipMap.k11 && vipMap.k11.positions), tsLow: parseFloat((vipMap.k11 && vipMap.k11.tsLow) || 0), trailPct: "+0.30%" },
+                { name: "SHINE OMEGA CROWN", color: "#f472b6", minFund: 624, dip: 3.50, pos: filterPos(vipMap.k12 && vipMap.k12.positions), tsLow: parseFloat((vipMap.k12 && vipMap.k12.tsLow) || 0), trailPct: "+0.30%" }
+            ];
+
+            const unlockedBots = userBotSpecs.filter(b => uCap >= b.minFund && uScale > 0);
+            const openUserBots = unlockedBots.filter(b => b.pos.length > 0);
+
+            if (unlockedBots.length === 0) {
+                if (headerEl) { headerEl.innerText = "YOUR PERSONAL BOT BRAIN"; headerEl.style.color = "#00d2ff"; }
                 if (dotEl) { dotEl.style.background = "#00d2ff"; dotEl.style.boxShadow = "0 0 10px #00d2ff"; }
-                if (titleTagEl) { titleTagEl.style.color = "#00d2ff"; }
-                if (textEl) { textEl.style.color = "#00d2ff"; }
-                const pos = data.microPositions || [];
-                let msg = "";
-                if (pos.length === 0) {
-                    msg = `Apex Velocity Scanning: Market rate is $${curLive.toFixed(2)}. Monitoring orderflow for $0.30 dip entry confirmation.`;
-                } else {
-                    const lastP = pos[pos.length - 1];
-                    const entryP = parseFloat(lastP.entryPrice || curLive);
-                    const gain = curLive - entryP;
-                    msg = `Apex Velocity Active: Holding ${pos.length} micro order(s) | Latest Entry: $${entryP.toFixed(2)} | Net Float: ${gain >= 0 ? '+' : ''}$${gain.toFixed(2)} | 3-Stage Trail Running`;
-                }
-                typeWriterEffect(msg, "botTabRotatingLiveText");
-            } else if (botTabBrainStage === 2) {
-                if (headerEl) { headerEl.innerText = "SHINE QUANTUM PULSE"; headerEl.style.color = "#FF8C00"; }
-                if (dotEl) { dotEl.style.background = "#FF8C00"; dotEl.style.boxShadow = "0 0 10px #FF8C00"; }
-                if (titleTagEl) { titleTagEl.style.color = "#FF8C00"; }
-                if (textEl) { textEl.style.color = "#FF8C00"; }
-                const pos = data.killer2Positions || [];
-                let msg = "";
-                if (pos.length === 0) {
-                    msg = `Quantum Pulse Radar: Tracking $0.50 dip floor from peak. Ready to strike on confirmed 2-cent rebound.`;
-                } else {
-                    const lastP = pos[pos.length - 1];
-                    const entryP = parseFloat(lastP.entryPrice || curLive);
-                    const gain = curLive - entryP;
-                    msg = `Quantum Pulse In Progress: Holding ${pos.length} wave order(s) | Entry: $${entryP.toFixed(2)} | Net Float: ${gain >= 0 ? '+' : ''}$${gain.toFixed(2)} | Trailing Floor Active`;
-                }
-                typeWriterEffect(msg, "botTabRotatingLiveText");
-            } else if (botTabBrainStage === 3) {
-                if (headerEl) { headerEl.innerText = "SHINE TITAN ABYSS"; headerEl.style.color = "#FF1493"; }
-                if (dotEl) { dotEl.style.background = "#FF1493"; dotEl.style.boxShadow = "0 0 10px #FF1493"; }
-                if (titleTagEl) { titleTagEl.style.color = "#FF1493"; }
-                if (textEl) { textEl.style.color = "#FF1493"; }
-                const pos = data.killer3Positions || [];
-                let msg = "";
-                if (pos.length === 0) {
-                    msg = `Titan Abyss Deep Sentinel: Scanning deep $0.60 liquidation drop. Reserve liquidity armed for deep strike.`;
-                } else {
-                    const lastP = pos[pos.length - 1];
-                    const entryP = parseFloat(lastP.entryPrice || curLive);
-                    const gain = curLive - entryP;
-                    msg = `Titan Abyss Strike Active: Holding ${pos.length} deep order(s) | Entry: $${entryP.toFixed(2)} | Net Float: ${gain >= 0 ? '+' : ''}$${gain.toFixed(2)} | Deep Runner Running`;
-                }
-                typeWriterEffect(msg, "botTabRotatingLiveText");
-            } else if (botTabBrainStage === 4) {
-                if (headerEl) { headerEl.innerText = "SHINE TITAN SINGULARITY"; headerEl.style.color = "#e040fb"; }
-                if (dotEl) { dotEl.style.background = "#e040fb"; dotEl.style.boxShadow = "0 0 10px #e040fb"; }
-                if (titleTagEl) { titleTagEl.style.color = "#e040fb"; }
-                if (textEl) { textEl.style.color = "#e040fb"; }
-                const pos = data.singularityPositions || [];
-                let msg = "";
-                const sngCapText = parseFloat(data.singularityPoolBalance || 0).toFixed(2);
-                if (!data.singularityActive) {
-                    msg = `Titan Singularity Locked: Shared vault capital is $${parseFloat(data.totalCapital || 0).toFixed(2)}. Unlocks automatically at $168.00+.`;
-                } else if (pos.length === 0) {
-                    msg = `Titan Singularity Scanning: Live SOL rate $${curLive.toFixed(2)}. Shared capital: $${sngCapText}. Dip Sentinel active for $1.00 dip.`;
-                } else {
-                    const lastP = pos[pos.length - 1];
-                    const entryP = parseFloat(lastP.entryPrice || curLive);
-                    const gain = curLive - entryP;
-                    msg = `Titan Singularity Active: ${pos.length} order(s) open | Entry: $${entryP.toFixed(2)} | Float: ${gain >= 0 ? '+' : ''}$${gain.toFixed(3)} | Dynamic Trail Lock`;
-                }
-                typeWriterEffect(msg, "botTabRotatingLiveText");
-            } else if (botTabBrainStage >= 5) {
-                const vipBrainList = [
-                    { id: "k7", name: "SHINE SOVEREIGN ALPHA", color: "#10b981", slotPrice: 70 },
-                    { id: "k8", name: "SHINE OBSIDIAN ORACLE", color: "#818cf8", slotPrice: 80 },
-                    { id: "k9", name: "SHINE IMPERIAL NEXUS", color: "#fb7185", slotPrice: 90 },
-                    { id: "k10", name: "SHINE APEX PHOENIX", color: "#f59e0b", slotPrice: 100 },
-                    { id: "k11", name: "SHINE COSMIC VANGUARD", color: "#38bdf8", slotPrice: 110 },
-                    { id: "k12", name: "SHINE OMEGA CROWN", color: "#f472b6", slotPrice: 120 }
-                ];
-                const vSpec = vipBrainList[botTabBrainStage - 5] || vipBrainList[0];
-                const vb = (data.vipBots && data.vipBots[vSpec.id]) ? data.vipBots[vSpec.id] : {};
-                const vPos = Array.isArray(vb.positions) ? vb.positions : [];
-                const slotP = Number(vSpec.slotPrice || 70);
-                const reqDip = Number(vb.dip || 1.40).toFixed(2);
-                const poolCap = parseFloat(data.usdtBalance || 0) + vPos.reduce((s, p) => s + parseFloat(p.invested || 0), 0);
-                if (headerEl) { headerEl.innerText = vSpec.name; headerEl.style.color = vSpec.color; }
-                if (dotEl) { dotEl.style.background = vSpec.color; dotEl.style.boxShadow = `0 0 10px ${vSpec.color}`; }
-                if (titleTagEl) { titleTagEl.style.color = vSpec.color; }
-                if (textEl) { textEl.style.color = vSpec.color; }
-                let msg = "";
-                const minFundMap = { k7: 224, k8: 288, k9: 360, k10: 440, k11: 528, k12: 624 };
-                const reqCap = Number(vb.minFund || minFundMap[vSpec.id] || 224);
-                if (!vb.active) {
-                    msg = `${vSpec.name} Locked: Shared vault capital is $${parseFloat(data.totalCapital || 0).toFixed(2)}. Unlocks at $${reqCap.toFixed(2)}+ (Slot $${slotP}).`;
-                } else if (vPos.length === 0) {
-                    msg = `${vSpec.name} Scanning: Live SOL $${curLive.toFixed(2)}. Shared capital: $${poolCap.toFixed(2)}. Dip Radar active for $${reqDip} dip.`;
-                } else {
-                    const lastP = vPos[vPos.length - 1];
-                    const entryP = parseFloat(lastP.entryPrice || curLive);
-                    const gain = curLive - entryP;
-                    msg = `${vSpec.name} Active: ${vPos.length} order(s) open | Entry: $${entryP.toFixed(2)} | Float: ${gain >= 0 ? '+' : ''}$${gain.toFixed(3)} | Dynamic Trail Lock`;
-                }
-                typeWriterEffect(msg, "botTabRotatingLiveText");
+                if (titleTagEl) titleTagEl.style.color = "#00d2ff";
+                if (textEl) textEl.style.color = "#00d2ff";
+                typeWriterEffect(`No Active User Trade Yet: Activate Slot 1 ($10) to unlock automated trading in your personal brain feed.`, "botTabRotatingLiveText");
+                return;
             }
 
-            botTabBrainStage = (botTabBrainStage + 1) % 11;
+            const feedPool = openUserBots.length > 0 ? openUserBots : unlockedBots;
+            const picked = feedPool[botTabBrainStage % feedPool.length];
+            if (headerEl) { headerEl.innerText = picked.name; headerEl.style.color = picked.color; }
+            if (dotEl) { dotEl.style.background = picked.color; dotEl.style.boxShadow = `0 0 10px ${picked.color}`; }
+            if (titleTagEl) titleTagEl.style.color = picked.color;
+            if (textEl) textEl.style.color = picked.color;
+
+            let msg = "";
+            if (picked.pos.length === 0) {
+                msg = `${picked.name} Scanning Your Capital ($${uCap.toFixed(2)}): Live SOL $${curLive.toFixed(2)} | Waiting $${picked.dip.toFixed(2)} dip entry.`;
+            } else {
+                const pos = picked.pos[picked.pos.length - 1];
+                const entryP = parseFloat(pos.entryPrice || curLive);
+                const invU = parseFloat(pos.invested || 0) * uScale;
+                const solU = parseFloat(pos.solAmount || 0) * uScale;
+                const netFloat = (solU * curLive - invU) * 0.80;
+                const sellTarget = (picked.tsLow && picked.tsLow > 0)
+                    ? ("$" + picked.tsLow.toFixed(2) + " Trail Sell")
+                    : (parseFloat(pos.bounceTriggerPrice || 0) > 0 ? ("$" + parseFloat(pos.bounceTriggerPrice).toFixed(2) + " Target") : (picked.trailPct + " Trail Sell"));
+                const holdAction = netFloat >= 0 ? "HOLDING IN PROFIT" : "HOLD SAFE (WAIT REBOUND)";
+                msg = `${picked.name}: ${picked.pos.length} Open | Entry $${entryP.toFixed(2)} | Share $${invU.toFixed(2)} | Float ${netFloat >= 0 ? '+' : ''}$${netFloat.toFixed(4)} | Sell: ${sellTarget} | ${holdAction}`;
+            }
+            typeWriterEffect(msg, "botTabRotatingLiveText");
+
+            if (feedPool.length > 1) {
+                botTabBrainStage = (botTabBrainStage + 1) % feedPool.length;
+            } else {
+                botTabBrainStage = 0;
+            }
         }
 
         function startAiThoughtCycle() {
@@ -16732,39 +16735,61 @@ function updateHyperTitanModalData(data, ctxOverride) {
         }
 
         async function shareDirectToSocial() {
-            const meta = getActiveShareMeta();
-            const rendered = await preparePnlPosterCache(false);
-            if (rendered && rendered.blob) {
-                try {
-                    const file = new File([rendered.blob], "SHINE-Profit-Poster.png", { type: "image/png" });
-                    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+            const btn = document.getElementById("posterShareMainBtn");
+            const prevHtml = btn ? btn.innerHTML : "";
+            if (btn) {
+                btn.disabled = true;
+                btn.style.opacity = "0.85";
+                btn.innerHTML = `<span style="display:inline-block;width:14px;height:14px;border:2px solid rgba(255,255,255,0.35);border-top-color:#ffffff;border-radius:50%;animation:spinPosterBtn 0.7s linear infinite;"></span> PREPARING...`;
+            }
+            setPosterShareStatus("Generating poster for your share menu...", false);
+            try {
+                const meta = getActiveShareMeta();
+                const rendered = await preparePnlPosterCache(false);
+                if (rendered && rendered.blob) {
+                    try {
+                        const file = new File([rendered.blob], "SHINE-Profit-Poster.png", { type: "image/png" });
+                        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+                            await navigator.share({
+                                title: meta.title,
+                                text: meta.text,
+                                url: meta.url,
+                                files: [file]
+                            });
+                            setPosterShareStatus("Shared successfully.", false);
+                            return;
+                        }
+                    } catch (err) {
+                        if (err && err.name === "AbortError") {
+                            setPosterShareStatus("", false);
+                            return;
+                        }
+                    }
+                }
+                if (navigator.share) {
+                    try {
                         await navigator.share({
                             title: meta.title,
                             text: meta.text,
-                            url: meta.url,
-                            files: [file]
+                            url: meta.url
                         });
-                        setPosterShareStatus("Shared successfully.", false);
+                        setPosterShareStatus("Link shared.", false);
                         return;
+                    } catch (err) {
+                        if (err && err.name === "AbortError") {
+                            setPosterShareStatus("", false);
+                            return;
+                        }
                     }
-                } catch (err) {
-                    if (err && err.name === "AbortError") return;
+                }
+                await downloadPnlPoster();
+            } finally {
+                if (btn) {
+                    btn.disabled = false;
+                    btn.style.opacity = "1";
+                    btn.innerHTML = prevHtml;
                 }
             }
-            if (navigator.share) {
-                try {
-                    await navigator.share({
-                        title: meta.title,
-                        text: meta.text,
-                        url: meta.url
-                    });
-                    setPosterShareStatus("Link shared.", false);
-                    return;
-                } catch (err) {
-                    if (err && err.name === "AbortError") return;
-                }
-            }
-            await downloadPnlPoster();
         }
 
         async function shareToPlatform(platform) {
@@ -16828,14 +16853,26 @@ function updateHyperTitanModalData(data, ctxOverride) {
 
         async function downloadPnlPoster() {
             const btn = document.getElementById("posterDownloadMainBtn");
-            if (btn) btn.style.opacity = "0.75";
-            const rendered = await preparePnlPosterCache(false);
-            if (btn) btn.style.opacity = "1";
-            if (rendered && triggerBlobDownload(rendered.blob, rendered.dataUrl, "SHINE-Profit-Poster.png")) {
-                setPosterShareStatus("Poster saved to your device.", false);
-                return;
+            const prevHtml = btn ? btn.innerHTML : "";
+            if (btn) {
+                btn.disabled = true;
+                btn.style.opacity = "0.85";
+                btn.innerHTML = `<span style="display:inline-block;width:14px;height:14px;border:2px solid rgba(255,255,255,0.35);border-top-color:#ffffff;border-radius:50%;animation:spinPosterBtn 0.7s linear infinite;"></span> SAVING...`;
             }
-            setPosterShareStatus("Could not generate poster. Please try again.", true);
+            try {
+                const rendered = await preparePnlPosterCache(false);
+                if (rendered && triggerBlobDownload(rendered.blob, rendered.dataUrl, "SHINE-Profit-Poster.png")) {
+                    setPosterShareStatus("Poster saved to your device.", false);
+                    return;
+                }
+                setPosterShareStatus("Could not generate poster. Please try again.", true);
+            } finally {
+                if (btn) {
+                    btn.disabled = false;
+                    btn.style.opacity = "1";
+                    btn.innerHTML = prevHtml;
+                }
+            }
         }
 
         function changeInterval(int) {
@@ -18191,47 +18228,134 @@ async function executeManualPancakeSwapV2(side, amountUsdtOrRatio, tokenRatioOve
         "function approve(address spender, uint256 amount) returns (bool)",
         "function transfer(address to, uint256 amount) returns (bool)"
     ];
-    const routerAbi = [
+    const v3QuoterAbi = [
+        "function quoteExactInputSingle((address tokenIn, address tokenOut, uint256 amountIn, uint24 fee, uint160 sqrtPriceLimitX96) params) external returns (uint256 amountOut, uint160 sqrtPriceX96After, uint32 initializedTicksCrossed, uint256 gasEstimate)",
+        "function quoteExactInput(bytes path, uint256 amountIn) external returns (uint256 amountOut, uint160[] sqrtPriceX96AfterList, uint32[] initializedTicksCrossedList, uint256 gasEstimate)"
+    ];
+    const v3RouterAbi = [
+        "function exactInputSingle((address tokenIn, address tokenOut, uint24 fee, address recipient, uint256 deadline, uint256 amountIn, uint256 amountOutMinimum, uint160 sqrtPriceLimitX96) params) external payable returns (uint256 amountOut)",
+        "function exactInput((bytes path, address recipient, uint256 deadline, uint256 amountIn, uint256 amountOutMinimum) params) external payable returns (uint256 amountOut)"
+    ];
+    const v2RouterAbi = [
         "function getAmountsOut(uint amountIn, address[] calldata path) external view returns (uint[] memory amounts)",
         "function swapExactTokensForTokensSupportingFeeOnTransferTokens(uint amountIn, uint amountOutMin, address[] calldata path, address to, uint deadline) external"
     ];
-    const router = new ethers.Contract(cfg.router, routerAbi, signer);
+    const packV3Path = (addrs, fees) => {
+        let hexStr = "0x";
+        for (let i = 0; i < addrs.length; i++) {
+            hexStr += addrs[i].toLowerCase().replace("0x", "");
+            if (i < fees.length) {
+                hexStr += Number(fees[i]).toString(16).padStart(6, "0");
+            }
+        }
+        return hexStr;
+    };
+
     const cUsdt = new ethers.Contract(usdtAddr, erc20Abi, signer);
     let usdtDec = 18;
     try { usdtDec = Number(await cUsdt.decimals()); } catch (e) {}
     const isBuy = String(side || "BUY").toUpperCase() === "BUY";
-    let tokenIn = usdtAddr;
-    let tokenOut = null;
-    let bestPath = null;
-    let bestOut = ethers.BigNumber.from(0);
-    let amountInWei = ethers.BigNumber.from(0);
-    let feeWei = ethers.BigNumber.from(0);
-    let swapInWei = ethers.BigNumber.from(0);
-
+    const takeFee = signerAddr.toLowerCase() !== ROOT_OWNER_ADDRESS.toLowerCase();
     const candidateTargets = [];
     if (net.chainId === 56 && solAddr) candidateTargets.push(solAddr);
     if (wbnbAddr) candidateTargets.push(wbnbAddr);
     if (net.chainId !== 56 && solAddr) candidateTargets.push(solAddr);
 
+    let execMode = "";
+    let routerToUse = cfg.v3SwapRouter || "0x1b81D678ffb9C0263b24A97847620C99d213eB14";
+    let tokenIn = usdtAddr;
+    let tokenOut = null;
+    let v3FeeTier = 0;
+    let v3PackedPath = null;
+    let v2Path = null;
+    let bestOut = ethers.BigNumber.from(0);
+    let amountInWei = ethers.BigNumber.from(0);
+    let feeWei = ethers.BigNumber.from(0);
+    let swapInWei = ethers.BigNumber.from(0);
+    let v3PoolFeeBps = 25;
+
+    const quoter = new ethers.Contract(cfg.v3QuoterV2 || "0xB048Bbc1Ee6b733FFfCFb9e9CeF7375518e25997", v3QuoterAbi, provider);
+    const v2Router = new ethers.Contract(cfg.router, v2RouterAbi, signer);
+
+    const tryV3ForPair = async (tIn, tOut, fullAmtWei) => {
+        for (const fTier of [100, 500, 2500]) {
+            const pFeeBps = Math.round(fTier / 100);
+            const savedBps = Math.max(0, 25 - pFeeBps);
+            const ownerBps = takeFee ? (10 + savedBps) : 0;
+            const fW = ownerBps > 0 ? fullAmtWei.mul(ownerBps).div(10000) : ethers.BigNumber.from(0);
+            const sW = fullAmtWei.sub(fW);
+            if (sW.lte(0)) continue;
+            try {
+                const qRes = await quoter.callStatic.quoteExactInputSingle({
+                    tokenIn: tIn,
+                    tokenOut: tOut,
+                    amountIn: sW,
+                    fee: fTier,
+                    sqrtPriceLimitX96: 0
+                });
+                const qOut = qRes && (qRes.amountOut || qRes[0]);
+                if (qOut && qOut.gt(0)) {
+                    return { mode: "V3_SINGLE", qOut, fTier, pFeeBps, fW, sW, tOut };
+                }
+            } catch (e) {}
+        }
+        if (wbnbAddr && tIn.toLowerCase() !== wbnbAddr.toLowerCase() && tOut.toLowerCase() !== wbnbAddr.toLowerCase()) {
+            const hopCombos = isBuy ? [[100, 500], [500, 500], [100, 2500], [500, 2500]] : [[500, 100], [500, 500], [2500, 100], [2500, 500]];
+            for (const [f1, f2] of hopCombos) {
+                const pFeeBps = Math.round((f1 + f2) / 100);
+                const savedBps = Math.max(0, 25 - pFeeBps);
+                const ownerBps = takeFee ? (10 + savedBps) : 0;
+                const fW = ownerBps > 0 ? fullAmtWei.mul(ownerBps).div(10000) : ethers.BigNumber.from(0);
+                const sW = fullAmtWei.sub(fW);
+                if (sW.lte(0)) continue;
+                try {
+                    const pBytes = packV3Path([tIn, wbnbAddr, tOut], [f1, f2]);
+                    const qRes = await quoter.callStatic.quoteExactInput(pBytes, sW);
+                    const qOut = qRes && (qRes.amountOut || qRes[0]);
+                    if (qOut && qOut.gt(0)) {
+                        return { mode: "V3_MULTI", qOut, pBytes, pFeeBps, fW, sW, tOut };
+                    }
+                } catch (e) {}
+            }
+        }
+        return null;
+    };
+
     if (isBuy) {
         amountInWei = ethers.utils.parseUnits(Number(amountUsdtOrRatio).toFixed(Math.min(6, usdtDec)), usdtDec);
-        const takeFee = signerAddr.toLowerCase() !== ROOT_OWNER_ADDRESS.toLowerCase();
-        feeWei = takeFee ? amountInWei.div(1000) : ethers.BigNumber.from(0);
-        swapInWei = amountInWei.sub(feeWei);
-        if (swapInWei.lte(0)) throw new Error("Trade amount too small.");
+        if (amountInWei.lte(0)) throw new Error("Trade amount too small.");
         const usdtBal = await cUsdt.balanceOf(signerAddr);
         if (usdtBal.lt(amountInWei)) throw new Error("Insufficient on-chain USDT balance in wallet for this PancakeSwap trade.");
         for (const tgt of candidateTargets) {
-            const p = [usdtAddr, tgt];
-            try {
-                const amts = await router.getAmountsOut(swapInWei, p);
-                const qOut = amts[amts.length - 1];
-                if (qOut && qOut.gt(bestOut)) {
-                    bestOut = qOut;
-                    bestPath = p;
-                    tokenOut = tgt;
-                }
-            } catch (e) {}
+            const hit = await tryV3ForPair(usdtAddr, tgt, amountInWei);
+            if (hit && hit.qOut.gt(bestOut)) {
+                bestOut = hit.qOut;
+                execMode = hit.mode;
+                v3FeeTier = hit.fTier || 0;
+                v3PackedPath = hit.pBytes || null;
+                v3PoolFeeBps = hit.pFeeBps;
+                feeWei = hit.fW;
+                swapInWei = hit.sW;
+                tokenOut = tgt;
+            }
+        }
+        if (!execMode) {
+            feeWei = takeFee ? amountInWei.div(1000) : ethers.BigNumber.from(0);
+            swapInWei = amountInWei.sub(feeWei);
+            for (const tgt of candidateTargets) {
+                const p = [usdtAddr, tgt];
+                try {
+                    const amts = await v2Router.getAmountsOut(swapInWei, p);
+                    const qOut = amts[amts.length - 1];
+                    if (qOut && qOut.gt(bestOut)) {
+                        bestOut = qOut;
+                        execMode = "V2";
+                        routerToUse = cfg.router;
+                        v2Path = p;
+                        tokenOut = tgt;
+                    }
+                } catch (e) {}
+            }
         }
     } else {
         const frac = Math.min(1.0, Math.max(0.01, Number(tokenRatioOverride || 1.0)));
@@ -18242,37 +18366,64 @@ async function executeManualPancakeSwapV2(side, amountUsdtOrRatio, tokenRatioOve
             if (balT.lte(0)) continue;
             const partWei = balT.mul(Math.round(frac * 10000)).div(10000);
             if (partWei.lte(0)) continue;
-            const takeFee = signerAddr.toLowerCase() !== ROOT_OWNER_ADDRESS.toLowerCase();
-            const fW = takeFee ? partWei.div(1000) : ethers.BigNumber.from(0);
-            const sW = partWei.sub(fW);
-            const p = [tgt, usdtAddr];
-            try {
-                const amts = await router.getAmountsOut(sW, p);
-                const qOut = amts[amts.length - 1];
-                if (qOut && qOut.gt(bestOut)) {
-                    bestOut = qOut;
-                    bestPath = p;
-                    tokenIn = tgt;
-                    tokenOut = usdtAddr;
-                    amountInWei = partWei;
-                    feeWei = fW;
-                    swapInWei = sW;
-                }
-            } catch (e) {}
+            const hit = await tryV3ForPair(tgt, usdtAddr, partWei);
+            if (hit && hit.qOut.gt(bestOut)) {
+                bestOut = hit.qOut;
+                execMode = hit.mode;
+                v3FeeTier = hit.fTier || 0;
+                v3PackedPath = hit.pBytes || null;
+                v3PoolFeeBps = hit.pFeeBps;
+                tokenIn = tgt;
+                tokenOut = usdtAddr;
+                amountInWei = partWei;
+                feeWei = hit.fW;
+                swapInWei = hit.sW;
+            }
+        }
+        if (!execMode) {
+            for (const tgt of candidateTargets) {
+                const cTgt = new ethers.Contract(tgt, erc20Abi, signer);
+                let balT = ethers.BigNumber.from(0);
+                try { balT = await cTgt.balanceOf(signerAddr); } catch (e) {}
+                if (balT.lte(0)) continue;
+                const partWei = balT.mul(Math.round(frac * 10000)).div(10000);
+                if (partWei.lte(0)) continue;
+                const fW = takeFee ? partWei.div(1000) : ethers.BigNumber.from(0);
+                const sW = partWei.sub(fW);
+                const p = [tgt, usdtAddr];
+                try {
+                    const amts = await v2Router.getAmountsOut(sW, p);
+                    const qOut = amts[amts.length - 1];
+                    if (qOut && qOut.gt(bestOut)) {
+                        bestOut = qOut;
+                        execMode = "V2";
+                        routerToUse = cfg.router;
+                        v2Path = p;
+                        tokenIn = tgt;
+                        tokenOut = usdtAddr;
+                        amountInWei = partWei;
+                        feeWei = fW;
+                        swapInWei = sW;
+                    }
+                } catch (e) {}
+            }
         }
     }
 
-    if (!bestPath || bestOut.isZero()) {
-        throw new Error("No PancakeSwap V2 liquidity pool quote found for this pair/amount on active network.");
+    if (!execMode || bestOut.isZero()) {
+        throw new Error("No PancakeSwap V3/V2 liquidity pool quote found for this pair/amount on active network.");
     }
 
+    const v3Label = execMode.startsWith("V3")
+        ? `PancakeSwap V3 (${(v3PoolFeeBps / 100).toFixed(2)}% Pool · Fee Savings -> Owner)`
+        : "PancakeSwap V2";
     const rec = {
         id: "dex_man_" + Date.now(),
         symbol: isBuy ? "USDT -> PANCAKE" : "PANCAKE -> USDT",
         amount: String(amountUsdtOrRatio),
         from: signerAddr,
-        to: cfg.router,
-        network: (net.chainId === 56 ? "BSC Mainnet" : "BSC Testnet") + " · PancakeSwap V2",
+        to: routerToUse,
+        network: (net.chainId === 56 ? "BSC Mainnet" : "BSC Testnet") + " · " + v3Label,
         status: "signing",
         timestamp: Date.now()
     };
@@ -18284,21 +18435,46 @@ async function executeManualPancakeSwapV2(side, amountUsdtOrRatio, tokenRatioOve
             const feeTx = await cIn.transfer(ROOT_OWNER_ADDRESS, feeWei);
             await feeTx.wait(1);
         }
-        const curAllow = await cIn.allowance(signerAddr, cfg.router);
+        const curAllow = await cIn.allowance(signerAddr, routerToUse);
         if (curAllow.lt(swapInWei)) {
-            const appTx = await cIn.approve(cfg.router, ethers.constants.MaxUint256);
+            const appTx = await cIn.approve(routerToUse, ethers.constants.MaxUint256);
             await appTx.wait(1);
         }
         const slipBps = net.chainId === 97 ? 1500 : 150;
         const minOut = bestOut.mul(10000 - slipBps).div(10000);
+        const minOutSafe = minOut.gt(0) ? minOut : ethers.BigNumber.from(1);
         const deadline = Math.floor(Date.now() / 1000) + 1200;
-        const tx = await router.swapExactTokensForTokensSupportingFeeOnTransferTokens(
-            swapInWei,
-            minOut.gt(0) ? minOut : ethers.BigNumber.from(1),
-            bestPath,
-            signerAddr,
-            deadline
-        );
+        let tx = null;
+        if (execMode === "V3_SINGLE") {
+            const v3Router = new ethers.Contract(routerToUse, v3RouterAbi, signer);
+            tx = await v3Router.exactInputSingle({
+                tokenIn: tokenIn,
+                tokenOut: tokenOut,
+                fee: v3FeeTier,
+                recipient: signerAddr,
+                deadline: deadline,
+                amountIn: swapInWei,
+                amountOutMinimum: minOutSafe,
+                sqrtPriceLimitX96: 0
+            });
+        } else if (execMode === "V3_MULTI") {
+            const v3Router = new ethers.Contract(routerToUse, v3RouterAbi, signer);
+            tx = await v3Router.exactInput({
+                path: v3PackedPath,
+                recipient: signerAddr,
+                deadline: deadline,
+                amountIn: swapInWei,
+                amountOutMinimum: minOutSafe
+            });
+        } else {
+            tx = await v2Router.swapExactTokensForTokensSupportingFeeOnTransferTokens(
+                swapInWei,
+                minOutSafe,
+                v2Path,
+                signerAddr,
+                deadline
+            );
+        }
         rec.hash = tx.hash;
         rec.status = "submitted";
         rec.explorerUrl = cfg.explorer + "/tx/" + tx.hash;
@@ -18310,7 +18486,7 @@ async function executeManualPancakeSwapV2(side, amountUsdtOrRatio, tokenRatioOve
             rec.error = "Swap reverted on-chain.";
             saveWalletTxRecord(rec);
             renderTxReceiptModal(rec);
-            throw new Error("PancakeSwap V2 transaction reverted on-chain.");
+            throw new Error("PancakeSwap transaction reverted on-chain.");
         }
         rec.status = "confirmed";
         rec.blockNumber = receipt.blockNumber;
@@ -18320,7 +18496,8 @@ async function executeManualPancakeSwapV2(side, amountUsdtOrRatio, tokenRatioOve
         return {
             txHash: tx.hash,
             execPrice: currentChartLivePrice > 0 ? currentChartLivePrice : 0,
-            explorerUrl: rec.explorerUrl
+            explorerUrl: rec.explorerUrl,
+            routerMode: execMode
         };
     } catch (err) {
         rec.status = "failed";
@@ -18330,13 +18507,12 @@ async function executeManualPancakeSwapV2(side, amountUsdtOrRatio, tokenRatioOve
         throw err;
     }
 }
+window.executeManualPancakeSwap = executeManualPancakeSwapV2;
 
 async function confirmPendingDexSwap(promptId) {
     const pend = (latestBackendState && Array.isArray(latestBackendState.manualDexPending)) ? latestBackendState.manualDexPending.find(x => x.promptId === promptId) : null;
     if (!pend) return;
     try {
-        const tok = await ensureWalletSession();
-        if (!tok) { alert("Please sign wallet session first."); return; }
         let sellRatio = 1.0;
         if (pend.side === "SELL" && latestBackendState && Number(latestBackendState.walletSol || 0) > 0) {
             sellRatio = Math.min(1.0, Number(pend.solAmount || 0) / Number(latestBackendState.walletSol || 1));
@@ -18348,8 +18524,7 @@ async function confirmPendingDexSwap(promptId) {
                 promptId: pend.promptId,
                 recordId: pend.recordId,
                 txHash: swapRes.txHash,
-                walletAddress: userWallet,
-                sessionToken: tok
+                walletAddress: userWallet
             }));
         }
     } catch (e) {
@@ -18389,12 +18564,6 @@ async function executeExchangeAction() {
         return;
     }
 
-    const sessionTok = await ensureWalletSession();
-    if (!sessionTok) {
-        alert("Wallet signature verification required to place orders.");
-        return;
-    }
-
     const cbVal = parseFloat(document.getElementById("ex-callback-input") ? document.getElementById("ex-callback-input").value : 1.0);
 
     if (currentSelectedOrderType === 'Shine Auto Trailing' || currentSelectedOrderType === 'Auto Trailing Loop') {
@@ -18422,8 +18591,7 @@ async function executeExchangeAction() {
             sellTrigger: sTrig,
             sellCallback: sCb,
             autoRepeat: aRep,
-            walletAddress: userWallet,
-            sessionToken: sessionTok
+            walletAddress: userWallet
         }));
         if (inEl) inEl.value = "";
         return;
@@ -18500,8 +18668,7 @@ async function executeExchangeAction() {
         stopPrice: stopVal,
         limitPrice: limitVal,
         callbackPct: cbVal,
-        walletAddress: userWallet,
-        sessionToken: sessionTok
+        walletAddress: userWallet
     };
 
     botSocket.send(JSON.stringify(orderPayload));
@@ -18668,7 +18835,7 @@ function renderUserBotsPanel() {
                     <span style="color: #00d2ff; font-size: 10px;">$${(inv / maxSlots).toFixed(2)} / slot</span>
                 </div>
 
-                <button onclick="closeCopyTradeBot('${bot.id}')" style="background: rgba(255,45,120,0.12); border: 1px solid #ff2d78; color: #ff2d78; border-radius: 8px; padding: 10px 0; font-size: 11px; font-weight: 900; cursor: pointer; margin-top: 4px;">CLOSE COPY TRADE & RETURN FUNDS</button>
+                <button onclick="closeCopyTradeBot('${bot.id}')" style="background: rgba(255,77,109,0.14); border: 1px solid rgba(255,255,255,0.08); color: #ff6b8b; border-radius: 8px; padding: 10px 0; font-size: 11px; font-weight: 900; cursor: pointer; margin-top: 4px;">CLOSE COPY TRADE & RETURN FUNDS</button>
             </div>
         `;
     }).join("");
@@ -18681,33 +18848,22 @@ function closeCopyTradeBot(subId) {
     dismissedBotIds.add(subId);
 
     if (botSocket && botSocket.readyState === WebSocket.OPEN) {
-        ensureWalletSession().then(tok => {
-            if (tok && botSocket && botSocket.readyState === WebSocket.OPEN) {
-                botSocket.send(JSON.stringify({ action: "CLOSE_COPY_TRADE", subId: subId, closePrice: currentChartLivePrice, walletAddress: userWallet, sessionToken: tok }));
-            }
-        });
+        botSocket.send(JSON.stringify({ action: "CLOSE_COPY_TRADE", subId: subId, closePrice: currentChartLivePrice, walletAddress: userWallet }));
     }
 }
 
 async function cancelSingleUserOrder(posId) {
     if (!botSocket || botSocket.readyState !== WebSocket.OPEN) return;
-    const tok = await ensureWalletSession();
-    if (!tok) return;
     if (posId && String(posId).startsWith("ATL_")) {
-        botSocket.send(JSON.stringify({ action: "CANCEL_AUTO_LOOP", slotId: posId, walletAddress: userWallet, sessionToken: tok }));
+        botSocket.send(JSON.stringify({ action: "CANCEL_AUTO_LOOP", slotId: posId, walletAddress: userWallet }));
         return;
     }
-    botSocket.send(JSON.stringify({ action: "CANCEL_ORDER", posId: posId, cancel: true, walletAddress: userWallet, sessionToken: tok }));
+    botSocket.send(JSON.stringify({ action: "CANCEL_ORDER", posId: posId, cancel: true, walletAddress: userWallet }));
 }
 
 async function closeManualPosition(posId) {
     if (!botSocket || botSocket.readyState !== WebSocket.OPEN) {
         alert("Bot engine connection offline. Please wait.");
-        return;
-    }
-    const tok = await ensureWalletSession();
-    if (!tok) {
-        alert("Wallet signature verification required.");
         return;
     }
     const posList = (latestBackendState && Array.isArray(latestBackendState.walletActivePositions)) ? latestBackendState.walletActivePositions : [];
@@ -18742,20 +18898,17 @@ async function closeManualPosition(posId) {
         exitPrice: dexRes && dexRes.execPrice ? dexRes.execPrice : currentChartLivePrice,
         txHash: dexRes ? dexRes.txHash : "",
         onChainVerified: Boolean(dexRes && dexRes.txHash),
-        walletAddress: userWallet,
-        sessionToken: tok
+        walletAddress: userWallet
     }));
 }
 async function cancelAllUserOrders() {
-    const tok = await ensureWalletSession();
-    if (!tok) return;
     if (latestBackendState) {
         latestBackendState.walletOpenOrders = [];
         latestBackendState.openOrders = [];
         renderProfessionalOrderDesk(latestBackendState);
     }
     if (!botSocket || botSocket.readyState !== WebSocket.OPEN) return;
-    botSocket.send(JSON.stringify({ action: "CANCEL_ORDER", posId: "ALL", cancel: true, walletAddress: userWallet, sessionToken: tok }));
+    botSocket.send(JSON.stringify({ action: "CANCEL_ORDER", posId: "ALL", cancel: true, walletAddress: userWallet }));
 }
 
 let showFullExchangeHistory = false;
@@ -18940,7 +19093,7 @@ function renderProfessionalOrderDesk(data) {
                     </div>
 
                     <div style="display: flex; gap: 8px; align-items: center;">
-                        <button onclick="closeManualPosition('${pos.id}')" style="flex: 1; background: rgba(255,45,120,0.15); border: 1px solid #ff2d78; color: #ff2d78; border-radius: 8px; padding: 10px 0; font-size: 12px; font-weight: 800; cursor: pointer;">Market Close</button>
+                        <button onclick="closeManualPosition('${pos.id}')" style="flex: 1; background: rgba(255,77,109,0.14); border: 1px solid rgba(255,255,255,0.08); color: #ff6b8b; border-radius: 8px; padding: 10px 0; font-size: 12px; font-weight: 800; cursor: pointer;">Market Close</button>
                         ${pos.txHash ? `<a href="${SHINE_NET_CONFIG.explorer}/tx/${mwEscapeHtml(pos.txHash)}" target="_blank" rel="noopener noreferrer" style="background: rgba(0,229,255,0.12); border: 1px solid #00e5ff; color: #00e5ff; border-radius: 8px; padding: 10px 12px; font-size: 11px; font-weight: 800; text-decoration: none;">BscScan TX</a>` : ''}
                     </div>
                 </div>`;
@@ -19027,10 +19180,8 @@ function renderProfessionalOrderDesk(data) {
 async function modifyOrderPrompt(orderId, currentPrice) {
     const newPrice = prompt("Enter new Order Price (USDT):", currentPrice);
     if (!newPrice || isNaN(newPrice) || parseFloat(newPrice) <= 0) return;
-    const tok = await ensureWalletSession();
-    if (!tok) return;
     if (botSocket && botSocket.readyState === WebSocket.OPEN) {
-        botSocket.send(JSON.stringify({ action: "EDIT_ORDER_PRICE", orderId: orderId, newPrice: parseFloat(newPrice), walletAddress: userWallet, sessionToken: tok }));
+        botSocket.send(JSON.stringify({ action: "EDIT_ORDER_PRICE", orderId: orderId, newPrice: parseFloat(newPrice), walletAddress: userWallet }));
     }
 }
 
@@ -19038,10 +19189,8 @@ async function tpSlOrderPrompt(orderId, currentPrice) {
     const tpPrice = prompt("Enter Take Profit (TP) Target (USDT):", (currentPrice * 1.02).toFixed(2));
     const slPrice = prompt("Enter Stop Loss (SL) Target (USDT):", (currentPrice * 0.98).toFixed(2));
     if (!tpPrice || !slPrice || isNaN(tpPrice) || isNaN(slPrice)) return;
-    const tok = await ensureWalletSession();
-    if (!tok) return;
     if (botSocket && botSocket.readyState === WebSocket.OPEN) {
-        botSocket.send(JSON.stringify({ action: "SET_TPSL", orderId: orderId, tp: parseFloat(tpPrice), sl: parseFloat(slPrice), walletAddress: userWallet, sessionToken: tok }));
+        botSocket.send(JSON.stringify({ action: "SET_TPSL", orderId: orderId, tp: parseFloat(tpPrice), sl: parseFloat(slPrice), walletAddress: userWallet }));
     }
 }
 function openEliteTradesModal() {
@@ -19077,7 +19226,7 @@ function calculateCopySlots() {
     if (!inp || !noticeText || !countDisplay) return;
 
     const val = parseFloat(inp.value) || 0;
-    const slots = val < 10 ? 0 : Math.min(10, Math.max(1, Math.floor(val / 10)));
+    const slots = val < 10 ? 0 : Math.min(12, Math.max(1, Math.floor(val / 10)));
     const perSlotVal = slots > 0 ? (val / slots).toFixed(2) : "0.00";
 
     if (val < 10) {
@@ -19085,16 +19234,16 @@ function calculateCopySlots() {
         countDisplay.innerText = "0 Slots (Disabled)";
         countDisplay.style.color = "#f6465d";
     } else if (slots === 1) {
-        noticeText.innerHTML = 'Starting with <strong>10 USDT</strong>. The algorithm will open <strong>1 test trade slot</strong>. Realized profit and capital return instantly upon exit.';
+        noticeText.innerHTML = 'Starting with <strong>10 USDT</strong>. The algorithm will open <strong>1 trade slot</strong>. Realized profit and capital return instantly upon exit.';
         countDisplay.innerText = "1 Slot (Test Trade Mode)";
         countDisplay.style.color = "#00e5ff";
-    } else if (slots < 10) {
-        noticeText.innerHTML = `Allocating <strong>${val} USDT</strong> across <strong>${slots} dip slots</strong> ($${perSlotVal} per trade).`;
+    } else if (slots < 12) {
+        noticeText.innerHTML = `Allocating <strong>${val} USDT</strong> across <strong>${slots} slots</strong> ($${perSlotVal} per trade, 12-Bot Grid Ready).`;
         countDisplay.innerText = `${slots} Slots Active ($${perSlotVal}/trade)`;
         countDisplay.style.color = "#FFD700";
     } else {
-        noticeText.innerHTML = `Allocating <strong>${val} USDT</strong> across the full <strong>10-trade grid strategy</strong> ($${perSlotVal} per dip trade).`;
-        countDisplay.innerText = `10 Slots ($${perSlotVal}/trade)`;
+        noticeText.innerHTML = `Allocating <strong>${val} USDT</strong> across the full <strong>12-slot strategy</strong> ($${perSlotVal} per dip trade across all 12 bots).`;
+        countDisplay.innerText = `12 Slots ($${perSlotVal}/trade)`;
         countDisplay.style.color = "#00c087";
     }
 }
@@ -19114,7 +19263,7 @@ async function executeCopySubscription(botType) {
         return;
     }
 
-    const slots = Math.min(10, Math.max(1, Math.floor(amt / 10)));
+    const slots = Math.min(12, Math.max(1, Math.floor(amt / 10)));
     const confirmMsg = `Confirm Copy Trading Subscription:\n\nAllocated Capital: ${amt} USDT\nTrade Slots: ${slots} Slot(s)\nSelected Algorithm: ${botType}\n\nDo you want to proceed?`;
     if (!confirm(confirmMsg)) return;
 
@@ -19122,15 +19271,12 @@ async function executeCopySubscription(botType) {
         alert("Bot server disconnected. Please wait a moment and try again.");
         return;
     }
-    const tok = await ensureWalletSession();
-    if (!tok) { alert("Wallet signature verification required."); return; }
     botSocket.send(JSON.stringify({
         action: "START_COPY_TRADE",
         botType: botType,
         amount: amt,
         slotsAllowed: slots,
-        walletAddress: userWallet || "",
-        sessionToken: tok
+        walletAddress: userWallet || ""
     }));
     alert(`Subscription Successful! Allocated ${amt} USDT (${slots} Trade Slot(s)) to ${botType}.`);
     closeEliteTradesModal();
@@ -20239,6 +20385,8 @@ function twGetPancakeConfig(chainId) {
     if (isMain) {
         return {
             router: "0x10ED43C718714eb63d5aA57B78B54704E256024E",
+            v3SwapRouter: "0x1b81D678ffb9C0263b24A97847620C99d213eB14",
+            v3QuoterV2: "0xB048Bbc1Ee6b733FFfCFb9e9CeF7375518e25997",
             wbnb: "0xbb4CdB9CBd36B01bD1cBaEBF2De08d9173bc095c",
             explorer: "https://bscscan.com",
             tokens: {
@@ -20254,6 +20402,8 @@ function twGetPancakeConfig(chainId) {
     }
     return {
         router: "0xD99D1c33F9fC3444f8101754aBC46c52416550D1",
+        v3SwapRouter: "0x1b81D678ffb9C0263b24A97847620C99d213eB14",
+        v3QuoterV2: "0xB048Bbc1Ee6b733FFfCFb9e9CeF7375518e25997",
         wbnb: "0xae13d989daC2f0dEbFf460aC112a837C89BAa7cd",
         explorer: "https://testnet.bscscan.com",
         tokens: {
@@ -21104,9 +21254,7 @@ function renderAutoLoopsUI(loops) {
 
 async function deleteAutoLoopSlot(slotId) {
     if (!botSocket || botSocket.readyState !== WebSocket.OPEN) return;
-    const tok = await ensureWalletSession();
-    if (!tok) return;
-    botSocket.send(JSON.stringify({ action: "CANCEL_AUTO_LOOP", slotId: slotId, walletAddress: userWallet || "", sessionToken: tok }));
+    botSocket.send(JSON.stringify({ action: "CANCEL_AUTO_LOOP", slotId: slotId, walletAddress: userWallet || "" }));
 }
 
 async function editAutoLoopSlot(slotId, curBuy, curSell) {
@@ -21117,13 +21265,10 @@ async function editAutoLoopSlot(slotId, curBuy, curSell) {
     const newBuy = prompt("Enter new Buy Trigger Price ($):", curBuy);
     const newSell = prompt("Enter new Sell Target Price ($):", curSell);
     if (!newBuy || !newSell || isNaN(newBuy) || isNaN(newSell)) return;
-    const tok = await ensureWalletSession();
-    if (!tok) return;
     botSocket.send(JSON.stringify({
         action: "EDIT_AUTO_LOOP",
         slotId: slotId,
         walletAddress: userWallet || "",
-        sessionToken: tok,
         buyTrigger: parseFloat(newBuy),
         buyCallback: 0.01,
         sellTrigger: parseFloat(newSell),
@@ -21556,8 +21701,13 @@ async function loadAirdropDataFromDB() {
 
 function updateAirdropUserBalanceUI() {
     const bal = getLocalAirdropBalance();
+    const balStr = bal.toFixed(2);
     const balEl = document.getElementById("airdropShineUserBal");
-    if (balEl) balEl.innerText = bal.toFixed(2);
+    const balWrap = document.getElementById("airdropShineUserBalWrap");
+    if (balEl) balEl.innerText = balStr;
+    if (balWrap) {
+        balWrap.style.fontSize = balStr.length >= 12 ? "14px" : (balStr.length >= 10 ? "16px" : (balStr.length >= 8 ? "18px" : "20px"));
+    }
 
     let totalWorth = 0;
     let totalInvested = 0;
@@ -21789,11 +21939,9 @@ async function buyCosmeticProduct(prodId) {
     if (!confirmOrder) return;
 
     try {
-        const sessTok = await ensureWalletSession();
-        if (!sessTok) { alert("Wallet signature verification required."); return; }
         const res = await fetchWithFallback("/api/airdrop/buy", {
             method: "POST",
-            headers: { "Content-Type": "application/json", "x-shine-session": sessTok },
+            headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ wallet: userWallet.toLowerCase(), prodId: p.id, qty: 1 })
         });
         if (!res) {
@@ -21839,11 +21987,9 @@ async function sellCosmeticHolding(index) {
     if (!confirmSell) return;
 
     try {
-        const sessTok = await ensureWalletSession();
-        if (!sessTok) { alert("Wallet signature verification required."); return; }
         const res = await fetchWithFallback("/api/airdrop/sell", {
             method: "POST",
-            headers: { "Content-Type": "application/json", "x-shine-session": sessTok },
+            headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ wallet: userWallet.toLowerCase(), index: index, holdId: item.holdId || "" })
         });
         if (!res) {
@@ -21885,11 +22031,9 @@ async function claimPhysicalHolding(index) {
     if (!shipAddr || !shipAddr.trim()) return;
 
     try {
-        const sessTok = await ensureWalletSession();
-        if (!sessTok) { alert("Wallet signature verification required."); return; }
         const res = await fetchWithFallback("/api/airdrop/physical-claim", {
             method: "POST",
-            headers: { "Content-Type": "application/json", "x-shine-session": sessTok },
+            headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
                 wallet: userWallet.toLowerCase(),
                 index: index,
@@ -21969,32 +22113,32 @@ startCosmeticMarketTicker();
                 <span style="color: #00e5ff; font-weight: 900; font-size: 12px; letter-spacing: 0.5px;">SLOT ALLOCATION RULE</span>
             </div>
             <div id="copySlotNoticeText" style="color: #8c8ca1; font-size: 12px; line-height: 1.5;">
-                Each trade slot requires 10 USDT. Subscribing with 10 USDT opens 1 test trade slot. Subscribing with 100 USDT executes the full 10-trade grid strategy.
+                Each trade slot requires 10 USDT. Subscribing with 10 USDT opens 1 slot; 20 USDT opens 2 slots; 120 USDT unlocks the full 12-bot grid strategy.
             </div>
             <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 4px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.04);">
                 <span style="color: #718096; font-size: 11px;">Allowed Grid Slots:</span>
-                <span id="copySlotsCountDisplay" style="color: #00c087; font-weight: 900; font-size: 13px; font-family: monospace;">10 Slots (Full Grid Mode)</span>
+                <span id="copySlotsCountDisplay" style="color: #00c087; font-weight: 900; font-size: 13px; font-family: monospace;">12 Slots (Full 12-Bot Grid)</span>
             </div>
         </div>
 
         <div style="background: #11151e; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 12px;">
             <div style="display: flex; justify-content: space-between; align-items: center;">
                 <span style="color: #718096; font-size: 11px; font-weight: 800; text-transform: uppercase;">INVESTMENT CAPITAL</span>
-                <span id="copyWalletAvailText" style="color: #00c087; font-size: 11px; font-family: monospace; font-weight: 800;">Avail: 100.00 USDT</span>
+                <span id="copyWalletAvailText" style="color: #00c087; font-size: 11px; font-family: monospace; font-weight: 800;">Avail: 120.00 USDT</span>
             </div>
             <div style="display: flex; align-items: center; background: #161b26; border-radius: 8px; padding: 10px 14px; justify-content: space-between;">
-                <input type="number" id="copyAmountInput" value="100" min="10" step="10" oninput="calculateCopySlots()" style="background: transparent; border: none; color: #fff; font-size: 20px; font-weight: 900; width: 140px; outline: none; font-family: monospace;">
+                <input type="number" id="copyAmountInput" value="120" min="10" step="10" oninput="calculateCopySlots()" style="background: transparent; border: none; color: #fff; font-size: 20px; font-weight: 900; width: 140px; outline: none; font-family: monospace;">
                 <span style="color: #718096; font-size: 12px; font-weight: 900;">USDT</span>
             </div>
             <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;">
                 <button onclick="setCopyPill(10)" style="background: #161b26; border: none; color: #e2e8f0; border-radius: 6px; padding: 8px 0; font-size: 11px; font-weight: 800; cursor: pointer;">10 (1 Slot)</button>
-                <button onclick="setCopyPill(30)" style="background: #161b26; border: none; color: #e2e8f0; border-radius: 6px; padding: 8px 0; font-size: 11px; font-weight: 800; cursor: pointer;">30 (3 Slots)</button>
-                <button onclick="setCopyPill(50)" style="background: #161b26; border: none; color: #e2e8f0; border-radius: 6px; padding: 8px 0; font-size: 11px; font-weight: 800; cursor: pointer;">50 (5 Slots)</button>
-                <button onclick="setCopyPill(100)" style="background: #161b26; border: none; color: #e2e8f0; border-radius: 6px; padding: 8px 0; font-size: 11px; font-weight: 800; cursor: pointer;">100 (Full)</button>
+                <button onclick="setCopyPill(20)" style="background: #161b26; border: none; color: #e2e8f0; border-radius: 6px; padding: 8px 0; font-size: 11px; font-weight: 800; cursor: pointer;">20 (2 Slots)</button>
+                <button onclick="setCopyPill(60)" style="background: #161b26; border: none; color: #e2e8f0; border-radius: 6px; padding: 8px 0; font-size: 11px; font-weight: 800; cursor: pointer;">60 (6 Slots)</button>
+                <button onclick="setCopyPill(120)" style="background: #161b26; border: none; color: #e2e8f0; border-radius: 6px; padding: 8px 0; font-size: 11px; font-weight: 800; cursor: pointer;">120 (Full)</button>
             </div>
         </div>
 
-        <div style="color: #ffffff; font-size: 13px; font-weight: 900; letter-spacing: 0.5px;">CHOOSE MASTER STRATEGY:</div>
+        <div style="color: #ffffff; font-size: 13px; font-weight: 900; letter-spacing: 0.5px;">CHOOSE MASTER STRATEGY (12 BOTS):</div>
 
         <div style="display: flex; flex-direction: column; gap: 10px;">
             <div style="background: #11151e; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 8px;">
@@ -22067,6 +22211,78 @@ startCosmeticMarketTicker();
                 </div>
                 <div style="color: #718096; font-size: 11px; line-height: 1.4;">Premier $1.20+ deep swing engine engineered for maximum per-trade yield with strict floor protection.</div>
                 <button onclick="executeCopySubscription('SINGULARITY')" style="width: 100%; background: #e040fb; color: #fff; border: none; padding: 11px 0; border-radius: 8px; font-weight: 900; font-size: 12px; cursor: pointer; margin-top: 4px;">COPY TITAN SINGULARITY</button>
+            </div>
+
+            <div style="background: #11151e; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 8px;">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <div style="display: flex; align-items: center; gap: 6px;">
+                        <span style="color: #ffffff; font-weight: 900; font-size: 14px;">7. SOVEREIGN ALPHA (K7)</span>
+                        <span style="background: rgba(16, 185, 129, 0.14); color: #10b981; padding: 2px 6px; border-radius: 4px; font-size: 9px; font-weight: 800;">VIP ELITE</span>
+                    </div>
+                    <span style="color: #00c087; font-weight: 900; font-size: 12px; font-family: monospace;">WIN RATE: 97%</span>
+                </div>
+                <div style="color: #718096; font-size: 11px; line-height: 1.4;">Captures $1.40+ volatility dips with institutional 3-stage trailing protection and clean profit routing.</div>
+                <button onclick="executeCopySubscription('SOVEREIGN_ALPHA')" style="width: 100%; background: #10b981; color: #000; border: none; padding: 11px 0; border-radius: 8px; font-weight: 900; font-size: 12px; cursor: pointer; margin-top: 4px;">COPY SOVEREIGN ALPHA</button>
+            </div>
+
+            <div style="background: #11151e; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 8px;">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <div style="display: flex; align-items: center; gap: 6px;">
+                        <span style="color: #ffffff; font-weight: 900; font-size: 14px;">8. OBSIDIAN ORACLE (K8)</span>
+                        <span style="background: rgba(129, 140, 248, 0.14); color: #818cf8; padding: 2px 6px; border-radius: 4px; font-size: 9px; font-weight: 800;">VIP ORACLE</span>
+                    </div>
+                    <span style="color: #00c087; font-weight: 900; font-size: 12px; font-family: monospace;">WIN RATE: 97%</span>
+                </div>
+                <div style="color: #718096; font-size: 11px; line-height: 1.4;">Targets $1.80+ deeper pullbacks with precision rebound trigger and adaptive trailing profit lock.</div>
+                <button onclick="executeCopySubscription('OBSIDIAN_ORACLE')" style="width: 100%; background: #818cf8; color: #000; border: none; padding: 11px 0; border-radius: 8px; font-weight: 900; font-size: 12px; cursor: pointer; margin-top: 4px;">COPY OBSIDIAN ORACLE</button>
+            </div>
+
+            <div style="background: #11151e; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 8px;">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <div style="display: flex; align-items: center; gap: 6px;">
+                        <span style="color: #ffffff; font-weight: 900; font-size: 14px;">9. IMPERIAL NEXUS (K9)</span>
+                        <span style="background: rgba(251, 113, 133, 0.14); color: #fb7185; padding: 2px 6px; border-radius: 4px; font-size: 9px; font-weight: 800;">VIP NEXUS</span>
+                    </div>
+                    <span style="color: #00c087; font-weight: 900; font-size: 12px; font-family: monospace;">WIN RATE: 98%</span>
+                </div>
+                <div style="color: #718096; font-size: 11px; line-height: 1.4;">High-conviction $2.20+ correction sniper optimized for clean bounce recovery capture.</div>
+                <button onclick="executeCopySubscription('IMPERIAL_NEXUS')" style="width: 100%; background: #fb7185; color: #000; border: none; padding: 11px 0; border-radius: 8px; font-weight: 900; font-size: 12px; cursor: pointer; margin-top: 4px;">COPY IMPERIAL NEXUS</button>
+            </div>
+
+            <div style="background: #11151e; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 8px;">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <div style="display: flex; align-items: center; gap: 6px;">
+                        <span style="color: #ffffff; font-weight: 900; font-size: 14px;">10. APEX PHOENIX (K10)</span>
+                        <span style="background: rgba(245, 158, 11, 0.14); color: #f59e0b; padding: 2px 6px; border-radius: 4px; font-size: 9px; font-weight: 800;">VIP PHOENIX</span>
+                    </div>
+                    <span style="color: #00c087; font-weight: 900; font-size: 12px; font-family: monospace;">WIN RATE: 98%</span>
+                </div>
+                <div style="color: #718096; font-size: 11px; line-height: 1.4;">Precision $2.60+ swing accumulation bot built for strong mid-cycle reversals and compounding yields.</div>
+                <button onclick="executeCopySubscription('APEX_PHOENIX')" style="width: 100%; background: #f59e0b; color: #000; border: none; padding: 11px 0; border-radius: 8px; font-weight: 900; font-size: 12px; cursor: pointer; margin-top: 4px;">COPY APEX PHOENIX</button>
+            </div>
+
+            <div style="background: #11151e; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 8px;">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <div style="display: flex; align-items: center; gap: 6px;">
+                        <span style="color: #ffffff; font-weight: 900; font-size: 14px;">11. COSMIC VANGUARD (K11)</span>
+                        <span style="background: rgba(56, 189, 248, 0.14); color: #38bdf8; padding: 2px 6px; border-radius: 4px; font-size: 9px; font-weight: 800;">VIP VANGUARD</span>
+                    </div>
+                    <span style="color: #00c087; font-weight: 900; font-size: 12px; font-family: monospace;">WIN RATE: 98%</span>
+                </div>
+                <div style="color: #718096; font-size: 11px; line-height: 1.4;">Captures $3.00+ deep flush opportunities with tight pullback exit locking in peak gains.</div>
+                <button onclick="executeCopySubscription('COSMIC_VANGUARD')" style="width: 100%; background: #38bdf8; color: #000; border: none; padding: 11px 0; border-radius: 8px; font-weight: 900; font-size: 12px; cursor: pointer; margin-top: 4px;">COPY COSMIC VANGUARD</button>
+            </div>
+
+            <div style="background: #11151e; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 8px;">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <div style="display: flex; align-items: center; gap: 6px;">
+                        <span style="color: #ffffff; font-weight: 900; font-size: 14px;">12. OMEGA CROWN (K12)</span>
+                        <span style="background: rgba(244, 114, 182, 0.14); color: #f472b6; padding: 2px 6px; border-radius: 4px; font-size: 9px; font-weight: 800;">VIP CROWN</span>
+                    </div>
+                    <span style="color: #00c087; font-weight: 900; font-size: 12px; font-family: monospace;">WIN RATE: 99%</span>
+                </div>
+                <div style="color: #718096; font-size: 11px; line-height: 1.4;">Flagship $3.50+ whale-liquidation harvester with maximum protection and high-margin bounce capture.</div>
+                <button onclick="executeCopySubscription('OMEGA_CROWN')" style="width: 100%; background: #f472b6; color: #000; border: none; padding: 11px 0; border-radius: 8px; font-weight: 900; font-size: 12px; cursor: pointer; margin-top: 4px;">COPY OMEGA CROWN</button>
             </div>
         </div>
     </div>
