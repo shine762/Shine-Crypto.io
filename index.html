@@ -14353,21 +14353,21 @@ window.addEventListener('DOMContentLoaded', () => {
             if (mUserInv) {
                 let mTotalInv = 0;
                 mUserPos.forEach(p => { mTotalInv += parseFloat(p.invested || 0); });
-                mUserInv.innerText = "$" + (mTotalInv * userBotScale).toFixed(2) + " USDT";
+                mUserInv.innerText = "$" + mTotalInv.toFixed(2) + " USDT";
             }
 
             const k2UserInv = document.getElementById("killer2-user-invest-display");
             if (k2UserInv) {
                 let k2TotalInv = 0;
                 k2UserPos.forEach(p => { k2TotalInv += parseFloat(p.invested || 0); });
-                k2UserInv.innerText = "$" + (k2TotalInv * userBotScale).toFixed(2) + " USDT";
+                k2UserInv.innerText = "$" + k2TotalInv.toFixed(2) + " USDT";
             }
 
             const k3UserInv = document.getElementById("killer3-user-invest-display");
             if (k3UserInv) {
                 let k3TotalInv = 0;
                 k3UserPos.forEach(p => { k3TotalInv += parseFloat(p.invested || 0); });
-                k3UserInv.innerText = "$" + (k3TotalInv * userBotScale).toFixed(2) + " USDT";
+                k3UserInv.innerText = "$" + k3TotalInv.toFixed(2) + " USDT";
             }
 
             const mIdleEl = document.getElementById("micro-idle-fund");
@@ -14390,8 +14390,8 @@ window.addEventListener('DOMContentLoaded', () => {
             if (mUserPos.length > 0) {
                 if (mBadge) mBadge.innerText = mUserPos.length + " OPEN";
                 mUserPos.forEach(p => {
-                    mTotalSol += parseFloat(p.solAmount || 0) * userBotScale;
-                    mTotalInvested += parseFloat(p.invested || 0) * userBotScale;
+                    mTotalSol += parseFloat(p.solAmount || 0);
+                    mTotalInvested += parseFloat(p.invested || 0);
                 });
             } else {
                 if (mBadge) mBadge.innerText = "0 OPEN";
@@ -14510,8 +14510,8 @@ window.addEventListener('DOMContentLoaded', () => {
             if (k2UserPos.length > 0) {
                 if (k2Badge) k2Badge.innerText = k2UserPos.length + " OPEN";
                 k2UserPos.forEach(p => {
-                    k2TotalSol += parseFloat(p.solAmount || 0) * userBotScale;
-                    k2TotalInvested += parseFloat(p.invested || 0) * userBotScale;
+                    k2TotalSol += parseFloat(p.solAmount || 0);
+                    k2TotalInvested += parseFloat(p.invested || 0);
                 });
             } else {
                 if (k2Badge) k2Badge.innerText = "0 OPEN";
@@ -14631,8 +14631,8 @@ window.addEventListener('DOMContentLoaded', () => {
             if (k3UserPos.length > 0) {
                 if (k3Badge) k3Badge.innerText = k3UserPos.length + " OPEN";
                 k3UserPos.forEach(p => {
-                    k3TotalSol += parseFloat(p.solAmount || 0) * userBotScale;
-                    k3TotalInvested += parseFloat(p.invested || 0) * userBotScale;
+                    k3TotalSol += parseFloat(p.solAmount || 0);
+                    k3TotalInvested += parseFloat(p.invested || 0);
                 });
             } else {
                 if (k3Badge) k3Badge.innerText = "0 OPEN";
@@ -15498,8 +15498,13 @@ function updateSingularityModalData(data, ctxOverride) {
     const scale = (sc.botScaleMap && sc.botScaleMap.singularity) || sc.userBotScale || 0;
     const unlocked = Boolean(sc.userSngUnlocked && scale > 0);
     const totalUsers = Math.max(1, Number(sc.activeUsersTotalCount || data.singularityUsers || 1));
-    const posList = (unlocked && data.singularityActive && Array.isArray(data.singularityPositions))
-        ? data.singularityPositions.filter(p => isPostCutoffTs(p.timestamp || p.created_at, CONTRACT_DEPLOY_CUTOFF_MS)).map(p => Object.assign({}, p, { solAmount: parseFloat(p.solAmount || 0) * scale, invested: parseFloat(p.invested || 0) * scale }))
+    const sngLimit = Number((sc.uOpenSlotsMap && sc.uOpenSlotsMap.singularity) || 0);
+    const sngSlotAmt = Math.max(8.0, Number((sc.userBotPlan && sc.userBotPlan.tradeSize) || 8.0));
+    const posList = (unlocked && data.singularityActive && sngLimit > 0 && Array.isArray(data.singularityPositions))
+        ? data.singularityPositions.filter(p => isPostCutoffTs(p.timestamp || p.created_at, CONTRACT_DEPLOY_CUTOFF_MS)).slice(0, sngLimit).map(p => {
+            const ep = parseFloat(p.entryPrice || 0);
+            return Object.assign({}, p, { invested: sngSlotAmt, solAmount: ep > 0 ? (sngSlotAmt / ep) : parseFloat(p.solAmount || 0) * scale });
+        })
         : [];
     const totalInitialPool = parseFloat(data.singularityPoolBalance !== undefined ? data.singularityPoolBalance : 0);
     const userCap = sc.userCapital || 0;
@@ -15734,8 +15739,13 @@ function updateKiller2ModalData(data, ctxOverride) {
     const scale = (sc.botScaleMap && sc.botScaleMap.killer2) || sc.userBotScale || 0;
     const unlocked = Boolean(sc.userK2Unlocked && scale > 0);
     const totalUsers = Math.max(1, Number(sc.activeUsersTotalCount || data.killer2PoolUsers || 1));
-    const posList = (unlocked && Array.isArray(data.killer2Positions))
-        ? data.killer2Positions.filter(p => isPostCutoffTs(p.timestamp || p.created_at, CONTRACT_DEPLOY_CUTOFF_MS)).map(p => Object.assign({}, p, { solAmount: parseFloat(p.solAmount || 0) * scale, invested: parseFloat(p.invested || 0) * scale }))
+    const k2Limit = Number((sc.uOpenSlotsMap && sc.uOpenSlotsMap.killer2) || 0);
+    const k2SlotAmt = Math.max(8.0, Number((sc.userBotPlan && sc.userBotPlan.tradeSize) || 8.0));
+    const posList = (unlocked && k2Limit > 0 && Array.isArray(data.killer2Positions))
+        ? data.killer2Positions.filter(p => isPostCutoffTs(p.timestamp || p.created_at, CONTRACT_DEPLOY_CUTOFF_MS)).slice(0, k2Limit).map(p => {
+            const ep = parseFloat(p.entryPrice || 0);
+            return Object.assign({}, p, { invested: k2SlotAmt, solAmount: ep > 0 ? (k2SlotAmt / ep) : parseFloat(p.solAmount || 0) * scale });
+        })
         : [];
     const totalInitialPool = parseFloat(data.killer2PoolBalance !== undefined ? data.killer2PoolBalance : 0);
     let totalSol = 0;
@@ -15840,8 +15850,13 @@ function updateKiller3ModalData(data, ctxOverride) {
     const scale = (sc.botScaleMap && sc.botScaleMap.killer3) || sc.userBotScale || 0;
     const unlocked = Boolean(sc.userK3Unlocked && scale > 0);
     const totalUsers = Math.max(1, Number(sc.activeUsersTotalCount || data.killer3PoolUsers || 1));
-    const posList = (unlocked && Array.isArray(data.killer3Positions))
-        ? data.killer3Positions.filter(p => isPostCutoffTs(p.timestamp || p.created_at, CONTRACT_DEPLOY_CUTOFF_MS)).map(p => Object.assign({}, p, { solAmount: parseFloat(p.solAmount || 0) * scale, invested: parseFloat(p.invested || 0) * scale }))
+    const k3Limit = Number((sc.uOpenSlotsMap && sc.uOpenSlotsMap.killer3) || 0);
+    const k3SlotAmt = Math.max(8.0, Number((sc.userBotPlan && sc.userBotPlan.tradeSize) || 8.0));
+    const posList = (unlocked && k3Limit > 0 && Array.isArray(data.killer3Positions))
+        ? data.killer3Positions.filter(p => isPostCutoffTs(p.timestamp || p.created_at, CONTRACT_DEPLOY_CUTOFF_MS)).slice(0, k3Limit).map(p => {
+            const ep = parseFloat(p.entryPrice || 0);
+            return Object.assign({}, p, { invested: k3SlotAmt, solAmount: ep > 0 ? (k3SlotAmt / ep) : parseFloat(p.solAmount || 0) * scale });
+        })
         : [];
     const totalInitialPool = parseFloat(data.killer3PoolBalance !== undefined ? data.killer3PoolBalance : 0);
     let totalSol = 0;
@@ -16016,8 +16031,13 @@ function updateHyperTitanModalData(data, ctxOverride) {
     const scale = (sc.botScaleMap && sc.botScaleMap.hyper) || sc.userBotScale || 0;
     const unlocked = Boolean(sc.userHyperUnlocked && scale > 0);
     const totalUsers = Math.max(1, Number(sc.activeUsersTotalCount || data.hyperPoolUsers || 1));
-    const posList = (unlocked && data.hyperPoolActive && Array.isArray(data.hyperPositions))
-        ? data.hyperPositions.filter(p => isPostCutoffTs(p.timestamp || p.created_at, CONTRACT_DEPLOY_CUTOFF_MS)).map(p => Object.assign({}, p, { solAmount: parseFloat(p.solAmount || 0) * scale, invested: parseFloat(p.invested || 0) * scale }))
+    const hLimit = Number((sc.uOpenSlotsMap && sc.uOpenSlotsMap.hyper) || 0);
+    const hSlotAmt = Math.max(8.0, Number((sc.userBotPlan && sc.userBotPlan.tradeSize) || 8.0));
+    const posList = (unlocked && data.hyperPoolActive && hLimit > 0 && Array.isArray(data.hyperPositions))
+        ? data.hyperPositions.filter(p => isPostCutoffTs(p.timestamp || p.created_at, CONTRACT_DEPLOY_CUTOFF_MS)).slice(0, hLimit).map(p => {
+            const ep = parseFloat(p.entryPrice || 0);
+            return Object.assign({}, p, { invested: hSlotAmt, solAmount: ep > 0 ? (hSlotAmt / ep) : parseFloat(p.solAmount || 0) * scale });
+        })
         : [];
     const totalInitialPool = parseFloat(data.hyperPoolBalance !== undefined ? data.hyperPoolBalance : 0);
     const userCap = sc.userCapital || 0;
