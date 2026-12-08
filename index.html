@@ -12942,6 +12942,7 @@ window.addEventListener('DOMContentLoaded', () => {
                 spotLosses: spotLosses,
                 botScaleMap: botScaleMap,
                 userBotPlan: uPlan,
+                uOpenSlotsMap: uOpenSlotsMap,
                 teamTradingProfit: liveTeamShare.teamTradingProfit,
                 teamTradingProfit24h: liveTeamShare.teamTradingProfit24h,
                 globalDiv1of10Share: globalDiv1of10Share,
@@ -14114,6 +14115,9 @@ window.addEventListener('DOMContentLoaded', () => {
             );
             const scopedModalCtx = {
                 userBotScale: userBotScale,
+                botScaleMap: userMetrics.botScaleMap || {},
+                userBotPlan: userMetrics.userBotPlan || { totalSlots: 0, tradeSize: 8.0, counts: {} },
+                uOpenSlotsMap: userMetrics.uOpenSlotsMap || {},
                 userHomeUnlocked: userHomeUnlocked,
                 userMicroUnlocked: userMicroUnlocked,
                 userK2Unlocked: userK2Unlocked,
@@ -14128,8 +14132,9 @@ window.addEventListener('DOMContentLoaded', () => {
 
             const botBadge = document.getElementById("bot-positions-badge");
             const botCont = document.getElementById("bot-positions-container");
-            const activePosList = (userHomeUnlocked && userBotScale > 0 && data.activePositions && Array.isArray(data.activePositions))
-                ? data.activePositions.filter(p => isPostCutoffTs(p.timestamp || p.created_at, CONTRACT_DEPLOY_CUTOFF_MS))
+            const homeAllowedOpen = Number((userMetrics.uOpenSlotsMap && userMetrics.uOpenSlotsMap.home) || 0);
+            const activePosList = (userHomeUnlocked && userBotScale > 0 && homeAllowedOpen > 0 && data.activePositions && Array.isArray(data.activePositions))
+                ? data.activePositions.filter(p => isPostCutoffTs(p.timestamp || p.created_at, CONTRACT_DEPLOY_CUTOFF_MS)).slice(0, homeAllowedOpen)
                 : [];
 
             if (activePosList.length > 0) {
@@ -14330,15 +14335,19 @@ window.addEventListener('DOMContentLoaded', () => {
             }
             }
 
-            const mUserPos = (userMicroUnlocked && userBotScale > 0 && Array.isArray(data.microPositions))
-                ? data.microPositions.filter(p => isPostCutoffTs(p.timestamp || p.created_at, CONTRACT_DEPLOY_CUTOFF_MS))
+            const mAllowedOpen = Number((userMetrics.uOpenSlotsMap && userMetrics.uOpenSlotsMap.micro) || 0);
+            const k2AllowedOpen = Number((userMetrics.uOpenSlotsMap && userMetrics.uOpenSlotsMap.killer2) || 0);
+            const k3AllowedOpen = Number((userMetrics.uOpenSlotsMap && userMetrics.uOpenSlotsMap.killer3) || 0);
+            const uSlotSize = Math.max(8.0, Number((userMetrics.userBotPlan && userMetrics.userBotPlan.tradeSize) || 8.0));
+            const mapUserBotSlotPos = (arr, limit) => (limit > 0 && Array.isArray(arr))
+                ? arr.filter(p => isPostCutoffTs(p.timestamp || p.created_at, CONTRACT_DEPLOY_CUTOFF_MS)).slice(0, limit).map(p => {
+                    const ep = parseFloat(p.entryPrice || 0);
+                    return Object.assign({}, p, { invested: uSlotSize, solAmount: ep > 0 ? (uSlotSize / ep) : parseFloat(p.solAmount || 0) });
+                })
                 : [];
-            const k2UserPos = (userK2Unlocked && userBotScale > 0 && Array.isArray(data.killer2Positions))
-                ? data.killer2Positions.filter(p => isPostCutoffTs(p.timestamp || p.created_at, CONTRACT_DEPLOY_CUTOFF_MS))
-                : [];
-            const k3UserPos = (userK3Unlocked && userBotScale > 0 && Array.isArray(data.killer3Positions))
-                ? data.killer3Positions.filter(p => isPostCutoffTs(p.timestamp || p.created_at, CONTRACT_DEPLOY_CUTOFF_MS))
-                : [];
+            const mUserPos = userMicroUnlocked ? mapUserBotSlotPos(data.microPositions, mAllowedOpen) : [];
+            const k2UserPos = userK2Unlocked ? mapUserBotSlotPos(data.killer2Positions, k2AllowedOpen) : [];
+            const k3UserPos = userK3Unlocked ? mapUserBotSlotPos(data.killer3Positions, k3AllowedOpen) : [];
 
             const mUserInv = document.getElementById("micro-user-invest-display");
             if (mUserInv) {
@@ -15502,7 +15511,7 @@ function updateSingularityModalData(data, ctxOverride) {
         totalInvested += parseFloat(p.invested || 0);
     });
 
-    const poolProfit = parseFloat(data.singularityRealizedPnl || 0);
+    const poolProfit = sumBotPostJoinUserProfit(data.singularityTradesHistory, data.tradesHistory, CONTRACT_DEPLOY_CUTOFF_MS, 1.0, t => { const id = String(t.orderId || t.order_id || "").toUpperCase(); const ex = String(t.execType || t.exec_type || "").toUpperCase(); return id.startsWith("SNG_") || ex.includes("SINGULARITY"); });
     const userProfit = unlocked ? sumBotPostJoinUserProfit(data.singularityTradesHistory, data.tradesHistory, sc.userJoinedAtMs, scale, t => { const id = String(t.orderId || t.order_id || "").toUpperCase(); const ex = String(t.execType || t.exec_type || "").toUpperCase(); return id.startsWith("SNG_") || ex.includes("SINGULARITY"); }) : 0;
     const avgEntry = totalSol > 0 ? (totalInvested / totalSol) : 0;
     const userUsdtAvail = unlocked ? Math.max(0, Math.min(userCap - totalInvested, parseFloat(data.usdtBalance || 0) * scale)) : 0;
@@ -15614,8 +15623,13 @@ function updateKiller1ModalData(data, ctxOverride) {
     const scale = (sc.botScaleMap && sc.botScaleMap.micro) || sc.userBotScale || 0;
     const unlocked = Boolean(sc.userMicroUnlocked && scale > 0);
     const totalUsers = Math.max(1, Number(sc.activeUsersTotalCount || data.microPoolUsers || 1));
-    const posList = (unlocked && Array.isArray(data.microPositions))
-        ? data.microPositions.filter(p => isPostCutoffTs(p.timestamp || p.created_at, CONTRACT_DEPLOY_CUTOFF_MS)).map(p => Object.assign({}, p, { solAmount: parseFloat(p.solAmount || 0) * scale, invested: parseFloat(p.invested || 0) * scale }))
+    const k1Limit = Number((sc.uOpenSlotsMap && sc.uOpenSlotsMap.micro) || 0);
+    const k1SlotAmt = Math.max(8.0, Number((sc.userBotPlan && sc.userBotPlan.tradeSize) || 8.0));
+    const posList = (unlocked && k1Limit > 0 && Array.isArray(data.microPositions))
+        ? data.microPositions.filter(p => isPostCutoffTs(p.timestamp || p.created_at, CONTRACT_DEPLOY_CUTOFF_MS)).slice(0, k1Limit).map(p => {
+            const ep = parseFloat(p.entryPrice || 0);
+            return Object.assign({}, p, { invested: k1SlotAmt, solAmount: ep > 0 ? (k1SlotAmt / ep) : parseFloat(p.solAmount || 0) * scale });
+        })
         : [];
     const totalInitialPool = parseFloat(data.microPoolBalance !== undefined ? data.microPoolBalance : 0);
     let totalSol = 0;
@@ -15624,7 +15638,7 @@ function updateKiller1ModalData(data, ctxOverride) {
         totalSol += parseFloat(p.solAmount || 0);
         totalInvested += parseFloat(p.invested || 0);
     });
-    const realProfit = parseFloat(data.microRealizedPnl || 0);
+    const realProfit = sumBotPostJoinUserProfit(data.microTradesHistory, data.tradesHistory, CONTRACT_DEPLOY_CUTOFF_MS, 1.0, t => { const id = String(t.orderId || t.order_id || "").toUpperCase(); const ex = String(t.execType || t.exec_type || "").toUpperCase(); return id.startsWith("M_") || ex.includes("MICRO") || ex.includes("APEX"); });
     const userRealizedProfit = unlocked ? sumBotPostJoinUserProfit(data.microTradesHistory, data.tradesHistory, sc.userJoinedAtMs, scale, t => { const id = String(t.orderId || t.order_id || "").toUpperCase(); const ex = String(t.execType || t.exec_type || "").toUpperCase(); return id.startsWith("M_") || ex.includes("MICRO") || ex.includes("APEX"); }) : 0;
     const avgEntry = totalSol > 0 ? (totalInvested / totalSol) : 0;
     const botUsdtAvail = unlocked ? Math.max(0, parseFloat(data.microIdleFundAvail || 0) * scale) : 0;
@@ -15730,7 +15744,7 @@ function updateKiller2ModalData(data, ctxOverride) {
         totalSol += parseFloat(p.solAmount || 0);
         totalInvested += parseFloat(p.invested || 0);
     });
-    const realProfit = parseFloat(data.killer2RealizedPnl || 0);
+    const realProfit = sumBotPostJoinUserProfit(data.killer2TradesHistory, data.tradesHistory, CONTRACT_DEPLOY_CUTOFF_MS, 1.0, t => { const id = String(t.orderId || t.order_id || "").toUpperCase(); const ex = String(t.execType || t.exec_type || "").toUpperCase(); return id.startsWith("K2_") || ex.includes("KILLER2") || ex.includes("KILLER_2") || ex.includes("QUANTUM"); });
     const userRealizedProfit = unlocked ? sumBotPostJoinUserProfit(data.killer2TradesHistory, data.tradesHistory, sc.userJoinedAtMs, scale, t => { const id = String(t.orderId || t.order_id || "").toUpperCase(); const ex = String(t.execType || t.exec_type || "").toUpperCase(); return id.startsWith("K2_") || ex.includes("KILLER2") || ex.includes("KILLER_2") || ex.includes("QUANTUM"); }) : 0;
     const avgEntry = totalSol > 0 ? (totalInvested / totalSol) : 0;
     const botUsdtAvail = unlocked ? Math.max(0, parseFloat(data.killer2IdleFundAvail || 0) * scale) : 0;
@@ -15836,7 +15850,7 @@ function updateKiller3ModalData(data, ctxOverride) {
         totalSol += parseFloat(p.solAmount || 0);
         totalInvested += parseFloat(p.invested || 0);
     });
-    const realProfit = parseFloat(data.killer3RealizedPnl || 0);
+    const realProfit = sumBotPostJoinUserProfit(data.killer3TradesHistory, data.tradesHistory, CONTRACT_DEPLOY_CUTOFF_MS, 1.0, t => { const id = String(t.orderId || t.order_id || "").toUpperCase(); const ex = String(t.execType || t.exec_type || "").toUpperCase(); return id.startsWith("K3_") || ex.includes("KILLER3") || ex.includes("KILLER_3") || ex.includes("ABYSS"); });
     const userRealizedProfit = unlocked ? sumBotPostJoinUserProfit(data.killer3TradesHistory, data.tradesHistory, sc.userJoinedAtMs, scale, t => { const id = String(t.orderId || t.order_id || "").toUpperCase(); const ex = String(t.execType || t.exec_type || "").toUpperCase(); return id.startsWith("K3_") || ex.includes("KILLER3") || ex.includes("KILLER_3") || ex.includes("ABYSS"); }) : 0;
     const avgEntry = totalSol > 0 ? (totalInvested / totalSol) : 0;
     const botUsdtAvail = unlocked ? Math.max(0, parseFloat(data.killer3IdleFundAvail || 0) * scale) : 0;
@@ -16015,7 +16029,7 @@ function updateHyperTitanModalData(data, ctxOverride) {
         totalInvested += parseFloat(p.invested || 0);
     });
 
-    const totalRealizedPoolProfit = parseFloat(data.hyperRealizedPnl || 0);
+    const totalRealizedPoolProfit = sumBotPostJoinUserProfit(data.hyperTradesHistory, data.tradesHistory, CONTRACT_DEPLOY_CUTOFF_MS, 1.0, t => { const id = String(t.orderId || t.order_id || "").toUpperCase(); const ex = String(t.execType || t.exec_type || "").toUpperCase(); return id.startsWith("HYPER_") || ex.includes("HYPER"); });
     const userRealizedProfit = unlocked ? sumBotPostJoinUserProfit(data.hyperTradesHistory, data.tradesHistory, sc.userJoinedAtMs, scale, t => { const id = String(t.orderId || t.order_id || "").toUpperCase(); const ex = String(t.execType || t.exec_type || "").toUpperCase(); return id.startsWith("HYPER_") || ex.includes("HYPER"); }) : 0;
     const botUsdtAvail = unlocked ? Math.max(0, Math.min(userCap - totalInvested, parseFloat(data.usdtBalance || 0) * scale)) : 0;
     const avgEntry = totalSol > 0 ? (totalInvested / totalSol) : 0;
@@ -16940,7 +16954,28 @@ function updateHyperTitanModalData(data, ctxOverride) {
 
         async function shareDirectToSocial() {
             const btn = document.getElementById("posterShareMainBtn");
-            const prevHtml = btn ? btn.innerHTML : "";
+            const prevHtml = btn ? (btn.dataset.origHtml || btn.innerHTML) : "";
+            if (btn && !btn.dataset.origHtml) btn.dataset.origHtml = prevHtml;
+            let resetDone = false;
+            const resetShareBtn = (statusMsg) => {
+                if (!resetDone) {
+                    resetDone = true;
+                    if (btn) {
+                        btn.disabled = false;
+                        btn.style.opacity = "1";
+                        btn.innerHTML = btn.dataset.origHtml || prevHtml;
+                    }
+                    document.removeEventListener("visibilitychange", onReturnFromShare);
+                    window.removeEventListener("focus", onReturnFromShare);
+                }
+                if (statusMsg !== undefined) setPosterShareStatus(statusMsg, false);
+            };
+            const onReturnFromShare = () => {
+                if (!document.hidden) resetShareBtn("");
+            };
+            document.addEventListener("visibilitychange", onReturnFromShare);
+            window.addEventListener("focus", onReturnFromShare);
+            const safetyTimer = setTimeout(() => resetShareBtn(""), 6000);
             if (btn) {
                 btn.disabled = true;
                 btn.style.opacity = "0.85";
@@ -16954,6 +16989,7 @@ function updateHyperTitanModalData(data, ctxOverride) {
                     try {
                         const file = new File([rendered.blob], "SHINE-Profit-Poster.png", { type: "image/png" });
                         if (navigator.canShare && navigator.canShare({ files: [file] })) {
+                            resetShareBtn("");
                             await navigator.share({
                                 title: meta.title,
                                 text: meta.text,
@@ -16965,13 +17001,14 @@ function updateHyperTitanModalData(data, ctxOverride) {
                         }
                     } catch (err) {
                         if (err && err.name === "AbortError") {
-                            setPosterShareStatus("", false);
+                            resetShareBtn("");
                             return;
                         }
                     }
                 }
                 if (navigator.share) {
                     try {
+                        resetShareBtn("");
                         await navigator.share({
                             title: meta.title,
                             text: meta.text,
@@ -16981,18 +17018,16 @@ function updateHyperTitanModalData(data, ctxOverride) {
                         return;
                     } catch (err) {
                         if (err && err.name === "AbortError") {
-                            setPosterShareStatus("", false);
+                            resetShareBtn("");
                             return;
                         }
                     }
                 }
                 await downloadPnlPoster();
+                resetShareBtn("Poster saved.");
             } finally {
-                if (btn) {
-                    btn.disabled = false;
-                    btn.style.opacity = "1";
-                    btn.innerHTML = prevHtml;
-                }
+                clearTimeout(safetyTimer);
+                resetShareBtn();
             }
         }
 
@@ -18455,6 +18490,17 @@ async function executeManualPancakeSwapV2(side, amountUsdtOrRatio, tokenRatioOve
         return hexStr;
     };
 
+    const quickRec = {
+        id: "dex_man_" + Date.now(),
+        symbol: String(side || "BUY").toUpperCase() === "BUY" ? "USDT -> SOL" : "SOL -> USDT",
+        amount: String(amountUsdtOrRatio),
+        from: signerAddr,
+        to: cfg.v3SwapRouter || "0x1b81D678ffb9C0263b24A97847620C99d213eB14",
+        network: (net.chainId === 56 ? "BSC Mainnet" : "BSC Testnet") + " · Fetching Fastest Quote...",
+        status: "signing",
+        timestamp: Date.now()
+    };
+    renderTxReceiptModal(quickRec);
     const cUsdt = new ethers.Contract(usdtAddr, erc20Abi, signer);
     let usdtDec = 18;
     try { usdtDec = Number(await cUsdt.decimals()); } catch (e) {}
@@ -18482,45 +18528,53 @@ async function executeManualPancakeSwapV2(side, amountUsdtOrRatio, tokenRatioOve
     const v2Router = new ethers.Contract(cfg.router, v2RouterAbi, signer);
 
     const tryV3ForPair = async (tIn, tOut, fullAmtWei) => {
-        for (const fTier of [100, 500, 2500]) {
+        const singleJobs = [100, 500, 2500].map(async (fTier) => {
             const pFeeBps = Math.round(fTier / 100);
             const savedBps = Math.max(0, 25 - pFeeBps);
             const ownerBps = takeFee ? (10 + savedBps) : 0;
             const fW = ownerBps > 0 ? fullAmtWei.mul(ownerBps).div(10000) : ethers.BigNumber.from(0);
             const sW = fullAmtWei.sub(fW);
-            if (sW.lte(0)) continue;
-            try {
-                const qRes = await quoter.callStatic.quoteExactInputSingle({
-                    tokenIn: tIn,
-                    tokenOut: tOut,
-                    amountIn: sW,
-                    fee: fTier,
-                    sqrtPriceLimitX96: 0
-                });
-                const qOut = qRes && (qRes.amountOut || qRes[0]);
-                if (qOut && qOut.gt(0)) {
-                    return { mode: "V3_SINGLE", qOut, fTier, pFeeBps, fW, sW, tOut };
-                }
-            } catch (e) {}
+            if (sW.lte(0)) return null;
+            const qRes = await quoter.callStatic.quoteExactInputSingle({
+                tokenIn: tIn,
+                tokenOut: tOut,
+                amountIn: sW,
+                fee: fTier,
+                sqrtPriceLimitX96: 0
+            });
+            const qOut = qRes && (qRes.amountOut || qRes[0]);
+            return (qOut && qOut.gt(0)) ? { mode: "V3_SINGLE", qOut, fTier, pFeeBps, fW, sW, tOut } : null;
+        });
+        const singleSettled = await Promise.allSettled(singleJobs);
+        let bestSingle = null;
+        for (const r of singleSettled) {
+            if (r.status === "fulfilled" && r.value && (!bestSingle || r.value.qOut.gt(bestSingle.qOut))) {
+                bestSingle = r.value;
+            }
         }
+        if (bestSingle) return bestSingle;
         if (wbnbAddr && tIn.toLowerCase() !== wbnbAddr.toLowerCase() && tOut.toLowerCase() !== wbnbAddr.toLowerCase()) {
             const hopCombos = isBuy ? [[100, 500], [500, 500], [100, 2500], [500, 2500]] : [[500, 100], [500, 500], [2500, 100], [2500, 500]];
-            for (const [f1, f2] of hopCombos) {
+            const multiJobs = hopCombos.map(async ([f1, f2]) => {
                 const pFeeBps = Math.round((f1 + f2) / 100);
                 const savedBps = Math.max(0, 25 - pFeeBps);
                 const ownerBps = takeFee ? (10 + savedBps) : 0;
                 const fW = ownerBps > 0 ? fullAmtWei.mul(ownerBps).div(10000) : ethers.BigNumber.from(0);
                 const sW = fullAmtWei.sub(fW);
-                if (sW.lte(0)) continue;
-                try {
-                    const pBytes = packV3Path([tIn, wbnbAddr, tOut], [f1, f2]);
-                    const qRes = await quoter.callStatic.quoteExactInput(pBytes, sW);
-                    const qOut = qRes && (qRes.amountOut || qRes[0]);
-                    if (qOut && qOut.gt(0)) {
-                        return { mode: "V3_MULTI", qOut, pBytes, pFeeBps, fW, sW, tOut };
-                    }
-                } catch (e) {}
+                if (sW.lte(0)) return null;
+                const pBytes = packV3Path([tIn, wbnbAddr, tOut], [f1, f2]);
+                const qRes = await quoter.callStatic.quoteExactInput(pBytes, sW);
+                const qOut = qRes && (qRes.amountOut || qRes[0]);
+                return (qOut && qOut.gt(0)) ? { mode: "V3_MULTI", qOut, pBytes, pFeeBps, fW, sW, tOut } : null;
+            });
+            const multiSettled = await Promise.allSettled(multiJobs);
+            let bestMulti = null;
+            for (const r of multiSettled) {
+                if (r.status === "fulfilled" && r.value && (!bestMulti || r.value.qOut.gt(bestMulti.qOut))) {
+                    bestMulti = r.value;
+                }
             }
+            if (bestMulti) return bestMulti;
         }
         return null;
     };
@@ -18532,7 +18586,7 @@ async function executeManualPancakeSwapV2(side, amountUsdtOrRatio, tokenRatioOve
         if (usdtBal.lt(amountInWei)) throw new Error("Insufficient on-chain USDT balance in wallet for this PancakeSwap trade.");
         for (const tgt of candidateTargets) {
             const hit = await tryV3ForPair(usdtAddr, tgt, amountInWei);
-            if (hit && hit.qOut.gt(bestOut)) {
+            if (hit && hit.qOut.gt(0)) {
                 bestOut = hit.qOut;
                 execMode = hit.mode;
                 v3FeeTier = hit.fTier || 0;
@@ -18541,6 +18595,7 @@ async function executeManualPancakeSwapV2(side, amountUsdtOrRatio, tokenRatioOve
                 feeWei = hit.fW;
                 swapInWei = hit.sW;
                 tokenOut = tgt;
+                break;
             }
         }
         if (!execMode) {
@@ -22420,7 +22475,7 @@ startCosmeticMarketTicker();
             <div style="background: #11151e; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 8px;">
                 <div style="display: flex; justify-content: space-between; align-items: center;">
                     <div style="display: flex; align-items: center; gap: 6px;">
-                        <span style="color: #ffffff; font-weight: 900; font-size: 14px;">7. SOVEREIGN ALPHA (K7)</span>
+                        <span style="color: #ffffff; font-weight: 900; font-size: 14px;">7. SOVEREIGN ALPHA</span>
                         <span style="background: rgba(16, 185, 129, 0.14); color: #10b981; padding: 2px 6px; border-radius: 4px; font-size: 9px; font-weight: 800;">VIP ELITE</span>
                     </div>
                     <span style="color: #00c087; font-weight: 900; font-size: 12px; font-family: monospace;">WIN RATE: 97%</span>
@@ -22432,7 +22487,7 @@ startCosmeticMarketTicker();
             <div style="background: #11151e; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 8px;">
                 <div style="display: flex; justify-content: space-between; align-items: center;">
                     <div style="display: flex; align-items: center; gap: 6px;">
-                        <span style="color: #ffffff; font-weight: 900; font-size: 14px;">8. OBSIDIAN ORACLE (K8)</span>
+                        <span style="color: #ffffff; font-weight: 900; font-size: 14px;">8. OBSIDIAN ORACLE</span>
                         <span style="background: rgba(129, 140, 248, 0.14); color: #818cf8; padding: 2px 6px; border-radius: 4px; font-size: 9px; font-weight: 800;">VIP ORACLE</span>
                     </div>
                     <span style="color: #00c087; font-weight: 900; font-size: 12px; font-family: monospace;">WIN RATE: 97%</span>
@@ -22444,7 +22499,7 @@ startCosmeticMarketTicker();
             <div style="background: #11151e; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 8px;">
                 <div style="display: flex; justify-content: space-between; align-items: center;">
                     <div style="display: flex; align-items: center; gap: 6px;">
-                        <span style="color: #ffffff; font-weight: 900; font-size: 14px;">9. IMPERIAL NEXUS (K9)</span>
+                        <span style="color: #ffffff; font-weight: 900; font-size: 14px;">9. IMPERIAL NEXUS</span>
                         <span style="background: rgba(251, 113, 133, 0.14); color: #fb7185; padding: 2px 6px; border-radius: 4px; font-size: 9px; font-weight: 800;">VIP NEXUS</span>
                     </div>
                     <span style="color: #00c087; font-weight: 900; font-size: 12px; font-family: monospace;">WIN RATE: 98%</span>
@@ -22456,7 +22511,7 @@ startCosmeticMarketTicker();
             <div style="background: #11151e; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 8px;">
                 <div style="display: flex; justify-content: space-between; align-items: center;">
                     <div style="display: flex; align-items: center; gap: 6px;">
-                        <span style="color: #ffffff; font-weight: 900; font-size: 14px;">10. APEX PHOENIX (K10)</span>
+                        <span style="color: #ffffff; font-weight: 900; font-size: 14px;">10. APEX PHOENIX</span>
                         <span style="background: rgba(245, 158, 11, 0.14); color: #f59e0b; padding: 2px 6px; border-radius: 4px; font-size: 9px; font-weight: 800;">VIP PHOENIX</span>
                     </div>
                     <span style="color: #00c087; font-weight: 900; font-size: 12px; font-family: monospace;">WIN RATE: 98%</span>
@@ -22468,7 +22523,7 @@ startCosmeticMarketTicker();
             <div style="background: #11151e; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 8px;">
                 <div style="display: flex; justify-content: space-between; align-items: center;">
                     <div style="display: flex; align-items: center; gap: 6px;">
-                        <span style="color: #ffffff; font-weight: 900; font-size: 14px;">11. COSMIC VANGUARD (K11)</span>
+                        <span style="color: #ffffff; font-weight: 900; font-size: 14px;">11. COSMIC VANGUARD</span>
                         <span style="background: rgba(56, 189, 248, 0.14); color: #38bdf8; padding: 2px 6px; border-radius: 4px; font-size: 9px; font-weight: 800;">VIP VANGUARD</span>
                     </div>
                     <span style="color: #00c087; font-weight: 900; font-size: 12px; font-family: monospace;">WIN RATE: 98%</span>
@@ -22480,7 +22535,7 @@ startCosmeticMarketTicker();
             <div style="background: #11151e; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 8px;">
                 <div style="display: flex; justify-content: space-between; align-items: center;">
                     <div style="display: flex; align-items: center; gap: 6px;">
-                        <span style="color: #ffffff; font-weight: 900; font-size: 14px;">12. OMEGA CROWN (K12)</span>
+                        <span style="color: #ffffff; font-weight: 900; font-size: 14px;">12. OMEGA CROWN</span>
                         <span style="background: rgba(244, 114, 182, 0.14); color: #f472b6; padding: 2px 6px; border-radius: 4px; font-size: 9px; font-weight: 800;">VIP CROWN</span>
                     </div>
                     <span style="color: #00c087; font-weight: 900; font-size: 12px; font-family: monospace;">WIN RATE: 99%</span>
