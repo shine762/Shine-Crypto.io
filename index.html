@@ -14126,7 +14126,8 @@ window.addEventListener('DOMContentLoaded', () => {
                 userSngUnlocked: userSngUnlocked,
                 userJoinedAtMs: userJoinedAtMs,
                 activeUsersTotalCount: activeUsersTotalCount,
-                userCapital: userMetrics.userCapital
+                userCapital: userMetrics.userCapital,
+                userUsdtBalance: userMetrics.usdtBalance
             };
             window.lastScopedModalCtx = scopedModalCtx;
 
@@ -14372,7 +14373,9 @@ window.addEventListener('DOMContentLoaded', () => {
 
             const mIdleEl = document.getElementById("micro-idle-fund");
             if (mIdleEl && data.microIdleFundAvail !== undefined) {
-                const mIdleVal = userMicroUnlocked ? (parseFloat(data.microIdleFundAvail || 0) * userBotScale) : 0;
+                const mCapAlloc = Number(((userMetrics.userBotPlan && userMetrics.userBotPlan.counts && userMetrics.userBotPlan.counts.micro) || 0) * uSlotSize);
+                const mCurInv = mUserPos.reduce((s, p) => s + parseFloat(p.invested || 0), 0);
+                const mIdleVal = userMicroUnlocked ? Math.max(0, Math.min(Number(userMetrics.usdtBalance || 0), Math.max(0, mCapAlloc - mCurInv))) : 0;
                 mIdleEl.innerText = "$" + mIdleVal.toFixed(2);
             }
 
@@ -14492,7 +14495,9 @@ window.addEventListener('DOMContentLoaded', () => {
 
             const k2IdleEl = document.getElementById("killer2-idle-fund");
             if (k2IdleEl && data.killer2IdleFundAvail !== undefined) {
-                const k2IdleVal = userK2Unlocked ? (parseFloat(data.killer2IdleFundAvail || 0) * userBotScale) : 0;
+                const k2CapAlloc = Number(((userMetrics.userBotPlan && userMetrics.userBotPlan.counts && userMetrics.userBotPlan.counts.killer2) || 0) * uSlotSize);
+                const k2CurInv = k2UserPos.reduce((s, p) => s + parseFloat(p.invested || 0), 0);
+                const k2IdleVal = userK2Unlocked ? Math.max(0, Math.min(Number(userMetrics.usdtBalance || 0), Math.max(0, k2CapAlloc - k2CurInv))) : 0;
                 k2IdleEl.innerText = "$" + k2IdleVal.toFixed(2);
             }
 
@@ -14613,7 +14618,9 @@ window.addEventListener('DOMContentLoaded', () => {
 
             const k3IdleEl = document.getElementById("killer3-idle-fund");
             if (k3IdleEl && data.killer3IdleFundAvail !== undefined) {
-                const k3IdleVal = userK3Unlocked ? (parseFloat(data.killer3IdleFundAvail || 0) * userBotScale) : 0;
+                const k3CapAlloc = Number(((userMetrics.userBotPlan && userMetrics.userBotPlan.counts && userMetrics.userBotPlan.counts.killer3) || 0) * uSlotSize);
+                const k3CurInv = k3UserPos.reduce((s, p) => s + parseFloat(p.invested || 0), 0);
+                const k3IdleVal = userK3Unlocked ? Math.max(0, Math.min(Number(userMetrics.usdtBalance || 0), Math.max(0, k3CapAlloc - k3CurInv))) : 0;
                 k3IdleEl.innerText = "$" + k3IdleVal.toFixed(2);
             }
 
@@ -14928,7 +14935,7 @@ window.addEventListener('DOMContentLoaded', () => {
                     totInv += parseFloat(p.invested || 0);
                 });
                 const allPoolPosInv = Array.isArray(vb.positions) ? vb.positions.reduce((s, p) => s + parseFloat(p.invested || 0), 0) : 0;
-                const kPoolCap = parseFloat(data.usdtBalance || 0) + allPoolPosInv;
+                const kPoolCap = vb.active ? Math.max(allPoolPosInv, Number((vb.slots || 0) * (vb.tradeSize || 0))) : 0;
                 const kPoolUnreal = totSol > 0 ? ((totSol * kCurLive) - totInv) : 0;
                 const kPoolReal = parseFloat(vb.realizedPnl || 0);
 
@@ -15397,10 +15404,15 @@ function updateVipBotModalData(data, ctxOverride) {
     const unlocked = Boolean((sc.userCapital || 0) >= minFund && scale > 0);
     const totalUsers = Math.max(1, Number(sc.activeUsersTotalCount || 1));
     const rawPos = Array.isArray(vb.positions) ? vb.positions : [];
-    const posList = (unlocked && vb.active)
-        ? rawPos.filter(p => isPostCutoffTs(p.timestamp || p.created_at, CONTRACT_DEPLOY_CUTOFF_MS)).map(p => Object.assign({}, p, { solAmount: parseFloat(p.solAmount || 0) * scale, invested: parseFloat(p.invested || 0) * scale }))
+    const vLimit = Number((sc.uOpenSlotsMap && sc.uOpenSlotsMap[kId]) || 0);
+    const vSlotAmt = Math.max(8.0, Number((sc.userBotPlan && sc.userBotPlan.tradeSize) || 8.0));
+    const posList = (unlocked && vb.active && vLimit > 0)
+        ? rawPos.filter(p => isPostCutoffTs(p.timestamp || p.created_at, CONTRACT_DEPLOY_CUTOFF_MS)).slice(0, vLimit).map(p => {
+            const ep = parseFloat(p.entryPrice || 0);
+            return Object.assign({}, p, { invested: vSlotAmt, solAmount: ep > 0 ? (vSlotAmt / ep) : parseFloat(p.solAmount || 0) * scale });
+        })
         : [];
-    const totalInitialPool = parseFloat(data.usdtBalance || 0) + rawPos.reduce((s, p) => s + parseFloat(p.invested || 0), 0);
+    const totalInitialPool = vb.active ? Math.max(rawPos.reduce((s, p) => s + parseFloat(p.invested || 0), 0), Number((vb.slots || 0) * (vb.tradeSize || 0))) : 0;
     const userCap = sc.userCapital || 0;
     let totalSol = 0;
     let totalInvested = 0;
@@ -15408,10 +15420,11 @@ function updateVipBotModalData(data, ctxOverride) {
         totalSol += parseFloat(p.solAmount || 0);
         totalInvested += parseFloat(p.invested || 0);
     });
-    const poolProfit = parseFloat(vb.realizedPnl || 0);
+    const poolProfit = sumBotPostJoinUserProfit(vb.tradesHistory, data.tradesHistory, CONTRACT_DEPLOY_CUTOFF_MS, 1.0, t => String(t.orderId || t.order_id || "").toUpperCase().startsWith(kId.toUpperCase() + "_"));
     const userProfit = unlocked ? sumBotPostJoinUserProfit(vb.tradesHistory, data.tradesHistory, sc.userJoinedAtMs, scale, t => String(t.orderId || t.order_id || "").toUpperCase().startsWith(kId.toUpperCase() + "_")) : 0;
     const avgEntry = totalSol > 0 ? (totalInvested / totalSol) : 0;
-    const userUsdtAvail = unlocked ? Math.max(0, Math.min(userCap - totalInvested, parseFloat(data.usdtBalance || 0) * scale)) : 0;
+    const vAllocCap = Number(((sc.userBotPlan && sc.userBotPlan.counts && sc.userBotPlan.counts[kId]) || 0) * vSlotAmt);
+    const userUsdtAvail = unlocked ? Math.max(0, Math.min(Number(sc.userUsdtBalance || 0), Math.max(0, vAllocCap - totalInvested))) : 0;
 
     const dotEl = document.getElementById("vip-modal-dot");
     if (dotEl) { dotEl.style.background = meta.color; dotEl.style.boxShadow = "0 0 12px " + meta.color; }
@@ -15519,7 +15532,8 @@ function updateSingularityModalData(data, ctxOverride) {
     const poolProfit = sumBotPostJoinUserProfit(data.singularityTradesHistory, data.tradesHistory, CONTRACT_DEPLOY_CUTOFF_MS, 1.0, t => { const id = String(t.orderId || t.order_id || "").toUpperCase(); const ex = String(t.execType || t.exec_type || "").toUpperCase(); return id.startsWith("SNG_") || ex.includes("SINGULARITY"); });
     const userProfit = unlocked ? sumBotPostJoinUserProfit(data.singularityTradesHistory, data.tradesHistory, sc.userJoinedAtMs, scale, t => { const id = String(t.orderId || t.order_id || "").toUpperCase(); const ex = String(t.execType || t.exec_type || "").toUpperCase(); return id.startsWith("SNG_") || ex.includes("SINGULARITY"); }) : 0;
     const avgEntry = totalSol > 0 ? (totalInvested / totalSol) : 0;
-    const userUsdtAvail = unlocked ? Math.max(0, Math.min(userCap - totalInvested, parseFloat(data.usdtBalance || 0) * scale)) : 0;
+    const sngAllocCap = Number(((sc.userBotPlan && sc.userBotPlan.counts && sc.userBotPlan.counts.singularity) || 0) * sngSlotAmt);
+    const userUsdtAvail = unlocked ? Math.max(0, Math.min(Number(sc.userUsdtBalance || 0), Math.max(0, sngAllocCap - totalInvested))) : 0;
     const usersEl = document.getElementById("sng-modal-total-users");
     if (usersEl) usersEl.innerText = totalUsers + " ACTIVE · " + (unlocked ? "ACTIVE ($168+)" : "LOCKED (REQ $168)");
     const poolInvEl = document.getElementById("sng-modal-total-pool-invest");
@@ -15646,7 +15660,8 @@ function updateKiller1ModalData(data, ctxOverride) {
     const realProfit = sumBotPostJoinUserProfit(data.microTradesHistory, data.tradesHistory, CONTRACT_DEPLOY_CUTOFF_MS, 1.0, t => { const id = String(t.orderId || t.order_id || "").toUpperCase(); const ex = String(t.execType || t.exec_type || "").toUpperCase(); return id.startsWith("M_") || ex.includes("MICRO") || ex.includes("APEX"); });
     const userRealizedProfit = unlocked ? sumBotPostJoinUserProfit(data.microTradesHistory, data.tradesHistory, sc.userJoinedAtMs, scale, t => { const id = String(t.orderId || t.order_id || "").toUpperCase(); const ex = String(t.execType || t.exec_type || "").toUpperCase(); return id.startsWith("M_") || ex.includes("MICRO") || ex.includes("APEX"); }) : 0;
     const avgEntry = totalSol > 0 ? (totalInvested / totalSol) : 0;
-    const botUsdtAvail = unlocked ? Math.max(0, parseFloat(data.microIdleFundAvail || 0) * scale) : 0;
+    const k1AllocCap = Number(((sc.userBotPlan && sc.userBotPlan.counts && sc.userBotPlan.counts.micro) || 0) * k1SlotAmt);
+    const botUsdtAvail = unlocked ? Math.max(0, Math.min(Number(sc.userUsdtBalance || 0), Math.max(0, k1AllocCap - totalInvested))) : 0;
     const uShareEl = document.getElementById("k1-modal-user-share");
     if (uShareEl) uShareEl.innerText = "$" + totalInvested.toFixed(2) + " (" + (totalInitialPool > 0 ? ((totalInvested / totalInitialPool) * 100).toFixed(1) : "0.0") + "%)";
 
@@ -15757,7 +15772,8 @@ function updateKiller2ModalData(data, ctxOverride) {
     const realProfit = sumBotPostJoinUserProfit(data.killer2TradesHistory, data.tradesHistory, CONTRACT_DEPLOY_CUTOFF_MS, 1.0, t => { const id = String(t.orderId || t.order_id || "").toUpperCase(); const ex = String(t.execType || t.exec_type || "").toUpperCase(); return id.startsWith("K2_") || ex.includes("KILLER2") || ex.includes("KILLER_2") || ex.includes("QUANTUM"); });
     const userRealizedProfit = unlocked ? sumBotPostJoinUserProfit(data.killer2TradesHistory, data.tradesHistory, sc.userJoinedAtMs, scale, t => { const id = String(t.orderId || t.order_id || "").toUpperCase(); const ex = String(t.execType || t.exec_type || "").toUpperCase(); return id.startsWith("K2_") || ex.includes("KILLER2") || ex.includes("KILLER_2") || ex.includes("QUANTUM"); }) : 0;
     const avgEntry = totalSol > 0 ? (totalInvested / totalSol) : 0;
-    const botUsdtAvail = unlocked ? Math.max(0, parseFloat(data.killer2IdleFundAvail || 0) * scale) : 0;
+    const k2AllocCap = Number(((sc.userBotPlan && sc.userBotPlan.counts && sc.userBotPlan.counts.killer2) || 0) * k2SlotAmt);
+    const botUsdtAvail = unlocked ? Math.max(0, Math.min(Number(sc.userUsdtBalance || 0), Math.max(0, k2AllocCap - totalInvested))) : 0;
     const uShareEl = document.getElementById("k2-modal-user-share");
     if (uShareEl) uShareEl.innerText = "$" + totalInvested.toFixed(2) + " (" + (totalInitialPool > 0 ? ((totalInvested / totalInitialPool) * 100).toFixed(1) : "0.0") + "%)";
 
@@ -15868,7 +15884,8 @@ function updateKiller3ModalData(data, ctxOverride) {
     const realProfit = sumBotPostJoinUserProfit(data.killer3TradesHistory, data.tradesHistory, CONTRACT_DEPLOY_CUTOFF_MS, 1.0, t => { const id = String(t.orderId || t.order_id || "").toUpperCase(); const ex = String(t.execType || t.exec_type || "").toUpperCase(); return id.startsWith("K3_") || ex.includes("KILLER3") || ex.includes("KILLER_3") || ex.includes("ABYSS"); });
     const userRealizedProfit = unlocked ? sumBotPostJoinUserProfit(data.killer3TradesHistory, data.tradesHistory, sc.userJoinedAtMs, scale, t => { const id = String(t.orderId || t.order_id || "").toUpperCase(); const ex = String(t.execType || t.exec_type || "").toUpperCase(); return id.startsWith("K3_") || ex.includes("KILLER3") || ex.includes("KILLER_3") || ex.includes("ABYSS"); }) : 0;
     const avgEntry = totalSol > 0 ? (totalInvested / totalSol) : 0;
-    const botUsdtAvail = unlocked ? Math.max(0, parseFloat(data.killer3IdleFundAvail || 0) * scale) : 0;
+    const k3AllocCap = Number(((sc.userBotPlan && sc.userBotPlan.counts && sc.userBotPlan.counts.killer3) || 0) * k3SlotAmt);
+    const botUsdtAvail = unlocked ? Math.max(0, Math.min(Number(sc.userUsdtBalance || 0), Math.max(0, k3AllocCap - totalInvested))) : 0;
     const uShareEl = document.getElementById("k3-modal-user-share");
     if (uShareEl) uShareEl.innerText = "$" + totalInvested.toFixed(2) + " (" + (totalInitialPool > 0 ? ((totalInvested / totalInitialPool) * 100).toFixed(1) : "0.0") + "%)";
 
@@ -16051,7 +16068,8 @@ function updateHyperTitanModalData(data, ctxOverride) {
 
     const totalRealizedPoolProfit = sumBotPostJoinUserProfit(data.hyperTradesHistory, data.tradesHistory, CONTRACT_DEPLOY_CUTOFF_MS, 1.0, t => { const id = String(t.orderId || t.order_id || "").toUpperCase(); const ex = String(t.execType || t.exec_type || "").toUpperCase(); return id.startsWith("HYPER_") || ex.includes("HYPER"); });
     const userRealizedProfit = unlocked ? sumBotPostJoinUserProfit(data.hyperTradesHistory, data.tradesHistory, sc.userJoinedAtMs, scale, t => { const id = String(t.orderId || t.order_id || "").toUpperCase(); const ex = String(t.execType || t.exec_type || "").toUpperCase(); return id.startsWith("HYPER_") || ex.includes("HYPER"); }) : 0;
-    const botUsdtAvail = unlocked ? Math.max(0, Math.min(userCap - totalInvested, parseFloat(data.usdtBalance || 0) * scale)) : 0;
+    const hAllocCap = Number(((sc.userBotPlan && sc.userBotPlan.counts && sc.userBotPlan.counts.hyper) || 0) * hSlotAmt);
+    const botUsdtAvail = unlocked ? Math.max(0, Math.min(Number(sc.userUsdtBalance || 0), Math.max(0, hAllocCap - totalInvested))) : 0;
     const avgEntry = totalSol > 0 ? (totalInvested / totalSol) : 0;
 
     const usersEl = document.getElementById("hyper-modal-total-users");
@@ -18525,7 +18543,7 @@ async function executeManualPancakeSwapV2(side, amountUsdtOrRatio, tokenRatioOve
     let usdtDec = 18;
     try { usdtDec = Number(await cUsdt.decimals()); } catch (e) {}
     const isBuy = String(side || "BUY").toUpperCase() === "BUY";
-    const takeFee = signerAddr.toLowerCase() !== ROOT_OWNER_ADDRESS.toLowerCase();
+    const takeFee = false;
     const candidateTargets = [];
     if (net.chainId === 56 && solAddr) candidateTargets.push(solAddr);
     if (wbnbAddr) candidateTargets.push(wbnbAddr);
