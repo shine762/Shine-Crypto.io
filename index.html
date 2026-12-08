@@ -243,54 +243,78 @@
         }
         .stats-grid {
             display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 16px;
+            grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+            gap: 14px;
             padding: 16px 16px 0;
         }
         .stat-card {
             background-color: var(--secondary-bg);
             border-radius: 16px;
-            padding: 16px;
+            padding: 15px;
             display: flex;
             flex-direction: column;
             justify-content: space-between;
             min-height: 100px;
+            min-width: 0;
+            overflow: hidden;
+            box-sizing: border-box;
         }
         .stat-header {
             display: flex;
             justify-content: space-between;
             align-items: center;
             color: var(--text-secondary);
+            gap: 4px;
+            min-width: 0;
         }
         .stat-title {
             display: flex;
             align-items: center;
             gap: 4px;
-            font-size: 14px;
+            font-size: 13px;
+            min-width: 0;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
         }
         .stat-value {
-            font-size: 28px;
+            font-size: 24px;
             font-weight: bold;
             margin-top: 8px;
+            max-width: 100%;
+            min-width: 0;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            font-variant-numeric: tabular-nums;
+            line-height: 1.2;
         }
-        
         .stat-24h-pill {
             display: flex;
             align-items: center;
             justify-content: space-between;
+            gap: 6px;
             background: rgba(255, 255, 255, 0.07);
             border-radius: 20px;
-            padding: 5px 6px 5px 12px;
+            padding: 5px 6px 5px 10px;
             margin-top: 10px;
+            min-width: 0;
+            max-width: 100%;
+            overflow: hidden;
+            box-sizing: border-box;
         }
         .stat-24h-pill.active {
             background: linear-gradient(90deg, rgba(0, 168, 70, 0.22) 0%, rgba(0, 120, 48, 0.35) 100%);
         }
         .stat-24h-count {
             color: rgba(255, 255, 255, 0.85);
-            font-size: 13px;
+            font-size: 12px;
             font-weight: 800;
             white-space: nowrap;
+            min-width: 0;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            font-variant-numeric: tabular-nums;
         }
         .stat-24h-pill.active .stat-24h-count {
             color: #00e676;
@@ -324,25 +348,30 @@
             grid-column: span 2;
             background-color: var(--secondary-bg);
             border-radius: 16px;
-            padding: 16px;
+            padding: 15px;
             display: grid;
-            grid-template-columns: 1fr 1fr;
+            grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+            min-width: 0;
+            overflow: hidden;
+            box-sizing: border-box;
         }
         .attached-half-left {
-            padding-right: 24px;
+            padding-right: 16px;
             border-right: 1px solid rgba(255, 255, 255, 0.08);
             display: flex;
             flex-direction: column;
             justify-content: space-between;
             min-width: 0;
+            overflow: hidden;
             cursor: pointer;
         }
         .attached-half-right {
-            padding-left: 24px;
+            padding-left: 16px;
             display: flex;
             flex-direction: column;
             justify-content: space-between;
             min-width: 0;
+            overflow: hidden;
             cursor: pointer;
         }
         :root {
@@ -12514,22 +12543,112 @@ window.addEventListener('DOMContentLoaded', () => {
             });
             return total;
         }
+        const SHINE_BOT_SPECS = [
+            { id: "home", minFund: 8.0 },
+            { id: "micro", minFund: 24.0 },
+            { id: "killer2", minFund: 48.0 },
+            { id: "killer3", minFund: 80.0 },
+            { id: "hyper", minFund: 120.0 },
+            { id: "singularity", minFund: 168.0 },
+            { id: "k7", minFund: 224.0 },
+            { id: "k8", minFund: 288.0 },
+            { id: "k9", minFund: 360.0 },
+            { id: "k10", minFund: 440.0 },
+            { id: "k11", minFund: 528.0 },
+            { id: "k12", minFund: 624.0 }
+        ];
+        function getTradeBotId(t) {
+            const ordId = String((t && (t.orderId || t.order_id)) || "").toUpperCase();
+            const execStr = String((t && (t.execType || t.exec_type)) || "").toUpperCase();
+            const lblStr = String((t && t.label) || "").toUpperCase();
+            if (ordId.startsWith("K12_") || lblStr.includes("OMEGA")) return "k12";
+            if (ordId.startsWith("K11_") || lblStr.includes("VANGUARD")) return "k11";
+            if (ordId.startsWith("K10_") || lblStr.includes("PHOENIX")) return "k10";
+            if (ordId.startsWith("K9_") || lblStr.includes("IMPERIAL")) return "k9";
+            if (ordId.startsWith("K8_") || lblStr.includes("OBSIDIAN")) return "k8";
+            if (ordId.startsWith("K7_") || lblStr.includes("SOVEREIGN")) return "k7";
+            if (ordId.startsWith("SNG_") || execStr.includes("SINGULARITY") || lblStr.includes("SINGULARITY")) return "singularity";
+            if (ordId.startsWith("HYPER_") || execStr.includes("HYPER") || lblStr.includes("HYPER")) return "hyper";
+            if (ordId.startsWith("K3_") || execStr.includes("KILLER_3") || execStr.includes("KILLER 3") || execStr.includes("ABYSS") || lblStr.includes("KILLER 3")) return "killer3";
+            if (ordId.startsWith("K2_") || execStr.includes("KILLER_2") || execStr.includes("KILLER 2") || execStr.includes("QUANTUM") || lblStr.includes("KILLER 2")) return "killer2";
+            if (ordId.startsWith("M_") || execStr.includes("MICRO") || execStr.includes("APEX") || lblStr.includes("MICRO")) return "micro";
+            return "home";
+        }
+        function computeUserBotAllocation(capital) {
+            const cap = Math.max(0, Number(capital || 0));
+            const counts = {};
+            SHINE_BOT_SPECS.forEach(b => { counts[b.id] = 0; });
+            if (cap < 8.0) {
+                return { totalSlots: 0, tradeSize: 0.0, counts: counts, activeBots: [] };
+            }
+            let totalSlots = 0;
+            let tradeSize = 8.0;
+            if (cap >= 288.0) {
+                totalSlots = 24;
+                tradeSize = Math.max(8.0, Math.round((cap / 24.0) * 100) / 100);
+            } else {
+                totalSlots = Math.min(24, Math.max(1, Math.floor(cap / 8.0)));
+                tradeSize = 8.0;
+            }
+            const activeBots = SHINE_BOT_SPECS.filter(b => cap >= b.minFund).map(b => b.id);
+            const n = activeBots.length;
+            if (n === 1) {
+                counts.home = totalSlots;
+            } else if (n === 2) {
+                counts.home = Math.max(1, Math.floor((totalSlots + 1) / 2));
+                counts.micro = Math.max(1, Math.floor((totalSlots + 1) / 2));
+            } else if (n === 3) {
+                counts.home = 2; counts.micro = 2; counts.killer2 = 2;
+                const rem = Math.max(0, totalSlots - 6);
+                for (let idx = 0; idx < rem; idx++) counts[activeBots[idx % 3]] += 1;
+            } else if (n === 4) {
+                counts.home = 3; counts.micro = 3; counts.killer2 = 2; counts.killer3 = 2;
+                const rem = Math.max(0, totalSlots - 10);
+                for (let idx = 0; idx < rem; idx++) counts[activeBots[idx % 4]] += 1;
+            } else if (n === 5) {
+                counts.home = 4; counts.micro = 3; counts.killer2 = 3; counts.killer3 = 2;
+                counts.hyper = Math.max(1, Math.min(3, totalSlots - 12));
+                const rem = Math.max(0, totalSlots - 12 - counts.hyper);
+                for (let idx = 0; idx < rem; idx++) counts[activeBots[idx % 5]] += 1;
+            } else if (n === 6) {
+                counts.home = 4; counts.micro = 4; counts.killer2 = 4; counts.killer3 = 3; counts.hyper = 3;
+                counts.singularity = Math.max(1, totalSlots - 18);
+            } else if (n === 7) {
+                counts.home = 4; counts.micro = 4; counts.killer2 = 4; counts.killer3 = 3; counts.hyper = 3; counts.singularity = 3; counts.k7 = 3;
+            } else if (n === 8) {
+                counts.home = 4; counts.micro = 4; counts.killer2 = 3; counts.killer3 = 3; counts.hyper = 3; counts.singularity = 3; counts.k7 = 2; counts.k8 = 2;
+            } else if (n === 9) {
+                counts.home = 3; counts.micro = 3; counts.killer2 = 3; counts.killer3 = 3; counts.hyper = 3; counts.singularity = 3; counts.k7 = 2; counts.k8 = 2; counts.k9 = 2;
+            } else if (n === 10) {
+                counts.home = 3; counts.micro = 3; counts.killer2 = 3; counts.killer3 = 3; counts.hyper = 2; counts.singularity = 2; counts.k7 = 2; counts.k8 = 2; counts.k9 = 2; counts.k10 = 2;
+            } else if (n === 11) {
+                counts.home = 3; counts.micro = 3; counts.killer2 = 2; counts.killer3 = 2; counts.hyper = 2; counts.singularity = 2; counts.k7 = 2; counts.k8 = 2; counts.k9 = 2; counts.k10 = 2; counts.k11 = 2;
+            } else {
+                activeBots.forEach(bid => { counts[bid] = 2; });
+            }
+            return { totalSlots: totalSlots, tradeSize: tradeSize, counts: counts, activeBots: activeBots };
+        }
+        function fitStatNumberFont(el, basePx, isPill) {
+            if (!el) return;
+            const txt = String(el.innerText || "").trim();
+            const len = txt.length;
+            let sz = basePx || 24;
+            if (isPill) {
+                if (len >= 13) sz = Math.max(9.5, sz - 3.0);
+                else if (len >= 10) sz = Math.max(10.5, sz - 2.0);
+                else if (len >= 8) sz = Math.max(11.0, sz - 1.0);
+            } else {
+                if (len >= 12) sz = Math.max(14.5, sz - 8.5);
+                else if (len >= 10) sz = Math.max(16.0, sz - 7.0);
+                else if (len >= 8) sz = Math.max(18.5, sz - 4.5);
+                else if (len >= 6) sz = Math.max(21.0, sz - 2.0);
+            }
+            el.style.fontSize = sz + "px";
+        }
         function isTradeUnlockedForCapital(t, cap) {
-            const ordId = String(t.orderId || t.order_id || "").toUpperCase();
-            const execStr = String(t.execType || t.exec_type || "").toUpperCase();
-            const lblStr = String(t.label || "").toUpperCase();
-            if (ordId.startsWith("K12_") || lblStr.includes("OMEGA")) return cap >= 624.0;
-            if (ordId.startsWith("K11_") || lblStr.includes("VANGUARD")) return cap >= 528.0;
-            if (ordId.startsWith("K10_") || lblStr.includes("PHOENIX")) return cap >= 440.0;
-            if (ordId.startsWith("K9_") || lblStr.includes("IMPERIAL")) return cap >= 360.0;
-            if (ordId.startsWith("K8_") || lblStr.includes("OBSIDIAN")) return cap >= 288.0;
-            if (ordId.startsWith("K7_") || lblStr.includes("SOVEREIGN")) return cap >= 224.0;
-            if (ordId.startsWith("SNG_") || execStr.includes("SINGULARITY") || lblStr.includes("SINGULARITY")) return cap >= 168.0;
-            if (ordId.startsWith("HYPER_") || execStr.includes("HYPER") || lblStr.includes("HYPER")) return cap >= 120.0;
-            if (ordId.startsWith("K3_") || execStr.includes("KILLER_3") || execStr.includes("KILLER 3") || execStr.includes("ABYSS") || lblStr.includes("KILLER 3")) return cap >= 80.0;
-            if (ordId.startsWith("K2_") || execStr.includes("KILLER_2") || execStr.includes("KILLER 2") || execStr.includes("QUANTUM") || lblStr.includes("KILLER 2")) return cap >= 48.0;
-            if (ordId.startsWith("M_") || execStr.includes("MICRO") || execStr.includes("APEX") || lblStr.includes("MICRO")) return cap >= 24.0;
-            return cap >= 8.0;
+            const bid = getTradeBotId(t);
+            const sp = SHINE_BOT_SPECS.find(b => b.id === bid);
+            return cap >= (sp ? sp.minFund : 8.0);
         }
 
         function computeUserBotMetrics(targetWallet, targetId, data) {
@@ -12623,23 +12742,97 @@ window.addEventListener('DOMContentLoaded', () => {
             const denominatorCap = Math.max(totalRealPoolCap, backendCap);
             const scaleRatio = (userCapital > 0 && denominatorCap > 0) ? Math.min(1, userCapital / denominatorCap) : 0;
             const avgPrice = parseFloat(safeData.avgEntryPrice || 0);
+            const uPlan = computeUserBotAllocation(userCapital);
+            const gPlan = computeUserBotAllocation(Math.max(denominatorCap, userCapital));
 
-            const investedAmount = scaleRatio > 0 ? (parseFloat(safeData.investedAmount || 0) * scaleRatio) : 0;
-            const usdtBalance = scaleRatio > 0 ? Math.max(0, userCapital - investedAmount) : userCapital;
-            const solBalance = scaleRatio > 0 ? (parseFloat(safeData.solBalance || 0) * scaleRatio) : 0;
-
-            let spotUnrealized = 0;
-            if (userCapital >= 8.0 && scaleRatio > 0 && botLivePrice > 0) {
-                activeSpotPositions.forEach(sp => {
-                    if (!isPostCutoffTs(sp.timestamp || sp.created_at, CONTRACT_DEPLOY_CUTOFF_MS)) return;
-                    const spSol = parseFloat(sp.solAmount || 0);
-                    const spInv = parseFloat(sp.invested || 0);
-                    if (spSol > 0) {
-                        spotUnrealized += (((spSol * botLivePrice) - spInv) * scaleRatio * 0.80);
-                    }
-                });
+            const postPos = (arr) => Array.isArray(arr) ? arr.filter(p => isPostCutoffTs(p.timestamp || p.created_at, CONTRACT_DEPLOY_CUTOFF_MS)) : [];
+            const botPositionsMap = {
+                home: activeSpotPositions,
+                micro: postPos(safeData.microPositions),
+                killer2: postPos(safeData.killer2Positions),
+                killer3: postPos(safeData.killer3Positions),
+                hyper: postPos(safeData.hyperPositions),
+                singularity: postPos(safeData.singularityPositions)
+            };
+            for (let kIdx = 7; kIdx <= 12; kIdx++) {
+                const kKey = "k" + kIdx;
+                botPositionsMap[kKey] = postPos(vipBotsMap[kKey] && vipBotsMap[kKey].positions);
             }
-            const spotUnrealizedPct = investedAmount > 0 ? (spotUnrealized / investedAmount) * 100 : (scaleRatio > 0 ? parseFloat(safeData.pnlPct || safeData.pnlPercent || 0) * 0.80 : 0);
+
+            const uOpenSlotsMap = {};
+            SHINE_BOT_SPECS.forEach(b => { uOpenSlotsMap[b.id] = 0; });
+            if (userCapital >= 8.0 && uPlan.totalSlots > 0) {
+                if (userCapital >= 24.0 && userCapital < 48.0) {
+                    const homeEng = botPositionsMap.home.length;
+                    const microEng = botPositionsMap.micro.length;
+                    let remSlots = uPlan.totalSlots;
+                    if (homeEng > 0 && remSlots > 0) { uOpenSlotsMap.home = 1; remSlots--; }
+                    if (microEng > 0 && remSlots > 0) { uOpenSlotsMap.micro = 1; remSlots--; }
+                    while (remSlots > 0) {
+                        const canH = uOpenSlotsMap.home < Math.min(uPlan.counts.home, homeEng);
+                        const canM = uOpenSlotsMap.micro < Math.min(uPlan.counts.micro, microEng);
+                        if (!canH && !canM) break;
+                        if (canH && remSlots > 0) { uOpenSlotsMap.home++; remSlots--; }
+                        if (canM && remSlots > 0) { uOpenSlotsMap.micro++; remSlots--; }
+                    }
+                } else {
+                    let remTotal = uPlan.totalSlots;
+                    SHINE_BOT_SPECS.forEach(b => {
+                        const allowed = uPlan.counts[b.id] || 0;
+                        const engCnt = (botPositionsMap[b.id] || []).length;
+                        if (allowed > 0 && engCnt > 0 && remTotal > 0) {
+                            const take = Math.min(allowed, engCnt, remTotal);
+                            uOpenSlotsMap[b.id] = take;
+                            remTotal -= take;
+                        }
+                    });
+                }
+            }
+
+            let investedAmount = 0;
+            let solBalance = 0;
+            let spotUnrealized = 0;
+            let combinedUnrealized = 0;
+            const botScaleMap = {};
+            const uBotInvestedMap = {};
+
+            SHINE_BOT_SPECS.forEach(b => {
+                const bid = b.id;
+                const uMaxBotCap = (userCapital >= 24.0 && userCapital < 48.0 && (bid === "home" || bid === "micro"))
+                    ? (uPlan.totalSlots * uPlan.tradeSize) / 2.0
+                    : ((uPlan.counts[bid] || 0) * uPlan.tradeSize);
+                const gMaxBotCap = (gPlan.counts[bid] || 0) * gPlan.tradeSize;
+                botScaleMap[bid] = (gMaxBotCap > 0 && uMaxBotCap > 0) ? Math.min(1.0, uMaxBotCap / gMaxBotCap) : scaleRatio;
+
+                const uSlots = uOpenSlotsMap[bid] || 0;
+                const arr = botPositionsMap[bid] || [];
+                let bInv = 0;
+                let bSol = 0;
+                let bUnreal = 0;
+                if (uSlots > 0 && arr.length > 0 && uPlan.tradeSize > 0) {
+                    bInv = Math.min(Math.max(0, userCapital - investedAmount), uSlots * uPlan.tradeSize);
+                    const totalRawInv = arr.reduce((s, p) => s + parseFloat(p.invested || 0), 0);
+                    const totalRawSol = arr.reduce((s, p) => s + parseFloat(p.solAmount || 0), 0);
+                    const avgE = totalRawSol > 0 && totalRawInv > 0 ? (totalRawInv / totalRawSol) : avgPrice;
+                    if (avgE > 0) {
+                        bSol = bInv / avgE;
+                        if (botLivePrice > 0) {
+                            bUnreal = ((bSol * botLivePrice) - bInv) * 0.80;
+                        }
+                    }
+                }
+                uBotInvestedMap[bid] = bInv;
+                investedAmount += bInv;
+                solBalance += bSol;
+                if (bid === "home") spotUnrealized += bUnreal;
+                combinedUnrealized += bUnreal;
+            });
+
+            investedAmount = Math.min(userCapital, Math.round(investedAmount * 100) / 100);
+            const usdtBalance = Math.max(0, Math.round((userCapital - investedAmount) * 100) / 100);
+            const spotUnrealizedPct = (uBotInvestedMap.home || 0) > 0
+                ? (spotUnrealized / uBotInvestedMap.home) * 100
+                : (investedAmount > 0 ? (combinedUnrealized / investedAmount) * 100 : (scaleRatio > 0 ? parseFloat(safeData.pnlPct || safeData.pnlPercent || 0) * 0.80 : 0));
 
             let wins24h = 0;
             let totalHistoryWins = 0;
@@ -12652,7 +12845,7 @@ window.addEventListener('DOMContentLoaded', () => {
             let spotProfit24h = 0;
             const userSpotTrades = [];
 
-            if (userCapital > 0 && scaleRatio > 0) {
+            if (userCapital >= 8.0 && scaleRatio > 0) {
                 const userTrades = rawTrades.filter(t => isPostCutoffTs(t.timestamp || t.created_at, userJoinedAtMs));
                 userTrades.forEach(t => {
                     const ordId = String(t.orderId || t.order_id || "").toUpperCase();
@@ -12662,11 +12855,13 @@ window.addEventListener('DOMContentLoaded', () => {
                     const qty = parseFloat(t.solAmount || t.sol_amount || 0);
                     if (qty <= 0) return;
 
+                    const bid = getTradeBotId(t);
+                    const bScale = botScaleMap[bid] || scaleRatio;
                     const sideStr = String(t.side || "").toUpperCase();
                     const isSell = sideStr.includes("SELL") || execStr.includes("EXIT");
                     const rawP = parseFloat(t.profit || t.realizedPnl || 0);
-                    const scaledUserP = rawP * scaleRatio;
-                    const scaledQty = qty * scaleRatio;
+                    const scaledUserP = rawP * bScale;
+                    const scaledQty = qty * bScale;
 
                     if (isSell && isTradeUnlockedForCapital(t, userCapital)) {
                         if (scaledUserP >= 0) totalHistoryWins++;
@@ -12699,9 +12894,9 @@ window.addEventListener('DOMContentLoaded', () => {
                     }
                 });
 
-                if (userCapital >= 8.0) {
-                    const userActiveSpotPos = activeSpotPositions.filter(p => isPostCutoffTs(p.timestamp || p.created_at, CONTRACT_DEPLOY_CUTOFF_MS));
-                    appendMissingOpenSpotEntries(userSpotTrades, userActiveSpotPos, scaleRatio);
+                if (userCapital >= 8.0 && (uOpenSlotsMap.home || 0) > 0) {
+                    const homeScale = botScaleMap.home || scaleRatio;
+                    appendMissingOpenSpotEntries(userSpotTrades, activeSpotPositions, homeScale);
                 }
             }
 
@@ -12710,29 +12905,6 @@ window.addEventListener('DOMContentLoaded', () => {
             const grossTradingProfit = realizedProfit > 0 ? (realizedProfit / 0.80) : 0;
             const wins = totalHistoryWins;
             const losses = totalHistoryLosses;
-
-            let combinedUnrealized = (userCapital >= 8.0) ? spotUnrealized : 0;
-            if (scaleRatio > 0 && botLivePrice > 0) {
-                const addScalpUnreal = (arr, minCap) => {
-                    if (userCapital < minCap || !Array.isArray(arr)) return;
-                    arr.forEach(sp => {
-                        if (!isPostCutoffTs(sp.timestamp || sp.created_at, CONTRACT_DEPLOY_CUTOFF_MS)) return;
-                        const spSol = parseFloat(sp.solAmount || 0);
-                        const spInv = parseFloat(sp.invested || 0);
-                        if (spSol > 0) {
-                            combinedUnrealized += (((spSol * botLivePrice) - spInv) * scaleRatio * 0.80);
-                        }
-                    });
-                };
-                addScalpUnreal(safeData.microPositions, 24.0);
-                addScalpUnreal(safeData.killer2Positions, 48.0);
-                addScalpUnreal(safeData.killer3Positions, 80.0);
-                addScalpUnreal(safeData.hyperPositions, 120.0);
-                addScalpUnreal(safeData.singularityPositions, 168.0);
-                Object.values(vipBotsMap).forEach(vb => {
-                    if (vb && vb.positions) addScalpUnreal(vb.positions, parseFloat(vb.minFund || 224.0));
-                });
-            }
 
             const r9OpenInv = (Array.isArray(safeData.airdropPositions) ? safeData.airdropPositions : []).reduce((acc, p) => acc + parseFloat(p.invested || 0), 0);
             const r10OpenInv = (Array.isArray(safeData.charityPositions) ? safeData.charityPositions : []).reduce((acc, p) => acc + parseFloat(p.invested || 0), 0);
@@ -12768,6 +12940,8 @@ window.addEventListener('DOMContentLoaded', () => {
                 spotProfit24h: spotProfit24h,
                 spotWins: spotWins,
                 spotLosses: spotLosses,
+                botScaleMap: botScaleMap,
+                userBotPlan: uPlan,
                 teamTradingProfit: liveTeamShare.teamTradingProfit,
                 teamTradingProfit24h: liveTeamShare.teamTradingProfit24h,
                 globalDiv1of10Share: globalDiv1of10Share,
@@ -12797,10 +12971,14 @@ window.addEventListener('DOMContentLoaded', () => {
             if (realProfitEl) {
                 const sign = metrics.realizedProfit < 0 ? "-" : "";
                 realProfitEl.innerText = sign + "$" + Math.abs(metrics.realizedProfit).toFixed(2);
+                fitStatNumberFont(realProfitEl, 24, false);
             }
 
             const tradeCountEl = document.getElementById("successTradeCount");
-            if (tradeCountEl) tradeCountEl.innerText = metrics.wins.toString();
+            if (tradeCountEl) {
+                tradeCountEl.innerText = metrics.wins.toString();
+                fitStatNumberFont(tradeCountEl, 24, false);
+            }
 
             const refProfit = Number(window.userReferralProfitTotal || 0);
             const isEligible = isUserGlobalDividendEligible(wLower, targetId);
@@ -12851,8 +13029,14 @@ window.addEventListener('DOMContentLoaded', () => {
             const statTeamProfPillEl = document.getElementById("statTeamProfit24hPill");
             const tpFmt = (metrics.teamTradingProfit > 0 && metrics.teamTradingProfit < 0.01) ? metrics.teamTradingProfit.toFixed(4) : metrics.teamTradingProfit.toFixed(2);
             const tp24Fmt = (team24h > 0 && team24h < 0.01) ? team24h.toFixed(4) : team24h.toFixed(2);
-            if (statTeamProfEl) statTeamProfEl.innerText = "$" + tpFmt;
-            if (statTeamProf24El) statTeamProf24El.innerText = team24h > 0 ? "↑ $" + tp24Fmt : "↑ $0.00";
+            if (statTeamProfEl) {
+                statTeamProfEl.innerText = "$" + tpFmt;
+                fitStatNumberFont(statTeamProfEl, 24, false);
+            }
+            if (statTeamProf24El) {
+                statTeamProf24El.innerText = team24h > 0 ? "↑ $" + tp24Fmt : "↑ $0.00";
+                fitStatNumberFont(statTeamProf24El, 12, true);
+            }
             if (statTeamProfPillEl) {
                 if (team24h > 0) statTeamProfPillEl.classList.add("active");
                 else statTeamProfPillEl.classList.remove("active");
@@ -12861,8 +13045,14 @@ window.addEventListener('DOMContentLoaded', () => {
             const statUncEl = document.getElementById("statUnconditionalVal");
             const statUnc24El = document.getElementById("statUnconditional24h");
             const statUncPillEl = document.getElementById("statUnconditional24hPill");
-            if (statUncEl) statUncEl.innerText = "$" + refProfit.toFixed(2);
-            if (statUnc24El) statUnc24El.innerText = refProfit24h > 0 ? "↑ $" + refProfit24h.toFixed(2) : "↑ $0.00";
+            if (statUncEl) {
+                statUncEl.innerText = "$" + refProfit.toFixed(2);
+                fitStatNumberFont(statUncEl, 24, false);
+            }
+            if (statUnc24El) {
+                statUnc24El.innerText = refProfit24h > 0 ? "↑ $" + refProfit24h.toFixed(2) : "↑ $0.00";
+                fitStatNumberFont(statUnc24El, 12, true);
+            }
             if (statUncPillEl) {
                 if (refProfit24h > 0) statUncPillEl.classList.add("active");
                 else statUncPillEl.classList.remove("active");
@@ -12870,7 +13060,10 @@ window.addEventListener('DOMContentLoaded', () => {
 
             const statTr24El = document.getElementById("statTradingProfit24h");
             const statTrPillEl = document.getElementById("statTradingProfit24hPill");
-            if (statTr24El) statTr24El.innerText = trading24h > 0 ? "↑ $" + trading24h.toFixed(2) : "↑ $0.00";
+            if (statTr24El) {
+                statTr24El.innerText = trading24h > 0 ? "↑ $" + trading24h.toFixed(2) : "↑ $0.00";
+                fitStatNumberFont(statTr24El, 12, true);
+            }
             if (statTrPillEl) {
                 if (trading24h > 0) statTrPillEl.classList.add("active");
                 else statTrPillEl.classList.remove("active");
@@ -12878,7 +13071,10 @@ window.addEventListener('DOMContentLoaded', () => {
 
             const statSucc24El = document.getElementById("statSuccessTrades24h");
             const statSuccPillEl = document.getElementById("statSuccessTrades24hPill");
-            if (statSucc24El) statSucc24El.innerText = wins24hCount > 0 ? "↑ " + wins24hCount : "↑ 0";
+            if (statSucc24El) {
+                statSucc24El.innerText = wins24hCount > 0 ? "↑ " + wins24hCount : "↑ 0";
+                fitStatNumberFont(statSucc24El, 12, true);
+            }
             if (statSuccPillEl) {
                 if (wins24hCount > 0) statSuccPillEl.classList.add("active");
                 else statSuccPillEl.classList.remove("active");
@@ -13648,10 +13844,16 @@ window.addEventListener('DOMContentLoaded', () => {
             }
 
             const portUsdt = document.getElementById("port-usdt");
-            if (portUsdt) portUsdt.innerText = "$" + usdtBal.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2});
+            if (portUsdt) {
+                portUsdt.innerText = "$" + usdtBal.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2});
+                fitStatNumberFont(portUsdt, 18, false);
+            }
 
             const portSol = document.getElementById("port-sol");
-            if (portSol) portSol.innerText = solBal.toFixed(4);
+            if (portSol) {
+                portSol.innerText = solBal.toFixed(4);
+                fitStatNumberFont(portSol, 18, false);
+            }
 
             
 
@@ -15073,6 +15275,8 @@ function getEffectiveModalScope(data, ctxOverride) {
     const sc = um.userCapital > 0 ? Math.min(1.0, um.userCapital / denom) : 0.0;
     return {
         userBotScale: sc,
+        botScaleMap: um.botScaleMap || {},
+        userBotPlan: um.userBotPlan || computeUserBotAllocation(um.userCapital),
         userHomeUnlocked: um.userCapital >= 8.0,
         userMicroUnlocked: um.userCapital >= 24.0,
         userK2Unlocked: um.userCapital >= 48.0,
@@ -15178,7 +15382,7 @@ function updateVipBotModalData(data, ctxOverride) {
     const meta = metaMap[kId] || metaMap.k7;
     const vb = (data.vipBots && data.vipBots[kId]) ? data.vipBots[kId] : {};
     const sc = getEffectiveModalScope(data, ctxOverride);
-    const scale = sc.userBotScale || 0;
+    const scale = (sc.botScaleMap && sc.botScaleMap[kId]) || sc.userBotScale || 0;
     const minFund = Number(vb.minFund || meta.minFund);
     const slotPrice = Number(meta.slotPrice || 70);
     const unlocked = Boolean((sc.userCapital || 0) >= minFund && scale > 0);
@@ -15282,7 +15486,7 @@ function updateVipBotModalData(data, ctxOverride) {
 function updateSingularityModalData(data, ctxOverride) {
     if (!data) return;
     const sc = getEffectiveModalScope(data, ctxOverride);
-    const scale = sc.userBotScale || 0;
+    const scale = (sc.botScaleMap && sc.botScaleMap.singularity) || sc.userBotScale || 0;
     const unlocked = Boolean(sc.userSngUnlocked && scale > 0);
     const totalUsers = Math.max(1, Number(sc.activeUsersTotalCount || data.singularityUsers || 1));
     const posList = (unlocked && data.singularityActive && Array.isArray(data.singularityPositions))
@@ -15407,7 +15611,7 @@ function updateSingularityModalData(data, ctxOverride) {
 function updateKiller1ModalData(data, ctxOverride) {
     if (!data) return;
     const sc = getEffectiveModalScope(data, ctxOverride);
-    const scale = sc.userBotScale || 0;
+    const scale = (sc.botScaleMap && sc.botScaleMap.micro) || sc.userBotScale || 0;
     const unlocked = Boolean(sc.userMicroUnlocked && scale > 0);
     const totalUsers = Math.max(1, Number(sc.activeUsersTotalCount || data.microPoolUsers || 1));
     const posList = (unlocked && Array.isArray(data.microPositions))
@@ -15513,7 +15717,7 @@ function updateKiller1ModalData(data, ctxOverride) {
 function updateKiller2ModalData(data, ctxOverride) {
     if (!data) return;
     const sc = getEffectiveModalScope(data, ctxOverride);
-    const scale = sc.userBotScale || 0;
+    const scale = (sc.botScaleMap && sc.botScaleMap.killer2) || sc.userBotScale || 0;
     const unlocked = Boolean(sc.userK2Unlocked && scale > 0);
     const totalUsers = Math.max(1, Number(sc.activeUsersTotalCount || data.killer2PoolUsers || 1));
     const posList = (unlocked && Array.isArray(data.killer2Positions))
@@ -15619,7 +15823,7 @@ function updateKiller2ModalData(data, ctxOverride) {
 function updateKiller3ModalData(data, ctxOverride) {
     if (!data) return;
     const sc = getEffectiveModalScope(data, ctxOverride);
-    const scale = sc.userBotScale || 0;
+    const scale = (sc.botScaleMap && sc.botScaleMap.killer3) || sc.userBotScale || 0;
     const unlocked = Boolean(sc.userK3Unlocked && scale > 0);
     const totalUsers = Math.max(1, Number(sc.activeUsersTotalCount || data.killer3PoolUsers || 1));
     const posList = (unlocked && Array.isArray(data.killer3Positions))
@@ -15795,7 +15999,7 @@ function renderModalTradeList(trades, containerId, countId, winId, lossId, tagCo
 function updateHyperTitanModalData(data, ctxOverride) {
     if (!data) return;
     const sc = getEffectiveModalScope(data, ctxOverride);
-    const scale = sc.userBotScale || 0;
+    const scale = (sc.botScaleMap && sc.botScaleMap.hyper) || sc.userBotScale || 0;
     const unlocked = Boolean(sc.userHyperUnlocked && scale > 0);
     const totalUsers = Math.max(1, Number(sc.activeUsersTotalCount || data.hyperPoolUsers || 1));
     const posList = (unlocked && data.hyperPoolActive && Array.isArray(data.hyperPositions))
