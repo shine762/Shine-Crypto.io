@@ -439,7 +439,7 @@ const SHINE_VAULT_ABI = [
 "function claimAllRewards(uint256 _totalUserEarned, uint256 _totalTeamEarned, uint256 _totalGlobalDivCumulative, uint256 _deadline, bytes calldata _signature) external",
 "function claimBotPrincipal(uint256 _payoutUsdt, uint256 _nonce, uint256 _deadline, bytes calldata _signature) external",
 "function depositManualToken(address _token, uint256 _amount) external payable",
-"function withdrawManualToken(address _token, uint256 _amount) external",
+"function withdrawManualToken(address _token, uint256 _amount, bool _unwrapBnb) external",
 "function userManualBalances(address _user, address _token) view returns (uint256)",
 "function principalClaimNonce(address _user) view returns (uint256)",
 "function totalPrincipalClaimed(address _user) view returns (uint256)",
@@ -15143,7 +15143,9 @@ const tx = await vaultC.depositManualToken(tAddr, amtWei);
 await tx.wait(1);
 }
 } else {
-const tx = await vaultC.withdrawManualToken(tAddr, amtWei);
+const isNativeWithdraw = tAddr === ethers.constants.AddressZero;
+const withdrawTok = isNativeWithdraw ? cfg.wbnb : tAddr;
+const tx = await vaultC.withdrawManualToken(withdrawTok, amtWei, isNativeWithdraw);
 await tx.wait(1);
 }
 await ensureWalletSession();
@@ -15181,11 +15183,12 @@ return;
 }
 if (bodyEl) {
 bodyEl.innerHTML =
-'<div style="display:flex;justify-content:space-between;"><span>Total Active Slots Cost:</span><strong>$' + Number(d.totalSlotCost || 0).toFixed(2) + ' USDT</strong></div>' +
-'<div style="display:flex;justify-content:space-between;"><span>V1-L0 Kept Active (Permanent):</span><strong style="color:#00c087;">$' + Number(d.keptV1Capital || 0).toFixed(2) + ' USDT</strong></div>' +
-'<div style="display:flex;justify-content:space-between;border-top:1px solid rgba(255,255,255,0.08);padding-top:8px;"><span>Withdrawable 80% Bot Capital:</span><strong style="color:#fbbf24;font-size:15px;">$' + Number(d.netPayout || 0).toFixed(2) + ' USDT</strong></div>';
+'<div style="display:flex;justify-content:space-between;"><span>Total Active 80% Bot Capital:</span><strong>$' + Number(d.totalUserCapUsd || 0).toFixed(2) + ' USDT</strong></div>' +
+'<div style="display:flex;justify-content:space-between;"><span>V1-L0 Kept Active (Permanent):</span><strong style="color:#00c087;">$' + Number(d.v1LockedUsd || 0).toFixed(2) + ' USDT</strong></div>' +
+'<div style="display:flex;justify-content:space-between;"><span>Open Trade Loss & Slippage Adjustment:</span><strong style="color:#ff6b8b;">-$' + Number(d.lossAdjustmentUsd || 0).toFixed(2) + ' USDT</strong></div>' +
+'<div style="display:flex;justify-content:space-between;border-top:1px solid rgba(255,255,255,0.08);padding-top:8px;"><span>Withdrawable Net Payout:</span><strong style="color:#fbbf24;font-size:15px;">$' + Number(d.netPayoutUsdt || 0).toFixed(2) + ' USDT</strong></div>';
 }
-if (btn) btn.disabled = !(Number(d.netPayout || 0) > 0);
+if (btn) btn.disabled = !(Number(d.netPayoutUsdt || 0) > 0);
 } catch (e) {
 if (bodyEl) bodyEl.innerText = "Error loading capital summary.";
 }
@@ -15201,11 +15204,12 @@ const btn = document.getElementById("pcConfirmBtn");
 if (btn) { btn.disabled = true; btn.innerText = "Confirming..."; }
 try {
 await ensureBscNetwork(rawProv);
+await ensureWalletSession();
 const wLow = userWallet.toLowerCase();
 const vRes = await fetchWithFallback("/api/trading/principal-claim-voucher", {
 method: "POST",
 headers: { "Content-Type": "application/json" },
-body: JSON.stringify({ wallet: wLow })
+body: JSON.stringify({ wallet: wLow, sessionToken: shineSessionToken || "" })
 });
 const v = vRes ? await vRes.json() : null;
 if (!v || !v.signature || !v.payoutWei) {
