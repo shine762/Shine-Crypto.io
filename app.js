@@ -161,7 +161,7 @@ return decoded.returnData;
 let isSwitchingNetworkProgrammatically = false;
 let lastShineBalanceFetchTime = 0;
 async function waitForTxReceiptPublic(txHash) {
-for (let attempt = 0; attempt < 35; attempt++) {
+for (let attempt = 0; attempt < 60; attempt++) {
 try {
 const receipt = await publicBscRpcCall("eth_getTransactionReceipt", [txHash]);
 if (receipt && receipt.blockNumber) {
@@ -445,12 +445,15 @@ const SHINE_VAULT_ABI = [
 "function totalPrincipalClaimed(address _user) view returns (uint256)",
 "function claimedTradingProfit(address _user) view returns (uint256)",
 "function claimedTeamProfit(address _user) view returns (uint256)",
+"function depositedGlobalDivFromUser(address _user) view returns (uint256)",
 "function getClaimableTradingProfit(address _user, uint256 _totalEarned) view returns (uint256)"
 ];
 window.activeTradingVaultAddress = SHINE_VAULT_ADDRESS;
 window.userClaimedTradingProfitOnChain = 0;
 window.userClaimedTeamProfitOnChain = 0;
+window.userClaimedGlobalDivOnChain = 0;
 window.userGlobalDividendClaimable = 0;
+window.userClaimedSyncFloor = {};
 const ERC20_ABI = [
 "function balanceOf(address account) view returns (uint256)",
 "function allowance(address owner, address spender) view returns (uint256)",
@@ -890,6 +893,7 @@ window.userReferralProfitTotal = 0;
 window.userReferralProfit24h = 0;
 window.userClaimedTradingProfitOnChain = 0;
 window.userClaimedTeamProfitOnChain = 0;
+window.userClaimedGlobalDivOnChain = 0;
 window.userGlobalDividendClaimable = 0;
 activeUserLevels = wLow ? restoreCachedSlotsForWallet(wLow) : {};
 currentTotalUserCapital = 0.0;
@@ -1481,12 +1485,16 @@ showBcLoader("Confirm Claim in Wallet...");
 const txHash = await sendDirectWalletTx(activeProvider, userWallet, SHINE_CONTRACT_ADDRESS, callData, 0, 250000);
 showBcLoader("Claiming Global Dividend On-Chain...");
 await waitForTxReceiptPublic(txHash);
+window.userGlobalDividendClaimable = 0;
+window.userClaimedGlobalDivOnChain = Math.max(Number(window.userClaimedGlobalDivOnChain || 0), Number(metrics.globalDiv1of10Share || 0));
+window.userClaimedSyncFloor[wLower] = { gross: metrics.grossTradingProfit, team: metrics.teamTradingProfit, global: Number(metrics.globalDiv1of10Share || 0) };
 await syncGlobalDividendPoolUI(userWallet);
 closeBcLoaderModal();
 alert("Global Dividend claimed directly to your wallet! Tx: " + txHash);
 return;
 }
 const vaultAddr = window.activeTradingVaultAddress || SHINE_VAULT_ADDRESS;
+showBcLoader("Preparing Claim Voucher...");
 const voucherRes = await fetchWithFallback("/api/trading/claim-voucher", {
 method: "POST",
 headers: { "Content-Type": "application/json" },
@@ -1494,13 +1502,15 @@ body: JSON.stringify({
 wallet: wLower,
 totalEarned: metrics.grossTradingProfit
 })
-});
+}, 25000, 2);
 if (!voucherRes) {
-alert("Backend server unavailable for claim voucher.");
+closeBcLoaderModal();
+alert("Network slow or backend temporarily unreachable. Please try Claim again.");
 return;
 }
 const voucher = await voucherRes.json();
 if (!voucher || !voucher.signature || voucher.totalEarnedWei === undefined || voucher.totalTeamEarnedWei === undefined || voucher.totalGlobalDivWei === undefined || !voucher.deadline) {
+closeBcLoaderModal();
 alert(voucher && voucher.error ? voucher.error : "Claim voucher not available.");
 return;
 }
@@ -1516,7 +1526,21 @@ showBcLoader("Confirm Claim in Wallet...");
 const txHash = await sendDirectWalletTx(activeProvider, userWallet, vaultAddr, callData, 0, 1000000);
 showBcLoader("Claiming Trading, Active Team & Global Dividend...");
 await waitForTxReceiptPublic(txHash);
+const vEarned = Number(voucher.verifiedEarned !== undefined ? voucher.verifiedEarned : metrics.grossTradingProfit);
+const vTeam = Number(voucher.verifiedTeam !== undefined ? voucher.verifiedTeam : metrics.teamTradingProfit);
+const vGlobal = Number(voucher.verifiedGlobalDiv !== undefined ? voucher.verifiedGlobalDiv : metrics.globalDiv1of10Share);
+window.userClaimedTradingProfitOnChain = Math.max(Number(window.userClaimedTradingProfitOnChain || 0), vEarned, metrics.grossTradingProfit);
+window.userClaimedTeamProfitOnChain = Math.max(Number(window.userClaimedTeamProfitOnChain || 0), vTeam, metrics.teamTradingProfit);
+window.userClaimedGlobalDivOnChain = Math.max(Number(window.userClaimedGlobalDivOnChain || 0), vGlobal, Number(metrics.globalDiv1of10Share || 0));
+window.userGlobalDividendClaimable = 0;
+window.userClaimedSyncFloor[wLower] = { gross: window.userClaimedTradingProfitOnChain, team: window.userClaimedTeamProfitOnChain, global: window.userClaimedGlobalDivOnChain };
+await fetchWithFallback("/api/trading/confirm-claim", {
+method: "POST",
+headers: { "Content-Type": "application/json" },
+body: JSON.stringify({ wallet: wLower, txHash: txHash })
+}, 15000, 1);
 await syncGlobalDividendPoolUI(userWallet);
+setTimeout(() => { syncGlobalDividendPoolUI(userWallet); }, 1800);
 closeBcLoaderModal();
 alert("All Rewards Claimed On-Chain! Tx: " + txHash);
 } catch (err) {
@@ -1578,23 +1602,33 @@ charityLinkEl.href = BSCSCAN_BASE_URL + "/address/" + charityAddr;
 try {
 const claimedRes = await executeSingleMulticall([
 { target: vaultAddr, allowFailure: true, callData: vaultIface.encodeFunctionData("claimedTradingProfit", [addr]) },
-{ target: vaultAddr, allowFailure: true, callData: vaultIface.encodeFunctionData("claimedTeamProfit", [addr]) }
+{ target: vaultAddr, allowFailure: true, callData: vaultIface.encodeFunctionData("claimedTeamProfit", [addr]) },
+{ target: vaultAddr, allowFailure: true, callData: vaultIface.encodeFunctionData("depositedGlobalDivFromUser", [addr]) }
 ]);
+const addrLow = addr.toLowerCase();
+const floorRec = (window.userClaimedSyncFloor && window.userClaimedSyncFloor[addrLow]) ? window.userClaimedSyncFloor[addrLow] : null;
 if (claimedRes[0] && claimedRes[0].success) {
 const rawClaimed = vaultIface.decodeFunctionResult("claimedTradingProfit", claimedRes[0].returnData)[0];
-window.userClaimedTradingProfitOnChain = parseFloat(ethers.utils.formatUnits(rawClaimed, 18));
-} else {
+const valClaimed = parseFloat(ethers.utils.formatUnits(rawClaimed, 18));
+window.userClaimedTradingProfitOnChain = floorRec ? Math.max(valClaimed, Number(floorRec.gross || 0)) : valClaimed;
+} else if (!floorRec) {
 window.userClaimedTradingProfitOnChain = 0;
 }
 if (claimedRes[1] && claimedRes[1].success) {
 const rawTeamClaimed = vaultIface.decodeFunctionResult("claimedTeamProfit", claimedRes[1].returnData)[0];
-window.userClaimedTeamProfitOnChain = parseFloat(ethers.utils.formatUnits(rawTeamClaimed, 18));
-} else {
+const valTeam = parseFloat(ethers.utils.formatUnits(rawTeamClaimed, 18));
+window.userClaimedTeamProfitOnChain = floorRec ? Math.max(valTeam, Number(floorRec.team || 0)) : valTeam;
+} else if (!floorRec) {
 window.userClaimedTeamProfitOnChain = 0;
 }
+if (claimedRes[2] && claimedRes[2].success) {
+const rawGlobClaimed = vaultIface.decodeFunctionResult("depositedGlobalDivFromUser", claimedRes[2].returnData)[0];
+const valGlob = parseFloat(ethers.utils.formatUnits(rawGlobClaimed, 18));
+window.userClaimedGlobalDivOnChain = floorRec ? Math.max(valGlob, Number(floorRec.global || 0)) : valGlob;
+} else if (!floorRec) {
+window.userClaimedGlobalDivOnChain = 0;
+}
 } catch (ve) {
-window.userClaimedTradingProfitOnChain = 0;
-window.userClaimedTeamProfitOnChain = 0;
 }
 applyUserBotMetricsToUI(addr.toLowerCase(), tId, latestBackendState);
 } catch (e) {}
@@ -1851,10 +1885,12 @@ try { slotsObj = JSON.parse(localStorage.getItem("shine_active_slots_" + wLower)
 const rankInfo = computeUserVipRank(wLower, uid, slotsObj);
 window.currentRenderedRankInfo = rankInfo;
 const themeAv = getShineDefaultAvatarSvg(uid);
-let finalAvatar = customAvatarUrl;
+let finalAvatar = (customAvatarUrl && !String(customAvatarUrl).startsWith("data:image/svg+xml")) ? customAvatarUrl : "";
 if (!finalAvatar && wLower) {
-if (isPreviewFlag && window.previewProfileCache && window.previewProfileCache[wLower] && window.previewProfileCache[wLower].avatar_url) {
+if (window.previewProfileCache && window.previewProfileCache[wLower] && window.previewProfileCache[wLower].avatar_url) {
 finalAvatar = window.previewProfileCache[wLower].avatar_url;
+} else if (window.allUserProfilesMap && window.allUserProfilesMap[wLower] && window.allUserProfilesMap[wLower].avatar_url) {
+finalAvatar = window.allUserProfilesMap[wLower].avatar_url;
 } else {
 const savedAv = localStorage.getItem("shine_profile_avatar_" + wLower);
 if (savedAv) finalAvatar = savedAv;
@@ -4080,63 +4116,41 @@ calculateRealRadarMetrics(latestBackendState);
 }
 const BACKEND_CONFIG = {
 servers: [
-{ http: "https://shine-crypto-bot.onrender.com", ws: "wss://shine-crypto-bot.onrender.com/ws" },
-{ http: "https://shine-crypto-bot.fastapicloud.dev", ws: "wss://shine-crypto-bot.fastapicloud.dev/ws" }
+{ http: "https://shine-crypto-bot.onrender.com", ws: "wss://shine-crypto-bot.onrender.com/ws" }
 ],
 currentIndex: 0,
 primaryFailures: 0,
 backupFailures: 0,
 getActiveHttp() {
-return this.servers[this.currentIndex].http;
+return this.servers[0].http;
 },
 getActiveWs() {
-return this.servers[this.currentIndex].ws;
+return this.servers[0].ws;
 },
 switchToBackup() {
-if (this.currentIndex === 1) return false;
-this.currentIndex = 1;
-this.backupFailures = 0;
-if (botSocket) {
-botSocket._manualClose = true;
-try { botSocket.close(); } catch (e) {}
-botSocket = null;
-}
-return true;
+return false;
 }
 };
-async function fetchWithFallback(endpoint, options = {}) {
-const trySingleServer = async (idx, timeoutMs) => {
-const targetUrl = BACKEND_CONFIG.servers[idx].http + endpoint;
+async function fetchWithFallback(endpoint, options = {}, timeoutMs = 15000, retries = 1) {
+const targetUrl = BACKEND_CONFIG.getActiveHttp() + endpoint;
+for (let attempt = 0; attempt <= retries; attempt++) {
 const controller = new AbortController();
 const timer = setTimeout(() => controller.abort(), timeoutMs);
 try {
 const res = await fetch(targetUrl, { ...options, signal: controller.signal });
 clearTimeout(timer);
+if (res && res.ok) {
+BACKEND_CONFIG.primaryFailures = 0;
 return res;
+}
 } catch (e) {
 clearTimeout(timer);
-return null;
 }
-};
-const activeIdx = BACKEND_CONFIG.currentIndex;
-const res = await trySingleServer(activeIdx, 10000);
-if (res && res.ok) {
-if (activeIdx === 0) BACKEND_CONFIG.primaryFailures = 0;
-else BACKEND_CONFIG.backupFailures = 0;
-return res;
-}
-if (activeIdx === 0) {
-const isQuotaOrDown = res && (res.status === 402 || res.status === 429 || res.status === 502 || res.status === 503 || res.status === 504);
-BACKEND_CONFIG.primaryFailures += isQuotaOrDown ? 3 : 1;
-if (BACKEND_CONFIG.primaryFailures >= 3) {
-BACKEND_CONFIG.switchToBackup();
-const backupRes = await trySingleServer(1, 10000);
-if (backupRes && backupRes.ok) {
-connectBotWebSocket();
-return backupRes;
+if (attempt < retries) {
+await new Promise(r => setTimeout(r, 900));
 }
 }
-}
+BACKEND_CONFIG.primaryFailures++;
 return null;
 }
 function startPriceInterval() {
@@ -4530,7 +4544,7 @@ const sideStr = String(t.side || "").toUpperCase();
 const execStr = String(t.execType || t.exec_type || "").toUpperCase();
 if (sideStr.includes("SELL") || execStr.includes("EXIT")) return false;
 const tId = String(t.orderId || t.order_id || "").toUpperCase();
-if (posRef && tId && posRef === tId) return true;
+if (posRef && tId && (posRef === tId || (posRef + "_B") === tId || posRef === (tId + "_B"))) return true;
 const tPrice = parseFloat(t.price || 0);
 const tSol = parseFloat(t.solAmount || t.sol_amount || 0);
 return Math.abs(tPrice - ePrice) < 0.02 && Math.abs(tSol - scaledSol) < 0.001;
@@ -4623,7 +4637,7 @@ if (n === 1) {
 counts.home = totalSlots;
 } else if (n === 2) {
 counts.home = Math.max(1, Math.floor((totalSlots + 1) / 2));
-counts.micro = Math.max(1, Math.floor((totalSlots + 1) / 2));
+counts.micro = Math.max(1, totalSlots - counts.home);
 } else if (n === 3) {
 counts.home = 2; counts.micro = 2; counts.killer2 = 2;
 const rem = Math.max(0, totalSlots - 6);
@@ -4991,7 +5005,10 @@ if (poolElLive) {
 poolElLive.innerText = totalGlobalFundCombined.toFixed(2);
 }
 updateGlobalFundCardsUI(totalGlobalFundCombined, latestBackendState);
-const offChainUserGlobalDiv = isEligible ? Number(metrics.globalDiv1of10Share || 0) : 0;
+const claimedGlobalOnChain = Number(window.userClaimedGlobalDivOnChain || 0);
+const unclaimedTradingGrossCap = Math.max(0, Number(metrics.grossTradingProfit || 0) - Number(window.userClaimedTradingProfitOnChain || 0)) * 0.05;
+const rawOffChainGlobal = isEligible ? Math.max(0, Number(metrics.globalDiv1of10Share || 0) - claimedGlobalOnChain) : 0;
+const offChainUserGlobalDiv = isEligible ? Math.min(rawOffChainGlobal, unclaimedTradingGrossCap) : 0;
 const globalDivBonus = isEligible ? (Number(window.userGlobalDividendClaimable || 0) + offChainUserGlobalDiv) : 0;
 const claimedGross = wLower ? getUserClaimedProfit(wLower) : 0;
 const claimableTradingNet = Math.max(0, metrics.realizedProfit - (claimedGross * 0.80));
@@ -5651,14 +5668,21 @@ latestBackendState.walletActivePositions = [];
 }
 try {
 const slimState = Object.assign({}, data);
-if (Array.isArray(data.tradesHistory) && data.tradesHistory.length > 250) {
-slimState.tradesHistory = data.tradesHistory.slice(0, 250);
+if (Array.isArray(data.tradesHistory) && data.tradesHistory.length > 2000) {
+slimState.tradesHistory = data.tradesHistory.slice(0, 2000);
 }
-if (Array.isArray(data.scalpTradesHistory) && data.scalpTradesHistory.length > 250) {
-slimState.scalpTradesHistory = data.scalpTradesHistory.slice(0, 250);
+if (Array.isArray(data.scalpTradesHistory) && data.scalpTradesHistory.length > 1000) {
+slimState.scalpTradesHistory = data.scalpTradesHistory.slice(0, 1000);
 }
 localStorage.setItem("shine_last_backend_state", JSON.stringify(slimState));
-} catch (e) {}
+} catch (e) {
+try {
+const fallbackSlim = Object.assign({}, data);
+if (Array.isArray(data.tradesHistory)) fallbackSlim.tradesHistory = data.tradesHistory.slice(0, 500);
+if (Array.isArray(data.scalpTradesHistory)) fallbackSlim.scalpTradesHistory = data.scalpTradesHistory.slice(0, 300);
+localStorage.setItem("shine_last_backend_state", JSON.stringify(fallbackSlim));
+} catch (e2) {}
+}
 if (Array.isArray(data.commodityMarket)) {
 data.commodityMarket.forEach(cm => {
 const localProd = COSMETICS_PRODUCTS.find(x => x.id === cm.id);
@@ -10081,8 +10105,7 @@ const v2Router = new ethers.Contract(cfg.router, v2RouterAbi, signer);
 const tryV3ForPair = async (tIn, tOut, fullAmtWei) => {
 const singleJobs = [100, 500, 2500].map(async (fTier) => {
 const pFeeBps = Math.round(fTier / 100);
-const savedBps = Math.max(0, 25 - pFeeBps);
-const ownerBps = takeFee ? (10 + savedBps) : 0;
+const ownerBps = takeFee ? 25 : 0;
 const fW = ownerBps > 0 ? fullAmtWei.mul(ownerBps).div(10000) : ethers.BigNumber.from(0);
 const sW = fullAmtWei.sub(fW);
 if (sW.lte(0)) return null;
@@ -10108,8 +10131,7 @@ if (wbnbAddr && tIn.toLowerCase() !== wbnbAddr.toLowerCase() && tOut.toLowerCase
 const hopCombos = isBuy ? [[100, 500], [500, 500], [100, 2500], [500, 2500]] : [[500, 100], [500, 500], [2500, 100], [2500, 500]];
 const multiJobs = hopCombos.map(async ([f1, f2]) => {
 const pFeeBps = Math.round((f1 + f2) / 100);
-const savedBps = Math.max(0, 25 - pFeeBps);
-const ownerBps = takeFee ? (10 + savedBps) : 0;
+const ownerBps = takeFee ? 25 : 0;
 const fW = ownerBps > 0 ? fullAmtWei.mul(ownerBps).div(10000) : ethers.BigNumber.from(0);
 const sW = fullAmtWei.sub(fW);
 if (sW.lte(0)) return null;
@@ -13079,7 +13101,7 @@ profRows.forEach(p => {
 if (p && p.wallet_address) {
 const wL = p.wallet_address.toLowerCase();
 profMap[wL] = { nickname: p.nickname || "User", avatar_url: p.avatar_url || "" };
-lightProfMap[wL] = { nickname: p.nickname || "User", avatar_url: (p.avatar_url && !String(p.avatar_url).startsWith("data:")) ? p.avatar_url : "" };
+lightProfMap[wL] = profMap[wL];
 window.previewProfileCache[wL] = profMap[wL];
 }
 });
@@ -13970,6 +13992,7 @@ window.currentPreviewId = targetId;
 window.isViewingOtherProfile = true;
 window.userClaimedTradingProfitOnChain = 0;
 window.userClaimedTeamProfitOnChain = 0;
+window.userClaimedGlobalDivOnChain = 0;
 window.userGlobalDividendClaimable = 0;
 document.getElementById('headerIdDisplay').innerText = 'ID ' + targetId;
 const sideTitle = document.getElementById('sideMenuTitle');
@@ -14042,16 +14065,17 @@ const postNameEl = document.getElementById('posterUserName');
 window.previewProfileCache = window.previewProfileCache || {};
 window.allUserProfilesMap = window.allUserProfilesMap || {};
 const defPreviewAv = getShineDefaultAvatarSvg(targetId).dataUri;
+const savedLocalAv = localStorage.getItem("shine_profile_avatar_" + targetWallet) || "";
 const cachedProf = window.previewProfileCache[targetWallet] || window.allUserProfilesMap[targetWallet] || null;
 if (cachedProf) {
 const cName = cachedProf.nickname || "User";
 if (nickEl) nickEl.innerText = cName;
 if (postNameEl) postNameEl.innerText = cName;
-applyUserAvatarAndRankUI(targetWallet, targetId, true, cachedProf.avatar_url || defPreviewAv);
+applyUserAvatarAndRankUI(targetWallet, targetId, true, cachedProf.avatar_url || savedLocalAv || defPreviewAv);
 } else {
 if (nickEl) nickEl.innerText = "User";
 if (postNameEl) postNameEl.innerText = "User";
-applyUserAvatarAndRankUI(targetWallet, targetId, true, defPreviewAv);
+applyUserAvatarAndRankUI(targetWallet, targetId, true, savedLocalAv || defPreviewAv);
 }
 const client = getSupabaseClient();
 if (client) {
