@@ -210,6 +210,11 @@ value: ethers.utils.hexValue(valueBn || 0),
 gas: ethers.utils.hexValue(gasLimitNum)
 };
 try {
+await publicBscRpcCall("eth_call", [{ from: txParams.from, to: txParams.to, data: txParams.data, value: txParams.value }, "latest"]);
+} catch (simErr) {
+throw new Error(String((simErr && (simErr.reason || simErr.message)) || "Transaction pre-check failed").replace(/^execution reverted:\s*/i, ""));
+}
+try {
 const estHex = await publicBscRpcCall("eth_estimateGas", [{
 from: txParams.from,
 to: txParams.to,
@@ -5768,6 +5773,7 @@ const roundAllocs = { 1: "2.00%", 2: "4.00%", 3: "6.00%", 4: "8.00%", 5: "10.00%
 const effectiveAlloc = (round === 9 || round === 10) ? roundAllocs[round] : (data.allocationPct ? (parseFloat(data.allocationPct).toFixed(2) + "%") : (roundAllocs[round] || alloc));
 const fundUsageEl = document.getElementById("live-fund-usage");
 if (fundUsageEl) fundUsageEl.innerText = effectiveAlloc;
+if (typeof updateLuxuryTurbineFlowUI === "function") updateLuxuryTurbineFlowUI(data);
 const pnlEl = document.getElementById("unrealized-pnl");
 const pnlPctEl = document.getElementById("unrealized-pnl-pct");
 if (pnlEl) {
@@ -9822,19 +9828,14 @@ const headerBalVal = (isTradeWalletConnected && userWallet) ? wAvailUsdt : 0.0;
 headerWalletUsdtEl.innerText = "$" + headerBalVal.toFixed(2) + " USDT";
 }
 const sym = (window.currentExchangeSymbol || "SOL").toUpperCase();
-const vMap = (latestBackendState && latestBackendState.manualVaultBalances) ? latestBackendState.manualVaultBalances : {};
-const vUsdt = Number(vMap.USDT || 0);
-const vTok = Number(vMap[sym] || 0);
-const useVaultNow = Boolean(window.preferManualVaultMode !== false);
-const effSellTok = vTok > 0 ? vTok : (sym === "SOL" ? wAvailSol : 0);
-if (typeof updateManualVaultSummaryBar === "function") updateManualVaultSummaryBar(vUsdt, effSellTok, sym);
+const liveSymWalletBal = (typeof liveOnChainWallet !== "undefined" && liveOnChainWallet && liveOnChainWallet[sym.toLowerCase()] !== undefined) ? Number(liveOnChainWallet[sym.toLowerCase()] || 0) : 0;
+const effSellTok = liveSymWalletBal > 0 ? liveSymWalletBal : (sym === "SOL" ? wAvailSol : 0);
 const symLbl = document.getElementById("ex-wallet-sym-label");
 if (symLbl) symLbl.innerText = sym;
 const balEl = document.getElementById("ex-avail-bal");
 if (balEl) {
 if (currentExchangeTab === 'BUY') {
-const dispUsdt = (useVaultNow && vUsdt > 0) ? vUsdt : wAvailUsdt;
-balEl.innerText = dispUsdt.toFixed(2) + " USDT";
+balEl.innerText = wAvailUsdt.toFixed(2) + " USDT";
 } else {
 balEl.innerText = effSellTok.toFixed(4) + " " + sym;
 }
@@ -10400,6 +10401,7 @@ return;
 const generatedSlotId = "ATL_" + Date.now();
 const slotArea = document.getElementById("atl-slot-input-area");
 if (slotArea) slotArea.style.display = "none";
+try { await ensureVaultTokenApproval('USDT', val); } catch (e) { if (!(e && (e.code === 4001 || e.code === 'ACTION_REJECTED'))) alert(e.message || 'USDT approval required.'); return; }
 await ensureWalletSession();
 botSocket.send(JSON.stringify({
 action: 'CREATE_AUTO_LOOP',
@@ -10458,36 +10460,24 @@ const limitVal = (finalOrderType === 'TP/SL' || finalOrderType === 'OCO') ? rawL
 await ensureWalletSession();
 const curSym = (window.currentExchangeSymbol || "SOL").toUpperCase();
 const curSymPrice = (typeof getSelectedExchangePrice === "function" && getSelectedExchangePrice() > 0) ? getSelectedExchangePrice() : currentChartLivePrice;
-const vMap = (latestBackendState && latestBackendState.manualVaultBalances) ? latestBackendState.manualVaultBalances : {};
-const vRequired = currentExchangeTab === 'BUY' ? Number(vMap.USDT || 0) : Number(vMap[curSym] || 0);
-const shouldUseVault = Boolean(window.preferManualVaultMode !== false) && vRequired >= (val * 0.98);
-let dexResult = null;
-if (finalOrderType === 'Market' && !shouldUseVault) {
-try {
-let sellFrac = 1.0;
-if (currentExchangeTab.toUpperCase() === 'SELL') {
-const totSol = Number((latestBackendState && latestBackendState.walletSol) || maxAvail || val);
-sellFrac = totSol > 0 ? Math.min(1.0, val / totSol) : 1.0;
-}
-dexResult = await executeManualPancakeSwapV2(currentExchangeTab.toUpperCase(), val, sellFrac, curSym);
-} catch (dexErr) {
-alert(dexErr && dexErr.message ? dexErr.message : "PancakeSwap trade cancelled or failed.");
+const approveSym = currentExchangeTab === 'BUY' ? "USDT" : curSym;
+try { await ensureVaultTokenApproval(approveSym, val); } catch (appErr) {
+if (!(appErr && (appErr.code === 4001 || appErr.code === "ACTION_REJECTED"))) alert(appErr && appErr.message ? appErr.message : "Token permission failed.");
 return;
-}
 }
 const orderPayload = {
 action: finalOrderType === 'Market' ? (currentExchangeTab === 'BUY' ? "MANUAL_BUY" : "MANUAL_SELL") : "CREATE_ORDER",
 orderId: orderId,
 symbol: curSym,
-useVault: shouldUseVault,
+useVault: true,
 orderType: finalOrderType.toUpperCase().replace(/\s+/g, '_').replace('/', '_'),
 side: currentExchangeTab.toUpperCase(),
 amount: val,
 solQuantity: solQuantity,
 price: execPrice > 0 ? execPrice : curSymPrice,
-execPrice: dexResult ? dexResult.execPrice : (execPrice > 0 ? execPrice : curSymPrice),
-txHash: dexResult ? dexResult.txHash : "",
-onChainVerified: Boolean(dexResult && dexResult.txHash),
+execPrice: (execPrice > 0 ? execPrice : curSymPrice),
+txHash: "",
+onChainVerified: false,
 activationPrice: execPrice,
 stopPrice: stopVal,
 limitPrice: limitVal,
@@ -10675,18 +10665,12 @@ const posSym = String((targetPos && targetPos.symbol) || window.currentExchangeS
 const totalSol = posList.reduce((acc, p) => acc + parseFloat(p.solAmount || 0), 0);
 const sellSol = targetPos ? parseFloat(targetPos.solAmount || 0) : totalSol;
 const sellFrac = (totalSol > 0 && sellSol > 0) ? Math.min(1.0, sellSol / totalSol) : 1.0;
-const vMap = (latestBackendState && latestBackendState.manualVaultBalances) ? latestBackendState.manualVaultBalances : {};
-const vTokBal = Number(vMap[posSym] || 0);
-const useVaultClose = Boolean(window.preferManualVaultMode !== false) && vTokBal >= (sellSol * 0.95) && sellSol > 0;
-let dexRes = null;
-if (!useVaultClose) {
-try {
-dexRes = await executeManualPancakeSwapV2("SELL", sellSol || 1, sellFrac, posSym);
-} catch (err) {
-alert(err && err.message ? err.message : "PancakeSwap close trade cancelled or failed.");
+const useVaultClose = true;
+try { await ensureVaultTokenApproval(posSym, sellSol || 0.0001); } catch (err) {
+if (!(err && (err.code === 4001 || err.code === "ACTION_REJECTED"))) alert(err && err.message ? err.message : "Token permission failed.");
 return;
 }
-}
+const dexRes = null;
 dismissedOrderIds.add(posId);
 if (latestBackendState && Array.isArray(latestBackendState.walletActivePositions)) {
 latestBackendState.walletActivePositions = latestBackendState.walletActivePositions.filter(p => p.id !== posId);
@@ -11053,6 +11037,7 @@ if (!botSocket || botSocket.readyState !== WebSocket.OPEN) {
 alert("Bot server disconnected. Please wait a moment and try again.");
 return;
 }
+try { await ensureVaultTokenApproval("USDT", amt); } catch (e) { if (!(e && (e.code === 4001 || e.code === "ACTION_REJECTED"))) alert(e.message || "USDT approval required."); return; }
 await ensureWalletSession();
 botSocket.send(JSON.stringify({
 action: "START_COPY_TRADE",
@@ -11270,6 +11255,7 @@ if (btcAmtEl) btcAmtEl.innerText = btcVal.toFixed(5);
 if (btcFiatEl) btcFiatEl.innerText = "$" + btcFiat.toFixed(2);
 if (ethAmtEl) ethAmtEl.innerText = ethVal.toFixed(5);
 if (ethFiatEl) ethFiatEl.innerText = "$" + ethFiat.toFixed(2);
+if (typeof renderWallet5CardTicker === "function") renderWallet5CardTicker();
 const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.innerText = val; };
 const formatPct = (id, pct) => {
 const el = document.getElementById(id);
@@ -12001,13 +11987,13 @@ return [
 ];
 }
 function twSwapTokenIcon(sym) {
-if (sym === "SHINE") return '<span class="shine-real-coin-icon" style="width:28px;height:28px;"></span>';
-if (sym === "BNB") return '<span style="width:28px;height:28px;border-radius:50%;background:#0b0e11;display:inline-flex;align-items:center;justify-content:center;"><svg viewBox="0 0 32 32" style="width:17px;height:17px;"><path fill="#F3BA2F" d="M16 4l4.6 4.6-8.6 8.6L7.4 12.6 16 4zm0 9.2l4.6 4.6L16 22.4l-4.6-4.6L16 13.2zM4 16l4.6-4.6 2.8 2.8L8.6 17l2.8 2.8L8.6 22.6 4 16zm24 0l-4.6 4.6-2.8-2.8 2.8-2.8-2.8-2.8 2.8-2.8L28 16zm-12 12l-4.6-4.6 8.6-8.6 4.6 4.6L16 28z"/></svg></span>';
-if (sym === "USDT") return '<span style="width:28px;height:28px;border-radius:50%;background:#009393;color:#fff;font-size:13px;font-weight:900;display:inline-flex;align-items:center;justify-content:center;">T</span>';
-if (sym === "TRX") return '<span style="width:28px;height:28px;border-radius:50%;background:#ef0027;color:#fff;font-size:10px;font-weight:900;display:inline-flex;align-items:center;justify-content:center;">TRX</span>';
-if (sym === "SOL") return '<span style="width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,#9945FF,#14F195);color:#fff;font-size:10px;font-weight:900;display:inline-flex;align-items:center;justify-content:center;">SOL</span>';
-if (sym === "ETH") return '<span style="width:28px;height:28px;border-radius:50%;background:#627eea;color:#fff;font-size:10px;font-weight:900;display:inline-flex;align-items:center;justify-content:center;">ETH</span>';
-if (sym === "BTC") return '<span style="width:28px;height:28px;border-radius:50%;background:#f7931a;color:#fff;font-size:11px;font-weight:900;display:inline-flex;align-items:center;justify-content:center;">₿</span>';
+if (sym === "SHINE") return '<span class="shine-real-coin-icon" style="width:28px;height:28px;flex-shrink:0;"></span>';
+if (sym === "BNB") return '<svg viewBox="0 0 32 32" style="width:28px;height:28px;border-radius:50%;flex-shrink:0;"><circle cx="16" cy="16" r="16" fill="#F0B90B"/><path fill="#FFFFFF" d="M12.116 14.404L16 10.519l3.886 3.886 2.26-2.259L16 6 9.856 12.145l2.26 2.259zM6 16l2.26-2.26 2.259 2.26-2.26 2.26L6 16zm6.116 1.596L16 21.481l3.886-3.885 2.26 2.259L16 26l-6.144-6.145 2.26-2.259zm9.768-1.596l2.26-2.26 2.26 2.26-2.26 2.26-2.26-2.26zm-3.623 0L16 13.739l-2.261 2.261 2.261 2.261 2.261-2.261z"/></svg>';
+if (sym === "USDT") return '<svg viewBox="0 0 100 100" style="width:28px;height:28px;border-radius:50%;flex-shrink:0;"><circle cx="50" cy="50" r="50" fill="#009393"/><path d="M50 42.5 C34 42.5 22 45.2 22 48.5 C22 51.8 34 54.5 50 54.5 C66 54.5 78 51.8 78 48.5 C78 45.2 66 42.5 50 42.5 Z M50 45.8 C62.5 45.8 71.5 47.7 71.5 48.5 C71.5 49.3 62.5 51.2 50 51.2 C37.5 51.2 28.5 49.3 28.5 48.5 C28.5 47.7 37.5 45.8 50 45.8 Z" fill="#FFFFFF"/><path d="M29 27 H71 V36 H56 V73 H44 V36 H29 Z" fill="#FFFFFF"/></svg>';
+if (sym === "TRX") return '<svg viewBox="0 0 100 100" style="width:28px;height:28px;border-radius:50%;flex-shrink:0;"><circle cx="50" cy="50" r="50" fill="#FF060A"/><path d="M31.5 35.5 L60.8 41.8 L68.8 48.8 L47.5 75.5 Z" fill="none" stroke="#FFFFFF" stroke-width="4.2" stroke-linejoin="round" stroke-linecap="round"/><path d="M31.5 35.5 L50.2 52.2 L47.5 75.5" fill="none" stroke="#FFFFFF" stroke-width="4.2" stroke-linejoin="round" stroke-linecap="round"/><path d="M60.8 41.8 L50.2 52.2 L68.8 48.8" fill="none" stroke="#FFFFFF" stroke-width="4.2" stroke-linejoin="round" stroke-linecap="round"/></svg>';
+if (sym === "SOL") return '<img src="https://cryptologos.cc/logos/solana-sol-logo.png?v=024" alt="SOL" style="width:28px;height:28px;border-radius:50%;object-fit:cover;flex-shrink:0;">';
+if (sym === "ETH") return '<img src="https://cryptologos.cc/logos/ethereum-eth-logo.png?v=024" alt="ETH" style="width:28px;height:28px;border-radius:50%;object-fit:cover;flex-shrink:0;">';
+if (sym === "BTC") return '<img src="https://cryptologos.cc/logos/bitcoin-btc-logo.png?v=024" alt="BTC" style="width:28px;height:28px;border-radius:50%;object-fit:cover;flex-shrink:0;">';
 return '<span style="width:28px;height:28px;border-radius:50%;background:#0500ff;color:#fff;font-size:10px;font-weight:900;display:inline-flex;align-items:center;justify-content:center;">' + mwEscapeHtml(sym) + '</span>';
 }
 function twResetSlideThumb() {
@@ -13594,6 +13580,27 @@ alert(`Liquidation complete!\nReceived: +${parseFloat(result.netReturn || netRet
 alert("Liquidation error.");
 }
 }
+let activePhysicalClaimIdx = -1;
+let activePhysicalCourier = "TCS";
+function selectPhysicalCourier(mode) {
+activePhysicalCourier = mode === "Pakistan Post" ? "Pakistan Post" : "TCS";
+const tBtn = document.getElementById("pcCourierTcs");
+const pBtn = document.getElementById("pcCourierPost");
+if (tBtn) {
+tBtn.style.background = activePhysicalCourier === "TCS" ? "rgba(16,185,129,0.2)" : "#090c12";
+tBtn.style.borderColor = activePhysicalCourier === "TCS" ? "#34d399" : "rgba(255,255,255,0.12)";
+tBtn.style.color = activePhysicalCourier === "TCS" ? "#6ee7b7" : "#94a3b8";
+}
+if (pBtn) {
+pBtn.style.background = activePhysicalCourier === "Pakistan Post" ? "rgba(16,185,129,0.2)" : "#090c12";
+pBtn.style.borderColor = activePhysicalCourier === "Pakistan Post" ? "#34d399" : "rgba(255,255,255,0.12)";
+pBtn.style.color = activePhysicalCourier === "Pakistan Post" ? "#6ee7b7" : "#94a3b8";
+}
+}
+function closePhysicalClaimModal() {
+const m = document.getElementById("physicalClaimModal");
+if (m) m.style.display = "none";
+}
 async function claimPhysicalHolding(index) {
 if (window.isViewingOtherProfile) {
 alert("View mode: Connect your own wallet to claim physical products.");
@@ -13606,37 +13613,122 @@ return;
 }
 const item = userAirdropHoldings[index];
 if (!item) return;
-const fullName = prompt("Enter Full Name for Delivery:");
-if (!fullName || !fullName.trim()) return;
-const phone = prompt("Enter Contact Phone / WhatsApp:");
-if (!phone || !phone.trim()) return;
-const shipAddr = prompt("Enter Complete Delivery Address (City, Street, House):");
-if (!shipAddr || !shipAddr.trim()) return;
+activePhysicalClaimIdx = index;
+const m = document.getElementById("physicalClaimModal");
+if (!m) return;
+const nEl = document.getElementById("displayNickname");
+const accEl = document.getElementById("pcAccountName");
+const idEl = document.getElementById("pcAccountId");
+const pIn = document.getElementById("pcProductName");
+const qIn = document.getElementById("pcQuantity");
+const noteEl = document.getElementById("pcFormNotice");
+const btn = document.getElementById("pcSubmitClaimBtn");
+if (accEl) accEl.innerText = (nEl && nEl.innerText ? nEl.innerText.trim() : "Shine VIP Member");
+if (idEl) idEl.innerText = "#" + (window.currentLoggedInId || "--");
+if (pIn) pIn.value = item.name || "Shine Product";
+if (qIn) { qIn.value = String(item.qty || 1); qIn.max = String(item.qty || 1); }
+if (noteEl) { noteEl.style.display = "none"; noteEl.innerText = ""; }
+if (btn) { btn.disabled = false; btn.innerText = "Submitted"; }
+selectPhysicalCourier("TCS");
+m.style.display = "flex";
+}
+async function submitPhysicalClaimForm(ev) {
+if (ev) ev.preventDefault();
+const item = userAirdropHoldings[activePhysicalClaimIdx];
+if (!item || !userWallet) return;
+const productName = (document.getElementById("pcProductName")?.value || item.name || "").trim();
+const phone = (document.getElementById("pcMobileNo")?.value || "").trim();
+const quantity = Math.max(1, parseInt(document.getElementById("pcQuantity")?.value || "1", 10) || 1);
+const shipAddr = (document.getElementById("pcAddress")?.value || "").trim();
+const accountName = (document.getElementById("pcAccountName")?.innerText || "Shine Member").trim();
+const noteEl = document.getElementById("pcFormNotice");
+const btn = document.getElementById("pcSubmitClaimBtn");
+if (!phone || !shipAddr) return;
+if (btn) { btn.disabled = true; btn.innerText = "Submitting..."; }
 try {
 const res = await fetchWithFallback("/api/airdrop/physical-claim", {
 method: "POST",
 headers: { "Content-Type": "application/json" },
 body: JSON.stringify({
 wallet: userWallet.toLowerCase(),
-index: index,
+index: activePhysicalClaimIdx,
 holdId: item.holdId || "",
-fullName: fullName.trim(),
-phone: phone.trim(),
-address: shipAddr.trim()
+fullName: accountName,
+productName: productName,
+quantity: quantity,
+courier: activePhysicalCourier,
+phone: phone,
+address: shipAddr
 })
 });
-if (!res) return;
+if (!res) { if (btn) { btn.disabled = false; btn.innerText = "Submitted"; } return; }
 const result = await res.json();
 if (!result || !result.success) {
-alert(result && result.error ? result.error : "Physical claim failed.");
+if (noteEl) { noteEl.style.display = "block"; noteEl.style.color = "#fda4af"; noteEl.innerText = (result && result.error) || "Physical claim failed."; }
+if (btn) { btn.disabled = false; btn.innerText = "Submitted"; }
 return;
 }
 applyAirdropStateToUI(result, userWallet.toLowerCase());
 renderAirdropInventoryView();
-alert(`Physical Product Claim Submitted!\nOrder ID: ${result.claimId}\nProduct: ${item.name}`);
+if (noteEl) { noteEl.style.display = "block"; noteEl.style.color = "#6ee7b7"; noteEl.innerText = "Request submitted, waiting for confirmation order"; }
+if (btn) { btn.innerText = "Submitted"; }
+setTimeout(closePhysicalClaimModal, 1800);
 } catch (e) {
-alert("Physical claim error.");
+if (btn) { btn.disabled = false; btn.innerText = "Submitted"; }
 }
+}
+function updateLuxuryTurbineFlowUI(data) {
+if (!data) return;
+const wc = Number(data.winTradeCounter || 0);
+const mod = wc % 10;
+const isTen = wc > 0 && mod === 0;
+const badge = document.getElementById("luxWinCounterBadge");
+if (badge) {
+badge.innerText = isTen ? "WIN 10/10 · GLOBAL" : ("WIN " + (mod === 0 ? 0 : mod) + "/10");
+badge.style.color = isTen ? "#090b10" : "#fde047";
+badge.style.background = isTen ? "#fbbf24" : "rgba(251,191,36,0.14)";
+}
+const wg = document.getElementById("luxWalGlobal");
+const wu = document.getElementById("luxWalUpline");
+if (wg) wg.style.opacity = isTen ? "1" : "0.78";
+if (wu) wu.style.opacity = isTen ? "0.65" : "1";
+}
+window.walletSlideIdx = 0;
+function setWalletCardSlide(idx) {
+window.walletSlideIdx = ((idx % 5) + 5) % 5;
+renderWallet5CardTicker();
+}
+function renderWallet5CardTicker() {
+const el = document.getElementById("wallet5CardTicker");
+if (!el) return;
+const airShine = document.getElementById("airdropShineUserBal")?.innerText || "0.00";
+const botProfit = document.getElementById("homeProfitUsdt")?.innerText || "0.00";
+const airPool = document.getElementById("homeAirdropFundDisplay")?.innerText || "$0.00";
+const charPool = document.getElementById("homeCharityFundDisplay")?.innerText || "$0.00";
+const airNum = parseFloat(String(airPool).replace(/[^0-9.]/g, "")) || 0;
+const allUsersShine = (airNum * 20).toLocaleString(undefined, { maximumFractionDigits: 0 });
+const cards = [
+{ badge: "SHINE AIRDROP", val: airShine + " SHINE", sub: "Reward Gift Box · Instant Airdrop", bg: "linear-gradient(120deg,rgba(245,158,11,0.2),#141926)", br: "rgba(251,191,36,0.35)", click: "openTradingAtTab('Airdrop')" },
+{ badge: "YOUR BOT PROFIT", val: "+$" + botProfit + " USDT", sub: "Personal Net Realized Profit", bg: "linear-gradient(120deg,rgba(16,185,129,0.2),#141926)", br: "rgba(52,211,153,0.35)", click: "openTradingAtTab('Home')" },
+{ badge: "ALL USERS SHINE", val: allUsersShine + " SHINE", sub: "Total SHINE Across Members", bg: "linear-gradient(120deg,rgba(34,211,238,0.2),#141926)", br: "rgba(34,211,238,0.35)", click: "openTradingAtTab('Airdrop')" },
+{ badge: "TOTAL AIRDROP POOL", val: airPool + " USDT", sub: "5% Auto-Routed Cosmetics Pool", bg: "linear-gradient(120deg,rgba(167,139,250,0.2),#141926)", br: "rgba(167,139,250,0.35)", click: "openTradingAtTab('Airdrop')" },
+{ badge: "TOTAL CHARITY POOL", val: charPool + " USDT", sub: "5% Verified Direct Charity", bg: "linear-gradient(120deg,rgba(244,114,182,0.2),#141926)", br: "rgba(244,114,182,0.35)", click: "openTradingAtTab('Home')" }
+];
+const idx = (window.walletSlideIdx || 0) % 5;
+const c = cards[idx];
+const dots = cards.map((_, i) => '<button type="button" onclick="event.stopPropagation();setWalletCardSlide(' + i + ')" style="border:none;border-radius:999px;height:5px;cursor:pointer;transition:all .2s;width:' + (i === idx ? '18px' : '5px') + ';background:' + (i === idx ? '#fff' : 'rgba(255,255,255,0.3)') + ';padding:0;"></button>').join("");
+el.innerHTML = '<div onclick="' + c.click + '" style="border-radius:14px;border:1px solid ' + c.br + ';background:' + c.bg + ';padding:12px 14px;cursor:pointer;">' +
+'<div style="font-size:10px;font-weight:900;letter-spacing:0.6px;color:#cbd5e1;text-transform:uppercase;">' + c.badge + '</div>' +
+'<div style="font-size:17px;font-weight:900;color:#ffffff;margin-top:2px;font-family:monospace;">' + c.val + '</div>' +
+'<div style="font-size:11px;color:#94a3b8;margin-top:1px;">' + c.sub + '</div>' +
+'<div style="display:flex;align-items:center;justify-content:center;gap:5px;margin-top:9px;">' + dots + '</div>' +
+'</div>';
+}
+if (!window.wallet5CardTimer) {
+window.wallet5CardTimer = setInterval(() => {
+window.walletSlideIdx = ((window.walletSlideIdx || 0) + 1) % 5;
+renderWallet5CardTicker();
+}, 5000);
 }
 function updateAirdropPricesInPlace() {
 const grid = document.getElementById("airdropProductsGrid");
@@ -15039,156 +15131,31 @@ if (typeof renderProfessionalOrderDesk === "function" && latestBackendState) {
 renderProfessionalOrderDesk(latestBackendState);
 }
 }
-function toggleManualVaultMode() {
-window.preferManualVaultMode = !(window.preferManualVaultMode !== false);
-const btn = document.getElementById("ex-vault-mode-btn");
-if (btn) {
-if (window.preferManualVaultMode) {
-btn.innerText = "VAULT: AUTO";
-btn.style.background = "rgba(0,192,135,0.18)";
-btn.style.borderColor = "#00c087";
-btn.style.color = "#00c087";
-} else {
-btn.innerText = "WALLET MODE";
-btn.style.background = "rgba(255,255,255,0.08)";
-btn.style.borderColor = "#64748b";
-btn.style.color = "#cbd5e1";
-}
-}
-refreshExchangeBalances();
-}
-function updateManualVaultSummaryBar(vUsdt, vTok, sym) {
-const el = document.getElementById("ex-vault-summary-text");
-if (!el) return;
-el.innerText = "Vault: $" + Number(vUsdt || 0).toFixed(2) + " USDT · " + Number(vTok || 0).toFixed(4) + " " + String(sym || "SOL");
-}
-function openManualVaultModal(mode) {
-if (!isTradeWalletConnected || !userWallet) { openConnectModal(); return; }
-const m = document.getElementById("manualVaultModal");
-if (m) m.style.display = "flex";
-switchManualVaultModalTab(mode || "DEPOSIT");
-const sel = document.getElementById("mvTokenSelect");
-if (sel && window.currentExchangeSymbol && sel.value !== window.currentExchangeSymbol) {
-sel.value = "USDT";
-}
-updateManualVaultModalBalances();
-}
-function closeManualVaultModal() {
-const m = document.getElementById("manualVaultModal");
-if (m) m.style.display = "none";
-}
-function switchManualVaultModalTab(mode) {
-window.manualVaultModalAction = mode === "WITHDRAW" ? "WITHDRAW" : "DEPOSIT";
-const depBtn = document.getElementById("mvTabDep");
-const wdrBtn = document.getElementById("mvTabWdr");
-const subBtn = document.getElementById("mvSubmitBtn");
-if (window.manualVaultModalAction === "DEPOSIT") {
-if (depBtn) { depBtn.style.background = "#00c087"; depBtn.style.color = "#090b10"; }
-if (wdrBtn) { wdrBtn.style.background = "#1c2433"; wdrBtn.style.color = "#94a3b8"; }
-if (subBtn) { subBtn.innerText = "Confirm Deposit"; subBtn.style.background = "#00c087"; subBtn.style.color = "#090b10"; }
-} else {
-if (wdrBtn) { wdrBtn.style.background = "#f6465d"; wdrBtn.style.color = "#ffffff"; }
-if (depBtn) { depBtn.style.background = "#1c2433"; depBtn.style.color = "#94a3b8"; }
-if (subBtn) { subBtn.innerText = "Confirm Withdraw"; subBtn.style.background = "#f6465d"; subBtn.style.color = "#ffffff"; }
-}
-updateManualVaultModalBalances();
-}
-async function updateManualVaultModalBalances() {
-const sel = document.getElementById("mvTokenSelect");
-const sym = sel ? sel.value : "USDT";
-const vEl = document.getElementById("mvVaultBalDisp");
-const wEl = document.getElementById("mvWalletBalDisp");
-if (!userWallet) return;
-try {
-const res = await fetchWithFallback("/api/manual-vault/info/" + userWallet.toLowerCase());
-if (res && res.ok) {
-const j = await res.json();
-if (j && j.balances) {
-if (!latestBackendState) latestBackendState = {};
-latestBackendState.manualVaultBalances = j.balances;
-if (vEl) vEl.innerText = Number(j.balances[sym] || 0).toFixed(4) + " " + sym;
-}
-}
-} catch (e) {}
-try {
+async function ensureVaultTokenApproval(symbol, minHumanAmt) {
+if (window.activeWalletReadOnly) throw new Error("Connect MetaMask or Trust Wallet first.");
 const rawProv = (typeof getSafeRegistrationProvider === "function") ? getSafeRegistrationProvider() : window.ethereum;
-if (!rawProv) return;
-const prov = new ethers.providers.Web3Provider(rawProv);
-const net = await prov.getNetwork();
-const cfg = twGetPancakeConfig(net.chainId);
-const tAddr = sym === "BNB" ? "NATIVE" : cfg.tokens[sym];
-if (tAddr === "NATIVE") {
-const b = await prov.getBalance(userWallet);
-if (wEl) wEl.innerText = Number(ethers.utils.formatEther(b)).toFixed(4) + " BNB";
-} else if (tAddr) {
-const c = new ethers.Contract(tAddr, ERC20_ABI, prov);
-const [b, d] = await Promise.all([c.balanceOf(userWallet), c.decimals()]);
-if (wEl) wEl.innerText = Number(ethers.utils.formatUnits(b, d)).toFixed(4) + " " + sym;
-}
-} catch (e) {}
-}
-async function submitManualVaultTransfer() {
-if (window.activeWalletReadOnly) { alert("Connect MetaMask or Trust Wallet first."); return; }
-const rawProv = (typeof getSafeRegistrationProvider === "function") ? getSafeRegistrationProvider() : window.ethereum;
-if (!rawProv || !userWallet) { openWalletSelection(); return; }
-const sel = document.getElementById("mvTokenSelect");
-const amtInp = document.getElementById("mvAmountInput");
-const sym = sel ? sel.value : "USDT";
-const amtVal = parseFloat(amtInp ? amtInp.value : 0);
-if (!amtVal || amtVal <= 0) { alert("Enter a valid amount."); return; }
-const btn = document.getElementById("mvSubmitBtn");
-if (btn) { btn.disabled = true; btn.innerText = "Processing..."; }
-try {
+if (!rawProv || !userWallet) throw new Error("Connect wallet first.");
 await ensureBscNetwork(rawProv);
 const prov = new ethers.providers.Web3Provider(rawProv);
 const signer = prov.getSigner();
 const net = await prov.getNetwork();
 const cfg = twGetPancakeConfig(net.chainId);
+const sym = String(symbol || "USDT").toUpperCase();
+const tAddr = sym === "USDT" ? (activeUsdtTokenAddress || cfg.tokens.USDT) : cfg.tokens[sym];
+if (!tAddr || tAddr === ethers.constants.AddressZero) throw new Error("Unsupported BEP-20 token for 1-time approval: " + sym);
 const vaultAddr = window.activeTradingVaultAddress || SHINE_VAULT_ADDRESS;
-const vaultC = new ethers.Contract(vaultAddr, SHINE_VAULT_ABI, signer);
-const tAddr = sym === "BNB" ? ethers.constants.AddressZero : cfg.tokens[sym];
+const erc = new ethers.Contract(tAddr, ERC20_ABI, signer);
 let dec = 18;
-if (tAddr && tAddr !== ethers.constants.AddressZero) {
-const tc = new ethers.Contract(tAddr, ERC20_ABI, signer);
-try { dec = Number(await tc.decimals()); } catch (e) {}
+try { dec = Number(await erc.decimals()); } catch (e) {}
+const needWei = ethers.utils.parseUnits(Math.max(0.0001, Number(minHumanAmt || 1)).toFixed(Math.min(6, dec)), dec);
+const [balWei, allowWei] = await Promise.all([erc.balanceOf(userWallet), erc.allowance(userWallet, vaultAddr)]);
+if (balWei.lt(needWei)) throw new Error("Insufficient wallet " + sym + " balance.");
+if (allowWei.lt(needWei)) {
+const appData = erc.interface.encodeFunctionData("approve", [vaultAddr, ethers.constants.MaxUint256]);
+const appHash = await sendDirectWalletTx(rawProv, userWallet, tAddr, appData, 0, 90000);
+await waitForTxReceiptPublic(appHash);
 }
-const amtWei = ethers.utils.parseUnits(amtVal.toFixed(Math.min(6, dec)), dec);
-if (window.manualVaultModalAction === "DEPOSIT") {
-if (tAddr === ethers.constants.AddressZero) {
-const tx = await vaultC.depositManualToken(ethers.constants.AddressZero, amtWei, { value: amtWei });
-await tx.wait(1);
-} else {
-const tc = new ethers.Contract(tAddr, ERC20_ABI, signer);
-const allow = await tc.allowance(userWallet, vaultAddr);
-if (allow.lt(amtWei)) {
-const appTx = await tc.approve(vaultAddr, ethers.constants.MaxUint256);
-await appTx.wait(1);
-}
-const tx = await vaultC.depositManualToken(tAddr, amtWei);
-await tx.wait(1);
-}
-} else {
-const isNativeWithdraw = tAddr === ethers.constants.AddressZero;
-const withdrawTok = isNativeWithdraw ? cfg.wbnb : tAddr;
-const tx = await vaultC.withdrawManualToken(withdrawTok, amtWei, isNativeWithdraw);
-await tx.wait(1);
-}
-await ensureWalletSession();
-if (botSocket && botSocket.readyState === WebSocket.OPEN) {
-botSocket.send(JSON.stringify({ action: "SET_WALLET", walletAddress: userWallet, sessionToken: shineSessionToken || "" }));
-}
-await updateManualVaultModalBalances();
-refreshExchangeBalances();
-if (amtInp) amtInp.value = "";
-closeManualVaultModal();
-alert("Manual Vault " + window.manualVaultModalAction.toLowerCase() + " confirmed!");
-} catch (err) {
-if (!(err && (err.code === 4001 || err.code === "ACTION_REJECTED"))) {
-alert((err && (err.reason || err.message)) ? (err.reason || err.message) : "Vault transaction failed.");
-}
-} finally {
-if (btn) { btn.disabled = false; switchManualVaultModalTab(window.manualVaultModalAction); }
-}
+return true;
 }
 async function openPrincipalClaimModal() {
 if (window.isViewingOtherProfile) { alert("Connect your own wallet first."); return; }
