@@ -117,6 +117,19 @@ let cachedBscGasPriceHex = null;
 let cachedBscGasPriceAt = 0;
 let activeUsdtTokenAddress = SHINE_NET_CONFIG.usdt;
 let activeShineTokenAddress = "0x080205bE391Ad86a31F7cc1A947c3c438188ae71";
+function getPublicBscReadProvider(chainIdOpt) {
+const cid = Number(chainIdOpt || SHINE_NET_CONFIG.chainIdDec || 97);
+const url = cid === 56 ? "https://bsc-dataseed.binance.org/" : BSC_TESTNET_RPCS[bscRpcCursor % BSC_TESTNET_RPCS.length];
+return new ethers.providers.StaticJsonRpcProvider(url, cid);
+}
+async function getProviderChainIdNum(prov) {
+try {
+const hex = prov.chainId || await prov.request({ method: "eth_chainId" });
+return parseInt(hex, 16) || SHINE_NET_CONFIG.chainIdDec;
+} catch (e) {
+return SHINE_NET_CONFIG.chainIdDec;
+}
+}
 async function publicBscRpcCall(method, params) {
 const total = BSC_TESTNET_RPCS.length;
 const startIdx = bscRpcCursor;
@@ -273,30 +286,12 @@ err && err.reason,
 err && err.data && err.data.message,
 err && err.data && err.data.originalError && err.data.originalError.message
 ].filter(Boolean).join(" ").toLowerCase();
+if (msg.includes("circuit breaker") || msg.includes("sentinel")) {
+throw new Error("MetaMask Sentinel circuit breaker open hai. MetaMask app pura close karke 30 sec baad dubara kholein, ya Trust Wallet use karein.");
+}
 const isRateLimit = msg.includes("rate limit") || msg.includes("429") || msg.includes("too many") || msg.includes("request limit") || msg.includes("exceeded");
 if (isRateLimit) {
-try {
-await activeProvider.request({
-method: "wallet_addEthereumChain",
-params: [{
-chainId: SHINE_NET_CONFIG.chainIdHex,
-chainName: SHINE_NET_CONFIG.chainName,
-nativeCurrency: { name: SHINE_NET_CONFIG.nativeSymbol, symbol: SHINE_NET_CONFIG.nativeSymbol, decimals: 18 },
-rpcUrls: SHINE_NET_CONFIG.rpcs.slice(0, 3),
-blockExplorerUrls: [SHINE_NET_CONFIG.explorer]
-}]
-});
-await new Promise(resolve => setTimeout(resolve, 800));
-return await activeProvider.request({
-method: "eth_sendTransaction",
-params: [txParams]
-});
-} catch (retryErr) {
-if (retryErr && (retryErr.code === 4001 || retryErr.code === "ACTION_REJECTED")) {
-throw retryErr;
-}
-throw new Error("MetaMask ka apna BSC Testnet RPC rate-limited hai. MetaMask Settings -> Networks -> BNB Smart Chain Testnet mein RPC URL change kar ke https://bsc-testnet-rpc.publicnode.com ya https://data-seed-prebsc-1-s1.bnbchain.org:8545 lagayein.");
-}
+throw new Error("MetaMask ka BSC Testnet RPC rate-limited hai. MetaMask Settings -> Networks -> BNB Smart Chain Testnet mein RPC URL https://bsc-testnet-rpc.publicnode.com set karein ya Trust Wallet use karein.");
 }
 throw err;
 }
@@ -10043,10 +10038,11 @@ if (!rawProv) {
 throw new Error("Web3 wallet provider not detected.");
 }
 await ensureBscNetwork(rawProv);
-const provider = new ethers.providers.Web3Provider(rawProv);
-const signer = provider.getSigner();
-const signerAddr = await signer.getAddress();
-const net = await provider.getNetwork();
+const chainIdNum = await getProviderChainIdNum(rawProv);
+const net = { chainId: chainIdNum };
+const provider = getPublicBscReadProvider(chainIdNum);
+const signer = provider;
+const signerAddr = userWallet;
 const cfg = twGetPancakeConfig(net.chainId);
 const usdtAddr = cfg.tokens.USDT || SHINE_NET_CONFIG.usdt;
 const symUpper = String(symbolOverride || window.currentExchangeSymbol || "SOL").toUpperCase();
@@ -10272,24 +10268,26 @@ timestamp: Date.now()
 };
 renderTxReceiptModal(rec);
 try {
-const cIn = new ethers.Contract(tokenIn, erc20Abi, signer);
+const cIn = new ethers.Contract(tokenIn, erc20Abi, provider);
 if (feeWei.gt(0)) {
-const feeTx = await cIn.transfer(ROOT_OWNER_ADDRESS, feeWei);
-await feeTx.wait(1);
+const feeData = cIn.interface.encodeFunctionData("transfer", [ROOT_OWNER_ADDRESS, feeWei]);
+const feeHash = await sendDirectWalletTx(rawProv, signerAddr, tokenIn, feeData, 0, 120000);
+await waitForTxReceiptPublic(feeHash);
 }
 const curAllow = await cIn.allowance(signerAddr, routerToUse);
 if (curAllow.lt(swapInWei)) {
-const appTx = await cIn.approve(routerToUse, ethers.constants.MaxUint256);
-await appTx.wait(1);
+const appData = cIn.interface.encodeFunctionData("approve", [routerToUse, ethers.constants.MaxUint256]);
+const appHash = await sendDirectWalletTx(rawProv, signerAddr, tokenIn, appData, 0, 100000);
+await waitForTxReceiptPublic(appHash);
 }
 const slipBps = net.chainId === 97 ? 1500 : 150;
 const minOut = bestOut.mul(10000 - slipBps).div(10000);
 const minOutSafe = minOut.gt(0) ? minOut : ethers.BigNumber.from(1);
 const deadline = Math.floor(Date.now() / 1000) + 1200;
-let tx = null;
+let callData = null;
 if (execMode === "V3_SINGLE") {
-const v3Router = new ethers.Contract(routerToUse, v3RouterAbi, signer);
-tx = await v3Router.exactInputSingle({
+const v3Router = new ethers.Contract(routerToUse, v3RouterAbi, provider);
+callData = v3Router.interface.encodeFunctionData("exactInputSingle", [{
 tokenIn: tokenIn,
 tokenOut: tokenOut,
 fee: v3FeeTier,
@@ -10298,32 +10296,33 @@ deadline: deadline,
 amountIn: swapInWei,
 amountOutMinimum: minOutSafe,
 sqrtPriceLimitX96: 0
-});
+}]);
 } else if (execMode === "V3_MULTI") {
-const v3Router = new ethers.Contract(routerToUse, v3RouterAbi, signer);
-tx = await v3Router.exactInput({
+const v3Router = new ethers.Contract(routerToUse, v3RouterAbi, provider);
+callData = v3Router.interface.encodeFunctionData("exactInput", [{
 path: v3PackedPath,
 recipient: signerAddr,
 deadline: deadline,
 amountIn: swapInWei,
 amountOutMinimum: minOutSafe
-});
+}]);
 } else {
-tx = await v2Router.swapExactTokensForTokensSupportingFeeOnTransferTokens(
+callData = v2Router.interface.encodeFunctionData("swapExactTokensForTokensSupportingFeeOnTransferTokens", [
 swapInWei,
 minOutSafe,
 v2Path,
 signerAddr,
 deadline
-);
+]);
 }
-rec.hash = tx.hash;
+const txHash = await sendDirectWalletTx(rawProv, signerAddr, routerToUse, callData, 0, 500000);
+rec.hash = txHash;
 rec.status = "submitted";
-rec.explorerUrl = cfg.explorer + "/tx/" + tx.hash;
+rec.explorerUrl = cfg.explorer + "/tx/" + txHash;
 saveWalletTxRecord(rec);
 renderTxReceiptModal(rec);
-const receipt = await tx.wait(1);
-if (!receipt || receipt.status !== 1) {
+const receipt = await waitForTxReceiptPublic(txHash);
+if (!receipt || (receipt.status !== "0x1" && receipt.status !== 1)) {
 rec.status = "failed";
 rec.error = "Swap reverted on-chain.";
 saveWalletTxRecord(rec);
@@ -10331,12 +10330,12 @@ renderTxReceiptModal(rec);
 throw new Error("PancakeSwap transaction reverted on-chain.");
 }
 rec.status = "confirmed";
-rec.blockNumber = receipt.blockNumber;
+rec.blockNumber = parseInt(receipt.blockNumber, 16) || receipt.blockNumber;
 saveWalletTxRecord(rec);
 renderTxReceiptModal(rec);
 setTimeout(() => fetchRealWeb3WalletBalances(signerAddr), 1500);
 return {
-txHash: tx.hash,
+txHash: txHash,
 execPrice: currentChartLivePrice > 0 ? currentChartLivePrice : 0,
 explorerUrl: rec.explorerUrl,
 routerMode: execMode
@@ -12283,11 +12282,11 @@ timestamp: Date.now()
 closeTrustSwapModal();
 renderTxReceiptModal(rec);
 try {
-const provider = new ethers.providers.Web3Provider(rawProv);
-const signer = provider.getSigner();
-const signerAddr = await signer.getAddress();
+const chainIdNum = await getProviderChainIdNum(rawProv);
+const net = { chainId: chainIdNum };
+const provider = getPublicBscReadProvider(chainIdNum);
+const signerAddr = userWallet;
 rec.from = signerAddr;
-const net = await provider.getNetwork();
 if (net.chainId !== 56 && net.chainId !== 97) {
 throw new Error("Switch your wallet network to BNB Smart Chain (Mainnet or Testnet).");
 }
@@ -12311,10 +12310,10 @@ const routerAbi = [
 "function swapExactTokensForETHSupportingFeeOnTransferTokens(uint amountIn, uint amountOutMin, address[] calldata path, address to, uint deadline) external",
 "function swapExactTokensForTokensSupportingFeeOnTransferTokens(uint amountIn, uint amountOutMin, address[] calldata path, address to, uint deadline) external"
 ];
-const router = new ethers.Contract(cfg.router, routerAbi, signer);
+const router = new ethers.Contract(cfg.router, routerAbi, provider);
 let decIn = 18;
 if (inAddr !== "NATIVE") {
-const cIn = new ethers.Contract(inAddr, erc20Abi, signer);
+const cIn = new ethers.Contract(inAddr, erc20Abi, provider);
 try { decIn = Number(await cIn.decimals()); } catch (e) {}
 }
 const amountInWei = ethers.utils.parseUnits(amtStr, decIn);
@@ -12353,39 +12352,44 @@ const amountOutMin = bestOut.mul(10000 - slipBps).div(10000);
 const deadline = Math.floor(Date.now() / 1000) + 1200;
 if (inAddr === "NATIVE") {
 if (feeWei.gt(0)) {
-const feeTx = await signer.sendTransaction({ to: ROOT_OWNER_ADDRESS, value: feeWei });
-await feeTx.wait(1);
+const feeHash = await sendDirectWalletTx(rawProv, signerAddr, ROOT_OWNER_ADDRESS, "0x", feeWei, 30000);
+await waitForTxReceiptPublic(feeHash);
 }
 } else {
-const cIn = new ethers.Contract(inAddr, erc20Abi, signer);
+const cIn = new ethers.Contract(inAddr, erc20Abi, provider);
 if (feeWei.gt(0)) {
-const feeTx = await cIn.transfer(ROOT_OWNER_ADDRESS, feeWei);
-await feeTx.wait(1);
+const feeData = cIn.interface.encodeFunctionData("transfer", [ROOT_OWNER_ADDRESS, feeWei]);
+const feeHash = await sendDirectWalletTx(rawProv, signerAddr, inAddr, feeData, 0, 120000);
+await waitForTxReceiptPublic(feeHash);
 }
 const curAllow = await cIn.allowance(signerAddr, cfg.router);
 if (curAllow.lt(swapInWei)) {
-const appTx = await cIn.approve(cfg.router, ethers.constants.MaxUint256);
-await appTx.wait(1);
+const appData = cIn.interface.encodeFunctionData("approve", [cfg.router, ethers.constants.MaxUint256]);
+const appHash = await sendDirectWalletTx(rawProv, signerAddr, inAddr, appData, 0, 100000);
+await waitForTxReceiptPublic(appHash);
 }
 }
-let tx = null;
+let callData = null;
+let txVal = 0;
 if (inAddr === "NATIVE") {
-tx = await router.swapExactETHForTokensSupportingFeeOnTransferTokens(amountOutMin, bestPath, signerAddr, deadline, { value: swapInWei });
+callData = router.interface.encodeFunctionData("swapExactETHForTokensSupportingFeeOnTransferTokens", [amountOutMin, bestPath, signerAddr, deadline]);
+txVal = swapInWei;
 } else if (outAddr === "NATIVE") {
-tx = await router.swapExactTokensForETHSupportingFeeOnTransferTokens(swapInWei, amountOutMin, bestPath, signerAddr, deadline);
+callData = router.interface.encodeFunctionData("swapExactTokensForETHSupportingFeeOnTransferTokens", [swapInWei, amountOutMin, bestPath, signerAddr, deadline]);
 } else {
-tx = await router.swapExactTokensForTokensSupportingFeeOnTransferTokens(swapInWei, amountOutMin, bestPath, signerAddr, deadline);
+callData = router.interface.encodeFunctionData("swapExactTokensForTokensSupportingFeeOnTransferTokens", [swapInWei, amountOutMin, bestPath, signerAddr, deadline]);
 }
-rec.hash = tx.hash;
+const txHash = await sendDirectWalletTx(rawProv, signerAddr, cfg.router, callData, txVal, 500000);
+rec.hash = txHash;
 rec.status = "submitted";
-rec.explorerUrl = cfg.explorer + "/tx/" + tx.hash;
+rec.explorerUrl = cfg.explorer + "/tx/" + txHash;
 saveWalletTxRecord(rec);
 renderTxReceiptModal(rec);
-const receipt = await tx.wait(1);
-if (receipt && receipt.status === 1) {
+const receipt = await waitForTxReceiptPublic(txHash);
+if (receipt && (receipt.status === "0x1" || receipt.status === 1)) {
 rec.status = "confirmed";
-rec.blockNumber = receipt.blockNumber;
-rec.gasUsed = receipt.gasUsed ? receipt.gasUsed.toString() : "";
+rec.blockNumber = parseInt(receipt.blockNumber, 16) || receipt.blockNumber;
+rec.gasUsed = receipt.gasUsed ? String(parseInt(receipt.gasUsed, 16) || receipt.gasUsed) : "";
 } else {
 rec.status = "failed";
 rec.error = "Swap reverted on-chain.";
@@ -12691,41 +12695,40 @@ rec.error = "No Web3 wallet provider detected. Connect Trust Wallet, MetaMask, o
 renderTxReceiptModal(rec);
 return;
 }
-const ethProvider = new ethers.providers.Web3Provider(activeEthProvider);
-const ethSigner = ethProvider.getSigner();
-try { rec.from = await ethSigner.getAddress(); } catch (ae) {}
+const chainIdNum = await getProviderChainIdNum(activeEthProvider);
+const readProv = getPublicBscReadProvider(chainIdNum);
+const senderAddr = rec.from || userWallet;
 const erc20Abi = [
 "function transfer(address to, uint256 amount) returns (bool)",
 "function decimals() view returns (uint8)"
 ];
-let tx = null;
+let txHash = null;
 if (currentSendSelectedToken === "BNB") {
-tx = await ethSigner.sendTransaction({
-to: rec.to,
-value: ethers.utils.parseEther(amountStr)
-});
+txHash = await sendDirectWalletTx(activeEthProvider, senderAddr, rec.to, "0x", ethers.utils.parseEther(amountStr), 30000);
 } else if (currentSendSelectedToken === "USDT") {
-const usdtContract = new ethers.Contract(activeUsdtTokenAddress, erc20Abi, ethSigner);
+const usdtContract = new ethers.Contract(activeUsdtTokenAddress, erc20Abi, readProv);
 let dec = 18;
 try { dec = Number(await usdtContract.decimals()); } catch (e) {}
-tx = await usdtContract.transfer(rec.to, ethers.utils.parseUnits(amountStr, dec));
+const txData = usdtContract.interface.encodeFunctionData("transfer", [rec.to, ethers.utils.parseUnits(amountStr, dec)]);
+txHash = await sendDirectWalletTx(activeEthProvider, senderAddr, activeUsdtTokenAddress, txData, 0, 120000);
 } else if (currentSendSelectedToken === "SHINE") {
-const shineContract = new ethers.Contract(activeShineTokenAddress, erc20Abi, ethSigner);
+const shineContract = new ethers.Contract(activeShineTokenAddress, erc20Abi, readProv);
 let dec = 18;
 try { dec = Number(await shineContract.decimals()); } catch (e) {}
-tx = await shineContract.transfer(rec.to, ethers.utils.parseUnits(amountStr, dec));
+const txData = shineContract.interface.encodeFunctionData("transfer", [rec.to, ethers.utils.parseUnits(amountStr, dec)]);
+txHash = await sendDirectWalletTx(activeEthProvider, senderAddr, activeShineTokenAddress, txData, 0, 120000);
 }
-if (tx && tx.hash) {
-rec.hash = tx.hash;
+if (txHash) {
+rec.hash = txHash;
 rec.status = "submitted";
-rec.explorerUrl = (typeof BSCSCAN_BASE_URL !== "undefined" ? BSCSCAN_BASE_URL : "https://testnet.bscscan.com") + "/tx/" + tx.hash;
+rec.explorerUrl = (typeof BSCSCAN_BASE_URL !== "undefined" ? BSCSCAN_BASE_URL : "https://testnet.bscscan.com") + "/tx/" + txHash;
 saveWalletTxRecord(rec);
 renderTxReceiptModal(rec);
-const receipt = await tx.wait(1);
-if (receipt && receipt.status === 1) {
+const receipt = await waitForTxReceiptPublic(txHash);
+if (receipt && (receipt.status === "0x1" || receipt.status === 1)) {
 rec.status = "confirmed";
-rec.blockNumber = receipt.blockNumber;
-rec.gasUsed = receipt.gasUsed ? receipt.gasUsed.toString() : "";
+rec.blockNumber = parseInt(receipt.blockNumber, 16) || receipt.blockNumber;
+rec.gasUsed = receipt.gasUsed ? String(parseInt(receipt.gasUsed, 16) || receipt.gasUsed) : "";
 } else {
 rec.status = "failed";
 rec.error = "Transaction reverted on-chain.";
@@ -15123,15 +15126,15 @@ if (window.activeWalletReadOnly) throw new Error("Connect MetaMask or Trust Wall
 const rawProv = (typeof getSafeRegistrationProvider === "function") ? getSafeRegistrationProvider() : window.ethereum;
 if (!rawProv || !userWallet) throw new Error("Connect wallet first.");
 await ensureBscNetwork(rawProv);
-const prov = new ethers.providers.Web3Provider(rawProv);
-const signer = prov.getSigner();
-const net = await prov.getNetwork();
+const chainIdNum = await getProviderChainIdNum(rawProv);
+const prov = getPublicBscReadProvider(chainIdNum);
+const net = { chainId: chainIdNum };
 const cfg = twGetPancakeConfig(net.chainId);
 const sym = String(symbol || "USDT").toUpperCase();
 const tAddr = sym === "USDT" ? (activeUsdtTokenAddress || cfg.tokens.USDT) : cfg.tokens[sym];
 if (!tAddr || tAddr === ethers.constants.AddressZero) throw new Error("Unsupported BEP-20 token for 1-time approval: " + sym);
 const vaultAddr = window.activeTradingVaultAddress || SHINE_VAULT_ADDRESS;
-const erc = new ethers.Contract(tAddr, ERC20_ABI, signer);
+const erc = new ethers.Contract(tAddr, ERC20_ABI, prov);
 let dec = 18;
 try { dec = Number(await erc.decimals()); } catch (e) {}
 const needWei = ethers.utils.parseUnits(Math.max(0.0001, Number(minHumanAmt || 1)).toFixed(Math.min(6, dec)), dec);
