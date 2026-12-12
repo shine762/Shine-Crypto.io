@@ -121,6 +121,7 @@ async function publicBscRpcCall(method, params) {
 const total = BSC_TESTNET_RPCS.length;
 const startIdx = bscRpcCursor;
 bscRpcCursor = (bscRpcCursor + 1) % total;
+let lastRpcRevert = null;
 for (let i = 0; i < total; i++) {
 const rpcUrl = BSC_TESTNET_RPCS[(startIdx + i) % total];
 try {
@@ -143,9 +144,19 @@ const json = await res.json();
 if (json && json.result !== undefined && !json.error) {
 return json.result;
 }
+if (json && json.error) {
+const msg = String(json.error.message || "");
+if (json.error.code === 3 || /revert|insufficient|exceeds|allowance|low fee|registered|active/i.test(msg)) {
+const err = new Error(msg || "execution reverted");
+err.isRpcRevert = true;
+lastRpcRevert = err;
+break;
+}
+}
 }
 } catch (e) {}
 }
+if (lastRpcRevert) throw lastRpcRevert;
 throw new Error("PUBLIC_RPC_UNAVAILABLE");
 }
 async function executeSingleMulticall(calls) {
@@ -212,7 +223,9 @@ gas: ethers.utils.hexValue(gasLimitNum)
 try {
 await publicBscRpcCall("eth_call", [{ from: txParams.from, to: txParams.to, data: txParams.data, value: txParams.value }, "latest"]);
 } catch (simErr) {
+if (simErr && (simErr.isRpcRevert || /revert|insufficient|low fee|registered|active|allowance/i.test(String(simErr.message || "")))) {
 throw new Error(String((simErr && (simErr.reason || simErr.message)) || "Transaction pre-check failed").replace(/^execution reverted:\s*/i, ""));
+}
 }
 try {
 const estHex = await publicBscRpcCall("eth_estimateGas", [{
@@ -605,7 +618,7 @@ confirmBtn.innerText = !bundle.isRegistered ? "CONFIRM & REGISTER (10 USDT)" : "
 }
 return;
 }
-let bnbFeeValue = ethers.utils.parseEther(((progFees[prog] || 1) * 0.0017).toFixed(4));
+let bnbFeeValue = (bundle && bundle.serviceFee1Wei && bundle.serviceFee1Wei.gt(0)) ? bundle.serviceFee1Wei : ethers.utils.parseEther("0.0025");
 try {
 const feeTargetProg = !bundle.isRegistered ? 1 : progNum;
 const feeCallData = shineIface.encodeFunctionData("getServiceFee", [feeTargetProg]);
@@ -9372,7 +9385,7 @@ isRegActionLocked = false;
 async function waitForOnChainAllowanceSync(usdtAddr, ownerAddr) {
 const erc20Iface = new ethers.utils.Interface(ERC20_ABI);
 const allowData = erc20Iface.encodeFunctionData("allowance", [ownerAddr, SHINE_CONTRACT_ADDRESS]);
-for (let i = 0; i < 6; i++) {
+for (let i = 0; i < 12; i++) {
 try {
 const hexRes = await publicBscRpcCall("eth_call", [{ to: usdtAddr, data: allowData }, "latest"]);
 if (hexRes && hexRes !== "0x") {
@@ -9444,7 +9457,7 @@ btn.disabled = false;
 return;
 }
 if (btn) btn.innerText = 'CONFIRM REGISTRATION IN WALLET...';
-let bnbFeeValue = ethers.utils.parseEther("0.0017");
+let bnbFeeValue = ethers.utils.parseEther("0.0025");
 try {
 const feeCallData = shineIface.encodeFunctionData("getServiceFee", [1]);
 const feeHex = await publicBscRpcCall("eth_call", [{ to: SHINE_CONTRACT_ADDRESS, data: feeCallData }, "latest"]);
@@ -13691,42 +13704,18 @@ const wu = document.getElementById("luxWalUpline");
 if (wg) wg.style.opacity = isTen ? "1" : "0.78";
 if (wu) wu.style.opacity = isTen ? "0.65" : "1";
 }
-window.walletSlideIdx = 0;
-function setWalletCardSlide(idx) {
-window.walletSlideIdx = ((idx % 5) + 5) % 5;
-renderWallet5CardTicker();
-}
 function renderWallet5CardTicker() {
 const el = document.getElementById("wallet5CardTicker");
 if (!el) return;
-const airShine = document.getElementById("airdropShineUserBal")?.innerText || "0.00";
-const botProfit = document.getElementById("homeProfitUsdt")?.innerText || "0.00";
-const airPool = document.getElementById("homeAirdropFundDisplay")?.innerText || "$0.00";
-const charPool = document.getElementById("homeCharityFundDisplay")?.innerText || "$0.00";
-const airNum = parseFloat(String(airPool).replace(/[^0-9.]/g, "")) || 0;
-const allUsersShine = (airNum * 20).toLocaleString(undefined, { maximumFractionDigits: 0 });
-const cards = [
-{ badge: "SHINE AIRDROP", val: airShine + " SHINE", sub: "Reward Gift Box · Instant Airdrop", bg: "linear-gradient(120deg,rgba(245,158,11,0.2),#141926)", br: "rgba(251,191,36,0.35)", click: "openTradingAtTab('Airdrop')" },
-{ badge: "YOUR BOT PROFIT", val: "+$" + botProfit + " USDT", sub: "Personal Net Realized Profit", bg: "linear-gradient(120deg,rgba(16,185,129,0.2),#141926)", br: "rgba(52,211,153,0.35)", click: "openTradingAtTab('Home')" },
-{ badge: "ALL USERS SHINE", val: allUsersShine + " SHINE", sub: "Total SHINE Across Members", bg: "linear-gradient(120deg,rgba(34,211,238,0.2),#141926)", br: "rgba(34,211,238,0.35)", click: "openTradingAtTab('Airdrop')" },
-{ badge: "TOTAL AIRDROP POOL", val: airPool + " USDT", sub: "5% Auto-Routed Cosmetics Pool", bg: "linear-gradient(120deg,rgba(167,139,250,0.2),#141926)", br: "rgba(167,139,250,0.35)", click: "openTradingAtTab('Airdrop')" },
-{ badge: "TOTAL CHARITY POOL", val: charPool + " USDT", sub: "5% Verified Direct Charity", bg: "linear-gradient(120deg,rgba(244,114,182,0.2),#141926)", br: "rgba(244,114,182,0.35)", click: "openTradingAtTab('Home')" }
-];
-const idx = (window.walletSlideIdx || 0) % 5;
-const c = cards[idx];
-const dots = cards.map((_, i) => '<button type="button" onclick="event.stopPropagation();setWalletCardSlide(' + i + ')" style="border:none;border-radius:999px;height:5px;cursor:pointer;transition:all .2s;width:' + (i === idx ? '18px' : '5px') + ';background:' + (i === idx ? '#fff' : 'rgba(255,255,255,0.3)') + ';padding:0;"></button>').join("");
-el.innerHTML = '<div onclick="' + c.click + '" style="border-radius:14px;border:1px solid ' + c.br + ';background:' + c.bg + ';padding:12px 14px;cursor:pointer;">' +
-'<div style="font-size:10px;font-weight:900;letter-spacing:0.6px;color:#cbd5e1;text-transform:uppercase;">' + c.badge + '</div>' +
-'<div style="font-size:17px;font-weight:900;color:#ffffff;margin-top:2px;font-family:monospace;">' + c.val + '</div>' +
-'<div style="font-size:11px;color:#94a3b8;margin-top:1px;">' + c.sub + '</div>' +
-'<div style="display:flex;align-items:center;justify-content:center;gap:5px;margin-top:9px;">' + dots + '</div>' +
-'</div>';
-}
-if (!window.wallet5CardTimer) {
-window.wallet5CardTimer = setInterval(() => {
-window.walletSlideIdx = ((window.walletSlideIdx || 0) + 1) % 5;
-renderWallet5CardTicker();
-}, 5000);
+if (el.querySelector(".shine-vip-card")) return;
+const homeCard = document.querySelector(".stats-grid .shine-vip-card");
+if (!homeCard) return;
+const clone = homeCard.cloneNode(true);
+clone.style.width = "100%";
+clone.style.margin = "0";
+clone.setAttribute("onclick", "switchBotNavigation('Airdrop')");
+el.innerHTML = "";
+el.appendChild(clone);
 }
 function updateAirdropPricesInPlace() {
 const grid = document.getElementById("airdropProductsGrid");
