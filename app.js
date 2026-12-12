@@ -30,8 +30,8 @@ SHINE_NET_CONFIG.pancakeV2Router = "0x10ED43C718714eb63d5aA57B78B54704E256024E";
 SHINE_NET_CONFIG.rpcs = ["https://bsc-dataseed.binance.org/", "https://bsc-rpc.publicnode.com"];
 }
 const ROOT_OWNER_ADDRESS = "0x1BCb5a7D8a987eADBe7fE63b4746E51Bb5B01138";
-const SHINE_CONTRACT_ADDRESS = "0xBC40d31ba4F7a7e5536CD1E1705Ac015228EF02c";
-const SHINE_VAULT_ADDRESS = "0x17b7f022e4E881ea3d0847E980AEaaFa6b2cC04e";
+const SHINE_CONTRACT_ADDRESS = "0xE82aEfF60113C3a6D7fD8AF10d02886d549eEd61";
+const SHINE_VAULT_ADDRESS = "0xa72F3B7e9a66bC667Eb1Cc799F08eF8c83b7AB13";
 const REAL_USDT_CONTRACT = SHINE_NET_CONFIG.usdt;
 const CONTRACT_DEPLOY_CUTOFF_ISO = "2026-12-05T21:18:29Z";
 const CONTRACT_DEPLOY_CUTOFF_MS = Date.parse(CONTRACT_DEPLOY_CUTOFF_ISO);
@@ -10342,23 +10342,21 @@ const pend = (latestBackendState && Array.isArray(latestBackendState.manualDexPe
 if (!pend) return;
 try {
 await ensureWalletSession();
-let sellRatio = 1.0;
-if (pend.side === "SELL" && latestBackendState && Number(latestBackendState.walletSol || 0) > 0) {
-sellRatio = Math.min(1.0, Number(pend.solAmount || 0) / Number(latestBackendState.walletSol || 1));
-}
-const swapRes = await executeManualPancakeSwapV2(pend.side, pend.amountUsdt || pend.solAmount, sellRatio, pend.symbol || "SOL");
+const approveSym = pend.side === "BUY" ? "USDT" : (pend.symbol || "SOL");
+const needAmt = pend.side === "BUY" ? Number(pend.amountUsdt || 1) : Number(pend.solAmount || 0.0001);
+await ensureVaultTokenApproval(approveSym, needAmt);
 if (botSocket && botSocket.readyState === WebSocket.OPEN) {
 botSocket.send(JSON.stringify({
 action: "CONFIRM_MANUAL_DEX_TX",
 promptId: pend.promptId,
 recordId: pend.recordId,
-txHash: swapRes.txHash,
+txHash: "ALLOWANCE_APPROVED",
 walletAddress: userWallet,
 sessionToken: shineSessionToken || ""
 }));
 }
 } catch (e) {
-alert(e && e.message ? e.message : "PancakeSwap settlement failed.");
+if (!(e && (e.code === 4001 || e.code === "ACTION_REJECTED"))) alert(e && e.message ? e.message : "Token approval failed.");
 }
 }
 async function executeExchangeAction() {
@@ -10803,7 +10801,7 @@ const pendingBanner = pendingPrompts.map(pr => `
 <div style="font-size: 12px; color: #fde68a;">
 <strong>${mwEscapeHtml(pr.orderType)} ${mwEscapeHtml(pr.side)} Triggered (${mwEscapeHtml(pr.symbol || 'SOL')})</strong> ($${parseFloat(pr.amountUsdt || 0).toFixed(2)} @ $${parseFloat(pr.triggerPrice || 0).toFixed(2)})
 </div>
-<button onclick="confirmPendingDexSwap('${mwEscapeHtml(pr.promptId)}')" style="background: #f59e0b; color: #090b10; border: none; border-radius: 6px; padding: 7px 12px; font-size: 11px; font-weight: 800; cursor: pointer; white-space: nowrap;">Confirm PancakeSwap</button>
+<button onclick="confirmPendingDexSwap('${mwEscapeHtml(pr.promptId)}')" style="background: #f59e0b; color: #090b10; border: none; border-radius: 6px; padding: 7px 12px; font-size: 11px; font-weight: 800; cursor: pointer; white-space: nowrap;">Approve Token</button>
 </div>`).join("");
 if (positions.length === 0) {
 posContainer.innerHTML = pendingBanner + '<div style="text-align: center; color: #718096; font-size: 13px; padding: 30px 0; font-weight: 600;">No active holdings</div>';
@@ -11730,7 +11728,7 @@ return { eth: isNaN(eth) ? 0 : eth, usdt: isNaN(usdt) ? 0 : usdt };
 return { eth: 0, usdt: 0 };
 }
 async function lookupShineCoreUserIdOnChain(evmAddr) {
-const coreAddr = (typeof SHINE_CONTRACT_ADDRESS !== "undefined" && SHINE_CONTRACT_ADDRESS) ? SHINE_CONTRACT_ADDRESS : "0xBC40d31ba4F7a7e5536CD1E1705Ac015228EF02c";
+const coreAddr = (typeof SHINE_CONTRACT_ADDRESS !== "undefined" && SHINE_CONTRACT_ADDRESS) ? SHINE_CONTRACT_ADDRESS : "0xE82aEfF60113C3a6D7fD8AF10d02886d549eEd61";
 const rpcs = ["https://bsc-testnet-rpc.publicnode.com", "https://data-seed-prebsc-1-s1.bnbchain.org:8545"];
 const iface = new ethers.utils.Interface(["function users(address) view returns (uint256 id, address upline, uint256 partnersCount, uint256 joinDate, bool isRegistered)"]);
 const callData = iface.encodeFunctionData("users", [evmAddr]);
