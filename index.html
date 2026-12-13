@@ -1244,24 +1244,26 @@ Root Owner Account
 </div>
 </div>
 <div id="exchangeTerminalOverlay" class="login-overlay" style="z-index: 16000; overflow-y: auto; padding: 18px 18px 25% 18px; position: fixed; top: 0; left: 0; width: 100%; min-height: 125%; height: auto; background: #0b0e14; box-sizing: border-box; display: none;">
-<div style="display: flex; justify-content: space-between; align-items: center; margin: 0 4px 16px 4px; padding: 4px 6px 14px 6px; border-bottom: 1px solid #1a202c;">
-<div style="display: flex; align-items: center; gap: 8px;">
-<select id="ex-pair-select" onchange="switchExchangeSymbol(this.value)" style="background: #151a24; border: 1px solid #2d3748; border-radius: 6px; color: #fff; font-size: 14px; font-weight: 900; font-family: monospace; padding: 3px 6px; outline: none; cursor: pointer;">
-<option value="SOL">SOL/USDT</option>
-<option value="BNB">BNB/USDT</option>
-<option value="ETH">ETH/USDT</option>
-<option value="BTC">BTC/USDT</option>
-<option value="TRX">TRX/USDT</option>
-<option value="SHINE">SHINE/USDT</option>
+<div style="background: #11151e; border: 1px solid #1a202c; border-radius: 12px; padding: 10px 14px; margin: 0 auto 12px auto; width: 100%; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; font-family: monospace; text-align: center; box-sizing: border-box;">
+<div style="display: flex; align-items: center; justify-content: center;">
+<select id="ex-pair-select" onchange="switchExchangeSymbol(this.value)" style="background: transparent; border: none; color: #ffffff; font-size: 12px; font-weight: 900; font-family: monospace; padding: 0; outline: none; cursor: pointer; text-align: center;">
+<option value="SOL" style="background: #11151e; color: #ffffff;">SOL/USDT</option>
+<option value="BNB" style="background: #11151e; color: #ffffff;">BNB/USDT</option>
+<option value="ETH" style="background: #11151e; color: #ffffff;">ETH/USDT</option>
+<option value="BTC" style="background: #11151e; color: #ffffff;">BTC/USDT</option>
+<option value="TRX" style="background: #11151e; color: #ffffff;">TRX/USDT</option>
+<option value="SHINE" style="background: #11151e; color: #ffffff;">SHINE/USDT</option>
 </select>
-<span style="background: rgba(0, 192, 135, 0.15); color: #00c087; padding: 2px 7px; border-radius: 4px; font-size: 10px; font-weight: 900;">SPOT</span>
-<span id="ex-header-wallet-usdt" style="color: #ffffff; font-size: 11px; font-weight: 900; font-family: monospace; white-space: nowrap;">$0.00</span>
 </div>
-<div style="display: flex; align-items: center;">
-<div id="ex-wallet-btn" onclick="openConnectModal()" style="background: rgba(0, 192, 135, 0.1); border: 1px solid rgba(0, 192, 135, 0.3); border-radius: 20px; color: #00c087; font-size: 11px; font-weight: 900; font-family: monospace; cursor: pointer; display: flex; align-items: center; gap: 5px; padding: 6px 12px;">
-<i class="material-icons" style="font-size: 15px; color: #00c087;">account_balance_wallet</i>
+<div style="display: flex; align-items: center; justify-content: center; border-left: 1px solid rgba(255,255,255,0.05);">
+<span style="color: #00c087; font-size: 12px; font-weight: 900; letter-spacing: 0.4px;">SPOT</span>
+</div>
+<div style="display: flex; align-items: center; justify-content: center; border-left: 1px solid rgba(255,255,255,0.05);">
+<span id="ex-header-wallet-usdt" style="color: #ffffff; font-size: 12px; font-weight: 900; font-family: monospace; white-space: nowrap;">0.00 USDT</span>
+</div>
+<div id="ex-wallet-btn" onclick="openConnectModal()" style="display: flex; align-items: center; justify-content: center; gap: 4px; border-left: 1px solid rgba(255,255,255,0.05); color: #00c087; font-size: 12px; font-weight: 900; font-family: monospace; cursor: pointer; white-space: nowrap;">
+<i class="material-icons" style="font-size: 14px; color: #00c087;">account_balance_wallet</i>
 <span id="ex-wallet-btn-text">CONNECT</span>
-</div>
 </div>
 </div>
 <div style="background: #11151e; border: 1px solid #1a202c; border-radius: 12px; padding: 10px 14px; margin: 0 auto 16px auto; width: 100%; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; font-family: monospace; text-align: center; box-sizing: border-box;">
@@ -3201,9 +3203,7 @@ Rebound exit armed.
 <div style="width: 40px;"></div>
 </div>
 <div style="display: inline-flex; align-items: center; gap: 7px; background: #f2f3f5; border-radius: 999px; padding: 7px 14px; margin-bottom: 18px;">
-<span style="width: 20px; height: 20px; border-radius: 6px; background: #0b0e11; display: inline-flex; align-items: center; justify-content: center;">
-<svg viewBox="0 0 32 32" style="width: 14px; height: 14px;"><path fill="#F3BA2F" d="M16 4l4.6 4.6-8.6 8.6L7.4 12.6 16 4zm0 9.2l4.6 4.6L16 22.4l-4.6-4.6L16 13.2zM4 16l4.6-4.6 2.8 2.8L8.6 17l2.8 2.8L8.6 22.6 4 16zm24 0l-4.6 4.6-2.8-2.8 2.8-2.8-2.8-2.8 2.8-2.8L28 16zm-12 12l-4.6-4.6 8.6-8.6 4.6 4.6L16 28z"/></svg>
-</span>
+<svg viewBox="0 0 32 32" style="width: 20px; height: 20px; border-radius: 50%; flex-shrink: 0;"><circle cx="16" cy="16" r="16" fill="#F0B90B"/><path fill="#FFFFFF" d="M12.116 14.404L16 10.519l3.886 3.886 2.26-2.259L16 6 9.856 12.145l2.26 2.259zM6 16l2.26-2.26 2.259 2.26-2.26 2.26L6 16zm6.116 1.596L16 21.481l3.886-3.885 2.26 2.259L16 26l-6.144-6.145 2.26-2.259zm9.768-1.596l2.26-2.26 2.26 2.26-2.26 2.26-2.26-2.26zm-3.623 0L16 13.739l-2.261 2.261 2.261 2.261 2.261-2.261z"/></svg>
 <span id="receive-network-name" style="font-size: 14px; font-weight: 700; color: #0b0e11;">BNB Smart Chain</span>
 <i class="material-icons" style="font-size: 18px; color: #0b0e11;">arrow_drop_down</i>
 </div>
@@ -3211,9 +3211,7 @@ Rebound exit armed.
 <div style="position: relative; width: 228px; height: 228px; margin: 0 auto 16px; display: flex; align-items: center; justify-content: center;">
 <img id="receive-qr-img" src="https://api.qrserver.com/v1/create-qr-code/?size=240x240&margin=4&data=0x0000" alt="Wallet QR" style="width: 100%; height: 100%; object-fit: contain; border-radius: 8px;">
 <div style="position: absolute; width: 46px; height: 46px; border-radius: 12px; background: #ffffff; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(0,0,0,0.08);">
-<div style="width: 36px; height: 36px; border-radius: 9px; background: #0b0e11; display: flex; align-items: center; justify-content: center;">
-<svg viewBox="0 0 32 32" style="width: 24px; height: 24px;"><path fill="#F3BA2F" d="M16 4l4.6 4.6-8.6 8.6L7.4 12.6 16 4zm0 9.2l4.6 4.6L16 22.4l-4.6-4.6L16 13.2zM4 16l4.6-4.6 2.8 2.8L8.6 17l2.8 2.8L8.6 22.6 4 16zm24 0l-4.6 4.6-2.8-2.8 2.8-2.8-2.8-2.8 2.8-2.8L28 16zm-12 12l-4.6-4.6 8.6-8.6 4.6 4.6L16 28z"/></svg>
-</div>
+<svg viewBox="0 0 32 32" style="width: 36px; height: 36px; border-radius: 50%; flex-shrink: 0;"><circle cx="16" cy="16" r="16" fill="#F0B90B"/><path fill="#FFFFFF" d="M12.116 14.404L16 10.519l3.886 3.886 2.26-2.259L16 6 9.856 12.145l2.26 2.259zM6 16l2.26-2.26 2.259 2.26-2.26 2.26L6 16zm6.116 1.596L16 21.481l3.886-3.885 2.26 2.259L16 26l-6.144-6.145 2.26-2.259zm9.768-1.596l2.26-2.26 2.26 2.26-2.26 2.26-2.26-2.26zm-3.623 0L16 13.739l-2.261 2.261 2.261 2.261 2.261-2.261z"/></svg>
 </div>
 </div>
 <div id="receive-full-address" style="font-size: 14px; font-weight: 700; color: #0b0e11; word-break: break-all; line-height: 1.45; letter-spacing: 0.1px; padding: 0 6px;">
@@ -3234,9 +3232,7 @@ Connect wallet to view address
 </button>
 </div>
 <button type="button" onclick="depositFromBinanceAction()" style="width: 100%; height: 54px; border-radius: 999px; background: #f2f3f5; border: none; color: #0b0e11; font-size: 15px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 10px; cursor: pointer;">
-<span style="width: 24px; height: 24px; border-radius: 50%; background: #0b0e11; display: inline-flex; align-items: center; justify-content: center;">
-<svg viewBox="0 0 32 32" style="width: 14px; height: 14px;"><path fill="#F3BA2F" d="M16 4l4.6 4.6-8.6 8.6L7.4 12.6 16 4zm0 9.2l4.6 4.6L16 22.4l-4.6-4.6L16 13.2zM4 16l4.6-4.6 2.8 2.8L8.6 17l2.8 2.8L8.6 22.6 4 16zm24 0l-4.6 4.6-2.8-2.8 2.8-2.8-2.8-2.8 2.8-2.8L28 16zm-12 12l-4.6-4.6 8.6-8.6 4.6 4.6L16 28z"/></svg>
-</span>
+<svg viewBox="0 0 32 32" style="width: 24px; height: 24px; border-radius: 50%; flex-shrink: 0;"><circle cx="16" cy="16" r="16" fill="#F0B90B"/><path fill="#FFFFFF" d="M12.116 14.404L16 10.519l3.886 3.886 2.26-2.259L16 6 9.856 12.145l2.26 2.259zM6 16l2.26-2.26 2.259 2.26-2.26 2.26L6 16zm6.116 1.596L16 21.481l3.886-3.885 2.26 2.259L16 26l-6.144-6.145 2.26-2.259zm9.768-1.596l2.26-2.26 2.26 2.26-2.26 2.26-2.26-2.26zm-3.623 0L16 13.739l-2.261 2.261 2.261 2.261 2.261-2.261z"/></svg>
 <span>Deposit from Binance</span>
 </button>
 </div>
