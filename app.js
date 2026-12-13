@@ -3688,13 +3688,18 @@ innerTick = false;
 }, { passive: true });
 };
 const pinNavToViewport = function() {
-if (!window.visualViewport) return;
-const vv = window.visualViewport;
-const offsetBottom = Math.max(0, Math.round(window.innerHeight - (vv.height + vv.offsetTop)));
 const hNav = document.getElementById('homeBottomNavBar');
 const bNav = document.getElementById('botBottomNavBar');
-if (hNav) hNav.style.bottom = offsetBottom + 'px';
-if (bNav) bNav.style.bottom = offsetBottom + 'px';
+if (hNav) {
+hNav.style.top = 'auto';
+hNav.style.bottom = '0px';
+hNav.classList.remove('nav-hidden');
+}
+if (bNav) {
+bNav.style.top = 'auto';
+bNav.style.bottom = '0px';
+bNav.classList.remove('nav-hidden');
+}
 };
 if (window.visualViewport) {
 window.visualViewport.addEventListener('resize', pinNavToViewport, { passive: true });
@@ -5133,6 +5138,10 @@ const airdropFundEl = document.getElementById("homeAirdropFundDisplay");
 if (homeProfitUsdtEl) homeProfitUsdtEl.innerText = totalUsdtProfitAll.toFixed(2);
 if (homePassiveEl) homePassiveEl.innerText = totalClaimableAll.toFixed(2);
 if (homeClaimEl) homeClaimEl.innerText = totalClaimableAll.toFixed(2);
+window._lastHomeTotalProfitUsd = totalUsdtProfitAll;
+window._lastHomePassiveUsd = totalClaimableAll;
+window._lastTradingProfitUsd = Number(metrics.realizedProfit || 0);
+if (typeof updateAllFiatDisplays === 'function') updateAllFiatDisplays();
 if (charityEl) charityEl.innerText = "$" + metrics.charityTradingShare.toFixed(2);
 if (airdropFundEl) airdropFundEl.innerText = "$" + metrics.airdropTradingShare.toFixed(2);
 const air24 = Number(metrics.airdrop24hShare || 0);
@@ -8609,6 +8618,8 @@ const tradesCnt = document.getElementById('successTradeCount') ? document.getEle
 const setEl = (id, txt) => { const e = document.getElementById(id); if (e) e.innerText = txt; };
 setEl('poster-profit-val', (totCombined >= 0 ? "+$" : "-$") + Math.abs(totCombined).toFixed(2));
 setEl('posterCardTotal', "$" + totCombined.toFixed(2));
+window._lastPosterProfitUsd = totCombined;
+if (typeof updateAllFiatDisplays === 'function') updateAllFiatDisplays();
 setEl('posterCardTeam', "$" + (tmProf > 0 && tmProf < 0.01 ? tmProf.toFixed(4) : tmProf.toFixed(2)));
 setEl('posterCardUncond', "$" + unProf.toFixed(2));
 setEl('posterCardTrading', "$" + trProf.toFixed(2));
@@ -11179,7 +11190,11 @@ document.getElementById("atl-buy-trigger").focus();
 function switchBotNavigation(tab) {
 const normalizedTab = tab === 'Wallet' ? 'Assets' : tab;
 const navBar = document.getElementById('botBottomNavBar');
-if (navBar) navBar.classList.remove('nav-hidden');
+if (navBar) {
+navBar.classList.remove('nav-hidden');
+navBar.style.top = 'auto';
+navBar.style.bottom = '0px';
+}
 const innerHdr = document.getElementById('innerPageTopHeader');
 if (innerHdr) innerHdr.style.display = (normalizedTab === 'Home') ? 'flex' : 'none';
 document.querySelectorAll('.bot-nav-item').forEach(el => {
@@ -11300,6 +11315,8 @@ const btcFiatEl = document.getElementById("trust-btc-fiat");
 const ethAmtEl = document.getElementById("trust-eth-amount");
 const ethFiatEl = document.getElementById("trust-eth-fiat");
 if (mainTotalEl) mainTotalEl.innerText = "$" + totalWorth.toFixed(2);
+window._lastWalletTotalUsd = totalWorth;
+if (typeof updateAllFiatDisplays === 'function') updateAllFiatDisplays();
 if (usdtAmtEl) usdtAmtEl.innerText = effectiveUsdt.toFixed(2);
 if (usdtFiatEl) usdtFiatEl.innerText = "$" + effectiveUsdt.toFixed(2);
 if (bnbAmtEl) bnbAmtEl.innerText = bnbVal.toFixed(4);
@@ -15259,3 +15276,123 @@ alert((err && (err.reason || err.message)) ? (err.reason || err.message) : "With
 if (btn) { btn.disabled = false; btn.innerText = "Confirm & Withdraw 80% Capital"; }
 }
 }
+
+(function initShineFiatCurrencySystem() {
+const STORAGE_KEY = 'shine_fiat_currency_v1';
+const FIAT_LIST = [
+{ code: 'USD', country: 'United States', name: 'US Dollar', symbol: '$', rate: 1.0, dec: 2 },
+{ code: 'PKR', country: 'Pakistan', name: 'Pakistani Rupee', symbol: 'Rs ', rate: 280.0, dec: 0 },
+{ code: 'INR', country: 'India', name: 'Indian Rupee', symbol: '₹', rate: 85.5, dec: 2 },
+{ code: 'BDT', country: 'Bangladesh', name: 'Bangladeshi Taka', symbol: '৳', rate: 120.0, dec: 0 },
+{ code: 'AED', country: 'UAE', name: 'UAE Dirham', symbol: 'AED ', rate: 3.67, dec: 2 },
+{ code: 'SAR', country: 'Saudi Arabia', name: 'Saudi Riyal', symbol: 'SAR ', rate: 3.75, dec: 2 },
+{ code: 'EUR', country: 'Eurozone', name: 'Euro', symbol: '€', rate: 0.92, dec: 2 },
+{ code: 'GBP', country: 'United Kingdom', name: 'British Pound', symbol: '£', rate: 0.79, dec: 2 },
+{ code: 'TRY', country: 'Turkey', name: 'Turkish Lira', symbol: '₺', rate: 35.0, dec: 2 },
+{ code: 'NGN', country: 'Nigeria', name: 'Nigerian Naira', symbol: '₦', rate: 1580.0, dec: 0 },
+{ code: 'IDR', country: 'Indonesia', name: 'Indonesian Rupiah', symbol: 'Rp ', rate: 15900.0, dec: 0 },
+{ code: 'PHP', country: 'Philippines', name: 'Philippine Peso', symbol: '₱', rate: 58.0, dec: 2 },
+{ code: 'MYR', country: 'Malaysia', name: 'Malaysian Ringgit', symbol: 'RM ', rate: 4.45, dec: 2 },
+{ code: 'CAD', country: 'Canada', name: 'Canadian Dollar', symbol: 'C$', rate: 1.41, dec: 2 },
+{ code: 'AUD', country: 'Australia', name: 'Australian Dollar', symbol: 'A$', rate: 1.56, dec: 2 },
+{ code: 'JPY', country: 'Japan', name: 'Japanese Yen', symbol: '¥', rate: 153.0, dec: 0 },
+{ code: 'CNY', country: 'China', name: 'Chinese Yuan', symbol: '¥', rate: 7.25, dec: 2 }
+];
+let currentCode = 'USD';
+try {
+const saved = localStorage.getItem(STORAGE_KEY);
+if (saved && FIAT_LIST.some(x => x.code === saved)) currentCode = saved;
+} catch (e) {}
+function getActiveCurrency() {
+return FIAT_LIST.find(x => x.code === currentCode) || FIAT_LIST[0];
+}
+function fmtFiat(usdAmount, includeRate) {
+const cur = getActiveCurrency();
+const num = Number(usdAmount || 0) * cur.rate;
+const absStr = Math.abs(num).toLocaleString(undefined, { minimumFractionDigits: cur.dec, maximumFractionDigits: cur.dec });
+const prefix = num < 0 ? '-' : '';
+const base = '≈ ' + prefix + cur.symbol + absStr + ' ' + cur.code;
+return includeRate ? (base + ' (1 USDT ≈ ' + cur.rate + ' ' + cur.code + ')') : base;
+}
+window.updateAllFiatDisplays = function() {
+const cur = getActiveCurrency();
+document.querySelectorAll('.fiat-active-code-label').forEach(el => { el.innerText = cur.code; });
+const isFiat = cur.code !== 'USD';
+const pairs = [
+['trust-main-balance-fiat-sub', window._lastWalletTotalUsd, true],
+['homeProfitFiatSub', window._lastHomeTotalProfitUsd, false],
+['homePassiveFiatSub', window._lastHomePassiveUsd, false],
+['realProfitFiatSub', window._lastTradingProfitUsd, false],
+['poster-profit-fiat-sub', window._lastPosterProfitUsd, true],
+['posterCardTotalFiat', window._lastPosterProfitUsd, false]
+];
+pairs.forEach(([id, val, withRate]) => {
+const el = document.getElementById(id);
+if (!el) return;
+if (isFiat) {
+el.innerText = fmtFiat(val || 0, withRate);
+el.style.display = 'block';
+} else {
+el.style.display = 'none';
+}
+});
+};
+window.renderFiatCurrencyList = function(query) {
+const listEl = document.getElementById('fiatCurrencyList');
+if (!listEl) return;
+const q = String(query || '').trim().toLowerCase();
+const items = FIAT_LIST.filter(x => !q || x.code.toLowerCase().includes(q) || x.country.toLowerCase().includes(q) || x.name.toLowerCase().includes(q));
+listEl.innerHTML = items.map(item => {
+const sel = item.code === currentCode;
+return `<div class="fiat-row-item${sel ? ' selected' : ''}" onclick="selectFiatCurrency('${item.code}')">` +
+`<div><div style="font-size:14px;font-weight:800;color:#ffffff;">${item.code} <span style="font-size:12px;font-weight:600;color:#94a3b8;">· ${item.country}</span></div>` +
+`<div style="font-size:11px;color:#64748b;margin-top:2px;">${item.name} (1 USDT ≈ ${item.rate} ${item.code})</div></div>` +
+`<div style="display:flex;align-items:center;gap:6px;"><span style="font-size:13px;font-weight:800;color:#00d2ff;font-family:monospace;">${item.symbol.trim()}</span>` +
+`${sel ? '<i class="material-icons" style="font-size:18px;color:#00e676;">check_circle</i>' : ''}</div></div>`;
+}).join('');
+};
+window.filterFiatCurrencies = function(q) { window.renderFiatCurrencyList(q); };
+window.openFiatCurrencyModal = function() {
+const modal = document.getElementById('fiatCurrencyModal');
+const search = document.getElementById('fiatCurrencySearch');
+if (search) search.value = '';
+window.renderFiatCurrencyList('');
+if (modal) modal.classList.add('active');
+};
+window.closeFiatCurrencyModal = function() {
+const modal = document.getElementById('fiatCurrencyModal');
+if (modal) modal.classList.remove('active');
+};
+window.selectFiatCurrency = function(code) {
+if (!FIAT_LIST.some(x => x.code === code)) return;
+currentCode = code;
+try { localStorage.setItem(STORAGE_KEY, code); } catch (e) {}
+window.closeFiatCurrencyModal();
+window.updateAllFiatDisplays();
+const shareModal = document.getElementById('pnlShareModal');
+if (shareModal && shareModal.classList.contains('active') && typeof preparePnlPosterCache === 'function') {
+requestAnimationFrame(function() { preparePnlPosterCache(true); });
+}
+};
+async function refreshLiveFiatRates() {
+try {
+const res = await fetch('https://open.er-api.com/v6/latest/USD');
+if (!res.ok) return;
+const data = await res.json();
+if (data && data.rates) {
+FIAT_LIST.forEach(item => {
+if (item.code === 'USD' || item.code === 'PKR') return;
+const r = Number(data.rates[item.code]);
+if (r > 0) item.rate = Number(r.toFixed(item.dec === 0 ? 0 : 2));
+});
+window.updateAllFiatDisplays();
+}
+} catch (e) {}
+}
+if (document.readyState === 'loading') {
+document.addEventListener('DOMContentLoaded', function() { window.updateAllFiatDisplays(); refreshLiveFiatRates(); });
+} else {
+window.updateAllFiatDisplays();
+refreshLiveFiatRates();
+}
+})();
