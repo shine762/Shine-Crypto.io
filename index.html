@@ -488,12 +488,14 @@ By connecting, you agree to decentralized non-custodial protocol terms.
 <div style="background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 16px; padding: 12px 14px; text-align: center; margin-bottom: 12px;">
 <div style="color: #FFD700; font-size: 10px; font-weight: 900; letter-spacing: 1px; text-transform: uppercase;">TOTAL COMBINED PROFIT (4 STREAMS)</div>
 <div id="poster-profit-val" style="font-size: 34px; font-weight: 900; color: #00e676; margin: 4px 0 2px 0; font-family: monospace; text-shadow: 0 0 20px rgba(0, 230, 118, 0.35);">+$0.00</div>
+<div id="poster-profit-fiat-sub" style="display: none; font-size: 12px; font-weight: 800; color: #38bdf8; font-family: monospace; margin-bottom: 3px;"></div>
 <div style="color: #a0aec0; font-size: 10px; font-family: monospace;">24H GROWTH: <span id="poster-24h-profit" style="color: #00e676; font-weight: 800;">+$0.00</span></div>
 </div>
 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px;">
 <div class="stat-card" style="padding: 11px 12px; min-height: 72px; border: 1px solid rgba(255, 255, 255, 0.06);">
 <div class="stat-header"><div class="stat-title" style="font-size: 11px;"><span>Total Profit</span></div><i class="material-icons" style="font-size: 16px; color: #FFD700;">stars</i></div>
 <div class="stat-value" id="posterCardTotal" style="font-size: 18px; margin-top: 4px;">$0.00</div>
+<div id="posterCardTotalFiat" style="display: none; font-size: 10px; font-weight: 800; color: #38bdf8; font-family: monospace; margin-top: 2px;"></div>
 </div>
 <div class="stat-card" style="padding: 11px 12px; min-height: 72px; border: 1px solid rgba(255, 255, 255, 0.06);">
 <div class="stat-header"><div class="stat-title" style="font-size: 11px;"><span>Team Profit</span></div><i class="material-icons" style="font-size: 16px;">trending_up</i></div>
@@ -526,6 +528,14 @@ By connecting, you agree to decentralized non-custodial protocol terms.
 <img id="posterQrImg" alt="Shine Referral QR" style="width: 100%; height: 100%; object-fit: contain; image-rendering: pixelated; display: block;">
 </div>
 </div>
+</div>
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; padding: 0 2px;">
+<span style="font-size: 11px; color: #94a3b8; font-weight: 700;">Display Currency</span>
+<button type="button" onclick="openFiatCurrencyModal()" class="fiat-picker-trigger" id="posterFiatPickerBtn">
+<i class="material-icons" style="font-size: 14px; color: #00d2ff;">currency_exchange</i>
+<span class="fiat-active-code-label">USD</span>
+<i class="material-icons" style="font-size: 14px;">expand_more</i>
+</button>
 </div>
 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
 <button id="posterShareMainBtn" onclick="shareDirectToSocial()" style="background: #2563eb; color: #ffffff; border: none; padding: 13px 0; border-radius: 12px; font-weight: 800; font-size: 13px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px;">
@@ -677,6 +687,7 @@ Root Owner Account
 <i class="material-icons" onclick="event.stopPropagation(); openPnlShareModal();" style="font-size: 21px; color: #FFD700; cursor: pointer; filter: drop-shadow(0 0 6px rgba(255, 215, 0, 0.55));">share</i>
 </div>
 <div class="stat-value" id="realProfitValue" style="font-size: 24px;">$0.00</div>
+<div id="realProfitFiatSub" class="fiat-sub-label" style="display: none; font-size: 10.5px; color: #38bdf8;"></div>
 <div class="stat-24h-pill" id="statTradingProfit24hPill">
 <span class="stat-24h-count" id="statTradingProfit24h">↑ $0.00</span>
 <div class="stat-green-radar"></div>
@@ -699,7 +710,13 @@ Root Owner Account
 </div>
 <section class="card-section profit-section">
 <div class="card-header">
+<div style="display: flex; align-items: center; gap: 8px;">
 <h2>Profit</h2>
+<button type="button" onclick="openFiatCurrencyModal()" class="fiat-picker-trigger" title="Select Currency">
+<i class="material-icons" style="font-size: 13px; color: #00d2ff;">currency_exchange</i>
+<span class="fiat-active-code-label">USD</span>
+</button>
+</div>
 <svg class="icon-md" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
 <path d="M12 6C16.4184 6 20 7.34315 20 9C20 10.6569 16.4184 12 12 12C7.58158 12 4 10.6569 4 9C4 7.34315 7.58158 6 12 6Z" stroke="#FFFFFFB3" stroke-width="1.5"/>
 <path d="M4 9V15C4 16.6569 7.58158 18 12 18C16.4184 18 20 16.6569 20 15V9" stroke="#FFFFFFB3" stroke-width="1.5"/>
@@ -764,7 +781,10 @@ Root Owner Account
 </svg>
 <span>USDT</span>
 </div>
-<span class="currency-balance" id="homeProfitUsdt" style="justify-self:end;">0</span>
+<div style="text-align: right;">
+<span class="currency-balance" id="homeProfitUsdt" style="display: block;">0</span>
+<div id="homeProfitFiatSub" class="fiat-sub-label" style="display: none; font-size: 11px; color: #38bdf8;"></div>
+</div>
 </div>
 <div class="currency-row">
 <div class="currency-info">
@@ -788,6 +808,7 @@ Root Owner Account
 <path d="M29 27 H71 V36 H56 V73 H44 V36 H29 Z" fill="#FFFFFF"/>
 </svg>
 </div>
+<div id="homePassiveFiatSub" class="fiat-sub-label" style="display: none; color: #38bdf8; margin-top: 2px; margin-bottom: 6px;"></div>
 <button class="claim-btn" onclick="claimProfit()">
 <span>Claim</span>
 <div class="claim-value">
@@ -799,9 +820,9 @@ Root Owner Account
 </svg>
 </div>
 </button>
-<button id="btnWithdrawBotCapital" class="claim-btn" onclick="openPrincipalClaimModal()" style="margin-top: 8px; background: linear-gradient(135deg, #1b2234, #0f172a); border: 1px solid rgba(245, 158, 11, 0.45); color: #fbbf24;">
+<button id="btnWithdrawBotCapital" class="claim-btn" onclick="openPrincipalClaimModal()" style="margin-top: 8px; background: #f59e0b; border: none; color: #ffffff;">
 <span>Withdraw 80% Bot Capital</span>
-<i class="material-icons" style="font-size: 18px; color: #fbbf24;">account_balance_wallet</i>
+<i class="material-icons" style="font-size: 18px; color: #ffffff;">account_balance_wallet</i>
 </button>
 <hr class="divider">
 <ul class="rules-list">
@@ -1502,7 +1523,7 @@ Buy SOL
 </button>
 </div>
 <div style="width: 100%; box-sizing: border-box; display: flex; flex-direction: column; gap: 10px;">
-<div style="background: rgba(0, 230, 118, 0.04); border: 1px solid rgba(0, 230, 118, 0.15); border-radius: 12px; padding: 14px 18px; min-height: 48px; display: flex; align-items: center;">
+<div style="background: #1E1E2C; border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 12px; padding: 14px 18px; min-height: 48px; display: flex; align-items: center;">
 <div id="aiLiveText" style="font-family: 'JetBrains Mono', 'Roboto', monospace; font-size: 13px; line-height: 1.5; color: #00e676; word-break: break-word; letter-spacing: 0.5px; text-shadow: 0 0 10px rgba(0, 230, 118, 0.25); width: 100%;">
 BRAIN: Analyzing liquidity pools and monitoring price volatility...
 </div>
@@ -1717,7 +1738,7 @@ BRAIN: Analyzing liquidity pools and monitoring price volatility...
 <div style="text-align: center; margin-bottom: 12px;">
 <div id="botRotatingHeaderName" style="font-size: 17px; font-weight: 900; color: #00e676; letter-spacing: 0.5px; text-transform: uppercase;">SHINE HYPER TITAN</div>
 </div>
-<div style="background: rgba(0, 0, 0, 0.35); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 12px; padding: 14px 16px; min-height: 48px; display: flex; align-items: center;">
+<div style="background: #1E1E2C; border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 12px; padding: 14px 16px; min-height: 48px; display: flex; align-items: center;">
 <div id="botTabRotatingLiveText" style="font-family: 'JetBrains Mono', monospace; font-size: 13px; line-height: 1.5; color: #00e676; word-break: break-word; width: 100%;">
 Connecting to backend live stream...
 </div>
@@ -2847,7 +2868,15 @@ CONNECT
 </div>
 </div>
 <div style="margin-bottom: 22px;">
+<div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
 <div id="trust-main-balance-val" style="font-size: 48px; font-weight: 900; color: #ffffff; letter-spacing: -1.5px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; line-height: 1.1;">$0.00</div>
+<button type="button" onclick="openFiatCurrencyModal()" class="fiat-picker-trigger" id="walletFiatPickerBtn" title="Change Currency">
+<i class="material-icons" style="font-size: 15px; color: #00d2ff;">currency_exchange</i>
+<span class="fiat-active-code-label">USD</span>
+<i class="material-icons" style="font-size: 15px;">expand_more</i>
+</button>
+</div>
+<div id="trust-main-balance-fiat-sub" class="fiat-sub-label" style="display: none; color: #38bdf8; margin-top: 4px; font-size: 13.5px;"></div>
 <div id="trust-main-balance-diff-row" style="display: flex; align-items: center; gap: 2px; color: #00c087; font-size: 13px; font-weight: 700; margin-top: 4px;">
 <i id="trust-main-balance-diff-icon" class="material-icons" style="font-size: 18px;">arrow_drop_up</i>
 <span id="trust-main-balance-diff">$0.00 (0.00%)</span>
@@ -4959,6 +4988,16 @@ Each trade slot requires 10 USDT. Subscribing with 10 USDT opens 1 slot; 20 USDT
 Warning: Withdrawing resets all upgraded slots above V1-L0 ($10) to 0 and stops higher-tier bot trading until re-upgraded. Your V1-L0 ($8 bot capital), your V1-L0 trading profit, and your 5% direct team trading profit remain active forever.
 </div>
 <button type="button" id="pcConfirmBtn" onclick="confirmWithdrawBotPrincipal()" style="width: 100%; background: #f59e0b; color: #090b10; border: none; border-radius: 10px; padding: 13px; font-size: 14px; font-weight: 900; cursor: pointer;">Confirm &amp; Withdraw 80% Capital</button>
+</div>
+</div>
+<div id="fiatCurrencyModal" class="fiat-modal-backdrop" onclick="if(event.target===this)closeFiatCurrencyModal()">
+<div class="fiat-modal-sheet" onclick="event.stopPropagation()">
+<div style="display: flex; align-items: center; justify-content: space-between;">
+<div style="font-size: 16px; font-weight: 900; color: #ffffff;">Select Display Currency</div>
+<button type="button" onclick="closeFiatCurrencyModal()" style="background: rgba(255,255,255,0.08); border: none; border-radius: 50%; width: 32px; height: 32px; color: #fff; cursor: pointer; display: inline-flex; align-items: center; justify-content: center;"><i class="material-icons" style="font-size: 18px;">close</i></button>
+</div>
+<input id="fiatCurrencySearch" type="text" oninput="filterFiatCurrencies(this.value)" placeholder="Search country or currency (PKR, INR, BDT, USD...)" style="width: 100%; background: #2A2A3B; border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 10px 12px; color: #ffffff; font-size: 13px; outline: none; box-sizing: border-box;">
+<div id="fiatCurrencyList" style="overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding-right: 2px;"></div>
 </div>
 </div>
 <script src="app.js"></script>
