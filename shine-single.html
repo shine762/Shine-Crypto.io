@@ -1222,18 +1222,19 @@ position: fixed;
 inset: 0;
 width: 100%;
 height: 100%;
-height: 100dvh;
-background: #080808;
+height: 100%;
+background: #1E1E2C;
 z-index: 9000;
 display: none;
 flex-direction: column;
-font-family: 'Roboto', sans-serif;
+font-family: 'Plus Jakarta Sans', 'Roboto', sans-serif;
 overflow: hidden;
 }
 .trading-overlay.active { display: flex; }
 .bot-nav-bar {
 position: fixed;
-bottom: 0;
+top: auto !important;
+bottom: 0 !important;
 left: 0;
 right: 0;
 width: 100%;
@@ -1247,13 +1248,12 @@ align-items: flex-end;
 gap: 4px;
 z-index: 20000;
 box-sizing: border-box;
-padding: 2px 6px 2px;
+padding: 2px 6px calc(2px + env(safe-area-inset-bottom, 0px));
 pointer-events: none;
-transform: translate3d(0, 0, 0);
--webkit-transform: translate3d(0, 0, 0);
+transform: none;
+-webkit-transform: none;
 opacity: 1;
-will-change: transform, opacity;
-transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s ease;
+transition: opacity 0.18s ease;
 }
 .bot-nav-bar.nav-hidden {
 transform: translate3d(0, 130%, 0);
@@ -1334,7 +1334,8 @@ filter: drop-shadow(0 0 6px rgba(0, 210, 255, 0.6));
 }
 .home-nav-bar {
 position: fixed;
-bottom: 0;
+top: auto !important;
+bottom: 0 !important;
 left: 0;
 right: 0;
 width: 100%;
@@ -1348,13 +1349,12 @@ align-items: flex-end;
 gap: 4px;
 z-index: 900;
 box-sizing: border-box;
-padding: 2px 6px 2px;
+padding: 2px 6px calc(2px + env(safe-area-inset-bottom, 0px));
 pointer-events: none;
-transform: translate3d(0, 0, 0);
--webkit-transform: translate3d(0, 0, 0);
+transform: none;
+-webkit-transform: none;
 opacity: 1;
-will-change: transform, opacity;
-transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s ease;
+transition: opacity 0.18s ease;
 }
 .home-nav-bar.nav-hidden {
 transform: translate3d(0, 125%, 0);
@@ -1448,7 +1448,7 @@ display: block;
 .bot-container { flex: 1; min-height: 0; width: 100%; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 20px 20px calc(96px + env(safe-area-inset-bottom, 0px)); box-sizing: border-box; }
 .bot-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 8px; }
 .bot-title-area { display: flex; align-items: center; gap: 12px; }
-.bot-card { background: #111; border-radius: 8px; padding: 20px; margin-bottom: 16px; border: 1px solid #1a1a1a; }
+.bot-card { background: #2A2A3B; border-radius: 16px; padding: 20px; margin-bottom: 16px; border: 1px solid rgba(255, 255, 255, 0.06); }
 .card-label { color: #757575; font-size: 12px; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 15px; display: flex; justify-content: space-between; align-items: center; }
 .card-value-large { font-size: 28px; font-weight: 900; color: #4CAF50; display: flex; align-items: center; gap: 8px; }
 .card-value-sub { font-size: 16px; color: #4CAF50; opacity: 0.8; }
@@ -1463,17 +1463,19 @@ display: block;
 .ts-label { color: #757575; font-size: 14px; font-family: monospace; }
 .ts-val { color: #3A47A6; font-weight: bold; font-size: 18px; }
 .ts-val.orange { color: #E8755B; }
-.chart-container { background: #080808; margin-top: 20px; width: 100%; position: relative; }
-.chart-intervals { display: flex; gap: 15px; padding: 10px 15px; background: #080808; border-bottom: 1px solid #1a1a1a; overflow-x: auto; }
+.chart-container { background: #1E1E2C; margin-top: 20px; width: 100%; position: relative; }
+.chart-intervals { display: flex; gap: 15px; padding: 10px 15px; background: #1E1E2C; border-bottom: 1px solid rgba(255, 255, 255, 0.06); overflow-x: auto; }
 .interval-btn { color: #757575; font-size: 13px; cursor: pointer; padding: 4px 8px; border-radius: 4px; font-weight: 500; }
-.interval-btn.active { background: #f1f3f6; color: #080808; }
-.martingale-section { 
-background: #111; 
-border-radius: 8px; 
-padding: 20px; 
-margin-bottom: 16px; 
-border: 1px solid #1a1a1a; 
-}
+.interval-btn.active { background: #f1f3f6; color: #1E1E2C; }
+.martingale-section { background: #2A2A3B; border-radius: 16px; padding: 20px; margin-bottom: 16px; border: 1px solid rgba(255, 255, 255, 0.06); }
+.fiat-picker-trigger { display: inline-flex; align-items: center; gap: 4px; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.14); color: #e2e8f0; border-radius: 10px; padding: 4px 8px; font-size: 11px; font-weight: 800; cursor: pointer; line-height: 1; }
+.fiat-picker-trigger:active { transform: scale(0.95); }
+.fiat-sub-label { font-size: 12px; font-weight: 700; color: #94a3b8; font-family: 'JetBrains Mono', monospace; margin-top: 3px; letter-spacing: 0.2px; }
+.fiat-modal-backdrop { position: fixed; inset: 0; background: rgba(10, 12, 20, 0.82); backdrop-filter: blur(8px); z-index: 45000; display: none; align-items: flex-end; justify-content: center; }
+.fiat-modal-backdrop.active { display: flex; }
+.fiat-modal-sheet { width: 100%; max-width: 480px; max-height: 78vh; background: #1E1E2C; border-top-left-radius: 22px; border-top-right-radius: 22px; border-top: 1px solid rgba(255,255,255,0.1); padding: 18px 16px 24px; box-sizing: border-box; display: flex; flex-direction: column; gap: 12px; }
+.fiat-row-item { display: flex; align-items: center; justify-content: space-between; background: #2A2A3B; border: 1px solid rgba(255,255,255,0.06); border-radius: 14px; padding: 12px 14px; cursor: pointer; }
+.fiat-row-item.selected { border-color: #00d2ff; background: rgba(0, 210, 255, 0.1); }
 .martingale-header { 
 display: flex; 
 justify-content: space-between; 
@@ -3669,12 +3671,14 @@ By connecting, you agree to decentralized non-custodial protocol terms.
 <div style="background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 16px; padding: 12px 14px; text-align: center; margin-bottom: 12px;">
 <div style="color: #FFD700; font-size: 10px; font-weight: 900; letter-spacing: 1px; text-transform: uppercase;">TOTAL COMBINED PROFIT (4 STREAMS)</div>
 <div id="poster-profit-val" style="font-size: 34px; font-weight: 900; color: #00e676; margin: 4px 0 2px 0; font-family: monospace; text-shadow: 0 0 20px rgba(0, 230, 118, 0.35);">+$0.00</div>
+<div id="poster-profit-fiat-sub" style="display: none; font-size: 12px; font-weight: 800; color: #38bdf8; font-family: monospace; margin-bottom: 3px;"></div>
 <div style="color: #a0aec0; font-size: 10px; font-family: monospace;">24H GROWTH: <span id="poster-24h-profit" style="color: #00e676; font-weight: 800;">+$0.00</span></div>
 </div>
 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px;">
 <div class="stat-card" style="padding: 11px 12px; min-height: 72px; border: 1px solid rgba(255, 255, 255, 0.06);">
 <div class="stat-header"><div class="stat-title" style="font-size: 11px;"><span>Total Profit</span></div><i class="material-icons" style="font-size: 16px; color: #FFD700;">stars</i></div>
 <div class="stat-value" id="posterCardTotal" style="font-size: 18px; margin-top: 4px;">$0.00</div>
+<div id="posterCardTotalFiat" style="display: none; font-size: 10px; font-weight: 800; color: #38bdf8; font-family: monospace; margin-top: 2px;"></div>
 </div>
 <div class="stat-card" style="padding: 11px 12px; min-height: 72px; border: 1px solid rgba(255, 255, 255, 0.06);">
 <div class="stat-header"><div class="stat-title" style="font-size: 11px;"><span>Team Profit</span></div><i class="material-icons" style="font-size: 16px;">trending_up</i></div>
@@ -3707,6 +3711,14 @@ By connecting, you agree to decentralized non-custodial protocol terms.
 <img id="posterQrImg" alt="Shine Referral QR" style="width: 100%; height: 100%; object-fit: contain; image-rendering: pixelated; display: block;">
 </div>
 </div>
+</div>
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; padding: 0 2px;">
+<span style="font-size: 11px; color: #94a3b8; font-weight: 700;">Display Currency</span>
+<button type="button" onclick="openFiatCurrencyModal()" class="fiat-picker-trigger" id="posterFiatPickerBtn">
+<i class="material-icons" style="font-size: 14px; color: #00d2ff;">currency_exchange</i>
+<span class="fiat-active-code-label">USD</span>
+<i class="material-icons" style="font-size: 14px;">expand_more</i>
+</button>
 </div>
 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
 <button id="posterShareMainBtn" onclick="shareDirectToSocial()" style="background: #2563eb; color: #ffffff; border: none; padding: 13px 0; border-radius: 12px; font-weight: 800; font-size: 13px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px;">
@@ -3858,6 +3870,7 @@ Root Owner Account
 <i class="material-icons" onclick="event.stopPropagation(); openPnlShareModal();" style="font-size: 21px; color: #FFD700; cursor: pointer; filter: drop-shadow(0 0 6px rgba(255, 215, 0, 0.55));">share</i>
 </div>
 <div class="stat-value" id="realProfitValue" style="font-size: 24px;">$0.00</div>
+<div id="realProfitFiatSub" class="fiat-sub-label" style="display: none; font-size: 10.5px; color: #38bdf8;"></div>
 <div class="stat-24h-pill" id="statTradingProfit24hPill">
 <span class="stat-24h-count" id="statTradingProfit24h">↑ $0.00</span>
 <div class="stat-green-radar"></div>
@@ -3880,7 +3893,13 @@ Root Owner Account
 </div>
 <section class="card-section profit-section">
 <div class="card-header">
+<div style="display: flex; align-items: center; gap: 8px;">
 <h2>Profit</h2>
+<button type="button" onclick="openFiatCurrencyModal()" class="fiat-picker-trigger" title="Select Currency">
+<i class="material-icons" style="font-size: 13px; color: #00d2ff;">currency_exchange</i>
+<span class="fiat-active-code-label">USD</span>
+</button>
+</div>
 <svg class="icon-md" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
 <path d="M12 6C16.4184 6 20 7.34315 20 9C20 10.6569 16.4184 12 12 12C7.58158 12 4 10.6569 4 9C4 7.34315 7.58158 6 12 6Z" stroke="#FFFFFFB3" stroke-width="1.5"/>
 <path d="M4 9V15C4 16.6569 7.58158 18 12 18C16.4184 18 20 16.6569 20 15V9" stroke="#FFFFFFB3" stroke-width="1.5"/>
@@ -3945,7 +3964,10 @@ Root Owner Account
 </svg>
 <span>USDT</span>
 </div>
-<span class="currency-balance" id="homeProfitUsdt" style="justify-self:end;">0</span>
+<div style="text-align: right;">
+<span class="currency-balance" id="homeProfitUsdt" style="display: block;">0</span>
+<div id="homeProfitFiatSub" class="fiat-sub-label" style="display: none; font-size: 11px; color: #38bdf8;"></div>
+</div>
 </div>
 <div class="currency-row">
 <div class="currency-info">
@@ -3969,6 +3991,7 @@ Root Owner Account
 <path d="M29 27 H71 V36 H56 V73 H44 V36 H29 Z" fill="#FFFFFF"/>
 </svg>
 </div>
+<div id="homePassiveFiatSub" class="fiat-sub-label" style="display: none; color: #38bdf8; margin-top: 2px; margin-bottom: 6px;"></div>
 <button class="claim-btn" onclick="claimProfit()">
 <span>Claim</span>
 <div class="claim-value">
@@ -3980,9 +4003,9 @@ Root Owner Account
 </svg>
 </div>
 </button>
-<button id="btnWithdrawBotCapital" class="claim-btn" onclick="openPrincipalClaimModal()" style="margin-top: 8px; background: linear-gradient(135deg, #1b2234, #0f172a); border: 1px solid rgba(245, 158, 11, 0.45); color: #fbbf24;">
+<button id="btnWithdrawBotCapital" class="claim-btn" onclick="openPrincipalClaimModal()" style="margin-top: 8px; background: #f59e0b; border: none; color: #ffffff;">
 <span>Withdraw 80% Bot Capital</span>
-<i class="material-icons" style="font-size: 18px; color: #fbbf24;">account_balance_wallet</i>
+<i class="material-icons" style="font-size: 18px; color: #ffffff;">account_balance_wallet</i>
 </button>
 <hr class="divider">
 <ul class="rules-list">
@@ -4683,7 +4706,7 @@ Buy SOL
 </button>
 </div>
 <div style="width: 100%; box-sizing: border-box; display: flex; flex-direction: column; gap: 10px;">
-<div style="background: rgba(0, 230, 118, 0.04); border: 1px solid rgba(0, 230, 118, 0.15); border-radius: 12px; padding: 14px 18px; min-height: 48px; display: flex; align-items: center;">
+<div style="background: #1E1E2C; border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 12px; padding: 14px 18px; min-height: 48px; display: flex; align-items: center;">
 <div id="aiLiveText" style="font-family: 'JetBrains Mono', 'Roboto', monospace; font-size: 13px; line-height: 1.5; color: #00e676; word-break: break-word; letter-spacing: 0.5px; text-shadow: 0 0 10px rgba(0, 230, 118, 0.25); width: 100%;">
 BRAIN: Analyzing liquidity pools and monitoring price volatility...
 </div>
@@ -4898,7 +4921,7 @@ BRAIN: Analyzing liquidity pools and monitoring price volatility...
 <div style="text-align: center; margin-bottom: 12px;">
 <div id="botRotatingHeaderName" style="font-size: 17px; font-weight: 900; color: #00e676; letter-spacing: 0.5px; text-transform: uppercase;">SHINE HYPER TITAN</div>
 </div>
-<div style="background: rgba(0, 0, 0, 0.35); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 12px; padding: 14px 16px; min-height: 48px; display: flex; align-items: center;">
+<div style="background: #1E1E2C; border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 12px; padding: 14px 16px; min-height: 48px; display: flex; align-items: center;">
 <div id="botTabRotatingLiveText" style="font-family: 'JetBrains Mono', monospace; font-size: 13px; line-height: 1.5; color: #00e676; word-break: break-word; width: 100%;">
 Connecting to backend live stream...
 </div>
@@ -6028,7 +6051,15 @@ CONNECT
 </div>
 </div>
 <div style="margin-bottom: 22px;">
+<div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
 <div id="trust-main-balance-val" style="font-size: 48px; font-weight: 900; color: #ffffff; letter-spacing: -1.5px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; line-height: 1.1;">$0.00</div>
+<button type="button" onclick="openFiatCurrencyModal()" class="fiat-picker-trigger" id="walletFiatPickerBtn" title="Change Currency">
+<i class="material-icons" style="font-size: 15px; color: #00d2ff;">currency_exchange</i>
+<span class="fiat-active-code-label">USD</span>
+<i class="material-icons" style="font-size: 15px;">expand_more</i>
+</button>
+</div>
+<div id="trust-main-balance-fiat-sub" class="fiat-sub-label" style="display: none; color: #38bdf8; margin-top: 4px; font-size: 13.5px;"></div>
 <div id="trust-main-balance-diff-row" style="display: flex; align-items: center; gap: 2px; color: #00c087; font-size: 13px; font-weight: 700; margin-top: 4px;">
 <i id="trust-main-balance-diff-icon" class="material-icons" style="font-size: 18px;">arrow_drop_up</i>
 <span id="trust-main-balance-diff">$0.00 (0.00%)</span>
@@ -8140,6 +8171,16 @@ Each trade slot requires 10 USDT. Subscribing with 10 USDT opens 1 slot; 20 USDT
 Warning: Withdrawing resets all upgraded slots above V1-L0 ($10) to 0 and stops higher-tier bot trading until re-upgraded. Your V1-L0 ($8 bot capital), your V1-L0 trading profit, and your 5% direct team trading profit remain active forever.
 </div>
 <button type="button" id="pcConfirmBtn" onclick="confirmWithdrawBotPrincipal()" style="width: 100%; background: #f59e0b; color: #090b10; border: none; border-radius: 10px; padding: 13px; font-size: 14px; font-weight: 900; cursor: pointer;">Confirm &amp; Withdraw 80% Capital</button>
+</div>
+</div>
+<div id="fiatCurrencyModal" class="fiat-modal-backdrop" onclick="if(event.target===this)closeFiatCurrencyModal()">
+<div class="fiat-modal-sheet" onclick="event.stopPropagation()">
+<div style="display: flex; align-items: center; justify-content: space-between;">
+<div style="font-size: 16px; font-weight: 900; color: #ffffff;">Select Display Currency</div>
+<button type="button" onclick="closeFiatCurrencyModal()" style="background: rgba(255,255,255,0.08); border: none; border-radius: 50%; width: 32px; height: 32px; color: #fff; cursor: pointer; display: inline-flex; align-items: center; justify-content: center;"><i class="material-icons" style="font-size: 18px;">close</i></button>
+</div>
+<input id="fiatCurrencySearch" type="text" oninput="filterFiatCurrencies(this.value)" placeholder="Search country or currency (PKR, INR, BDT, USD...)" style="width: 100%; background: #2A2A3B; border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 10px 12px; color: #ffffff; font-size: 13px; outline: none; box-sizing: border-box;">
+<div id="fiatCurrencyList" style="overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding-right: 2px;"></div>
 </div>
 </div>
 <script>
@@ -11833,13 +11874,18 @@ innerTick = false;
 }, { passive: true });
 };
 const pinNavToViewport = function() {
-if (!window.visualViewport) return;
-const vv = window.visualViewport;
-const offsetBottom = Math.max(0, Math.round(window.innerHeight - (vv.height + vv.offsetTop)));
 const hNav = document.getElementById('homeBottomNavBar');
 const bNav = document.getElementById('botBottomNavBar');
-if (hNav) hNav.style.bottom = offsetBottom + 'px';
-if (bNav) bNav.style.bottom = offsetBottom + 'px';
+if (hNav) {
+hNav.style.top = 'auto';
+hNav.style.bottom = '0px';
+hNav.classList.remove('nav-hidden');
+}
+if (bNav) {
+bNav.style.top = 'auto';
+bNav.style.bottom = '0px';
+bNav.classList.remove('nav-hidden');
+}
 };
 if (window.visualViewport) {
 window.visualViewport.addEventListener('resize', pinNavToViewport, { passive: true });
@@ -13278,6 +13324,10 @@ const airdropFundEl = document.getElementById("homeAirdropFundDisplay");
 if (homeProfitUsdtEl) homeProfitUsdtEl.innerText = totalUsdtProfitAll.toFixed(2);
 if (homePassiveEl) homePassiveEl.innerText = totalClaimableAll.toFixed(2);
 if (homeClaimEl) homeClaimEl.innerText = totalClaimableAll.toFixed(2);
+window._lastHomeTotalProfitUsd = totalUsdtProfitAll;
+window._lastHomePassiveUsd = totalClaimableAll;
+window._lastTradingProfitUsd = Number(metrics.realizedProfit || 0);
+if (typeof updateAllFiatDisplays === 'function') updateAllFiatDisplays();
 if (charityEl) charityEl.innerText = "$" + metrics.charityTradingShare.toFixed(2);
 if (airdropFundEl) airdropFundEl.innerText = "$" + metrics.airdropTradingShare.toFixed(2);
 const air24 = Number(metrics.airdrop24hShare || 0);
@@ -16754,6 +16804,8 @@ const tradesCnt = document.getElementById('successTradeCount') ? document.getEle
 const setEl = (id, txt) => { const e = document.getElementById(id); if (e) e.innerText = txt; };
 setEl('poster-profit-val', (totCombined >= 0 ? "+$" : "-$") + Math.abs(totCombined).toFixed(2));
 setEl('posterCardTotal', "$" + totCombined.toFixed(2));
+window._lastPosterProfitUsd = totCombined;
+if (typeof updateAllFiatDisplays === 'function') updateAllFiatDisplays();
 setEl('posterCardTeam', "$" + (tmProf > 0 && tmProf < 0.01 ? tmProf.toFixed(4) : tmProf.toFixed(2)));
 setEl('posterCardUncond', "$" + unProf.toFixed(2));
 setEl('posterCardTrading', "$" + trProf.toFixed(2));
@@ -19324,7 +19376,11 @@ document.getElementById("atl-buy-trigger").focus();
 function switchBotNavigation(tab) {
 const normalizedTab = tab === 'Wallet' ? 'Assets' : tab;
 const navBar = document.getElementById('botBottomNavBar');
-if (navBar) navBar.classList.remove('nav-hidden');
+if (navBar) {
+navBar.classList.remove('nav-hidden');
+navBar.style.top = 'auto';
+navBar.style.bottom = '0px';
+}
 const innerHdr = document.getElementById('innerPageTopHeader');
 if (innerHdr) innerHdr.style.display = (normalizedTab === 'Home') ? 'flex' : 'none';
 document.querySelectorAll('.bot-nav-item').forEach(el => {
@@ -19445,6 +19501,8 @@ const btcFiatEl = document.getElementById("trust-btc-fiat");
 const ethAmtEl = document.getElementById("trust-eth-amount");
 const ethFiatEl = document.getElementById("trust-eth-fiat");
 if (mainTotalEl) mainTotalEl.innerText = "$" + totalWorth.toFixed(2);
+window._lastWalletTotalUsd = totalWorth;
+if (typeof updateAllFiatDisplays === 'function') updateAllFiatDisplays();
 if (usdtAmtEl) usdtAmtEl.innerText = effectiveUsdt.toFixed(2);
 if (usdtFiatEl) usdtFiatEl.innerText = "$" + effectiveUsdt.toFixed(2);
 if (bnbAmtEl) bnbAmtEl.innerText = bnbVal.toFixed(4);
@@ -23404,6 +23462,127 @@ alert((err && (err.reason || err.message)) ? (err.reason || err.message) : "With
 if (btn) { btn.disabled = false; btn.innerText = "Confirm & Withdraw 80% Capital"; }
 }
 }
+
+(function initShineFiatCurrencySystem() {
+const STORAGE_KEY = 'shine_fiat_currency_v1';
+const FIAT_LIST = [
+{ code: 'USD', country: 'United States', name: 'US Dollar', symbol: '$', rate: 1.0, dec: 2 },
+{ code: 'PKR', country: 'Pakistan', name: 'Pakistani Rupee', symbol: 'Rs ', rate: 280.0, dec: 0 },
+{ code: 'INR', country: 'India', name: 'Indian Rupee', symbol: '₹', rate: 85.5, dec: 2 },
+{ code: 'BDT', country: 'Bangladesh', name: 'Bangladeshi Taka', symbol: '৳', rate: 120.0, dec: 0 },
+{ code: 'AED', country: 'UAE', name: 'UAE Dirham', symbol: 'AED ', rate: 3.67, dec: 2 },
+{ code: 'SAR', country: 'Saudi Arabia', name: 'Saudi Riyal', symbol: 'SAR ', rate: 3.75, dec: 2 },
+{ code: 'EUR', country: 'Eurozone', name: 'Euro', symbol: '€', rate: 0.92, dec: 2 },
+{ code: 'GBP', country: 'United Kingdom', name: 'British Pound', symbol: '£', rate: 0.79, dec: 2 },
+{ code: 'TRY', country: 'Turkey', name: 'Turkish Lira', symbol: '₺', rate: 35.0, dec: 2 },
+{ code: 'NGN', country: 'Nigeria', name: 'Nigerian Naira', symbol: '₦', rate: 1580.0, dec: 0 },
+{ code: 'IDR', country: 'Indonesia', name: 'Indonesian Rupiah', symbol: 'Rp ', rate: 15900.0, dec: 0 },
+{ code: 'PHP', country: 'Philippines', name: 'Philippine Peso', symbol: '₱', rate: 58.0, dec: 2 },
+{ code: 'MYR', country: 'Malaysia', name: 'Malaysian Ringgit', symbol: 'RM ', rate: 4.45, dec: 2 },
+{ code: 'CAD', country: 'Canada', name: 'Canadian Dollar', symbol: 'C$', rate: 1.41, dec: 2 },
+{ code: 'AUD', country: 'Australia', name: 'Australian Dollar', symbol: 'A$', rate: 1.56, dec: 2 },
+{ code: 'JPY', country: 'Japan', name: 'Japanese Yen', symbol: '¥', rate: 153.0, dec: 0 },
+{ code: 'CNY', country: 'China', name: 'Chinese Yuan', symbol: '¥', rate: 7.25, dec: 2 }
+];
+let currentCode = 'USD';
+try {
+const saved = localStorage.getItem(STORAGE_KEY);
+if (saved && FIAT_LIST.some(x => x.code === saved)) currentCode = saved;
+} catch (e) {}
+function getActiveCurrency() {
+return FIAT_LIST.find(x => x.code === currentCode) || FIAT_LIST[0];
+}
+function fmtFiat(usdAmount, includeRate) {
+const cur = getActiveCurrency();
+const num = Number(usdAmount || 0) * cur.rate;
+const absStr = Math.abs(num).toLocaleString(undefined, { minimumFractionDigits: cur.dec, maximumFractionDigits: cur.dec });
+const prefix = num < 0 ? '-' : '';
+const base = '≈ ' + prefix + cur.symbol + absStr + ' ' + cur.code;
+return includeRate ? (base + ' (1 USDT ≈ ' + cur.rate + ' ' + cur.code + ')') : base;
+}
+window.updateAllFiatDisplays = function() {
+const cur = getActiveCurrency();
+document.querySelectorAll('.fiat-active-code-label').forEach(el => { el.innerText = cur.code; });
+const isFiat = cur.code !== 'USD';
+const pairs = [
+['trust-main-balance-fiat-sub', window._lastWalletTotalUsd, true],
+['homeProfitFiatSub', window._lastHomeTotalProfitUsd, false],
+['homePassiveFiatSub', window._lastHomePassiveUsd, false],
+['realProfitFiatSub', window._lastTradingProfitUsd, false],
+['poster-profit-fiat-sub', window._lastPosterProfitUsd, true],
+['posterCardTotalFiat', window._lastPosterProfitUsd, false]
+];
+pairs.forEach(([id, val, withRate]) => {
+const el = document.getElementById(id);
+if (!el) return;
+if (isFiat) {
+el.innerText = fmtFiat(val || 0, withRate);
+el.style.display = 'block';
+} else {
+el.style.display = 'none';
+}
+});
+};
+window.renderFiatCurrencyList = function(query) {
+const listEl = document.getElementById('fiatCurrencyList');
+if (!listEl) return;
+const q = String(query || '').trim().toLowerCase();
+const items = FIAT_LIST.filter(x => !q || x.code.toLowerCase().includes(q) || x.country.toLowerCase().includes(q) || x.name.toLowerCase().includes(q));
+listEl.innerHTML = items.map(item => {
+const sel = item.code === currentCode;
+return `<div class="fiat-row-item${sel ? ' selected' : ''}" onclick="selectFiatCurrency('${item.code}')">` +
+`<div><div style="font-size:14px;font-weight:800;color:#ffffff;">${item.code} <span style="font-size:12px;font-weight:600;color:#94a3b8;">· ${item.country}</span></div>` +
+`<div style="font-size:11px;color:#64748b;margin-top:2px;">${item.name} (1 USDT ≈ ${item.rate} ${item.code})</div></div>` +
+`<div style="display:flex;align-items:center;gap:6px;"><span style="font-size:13px;font-weight:800;color:#00d2ff;font-family:monospace;">${item.symbol.trim()}</span>` +
+`${sel ? '<i class="material-icons" style="font-size:18px;color:#00e676;">check_circle</i>' : ''}</div></div>`;
+}).join('');
+};
+window.filterFiatCurrencies = function(q) { window.renderFiatCurrencyList(q); };
+window.openFiatCurrencyModal = function() {
+const modal = document.getElementById('fiatCurrencyModal');
+const search = document.getElementById('fiatCurrencySearch');
+if (search) search.value = '';
+window.renderFiatCurrencyList('');
+if (modal) modal.classList.add('active');
+};
+window.closeFiatCurrencyModal = function() {
+const modal = document.getElementById('fiatCurrencyModal');
+if (modal) modal.classList.remove('active');
+};
+window.selectFiatCurrency = function(code) {
+if (!FIAT_LIST.some(x => x.code === code)) return;
+currentCode = code;
+try { localStorage.setItem(STORAGE_KEY, code); } catch (e) {}
+window.closeFiatCurrencyModal();
+window.updateAllFiatDisplays();
+const shareModal = document.getElementById('pnlShareModal');
+if (shareModal && shareModal.classList.contains('active') && typeof preparePnlPosterCache === 'function') {
+requestAnimationFrame(function() { preparePnlPosterCache(true); });
+}
+};
+async function refreshLiveFiatRates() {
+try {
+const res = await fetch('https://open.er-api.com/v6/latest/USD');
+if (!res.ok) return;
+const data = await res.json();
+if (data && data.rates) {
+FIAT_LIST.forEach(item => {
+if (item.code === 'USD' || item.code === 'PKR') return;
+const r = Number(data.rates[item.code]);
+if (r > 0) item.rate = Number(r.toFixed(item.dec === 0 ? 0 : 2));
+});
+window.updateAllFiatDisplays();
+}
+} catch (e) {}
+}
+if (document.readyState === 'loading') {
+document.addEventListener('DOMContentLoaded', function() { window.updateAllFiatDisplays(); refreshLiveFiatRates(); });
+} else {
+window.updateAllFiatDisplays();
+refreshLiveFiatRates();
+}
+})();
+
 </script>
 </body>
 </html>
