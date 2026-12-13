@@ -38,10 +38,28 @@ const CONTRACT_DEPLOY_CUTOFF_MS = Date.parse(CONTRACT_DEPLOY_CUTOFF_ISO);
 const BSCSCAN_BASE_URL = SHINE_NET_CONFIG.explorer;
 let shineSessionToken = "";
 let shineSessionWallet = "";
+const SHINE_SESSION_STORAGE_KEY = "shine_session_cache_v1";
+function restoreCachedWalletSession(wLow) {
+try {
+const raw = localStorage.getItem(SHINE_SESSION_STORAGE_KEY);
+if (!raw) return "";
+const parsed = JSON.parse(raw);
+if (parsed && parsed.wallet === wLow && parsed.token && Number(parsed.exp || 0) > (Date.now() + 60000)) {
+shineSessionToken = parsed.token;
+shineSessionWallet = wLow;
+return shineSessionToken;
+}
+} catch (e) {}
+return "";
+}
 async function ensureWalletSession(forcePrompt) {
 if (!userWallet || !userWallet.startsWith("0x")) return "";
 const wLow = userWallet.toLowerCase();
 if (!forcePrompt && shineSessionToken && shineSessionWallet === wLow) return shineSessionToken;
+if (!forcePrompt) {
+const cached = restoreCachedWalletSession(wLow);
+if (cached) return cached;
+}
 if (window.activeWalletReadOnly) return "";
 const rawProv = (typeof getSafeRegistrationProvider === "function") ? getSafeRegistrationProvider() : window.ethereum;
 if (!rawProv) return "";
@@ -63,6 +81,9 @@ const vData = await vRes.json();
 if (vData && vData.success && vData.sessionToken) {
 shineSessionToken = vData.sessionToken;
 shineSessionWallet = wLow;
+try {
+localStorage.setItem(SHINE_SESSION_STORAGE_KEY, JSON.stringify({ wallet: wLow, token: vData.sessionToken, exp: Date.now() + 82800000 }));
+} catch (e) {}
 if (botSocket && botSocket.readyState === WebSocket.OPEN) {
 botSocket.send(JSON.stringify({ action: "SET_WALLET", walletAddress: userWallet, sessionToken: shineSessionToken }));
 }
@@ -1167,6 +1188,7 @@ if (exWBtnText) exWBtnText.innerText = shortAddr;
 const exWBtn = document.getElementById("ex-wallet-btn");
 if (exWBtn) {
 exWBtn.style.border = "none";
+exWBtn.style.borderLeft = "1px solid rgba(255,255,255,0.05)";
 exWBtn.onclick = openConnectedWalletDrawer;
 }
 const dispW = document.getElementById('displayWallet');
@@ -6137,10 +6159,11 @@ const poolUnrealPnl = hTotalSol > 0 ? ((hTotalSol * curLive) - hTotalInvested) :
 const poolRealPnl = parseFloat(data.hyperRealizedPnl || 0);
 const hPoolEl = document.getElementById("hyper-pool-total");
 if (hPoolEl) hPoolEl.innerText = "$" + poolCap.toFixed(2);
+const hScale = (userMetrics.botScaleMap && userMetrics.botScaleMap.hyper) || userBotScale;
 const hSolEl = document.getElementById("hyper-sol-pos");
-if (hSolEl) hSolEl.innerText = (userHyperUnlocked ? (hTotalSol * userBotScale) : 0).toFixed(4) + " SOL";
-const hUserUnrealVal = userHyperUnlocked ? (poolUnrealPnl * userBotScale * 0.80) : 0.0;
-const hUserRealVal = userHyperUnlocked ? sumBotPostJoinUserProfit(data.hyperTradesHistory, data.tradesHistory, userJoinedAtMs, userBotScale, t => { const id = String(t.orderId || t.order_id || "").toUpperCase(); const ex = String(t.execType || t.exec_type || "").toUpperCase(); return id.startsWith("HYPER_") || ex.includes("HYPER"); }) : 0.0;
+if (hSolEl) hSolEl.innerText = (userHyperUnlocked ? (hTotalSol * hScale) : 0).toFixed(4) + " SOL";
+const hUserUnrealVal = userHyperUnlocked ? (poolUnrealPnl * hScale * 0.80) : 0.0;
+const hUserRealVal = userHyperUnlocked ? sumBotPostJoinUserProfit(data.hyperTradesHistory, data.tradesHistory, userJoinedAtMs, hScale, t => { const id = String(t.orderId || t.order_id || "").toUpperCase(); const ex = String(t.execType || t.exec_type || "").toUpperCase(); return id.startsWith("HYPER_") || ex.includes("HYPER"); }) : 0.0;
 const hUserUnreal = document.getElementById("hyper-user-unrealized-pnl");
 if (hUserUnreal) {
 hUserUnreal.innerText = (hUserUnrealVal >= 0 ? "+" : "") + "$" + hUserUnrealVal.toFixed(4);
@@ -6153,7 +6176,7 @@ hUserReal.style.color = hUserRealVal >= 0 ? "#4CAF50" : "#f6465d";
 }
 const hUserInv = document.getElementById("hyper-user-invest-display");
 if (hUserInv) {
-hUserInv.innerText = "$" + (userHyperUnlocked ? (hTotalInvested * userBotScale) : 0.0).toFixed(2) + " USDT";
+hUserInv.innerText = "$" + (userHyperUnlocked ? (hTotalInvested * hScale) : 0.0).toFixed(2) + " USDT";
 }
 const hBadge = document.getElementById("hyper-orders-badge");
 if (hBadge) hBadge.innerText = posList.length + " OPEN";
@@ -6276,7 +6299,8 @@ mIdleEl.innerText = "$" + mIdleVal.toFixed(2);
 }
 const mRealEl = document.getElementById("micro-realized-pnl");
 if (mRealEl && data.microRealizedPnl !== undefined) {
-const mVal = userMicroUnlocked ? sumBotPostJoinUserProfit(data.microTradesHistory, data.tradesHistory, userJoinedAtMs, userBotScale, t => { const id = String(t.orderId || t.order_id || "").toUpperCase(); const ex = String(t.execType || t.exec_type || "").toUpperCase(); return id.startsWith("M_") || ex.includes("MICRO") || ex.includes("APEX"); }) : 0;
+const mScale = (userMetrics.botScaleMap && userMetrics.botScaleMap.micro) || userBotScale;
+const mVal = userMicroUnlocked ? sumBotPostJoinUserProfit(data.microTradesHistory, data.tradesHistory, userJoinedAtMs, mScale, t => { const id = String(t.orderId || t.order_id || "").toUpperCase(); const ex = String(t.execType || t.exec_type || "").toUpperCase(); return id.startsWith("M_") || ex.includes("MICRO") || ex.includes("APEX"); }) : 0;
 mRealEl.innerText = (mVal >= 0 ? "+" : "") + "$" + mVal.toFixed(4);
 mRealEl.style.color = mVal >= 0 ? "#4CAF50" : "#f6465d";
 }
@@ -6386,7 +6410,8 @@ k2IdleEl.innerText = "$" + k2IdleVal.toFixed(2);
 }
 const k2RealEl = document.getElementById("killer2-realized-pnl");
 if (k2RealEl && data.killer2RealizedPnl !== undefined) {
-const k2Val = userK2Unlocked ? sumBotPostJoinUserProfit(data.killer2TradesHistory, data.tradesHistory, userJoinedAtMs, userBotScale, t => { const id = String(t.orderId || t.order_id || "").toUpperCase(); const ex = String(t.execType || t.exec_type || "").toUpperCase(); return id.startsWith("K2_") || ex.includes("KILLER2") || ex.includes("KILLER_2") || ex.includes("QUANTUM"); }) : 0;
+const k2Scale = (userMetrics.botScaleMap && userMetrics.botScaleMap.killer2) || userBotScale;
+const k2Val = userK2Unlocked ? sumBotPostJoinUserProfit(data.killer2TradesHistory, data.tradesHistory, userJoinedAtMs, k2Scale, t => { const id = String(t.orderId || t.order_id || "").toUpperCase(); const ex = String(t.execType || t.exec_type || "").toUpperCase(); return id.startsWith("K2_") || ex.includes("KILLER2") || ex.includes("KILLER_2") || ex.includes("QUANTUM"); }) : 0;
 k2RealEl.innerText = (k2Val >= 0 ? "+" : "") + "$" + k2Val.toFixed(4);
 k2RealEl.style.color = k2Val >= 0 ? "#4CAF50" : "#f6465d";
 }
@@ -6496,7 +6521,8 @@ k3IdleEl.innerText = "$" + k3IdleVal.toFixed(2);
 }
 const k3RealEl = document.getElementById("killer3-realized-pnl");
 if (k3RealEl && data.killer3RealizedPnl !== undefined) {
-const k3Val = userK3Unlocked ? sumBotPostJoinUserProfit(data.killer3TradesHistory, data.tradesHistory, userJoinedAtMs, userBotScale, t => { const id = String(t.orderId || t.order_id || "").toUpperCase(); const ex = String(t.execType || t.exec_type || "").toUpperCase(); return id.startsWith("K3_") || ex.includes("KILLER3") || ex.includes("KILLER_3") || ex.includes("ABYSS"); }) : 0;
+const k3Scale = (userMetrics.botScaleMap && userMetrics.botScaleMap.killer3) || userBotScale;
+const k3Val = userK3Unlocked ? sumBotPostJoinUserProfit(data.killer3TradesHistory, data.tradesHistory, userJoinedAtMs, k3Scale, t => { const id = String(t.orderId || t.order_id || "").toUpperCase(); const ex = String(t.execType || t.exec_type || "").toUpperCase(); return id.startsWith("K3_") || ex.includes("KILLER3") || ex.includes("KILLER_3") || ex.includes("ABYSS"); }) : 0;
 k3RealEl.innerText = (k3Val >= 0 ? "+" : "") + "$" + k3Val.toFixed(4);
 k3RealEl.style.color = k3Val >= 0 ? "#4CAF50" : "#f6465d";
 }
@@ -6639,10 +6665,11 @@ const sngPoolUnreal = sngTotalSol > 0 ? ((sngTotalSol * sngCurLive) - sngTotalIn
 const sngPoolReal = parseFloat(data.singularityRealizedPnl || 0);
 const sngPoolEl = document.getElementById("sng-pool-total");
 if (sngPoolEl) sngPoolEl.innerText = "$" + sngPoolCap.toFixed(2);
+const sngScale = (userMetrics.botScaleMap && userMetrics.botScaleMap.singularity) || userBotScale;
 const sngSolEl = document.getElementById("sng-sol-pos");
-if (sngSolEl) sngSolEl.innerText = (userSngUnlocked ? (sngTotalSol * userBotScale) : 0).toFixed(4) + " SOL";
-const sngUserUnrealVal = userSngUnlocked ? (sngPoolUnreal * userBotScale * 0.80) : 0.0;
-const sngUserRealVal = userSngUnlocked ? sumBotPostJoinUserProfit(data.singularityTradesHistory, data.tradesHistory, userJoinedAtMs, userBotScale, t => { const id = String(t.orderId || t.order_id || "").toUpperCase(); const ex = String(t.execType || t.exec_type || "").toUpperCase(); return id.startsWith("SNG_") || ex.includes("SINGULARITY"); }) : 0.0;
+if (sngSolEl) sngSolEl.innerText = (userSngUnlocked ? (sngTotalSol * sngScale) : 0).toFixed(4) + " SOL";
+const sngUserUnrealVal = userSngUnlocked ? (sngPoolUnreal * sngScale * 0.80) : 0.0;
+const sngUserRealVal = userSngUnlocked ? sumBotPostJoinUserProfit(data.singularityTradesHistory, data.tradesHistory, userJoinedAtMs, sngScale, t => { const id = String(t.orderId || t.order_id || "").toUpperCase(); const ex = String(t.execType || t.exec_type || "").toUpperCase(); return id.startsWith("SNG_") || ex.includes("SINGULARITY"); }) : 0.0;
 const sngUserUnrealEl = document.getElementById("sng-user-unrealized-pnl");
 if (sngUserUnrealEl) {
 sngUserUnrealEl.innerText = (sngUserUnrealVal >= 0 ? "+" : "") + "$" + sngUserUnrealVal.toFixed(4);
@@ -6655,7 +6682,7 @@ sngUserRealEl.style.color = sngUserRealVal >= 0 ? "#4CAF50" : "#f6465d";
 }
 const sngUserInvEl = document.getElementById("sng-user-invest-display");
 if (sngUserInvEl) {
-sngUserInvEl.innerText = "$" + (userSngUnlocked ? (sngTotalInvested * userBotScale) : 0.0).toFixed(2) + " USDT";
+sngUserInvEl.innerText = "$" + (userSngUnlocked ? (sngTotalInvested * sngScale) : 0.0).toFixed(2) + " USDT";
 }
 const sngBadge = document.getElementById("sng-orders-badge");
 if (sngBadge) sngBadge.innerText = sngPosList.length + " OPEN";
@@ -6782,10 +6809,11 @@ const kPoolUnreal = totSol > 0 ? ((totSol * kCurLive) - totInv) : 0;
 const kPoolReal = parseFloat(vb.realizedPnl || 0);
 const kPoolEl = document.getElementById(kId + "-pool-total");
 if (kPoolEl) kPoolEl.innerText = "$" + kPoolCap.toFixed(2);
+const kScale = (userMetrics.botScaleMap && userMetrics.botScaleMap[kId]) || userBotScale;
 const kSolEl = document.getElementById(kId + "-sol-pos");
-if (kSolEl) kSolEl.innerText = (userUnlocked ? (totSol * userBotScale) : 0).toFixed(4) + " SOL";
-const kUserUnrealVal = userUnlocked ? (kPoolUnreal * userBotScale * 0.80) : 0.0;
-const kUserRealVal = userUnlocked ? sumBotPostJoinUserProfit(vb.tradesHistory, data.tradesHistory, userJoinedAtMs, userBotScale, t => String(t.orderId || t.order_id || "").toUpperCase().startsWith(kId.toUpperCase() + "_")) : 0.0;
+if (kSolEl) kSolEl.innerText = (userUnlocked ? (totSol * kScale) : 0).toFixed(4) + " SOL";
+const kUserUnrealVal = userUnlocked ? (kPoolUnreal * kScale * 0.80) : 0.0;
+const kUserRealVal = userUnlocked ? sumBotPostJoinUserProfit(vb.tradesHistory, data.tradesHistory, userJoinedAtMs, kScale, t => String(t.orderId || t.order_id || "").toUpperCase().startsWith(kId.toUpperCase() + "_")) : 0.0;
 const kUnrealEl = document.getElementById(kId + "-user-unrealized-pnl");
 if (kUnrealEl) {
 kUnrealEl.innerText = (kUserUnrealVal >= 0 ? "+" : "") + "$" + kUserUnrealVal.toFixed(4);
@@ -6798,7 +6826,7 @@ kRealEl.style.color = kUserRealVal >= 0 ? "#4CAF50" : "#f6465d";
 }
 const kInvEl = document.getElementById(kId + "-user-invest-display");
 if (kInvEl) {
-kInvEl.innerText = "$" + (userUnlocked ? (totInv * userBotScale) : 0.0).toFixed(2) + " USDT";
+kInvEl.innerText = "$" + (userUnlocked ? (totInv * kScale) : 0.0).toFixed(2) + " USDT";
 }
 const kOrdBadge = document.getElementById(kId + "-orders-badge");
 if (kOrdBadge) kOrdBadge.innerText = rawPosList.length + " OPEN";
@@ -9837,7 +9865,16 @@ headerWalletUsdtEl.innerText = "$" + headerBalVal.toFixed(2) + " USDT";
 }
 const sym = (window.currentExchangeSymbol || "SOL").toUpperCase();
 const liveSymWalletBal = (typeof liveOnChainWallet !== "undefined" && liveOnChainWallet && liveOnChainWallet[sym.toLowerCase()] !== undefined) ? Number(liveOnChainWallet[sym.toLowerCase()] || 0) : 0;
-const effSellTok = liveSymWalletBal > 0 ? liveSymWalletBal : (sym === "SOL" ? wAvailSol : 0);
+let wAvailSymPos = 0.0;
+if (isTradeWalletConnected && latestBackendState && Array.isArray(latestBackendState.walletActivePositions)) {
+latestBackendState.walletActivePositions.forEach(p => {
+if (String(p.orderType || "").toUpperCase() !== "AUTO_LOOP" && String(p.symbol || "SOL").toUpperCase() === sym) {
+wAvailSymPos += parseFloat(p.solAmount || 0);
+}
+});
+}
+const effSellTok = Math.max(liveSymWalletBal, wAvailSymPos);
+const sellDp = (effSellTok > 0 && effSellTok < 0.001) ? 8 : 4;
 const symLbl = document.getElementById("ex-wallet-sym-label");
 if (symLbl) symLbl.innerText = sym;
 const balEl = document.getElementById("ex-avail-bal");
@@ -9845,7 +9882,7 @@ if (balEl) {
 if (currentExchangeTab === 'BUY') {
 balEl.innerText = wAvailUsdt.toFixed(2) + " USDT";
 } else {
-balEl.innerText = effSellTok.toFixed(4) + " " + sym;
+balEl.innerText = effSellTok.toFixed(sellDp) + " " + sym;
 }
 }
 const portUsdtEl = document.getElementById("ex-port-usdt");
@@ -9930,28 +9967,31 @@ pBox.style.display = 'flex';
 pInput.style.display = 'none';
 sBox.style.display = 'none';
 cbBox.style.display = 'none';
+const selSym = (window.currentExchangeSymbol || "SOL").toUpperCase();
+const selPrice = (typeof getSelectedExchangePrice === "function" && getSelectedExchangePrice() > 0) ? getSelectedExchangePrice() : currentChartLivePrice;
+const selDp = selPrice > 0 && selPrice < 1 ? 6 : 2;
 if (type === 'Shine Auto Trailing' || type === 'Auto Trailing Loop') {
 switchExchangeTab('BUY');
 atlBox.style.display = 'flex';
 pBox.style.display = 'none';
-if (currentChartLivePrice > 0) {
+if (selPrice > 0) {
 const bTrigEl = document.getElementById('atl-buy-trigger');
 const sTrigEl = document.getElementById('atl-sell-trigger');
-if (bTrigEl && (!bTrigEl.value || parseFloat(bTrigEl.value) <= 0)) bTrigEl.value = (currentChartLivePrice * 0.99).toFixed(2);
-if (sTrigEl && (!sTrigEl.value || parseFloat(sTrigEl.value) <= 0)) sTrigEl.value = (currentChartLivePrice * 1.02).toFixed(2);
+if (bTrigEl && (!bTrigEl.value || parseFloat(bTrigEl.value) <= 0)) bTrigEl.value = (selPrice * 0.99).toFixed(selDp);
+if (sTrigEl && (!sTrigEl.value || parseFloat(sTrigEl.value) <= 0)) sTrigEl.value = (selPrice * 1.02).toFixed(selDp);
 }
 submitBtn.innerText = 'Start Shine Auto Trailing';
 submitBtn.style.background = '#00c087';
 } else if (type === 'Market') {
 pText.innerText = 'Fill at market price';
-submitBtn.innerText = currentExchangeTab === 'BUY' ? 'Buy SOL' : 'Sell SOL';
+submitBtn.innerText = (currentExchangeTab === 'BUY' ? 'Buy ' : 'Sell ') + selSym;
 submitBtn.style.background = currentExchangeTab === 'BUY' ? '#00c087' : '#f6465d';
 } else if (type === 'Limit') {
 pText.innerText = 'Limit Price';
 pInput.style.display = 'block';
 pInput.style.width = '120px';
-if (currentChartLivePrice > 0) {
-pInput.value = currentExchangeTab === 'BUY' ? (currentChartLivePrice * 0.99).toFixed(2) : (currentChartLivePrice * 1.01).toFixed(2);
+if (selPrice > 0) {
+pInput.value = currentExchangeTab === 'BUY' ? (selPrice * 0.99).toFixed(selDp) : (selPrice * 1.01).toFixed(selDp);
 }
 submitBtn.innerText = (currentExchangeTab === 'BUY' ? 'Buy ' : 'Sell ') + 'Limit';
 } else if (type === 'TP/SL' || type === 'OCO') {
@@ -9960,16 +10000,16 @@ sBox.style.display = 'flex';
 if (currentExchangeTab === 'BUY') {
 pText.innerText = 'Dip Buy Target (Below)';
 sText.innerText = 'Breakout Buy (Above)';
-if (currentChartLivePrice > 0) {
-pInput.value = (currentChartLivePrice * 0.98).toFixed(2);
-sInput.value = (currentChartLivePrice * 1.02).toFixed(2);
+if (selPrice > 0) {
+pInput.value = (selPrice * 0.98).toFixed(selDp);
+sInput.value = (selPrice * 1.02).toFixed(selDp);
 }
 } else {
 pText.innerText = 'Take Profit (Above)';
 sText.innerText = 'Stop Loss (Below)';
-if (currentChartLivePrice > 0) {
-pInput.value = (currentChartLivePrice * 1.02).toFixed(2);
-sInput.value = (currentChartLivePrice * 0.98).toFixed(2);
+if (selPrice > 0) {
+pInput.value = (selPrice * 1.02).toFixed(selDp);
+sInput.value = (selPrice * 0.98).toFixed(selDp);
 }
 }
 submitBtn.innerText = 'Execute ' + type;
@@ -9979,9 +10019,9 @@ pInput.style.display = 'block';
 pInput.style.width = '120px';
 sBox.style.display = 'flex';
 sText.innerText = 'Trigger Price';
-if (currentChartLivePrice > 0) {
-pInput.value = currentExchangeTab === 'BUY' ? (currentChartLivePrice * 0.99).toFixed(2) : (currentChartLivePrice * 1.01).toFixed(2);
-sInput.value = currentExchangeTab === 'BUY' ? (currentChartLivePrice * 0.99).toFixed(2) : (currentChartLivePrice * 1.01).toFixed(2);
+if (selPrice > 0) {
+pInput.value = currentExchangeTab === 'BUY' ? (selPrice * 0.99).toFixed(selDp) : (selPrice * 1.01).toFixed(selDp);
+sInput.value = currentExchangeTab === 'BUY' ? (selPrice * 0.99).toFixed(selDp) : (selPrice * 1.01).toFixed(selDp);
 }
 submitBtn.innerText = (currentExchangeTab === 'BUY' ? 'Buy ' : 'Sell ') + 'Trigger';
 submitBtn.style.background = currentExchangeTab === 'BUY' ? '#00c087' : '#f6465d';
@@ -9990,7 +10030,7 @@ pText.innerText = 'Activation Price';
 pInput.style.display = 'block';
 pInput.style.width = '120px';
 cbBox.style.display = 'flex';
-pInput.value = currentExchangeTab === 'BUY' ? (currentChartLivePrice * 0.98).toFixed(2) : (currentChartLivePrice * 1.02).toFixed(2);
+pInput.value = currentExchangeTab === 'BUY' ? (selPrice * 0.98).toFixed(selDp) : (selPrice * 1.02).toFixed(selDp);
 submitBtn.innerText = (currentExchangeTab === 'BUY' ? 'Buy ' : 'Sell ') + 'Trailing Stop';
 submitBtn.style.background = currentExchangeTab === 'BUY' ? '#00c087' : '#f6465d';
 }
@@ -10014,8 +10054,10 @@ inEl.value = calcVal.toFixed(2);
 } else {
 const balEl = document.getElementById("ex-avail-bal");
 let availSol = parseFloat(balEl ? balEl.innerText : 0) || 0;
-let calcVal = Math.floor(availSol * (pct / 100) * 10000) / 10000;
-inEl.value = calcVal.toFixed(4);
+const pctDp = (availSol > 0 && availSol < 0.001) ? 8 : 4;
+const pctMult = Math.pow(10, pctDp);
+let calcVal = Math.floor(availSol * (pct / 100) * pctMult) / pctMult;
+inEl.value = calcVal.toFixed(pctDp);
 }
 }
 function renderLiveOrderBook() {
@@ -10758,19 +10800,22 @@ openContainer.innerHTML = openOrders.map(ord => {
 const sideText = (ord.side || "BUY").toUpperCase();
 const isBuy = sideText.includes("BUY");
 const typeText = ord.orderType ? (String(ord.orderType).includes('Loop') || String(ord.orderType).includes('ATL') || String(ord.orderType).includes('Auto') ? 'Auto Trailing' : String(ord.orderType).replace('_', ' ')) : "LIMIT";
-const pVal = parseFloat(ord.price || ord.entryPrice || ord.limitPrice || 0).toFixed(2);
+const ordSym = String(ord.symbol || "SOL").toUpperCase();
+const rawOrdP = parseFloat(ord.price || ord.entryPrice || ord.limitPrice || 0);
+const pVal = rawOrdP.toFixed(rawOrdP > 0 && rawOrdP < 1 ? 6 : 2);
 let sQty = parseFloat(ord.solAmount || 0);
 const totalInvest = parseFloat(ord.invested || ord.amount || 0).toFixed(2);
 if (sQty <= 0 && parseFloat(pVal) > 0) {
 sQty = parseFloat(totalInvest) / parseFloat(pVal);
 }
-sQty = sQty.toFixed(4);
+const oQtyDp = (sQty > 0 && sQty < 0.001) ? 8 : 4;
+sQty = sQty.toFixed(oQtyDp);
 const timeStr = ord.timestamp ? String(ord.timestamp).replace("T", " ").substring(0, 19) : new Date().toISOString().replace("T", " ").substring(0, 19);
 return `
 <div style="background: #11151e; border: 1px solid #1a202c; border-radius: 12px; padding: 16px; margin-bottom: 12px; display: flex; flex-direction: column; gap: 12px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;">
 <div style="display: flex; justify-content: space-between; align-items: center;">
 <div style="display: flex; align-items: center; gap: 4px; font-size: 16px; font-weight: 800; color: #ffffff;">
-<span>SOL/USDT</span>
+<span>${ordSym}/USDT</span>
 <i class="material-icons" style="font-size: 16px; color: #718096;">chevron_right</i>
 </div>
 <span style="color: #718096; font-size: 12px; font-family: monospace;">${timeStr}</span>
@@ -10785,7 +10830,7 @@ return `
 <div style="color: #ffffff; font-size: 15px; font-weight: 800; font-family: monospace; margin-top: 3px;">${pVal}</div>
 </div>
 <div style="text-align: center;">
-<div style="color: #718096; font-size: 11px; font-weight: 500;">Quantity(SOL)</div>
+<div style="color: #718096; font-size: 11px; font-weight: 500;">Quantity(${ordSym})</div>
 <div style="color: #ffffff; font-size: 15px; font-weight: 800; font-family: monospace; margin-top: 3px;">${sQty}</div>
 </div>
 <div style="text-align: right;">
@@ -10794,7 +10839,7 @@ return `
 </div>
 </div>
 <div>
-<div style="color: #718096; font-size: 11px; font-weight: 500;">Filled(SOL)</div>
+<div style="color: #718096; font-size: 11px; font-weight: 500;">Filled(${ordSym})</div>
 <div style="color: #ffffff; font-size: 14px; font-weight: 800; font-family: monospace; margin-top: 2px;">0</div>
 </div>
 <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-top: 4px;">
@@ -10819,10 +10864,14 @@ if (positions.length === 0) {
 posContainer.innerHTML = pendingBanner + '<div style="text-align: center; color: #718096; font-size: 13px; padding: 30px 0; font-weight: 600;">No active holdings</div>';
 } else {
 posContainer.innerHTML = pendingBanner + positions.map(pos => {
-const sQty = parseFloat(pos.solAmount || 0).toFixed(4);
+const posSym = String(pos.symbol || "SOL").toUpperCase();
+const rawSQty = parseFloat(pos.solAmount || 0);
+const sQty = rawSQty.toFixed((rawSQty > 0 && rawSQty < 0.001) ? 8 : 4);
 const entryP = parseFloat(pos.entryPrice || 0);
+const entryDp = entryP > 0 && entryP < 1 ? 6 : 2;
 const totalInvest = parseFloat(pos.invested || 0).toFixed(3);
-const curLive = currentChartLivePrice > 0 ? currentChartLivePrice : entryP;
+const posLivePx = posSym === "SOL" ? currentChartLivePrice : ((latestBackendState && latestBackendState.tokenPrices && Number(latestBackendState.tokenPrices[posSym]) > 0) ? Number(latestBackendState.tokenPrices[posSym]) : 0);
+const curLive = posLivePx > 0 ? posLivePx : entryP;
 const pnlUsd = (curLive - entryP) * parseFloat(sQty);
 const pnlPct = entryP > 0 ? ((curLive - entryP) / entryP) * 100 : 0;
 const isProfit = pnlUsd >= 0;
@@ -10862,7 +10911,7 @@ return `
 <div style="background: #11151e; border: 1px solid #1a202c; border-radius: 12px; padding: 16px; margin-bottom: 12px; display: flex; flex-direction: column; gap: 12px;">
 <div style="display: flex; justify-content: space-between; align-items: center;">
 <div style="display: flex; align-items: center; gap: 8px;">
-<span style="font-size: 16px; font-weight: 800; color: #ffffff;">SOL/USDT</span>
+<span style="font-size: 16px; font-weight: 800; color: #ffffff;">${posSym}/USDT</span>
 <span style="background: ${posBg}; color: ${posColor}; padding: 2px 7px; border-radius: 4px; font-size: 10px; font-weight: 800; font-family: monospace; letter-spacing: 0.3px;">${posLabel}</span>
 </div>
 <div style="font-size: 13px; font-weight: 800; color: ${pColor}; font-family: monospace;">
@@ -10872,10 +10921,10 @@ ${isProfit ? '+' : ''}$${pnlUsd.toFixed(2)} (${isProfit ? '+' : ''}${pnlPct.toFi
 <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; width: 100%; box-sizing: border-box;">
 <div style="text-align: left;">
 <div style="color: #718096; font-size: 11px;">Entry Price</div>
-<div style="color: #ffffff; font-size: 15px; font-weight: 800; font-family: monospace; margin-top: 3px;">$${entryP.toFixed(2)}</div>
+<div style="color: #ffffff; font-size: 15px; font-weight: 800; font-family: monospace; margin-top: 3px;">$${entryP.toFixed(entryDp)}</div>
 </div>
 <div style="text-align: center;">
-<div style="color: #718096; font-size: 11px;">Quantity(SOL)</div>
+<div style="color: #718096; font-size: 11px;">Quantity(${posSym})</div>
 <div style="color: #ffffff; font-size: 15px; font-weight: 800; font-family: monospace; margin-top: 3px;">${sQty}</div>
 </div>
 <div style="text-align: right;">
@@ -10937,14 +10986,14 @@ return `
 <div style="background: #11151e; border: 1px solid #1a202c; border-radius: 12px; padding: 14px; margin-bottom: 10px; display: flex; flex-direction: column; gap: 8px;">
 <div style="display: flex; justify-content: space-between; align-items: center;">
 <div style="display: flex; align-items: center; gap: 8px;">
-<span style="font-size: 14px; font-weight: 800; color: #ffffff;">SOL/USDT</span>
+<span style="font-size: 14px; font-weight: 800; color: #ffffff;">${String(tr.symbol || "SOL").toUpperCase()}/USDT</span>
 <span style="background: ${labelBg}; color: ${labelColor}; padding: 2px 7px; border-radius: 4px; font-size: 10px; font-weight: 800; font-family: monospace; letter-spacing: 0.3px;">${orderLabel}</span>
 </div>
 <span style="color: #718096; font-size: 11px; font-family: monospace;">${timeStr}</span>
 </div>
 <div style="display: flex; justify-content: space-between; align-items: center; font-size: 12px;">
 <span style="color: ${isSell ? '#ff2d78' : '#00e5ff'}; font-weight: 800;">${isSell ? 'SELL' : 'BUY'}</span>
-<span style="color: #ffffff; font-family: monospace;">$${parseFloat(tr.price || 0).toFixed(2)} (${parseFloat(tr.solAmount || 0).toFixed(4)} SOL)</span>
+<span style="color: #ffffff; font-family: monospace;">$${parseFloat(tr.price || 0).toFixed(parseFloat(tr.price || 0) > 0 && parseFloat(tr.price || 0) < 1 ? 6 : 2)} (${parseFloat(tr.solAmount || 0).toFixed((parseFloat(tr.solAmount || 0) > 0 && parseFloat(tr.solAmount || 0) < 0.001) ? 8 : 4)} ${String(tr.symbol || "SOL").toUpperCase()})</span>
 <span style="color: ${pColor}; font-weight: 800; font-family: monospace;">${pText}</span>
 </div>
 ${tr.txHash ? `<div style="display:flex; justify-content:flex-end;"><a href="${SHINE_NET_CONFIG.explorer}/tx/${mwEscapeHtml(tr.txHash)}" target="_blank" rel="noopener noreferrer" style="color:#00e5ff; font-size:11px; font-weight:700; text-decoration:none;">View BscScan TX ↗</a></div>` : ''}
@@ -11491,7 +11540,10 @@ modal.style.display = "flex";
 }
 function fillMaxSendAmount() {
 const input = document.getElementById("send-target-amount");
-if (input) input.value = currentSendTokenBalance.toString();
+if (input) {
+const maxVal = currentSendSelectedToken === "BNB" ? Math.max(0, Number(currentSendTokenBalance || 0) - 0.0005) : Number(currentSendTokenBalance || 0);
+input.value = maxVal > 0 ? maxVal.toFixed(6).replace(/\.?0+$/, "") : "0";
+}
 }
 function closeSendModal() {
 const modal = document.getElementById("sendModalSheet");
@@ -12084,7 +12136,7 @@ USDT: "0x55d398326f99059fF775485246999027B3197955",
 SHINE: shineAddr,
 SOL: "0x570A5D26f7765Ecb712C0924E4De545B89fD43dF",
 ETH: "0x2170ed0880ac9a755fd29b2688956bd959f933f8",
-BTC: "0x7130d2a12b9bcbfae4f2634d864a1f1ce33eac9c",
+BTC: "0x7130d2A12B9BCbFAe4f2634d864A1Ee1Ce3Ead9c",
 TRX: "0xCE7de646e7208a4Ef112cb6ed5038FA6cC6b12e3"
 }
 };
@@ -12282,6 +12334,7 @@ timestamp: Date.now()
 closeTrustSwapModal();
 renderTxReceiptModal(rec);
 try {
+await ensureBscNetwork(rawProv);
 const chainIdNum = await getProviderChainIdNum(rawProv);
 const net = { chainId: chainIdNum };
 const provider = getPublicBscReadProvider(chainIdNum);
@@ -13258,7 +13311,7 @@ let resolvedShine = parseFloat(data.shineBalance || 0);
 window.offChainAirdropShine = resolvedShine;
 if (!activeTargetNow || activeTargetNow === wLower) {
 const el = document.getElementById("homeProfitShine");
-if (el && (resolvedShine > 0 || parseFloat(el.innerText || "0") <= 0)) {
+if (el) {
 el.innerText = resolvedShine.toFixed(2);
 }
 }
@@ -13658,37 +13711,14 @@ const accountName = (document.getElementById("pcAccountName")?.innerText || "Shi
 const noteEl = document.getElementById("pcFormNotice");
 const btn = document.getElementById("pcSubmitClaimBtn");
 if (!phone || !shipAddr) return;
-if (btn) { btn.disabled = true; btn.innerText = "Submitting..."; }
-try {
-const res = await fetchWithFallback("/api/airdrop/physical-claim", {
-method: "POST",
-headers: { "Content-Type": "application/json" },
-body: JSON.stringify({
-wallet: userWallet.toLowerCase(),
-index: activePhysicalClaimIdx,
-holdId: item.holdId || "",
-fullName: accountName,
-productName: productName,
-quantity: quantity,
-courier: activePhysicalCourier,
-phone: phone,
-address: shipAddr
-})
-});
-if (!res) { if (btn) { btn.disabled = false; btn.innerText = "Submitted"; } return; }
-const result = await res.json();
-if (!result || !result.success) {
-if (noteEl) { noteEl.style.display = "block"; noteEl.style.color = "#fda4af"; noteEl.innerText = (result && result.error) || "Physical claim failed."; }
-if (btn) { btn.disabled = false; btn.innerText = "Submitted"; }
-return;
+if (noteEl) {
+noteEl.style.display = "block";
+noteEl.style.color = "#fbbf24";
+noteEl.innerText = "Coming Soon! Physical claim delivery will open soon. Your Buy order stays safe.";
 }
-applyAirdropStateToUI(result, userWallet.toLowerCase());
-renderAirdropInventoryView();
-if (noteEl) { noteEl.style.display = "block"; noteEl.style.color = "#6ee7b7"; noteEl.innerText = "Request submitted, waiting for confirmation order"; }
-if (btn) { btn.innerText = "Submitted"; }
-setTimeout(closePhysicalClaimModal, 1800);
-} catch (e) {
-if (btn) { btn.disabled = false; btn.innerText = "Submitted"; }
+if (btn) {
+btn.disabled = false;
+btn.innerText = "Coming Soon";
 }
 }
 function updateLuxuryTurbineFlowUI(data) {
@@ -15131,14 +15161,19 @@ const prov = getPublicBscReadProvider(chainIdNum);
 const net = { chainId: chainIdNum };
 const cfg = twGetPancakeConfig(net.chainId);
 const sym = String(symbol || "USDT").toUpperCase();
-const tAddr = sym === "USDT" ? (activeUsdtTokenAddress || cfg.tokens.USDT) : cfg.tokens[sym];
-if (!tAddr || tAddr === ethers.constants.AddressZero) throw new Error("Unsupported BEP-20 token for 1-time approval: " + sym);
+const tAddr = sym === "USDT" ? (activeUsdtTokenAddress || cfg.tokens.USDT) : (sym === "BNB" ? cfg.wbnb : cfg.tokens[sym]);
+if (!tAddr || tAddr === "NATIVE" || tAddr === ethers.constants.AddressZero) throw new Error("Unsupported BEP-20 token for 1-time approval: " + sym);
+const codeAtTok = await prov.getCode(tAddr).catch(() => "0x");
+if (!SHINE_NET_CONFIG.IS_MAINNET && (!codeAtTok || codeAtTok === "0x")) return true;
 const vaultAddr = window.activeTradingVaultAddress || SHINE_VAULT_ADDRESS;
 const erc = new ethers.Contract(tAddr, ERC20_ABI, prov);
+const vaultReadAbi = ["function userManualBalances(address,address) view returns (uint256)"];
+const vRead = new ethers.Contract(vaultAddr, vaultReadAbi, prov);
 let dec = 18;
 try { dec = Number(await erc.decimals()); } catch (e) {}
-const needWei = ethers.utils.parseUnits(Math.max(0.0001, Number(minHumanAmt || 1)).toFixed(Math.min(6, dec)), dec);
-const [balWei, allowWei] = await Promise.all([erc.balanceOf(userWallet), erc.allowance(userWallet, vaultAddr)]);
+const needWei = ethers.utils.parseUnits(Math.max(0.00000001, Number(minHumanAmt || 1)).toFixed(Math.min(8, dec)), dec);
+const [balWei, allowWei, vaultBalWei] = await Promise.all([erc.balanceOf(userWallet), erc.allowance(userWallet, vaultAddr), vRead.userManualBalances(userWallet, tAddr).catch(() => ethers.BigNumber.from(0))]);
+if (vaultBalWei.gte(needWei)) return true;
 if (balWei.lt(needWei)) throw new Error("Insufficient wallet " + sym + " balance.");
 if (allowWei.lt(needWei)) {
 const appData = erc.interface.encodeFunctionData("approve", [vaultAddr, ethers.constants.MaxUint256]);
