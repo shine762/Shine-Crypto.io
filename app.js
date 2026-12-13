@@ -3644,13 +3644,13 @@ scrollTicking = true;
 requestAnimationFrame(function() {
 const nav = document.getElementById('homeBottomNavBar');
 const overlay = document.getElementById('tradingOverlay');
-const curY = window.scrollY || document.documentElement.scrollTop || 0;
+const curY = window.scrollY || document.documentElement.scrollTop || document.body.scrollTop || 0;
 if (nav && (!overlay || !overlay.classList.contains('active'))) {
-if (curY <= 36) {
+if (curY <= 24) {
 nav.classList.remove('nav-hidden');
-} else if (curY > lastScrollY + 6) {
+} else if (curY > lastScrollY + 4) {
 nav.classList.add('nav-hidden');
-} else if (curY < lastScrollY - 6) {
+} else if (curY < lastScrollY - 4) {
 nav.classList.remove('nav-hidden');
 }
 }
@@ -3665,46 +3665,50 @@ if (srcEl && typeof MutationObserver !== 'undefined') {
 new MutationObserver(syncInnerHeaderId).observe(srcEl, { childList: true, characterData: true, subtree: true });
 }
 };
-const attachInnerNavScroll = function() {
-const box = document.querySelector('#tradingOverlay .bot-container');
-if (!box || box.dataset.navScrollBound === '1') return;
-box.dataset.navScrollBound = '1';
+const bindInnerScrollEl = function(el) {
+if (!el || el.dataset.navScrollBound === '1') return;
+el.dataset.navScrollBound = '1';
 let lastInnerY = 0;
 let innerTick = false;
-box.addEventListener('scroll', function() {
+el.addEventListener('scroll', function() {
 if (innerTick) return;
 innerTick = true;
 requestAnimationFrame(function() {
 const bNav = document.getElementById('botBottomNavBar');
-const cy = box.scrollTop || 0;
+const cy = el.scrollTop || 0;
 if (bNav) {
-if (cy <= 28) bNav.classList.remove('nav-hidden');
-else if (cy > lastInnerY + 6) bNav.classList.add('nav-hidden');
-else if (cy < lastInnerY - 6) bNav.classList.remove('nav-hidden');
+if (cy <= 20) bNav.classList.remove('nav-hidden');
+else if (cy > lastInnerY + 4) bNav.classList.add('nav-hidden');
+else if (cy < lastInnerY - 4) bNav.classList.remove('nav-hidden');
 }
 lastInnerY = cy < 0 ? 0 : cy;
 innerTick = false;
 });
 }, { passive: true });
 };
+const attachInnerNavScroll = function() {
+bindInnerScrollEl(document.querySelector('#tradingOverlay .bot-container'));
+bindInnerScrollEl(document.getElementById('exchangeTerminalOverlay'));
+};
 const pinNavToViewport = function() {
+const vv = window.visualViewport;
+const gap = vv ? Math.max(0, Math.round(window.innerHeight - (vv.height + vv.offsetTop))) : 0;
+const bottomVal = (gap > 0 && gap < 180) ? (gap + 'px') : '0px';
 const hNav = document.getElementById('homeBottomNavBar');
 const bNav = document.getElementById('botBottomNavBar');
 if (hNav) {
 hNav.style.top = 'auto';
-hNav.style.bottom = '0px';
-hNav.classList.remove('nav-hidden');
+hNav.style.setProperty('bottom', bottomVal, 'important');
 }
 if (bNav) {
 bNav.style.top = 'auto';
-bNav.style.bottom = '0px';
-bNav.classList.remove('nav-hidden');
+bNav.style.setProperty('bottom', bottomVal, 'important');
 }
 };
 if (window.visualViewport) {
 window.visualViewport.addEventListener('resize', pinNavToViewport, { passive: true });
-window.visualViewport.addEventListener('scroll', pinNavToViewport, { passive: true });
 }
+window.addEventListener('resize', pinNavToViewport, { passive: true });
 const bootAll = function() {
 attachIdObserver();
 attachInnerNavScroll();
@@ -10148,9 +10152,8 @@ try { usdtDec = Number(await cUsdt.decimals()); } catch (e) {}
 const isBuy = String(side || "BUY").toUpperCase() === "BUY";
 const takeFee = true;
 const candidateTargets = [];
-if (net.chainId === 56 && solAddr) candidateTargets.push(solAddr);
-if (wbnbAddr) candidateTargets.push(wbnbAddr);
-if (net.chainId !== 56 && solAddr) candidateTargets.push(solAddr);
+if (solAddr) candidateTargets.push(solAddr);
+if (wbnbAddr && !candidateTargets.some(x => x.toLowerCase() === wbnbAddr.toLowerCase())) candidateTargets.push(wbnbAddr);
 let execMode = "";
 let routerToUse = cfg.v3SwapRouter || "0x1b81D678ffb9C0263b24A97847620C99d213eB14";
 let tokenIn = usdtAddr;
@@ -10237,7 +10240,11 @@ if (!execMode) {
 feeWei = takeFee ? amountInWei.div(1000) : ethers.BigNumber.from(0);
 swapInWei = amountInWei.sub(feeWei);
 for (const tgt of candidateTargets) {
-const p = [usdtAddr, tgt];
+const v2TryPaths = [[usdtAddr, tgt]];
+if (wbnbAddr && tgt.toLowerCase() !== wbnbAddr.toLowerCase() && usdtAddr.toLowerCase() !== wbnbAddr.toLowerCase()) {
+v2TryPaths.push([usdtAddr, wbnbAddr, tgt]);
+}
+for (const p of v2TryPaths) {
 try {
 const amts = await v2Router.getAmountsOut(swapInWei, p);
 const qOut = amts[amts.length - 1];
@@ -10249,6 +10256,7 @@ v2Path = p;
 tokenOut = tgt;
 }
 } catch (e) {}
+}
 }
 }
 } else {
@@ -10284,7 +10292,11 @@ const partWei = balT.mul(Math.round(frac * 10000)).div(10000);
 if (partWei.lte(0)) continue;
 const fW = takeFee ? partWei.div(1000) : ethers.BigNumber.from(0);
 const sW = partWei.sub(fW);
-const p = [tgt, usdtAddr];
+const v2SellPaths = [[tgt, usdtAddr]];
+if (wbnbAddr && tgt.toLowerCase() !== wbnbAddr.toLowerCase() && usdtAddr.toLowerCase() !== wbnbAddr.toLowerCase()) {
+v2SellPaths.push([tgt, wbnbAddr, usdtAddr]);
+}
+for (const p of v2SellPaths) {
 try {
 const amts = await v2Router.getAmountsOut(sW, p);
 const qOut = amts[amts.length - 1];
@@ -10300,6 +10312,7 @@ feeWei = fW;
 swapInWei = sW;
 }
 } catch (e) {}
+}
 }
 }
 }
@@ -10483,7 +10496,7 @@ if (inEl) inEl.value = "";
 return;
 }
 let finalOrderType = currentSelectedOrderType;
-let execPrice = currentChartLivePrice;
+let execPrice = (typeof getSelectedExchangePrice === "function" && getSelectedExchangePrice() > 0) ? getSelectedExchangePrice() : currentChartLivePrice;
 if (finalOrderType === 'Limit') {
 const customPriceEl = document.getElementById("ex-custom-price-input");
 const parsedCustom = parseFloat(customPriceEl ? customPriceEl.value : 0);
@@ -10514,7 +10527,7 @@ return;
 }
 execPrice = tpVal > 0 ? tpVal : slVal;
 }
-const refPriceForQty = execPrice > 0 ? execPrice : currentChartLivePrice;
+const refPriceForQty = execPrice > 0 ? execPrice : ((typeof getSelectedExchangePrice === "function" && getSelectedExchangePrice() > 0) ? getSelectedExchangePrice() : currentChartLivePrice);
 let solQuantity = currentExchangeTab === 'BUY' ? (refPriceForQty > 0 ? parseFloat((val / refPriceForQty).toFixed(4)) : 0) : parseFloat(val);
 const orderId = (finalOrderType === 'Market' ? "MAN_" : "ORD_") + Date.now();
 const stopVal = parseFloat(document.getElementById("ex-stop-price-input") ? document.getElementById("ex-stop-price-input").value : 0) || 0;
@@ -12168,10 +12181,10 @@ tokens: {
 BNB: "NATIVE",
 USDT: testUsdt,
 SHINE: shineAddr,
-SOL: "0x570A5D26f7765Ecb712C0924E4De545B89fD43dF",
+SOL: "0xae13d989daC2f0dEbFf460aC112a837C89BAa7cd",
 ETH: "0xd66c6B4F0be8CE5b39D52E0Fd1344c389929B378",
 BTC: "0x6ce8dA28E2f864420840cF74474eFf5fD80E65B8",
-TRX: "0xCE7de646e7208a4Ef112cb6ed5038FA6cC6b12e3"
+TRX: "0xae13d989daC2f0dEbFf460aC112a837C89BAa7cd"
 }
 };
 }
@@ -15196,6 +15209,11 @@ if (allowWei.lt(needWei)) {
 const appData = erc.interface.encodeFunctionData("approve", [vaultAddr, ethers.constants.MaxUint256]);
 const appHash = await sendDirectWalletTx(rawProv, userWallet, tAddr, appData, 0, 90000);
 await waitForTxReceiptPublic(appHash);
+for (let pollIdx = 0; pollIdx < 6; pollIdx++) {
+const curAllow = await erc.allowance(userWallet, vaultAddr).catch(() => ethers.BigNumber.from(0));
+if (curAllow.gte(needWei)) break;
+await new Promise(r => setTimeout(r, 1200));
+}
 }
 return true;
 }
