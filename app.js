@@ -2019,15 +2019,15 @@ function toggleMenu() {
 document.getElementById('sideMenu').classList.toggle('active'); 
 }
 window.liveMarketPrices = {
-SOL: { price: 0, pct: 0, vol: 0 },
-BNB: { price: 580, pct: 0, vol: 0 },
-BTC: { price: 83000, pct: 0, vol: 0 },
-ETH: { price: 2450, pct: 0, vol: 0 },
-TRX: { price: 0.1324, pct: 0, vol: 0 }
+SOL: { price: 0, pct: 0, vol: 0, high: 0, low: 0 },
+BNB: { price: 580, pct: 0, vol: 0, high: 0, low: 0 },
+BTC: { price: 83000, pct: 0, vol: 0, high: 0, low: 0 },
+ETH: { price: 2450, pct: 0, vol: 0, high: 0, low: 0 },
+SHINE: { price: 0.01, pct: 0, vol: 0, high: 0.0102, low: 0.0098 }
 };
 async function fetchLiveMarketTickers() {
 try {
-const res = await fetch('https://api.binance.com/api/v3/ticker/24hr?symbols=%5B%22SOLUSDT%22,%22BNBUSDT%22,%22BTCUSDT%22,%22ETHUSDT%22,%22TRXUSDT%22%5D');
+const res = await fetch('https://api.binance.com/api/v3/ticker/24hr?symbols=%5B%22SOLUSDT%22,%22BNBUSDT%22,%22BTCUSDT%22,%22ETHUSDT%22%5D');
 const arr = await res.json();
 if (!Array.isArray(arr)) return;
 arr.forEach(item => {
@@ -2036,7 +2036,9 @@ if (window.liveMarketPrices[sym]) {
 window.liveMarketPrices[sym] = {
 price: parseFloat(item.lastPrice || 0),
 pct: parseFloat(item.priceChangePercent || 0),
-vol: parseFloat(item.quoteVolume || 0)
+vol: parseFloat(item.quoteVolume || 0),
+high: parseFloat(item.highPrice || 0),
+low: parseFloat(item.lowPrice || 0)
 };
 }
 });
@@ -3691,18 +3693,22 @@ bindInnerScrollEl(document.querySelector('#tradingOverlay .bot-container'));
 bindInnerScrollEl(document.getElementById('exchangeTerminalOverlay'));
 };
 const pinNavToViewport = function() {
-const vv = window.visualViewport;
-const gap = vv ? Math.max(0, Math.round(window.innerHeight - (vv.height + vv.offsetTop))) : 0;
-const bottomVal = (gap > 0 && gap < 180) ? (gap + 'px') : '0px';
 const hNav = document.getElementById('homeBottomNavBar');
 const bNav = document.getElementById('botBottomNavBar');
+const ae = document.activeElement;
+const isInputFocused = !!(ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA' || ae.tagName === 'SELECT'));
+const vv = window.visualViewport;
+const kbGap = vv ? Math.max(0, Math.round(window.innerHeight - (vv.height + vv.offsetTop))) : 0;
+const hideForKb = isInputFocused && kbGap > 160;
 if (hNav) {
 hNav.style.top = 'auto';
-hNav.style.setProperty('bottom', bottomVal, 'important');
+hNav.style.setProperty('bottom', '0px', 'important');
+if (hideForKb) hNav.classList.add('nav-hidden');
 }
 if (bNav) {
 bNav.style.top = 'auto';
-bNav.style.setProperty('bottom', bottomVal, 'important');
+bNav.style.setProperty('bottom', '0px', 'important');
+if (hideForKb) bNav.classList.add('nav-hidden');
 }
 };
 if (window.visualViewport) {
@@ -5762,15 +5768,25 @@ const livePrice = rawBackendPrice > 0 ? rawBackendPrice : (currentChartLivePrice
 if (livePrice > 0) {
 currentChartLivePrice = livePrice;
 }
+const exMetaNow = (typeof getExchangePairMeta === "function") ? getExchangePairMeta() : { base: "SOL", quote: "USDT" };
+if (exMetaNow.base === "SOL") {
+const qScaleNow = exMetaNow.quote === "SHINE" ? 100 : 1;
+const dpNow = exMetaNow.quote === "SHINE" ? 0 : 2;
+const prefNow = exMetaNow.quote === "SHINE" ? "" : "$";
+const sufNow = exMetaNow.quote === "SHINE" ? " SHINE" : "";
 const midEl = document.getElementById("ex-mid-price");
-if (midEl && livePrice > 0) midEl.innerText = "$" + livePrice.toFixed(2);
+if (midEl && livePrice > 0) midEl.innerText = prefNow + (livePrice * qScaleNow).toFixed(dpNow) + sufNow;
+const solSt = window.liveMarketPrices && window.liveMarketPrices.SOL;
+const hVal = (solSt && solSt.high > 0) ? solSt.high : (livePrice * 1.028);
+const lVal = (solSt && solSt.low > 0) ? solSt.low : (livePrice * 0.972);
 const highEl = document.getElementById("ex-high-24h");
-if (highEl && livePrice > 0) highEl.innerText = "$" + (livePrice * 1.028).toFixed(2);
+if (highEl && livePrice > 0) highEl.innerText = prefNow + (hVal * qScaleNow).toFixed(dpNow) + sufNow;
 const lowEl = document.getElementById("ex-low-24h");
-if (lowEl && livePrice > 0) lowEl.innerText = "$" + (livePrice * 0.972).toFixed(2);
+if (lowEl && livePrice > 0) lowEl.innerText = prefNow + (lVal * qScaleNow).toFixed(dpNow) + sufNow;
 const volEl = document.getElementById("ex-vol-24h");
-const realSolVol = (window.liveMarketPrices && window.liveMarketPrices.SOL && window.liveMarketPrices.SOL.vol > 0) ? window.liveMarketPrices.SOL.vol : 0;
+const realSolVol = (solSt && solSt.vol > 0) ? solSt.vol : 0;
 if (volEl) volEl.innerText = realSolVol > 0 ? ("$" + (realSolVol / 1e6).toFixed(1) + "M") : "--";
+}
 const flowRatio = data.whaleOrderflow !== undefined ? parseFloat(data.whaleOrderflow).toFixed(0) : "50";
 const buyersEl = document.getElementById("ex-buyers-count");
 if (buyersEl) buyersEl.innerText = flowRatio + "% BUY";
@@ -6921,36 +6937,37 @@ kp1.style.background = "rgba(0, 210, 255, 0.25)";
 });
 updateVipBotModalData(data, scopedModalCtx);
 }
-let liveOnChainWallet = { usdt: 0.0, gas: 0.0, trx: 0.0, shine: 0.0, totalUsd: 0.0 };
+let liveOnChainWallet = { usdt: 0.0, gas: 0.0, eth: 0.0, btc: 0.0, sol: 0.0, shine: 0.0, totalUsd: 0.0 };
 async function fetchRealWeb3WalletBalances(addr) {
-if (!addr) return;
-const bnbRate = (window.liveMarketPrices && window.liveMarketPrices.BNB.price > 0) ? window.liveMarketPrices.BNB.price : 580.0;
-const solRate = (currentChartLivePrice > 0) ? currentChartLivePrice : ((window.liveMarketPrices && window.liveMarketPrices.SOL.price > 0) ? window.liveMarketPrices.SOL.price : 0);
-const trxRate = (window.liveMarketPrices && window.liveMarketPrices.TRX.price > 0) ? window.liveMarketPrices.TRX.price : 0.1324;
-try {
-if (window.tronWeb && window.tronWeb.defaultAddress && window.tronWeb.defaultAddress.base58) {
-try {
-const tronSun = await window.tronWeb.trx.getBalance(window.tronWeb.defaultAddress.base58);
-liveOnChainWallet.trx = parseFloat(tronSun) / 1000000;
-} catch(te) {}
-}
-if (addr.startsWith("0x")) {
+if (!addr || !addr.startsWith("0x")) return;
 try {
 const mcIface = new ethers.utils.Interface(MULTICALL3_ABI);
 const erc20Iface = new ethers.utils.Interface(ERC20_ABI);
+const isMainNet = Boolean(typeof SHINE_NET_CONFIG !== "undefined" && SHINE_NET_CONFIG.IS_MAINNET);
+const cfg = (typeof twGetPancakeConfig === "function") ? twGetPancakeConfig(isMainNet ? 56 : 97) : { tokens: {} };
 const calls = [
 { target: MULTICALL3_ADDRESS, allowFailure: true, callData: mcIface.encodeFunctionData("getEthBalance", [addr]) },
 { target: activeUsdtTokenAddress, allowFailure: true, callData: erc20Iface.encodeFunctionData("balanceOf", [addr]) },
 { target: activeUsdtTokenAddress, allowFailure: true, callData: erc20Iface.encodeFunctionData("decimals", []) }
 ];
+const extraMeta = [];
 if (activeShineTokenAddress && activeShineTokenAddress !== ethers.constants.AddressZero) {
+extraMeta.push({ key: "shine", startIdx: calls.length });
 calls.push({ target: activeShineTokenAddress, allowFailure: true, callData: erc20Iface.encodeFunctionData("balanceOf", [addr]) });
 calls.push({ target: activeShineTokenAddress, allowFailure: true, callData: erc20Iface.encodeFunctionData("decimals", []) });
 }
+[["sol", cfg.tokens.SOL], ["eth", cfg.tokens.ETH], ["btc", cfg.tokens.BTC]].forEach(([k, tAddr]) => {
+if (tAddr && tAddr !== "NATIVE" && tAddr !== ethers.constants.AddressZero && (k !== "sol" || !cfg.wbnb || tAddr.toLowerCase() !== cfg.wbnb.toLowerCase())) {
+extraMeta.push({ key: k, startIdx: calls.length });
+calls.push({ target: tAddr, allowFailure: true, callData: erc20Iface.encodeFunctionData("balanceOf", [addr]) });
+calls.push({ target: tAddr, allowFailure: true, callData: erc20Iface.encodeFunctionData("decimals", []) });
+}
+});
 const results = await executeSingleMulticall(calls);
 if (results[0] && results[0].success) {
 const rawBnb = mcIface.decodeFunctionResult("getEthBalance", results[0].returnData)[0];
 liveOnChainWallet.gas = parseFloat(ethers.utils.formatEther(rawBnb));
+liveOnChainWallet.bnb = liveOnChainWallet.gas;
 }
 let usdtDec = 18;
 if (results[2] && results[2].success) {
@@ -6960,17 +6977,19 @@ if (results[1] && results[1].success) {
 const rawUsdt = erc20Iface.decodeFunctionResult("balanceOf", results[1].returnData)[0];
 liveOnChainWallet.usdt = parseFloat(ethers.utils.formatUnits(rawUsdt, usdtDec));
 }
-if (results[3] && results[3].success) {
-let sDec = 18;
-if (results[4] && results[4].success) {
-try { sDec = Number(erc20Iface.decodeFunctionResult("decimals", results[4].returnData)[0]); } catch (e) {}
+extraMeta.forEach(item => {
+const rBal = results[item.startIdx];
+const rDec = results[item.startIdx + 1];
+if (rBal && rBal.success) {
+let d = 18;
+if (rDec && rDec.success) {
+try { d = Number(erc20Iface.decodeFunctionResult("decimals", rDec.returnData)[0]); } catch (e) {}
 }
-const rawShine = erc20Iface.decodeFunctionResult("balanceOf", results[3].returnData)[0];
-liveOnChainWallet.shine = parseFloat(ethers.utils.formatUnits(rawShine, sDec));
+const rawV = erc20Iface.decodeFunctionResult("balanceOf", rBal.returnData)[0];
+liveOnChainWallet[item.key] = parseFloat(ethers.utils.formatUnits(rawV, d));
 }
-liveOnChainWallet.totalUsd = liveOnChainWallet.usdt + (liveOnChainWallet.gas * bnbRate) + (liveOnChainWallet.trx * trxRate) + (liveOnChainWallet.shine * 0.01);
-} catch(e) {}
-}
+});
+liveOnChainWallet.trx = 0;
 } catch(e) {}
 updateWalletDrawerBalancesUI();
 renderWalletTabView();
@@ -6984,21 +7003,20 @@ const gEl = document.getElementById("drawerGasBal");
 const gValEl = document.getElementById("drawerGasVal");
 const shEl = document.getElementById("drawerShineBal");
 const shValEl = document.getElementById("drawerShineVal");
-const tEl = document.getElementById("drawerTrxBal");
-const tValEl = document.getElementById("drawerTrxVal");
 const totEl = document.getElementById("drawerTotalNetWorth");
 const mp = window.liveMarketPrices || {};
 const bnbRate = (mp.BNB && mp.BNB.price > 0) ? mp.BNB.price : 580.0;
 const solRate = (currentChartLivePrice > 0) ? currentChartLivePrice : ((mp.SOL && mp.SOL.price > 0) ? mp.SOL.price : 0);
-const trxRate = (mp.TRX && mp.TRX.price > 0) ? mp.TRX.price : 0.1324;
-const usdtVal = liveOnChainWallet.usdt;
-const bnbVal = liveOnChainWallet.gas;
-const trxVal = liveOnChainWallet.trx || 0.0;
-const solVal = (latestBackendState && latestBackendState.walletSol ? parseFloat(latestBackendState.walletSol) : 0.0);
+const btcRate = (mp.BTC && mp.BTC.price > 0) ? mp.BTC.price : 0;
+const ethRate = (mp.ETH && mp.ETH.price > 0) ? mp.ETH.price : 0;
+const usdtVal = liveOnChainWallet.usdt || 0;
+const bnbVal = liveOnChainWallet.gas || 0;
+const solVal = Math.max(Number(liveOnChainWallet.sol || 0), (latestBackendState && latestBackendState.walletSol ? parseFloat(latestBackendState.walletSol) : 0));
+const btcVal = Number(liveOnChainWallet.btc || 0);
+const ethVal = Number(liveOnChainWallet.eth || 0);
 const shineVal = window.offChainAirdropInitialized ? getLocalAirdropBalance() : (liveOnChainWallet.shine > 0 ? liveOnChainWallet.shine : getLocalAirdropBalance());
 const bnbFiat = bnbVal * bnbRate;
 const solFiat = solVal * solRate;
-const trxFiat = trxVal * trxRate;
 const shineFiat = shineVal * 0.01;
 if (uEl) uEl.innerText = usdtVal.toFixed(2) + " USDT";
 if (uValEl) uValEl.innerText = "$" + usdtVal.toFixed(2);
@@ -7006,11 +7024,17 @@ if (sEl) sEl.innerText = solVal.toFixed(4) + " SOL";
 if (sValEl) sValEl.innerText = "$" + solFiat.toFixed(2);
 if (gEl) gEl.innerText = bnbVal.toFixed(4) + " BNB";
 if (gValEl) gValEl.innerText = "$" + bnbFiat.toFixed(2);
-if (tEl) tEl.innerText = trxVal.toFixed(4) + " TRX";
-if (tValEl) tValEl.innerText = "$" + trxFiat.toFixed(2);
 if (shEl) shEl.innerText = shineVal.toFixed(2) + " SHINE";
 if (shValEl) shValEl.innerText = "$" + shineFiat.toFixed(2);
-const total = usdtVal + bnbFiat + solFiat + trxFiat + shineFiat;
+const bEl = document.getElementById("drawerBtcBal");
+const bValEl = document.getElementById("drawerBtcVal");
+const eEl = document.getElementById("drawerEthBal");
+const eValEl = document.getElementById("drawerEthVal");
+if (bEl) bEl.innerText = btcVal.toFixed(5) + " BTC";
+if (bValEl) bValEl.innerText = "$" + (btcVal * btcRate).toFixed(2);
+if (eEl) eEl.innerText = ethVal.toFixed(5) + " ETH";
+if (eValEl) eValEl.innerText = "$" + (ethVal * ethRate).toFixed(2);
+const total = usdtVal + bnbFiat + solFiat + shineFiat + (btcVal * btcRate) + (ethVal * ethRate);
 if (totEl) totEl.innerText = "$" + total.toFixed(2);
 }
 function openConnectedWalletDrawer() {
@@ -7055,44 +7079,82 @@ alert("Address copied to clipboard:\n" + userWallet);
 }
 let binanceDirectSocket = null;
 let lastUiRenderTime = 0;
+function getExchangePairMeta() {
+const raw = String(window.currentExchangePair || (window.currentExchangeSymbol ? (window.currentExchangeSymbol + "/USDT") : "SOL/USDT")).toUpperCase();
+const parts = raw.split("/");
+const base = parts[0] || "SOL";
+const quote = parts[1] || "USDT";
+return { pair: base + "/" + quote, base: base, quote: quote, binanceSymbol: (base === "SHINE" ? "SOLUSDT" : (base + "USDT")) };
+}
 function renderRealBinanceOrderBook(asks, bids) {
 const asksEl = document.getElementById("ex-asks-book");
 const bidsEl = document.getElementById("ex-bids-book");
+const meta = getExchangePairMeta();
+const scale = meta.quote === "SHINE" ? 100 : 1;
+const fmtP = (val) => {
+const n = val * scale;
+if (n <= 0) return "0.00";
+if (n < 1) return n.toFixed(5);
+if (n < 50) return n.toFixed(3);
+return n.toFixed(2);
+};
 if (asksEl && Array.isArray(asks) && asks.length > 0) {
 const topAsks = asks.slice(0, 5).reverse();
 asksEl.innerHTML = topAsks.map(row => {
-const aPrice = parseFloat(row[0]).toFixed(2);
-const aQty = parseFloat(row[1]).toFixed(2);
+const aPrice = fmtP(parseFloat(row[0]));
+const aQty = parseFloat(row[1]).toFixed(3);
 return `<div onclick="fillPriceFromBook(${aPrice})" style="display:flex; justify-content:space-between; font-variant-numeric: tabular-nums; cursor:pointer;"><span style="color:#f6465d; font-weight:800; font-size:13px;">${aPrice}</span><span style="color:#ffffff; font-weight:700; width:70px; text-align:right; font-size:12px;">${aQty}</span></div>`;
 }).join("");
 }
 if (bidsEl && Array.isArray(bids) && bids.length > 0) {
 const topBids = bids.slice(0, 5);
 bidsEl.innerHTML = topBids.map(row => {
-const bPrice = parseFloat(row[0]).toFixed(2);
-const bQty = parseFloat(row[1]).toFixed(2);
+const bPrice = fmtP(parseFloat(row[0]));
+const bQty = parseFloat(row[1]).toFixed(3);
 return `<div onclick="fillPriceFromBook(${bPrice})" style="display:flex; justify-content:space-between; font-variant-numeric: tabular-nums; cursor:pointer;"><span style="color:#00c087; font-weight:800; font-size:13px;">${bPrice}</span><span style="color:#ffffff; font-weight:700; width:70px; text-align:right; font-size:12px;">${bQty}</span></div>`;
 }).join("");
 }
 }
-function connectBinanceLiveStream() {
-if (binanceDirectSocket && (binanceDirectSocket.readyState === WebSocket.OPEN || binanceDirectSocket.readyState === WebSocket.CONNECTING)) return;
-binanceDirectSocket = new WebSocket("wss://stream.binance.com:9443/stream?streams=solusdt@trade/solusdt@depth5@1000ms");
+function connectBinanceLiveStream(forceRestart) {
+const meta = getExchangePairMeta();
+const bLow = (meta.base === "SHINE" ? "sol" : meta.base.toLowerCase());
+const wantKey = bLow + "_" + meta.quote;
+if (forceRestart && binanceDirectSocket) {
+try { binanceDirectSocket.onclose = null; binanceDirectSocket.close(); } catch(e){}
+binanceDirectSocket = null;
+}
+if (binanceDirectSocket && window._activeBinanceStreamKey === wantKey && (binanceDirectSocket.readyState === WebSocket.OPEN || binanceDirectSocket.readyState === WebSocket.CONNECTING)) return;
+if (binanceDirectSocket) {
+try { binanceDirectSocket.onclose = null; binanceDirectSocket.close(); } catch(e){}
+binanceDirectSocket = null;
+}
+window._activeBinanceStreamKey = wantKey;
+const streams = bLow === "sol" ? "solusdt@trade/solusdt@depth5@1000ms" : (`solusdt@trade/${bLow}usdt@trade/${bLow}usdt@depth5@1000ms`);
+binanceDirectSocket = new WebSocket("wss://stream.binance.com:9443/stream?streams=" + streams);
 binanceDirectSocket.onmessage = (event) => {
 try {
 const raw = JSON.parse(event.data);
-const streamName = raw.stream || "";
+const streamName = String(raw.stream || "").toLowerCase();
 const data = raw.data || raw;
+const curMeta = getExchangePairMeta();
 if (streamName.includes("depth5")) {
+if (curMeta.base === "SHINE") {
+const sAsks = [[0.0103,12500],[0.0102,9400],[0.01015,7200],[0.0101,5800],[0.01005,4200]];
+const sBids = [[0.00995,4600],[0.0099,6300],[0.00985,8100],[0.0098,9800],[0.00975,14000]];
+renderRealBinanceOrderBook(sAsks, sBids);
+} else if (streamName.startsWith(curMeta.base.toLowerCase() + "usdt")) {
 renderRealBinanceOrderBook(data.asks, data.bids);
+}
 return;
 }
 const p = parseFloat(data.p);
-if (p > 0) {
+if (!(p > 0)) return;
+const tradeSym = streamName.startsWith("bnbusdt") ? "BNB" : (streamName.startsWith("ethusdt") ? "ETH" : (streamName.startsWith("btcusdt") ? "BTC" : "SOL"));
+if (window.liveMarketPrices && window.liveMarketPrices[tradeSym]) {
+window.liveMarketPrices[tradeSym].price = p;
+}
+if (tradeSym === "SOL") {
 currentChartLivePrice = p;
-const now = Date.now();
-if (now - lastUiRenderTime < 120) return;
-lastUiRenderTime = now;
 const pSolEl = document.getElementById("price-SOL");
 if (pSolEl) pSolEl.innerText = p.toFixed(2);
 const largeSol = document.getElementById("large-live-sol");
@@ -7101,20 +7163,28 @@ const wlSol = document.getElementById("wl-sol-price");
 if (wlSol) wlSol.innerText = "$" + p.toFixed(2);
 const perpSol = document.getElementById("perpsSolPriceLive");
 if (perpSol) perpSol.innerText = "$" + p.toFixed(2);
-const highEl = document.getElementById("ex-high-24h");
-if (highEl) highEl.innerText = "$" + (p * 1.028).toFixed(2);
-const lowEl = document.getElementById("ex-low-24h");
-if (lowEl) lowEl.innerText = "$" + (p * 0.972).toFixed(2);
-updateLiveCandle(p);
 if (latestBackendState) {
 latestBackendState.price = p;
 latestBackendState.livePrice = p;
 }
+updateLiveCandle(p, "SOL");
+}
+if (curMeta.base === tradeSym) {
+const now = Date.now();
+if (now - lastUiRenderTime < 150) return;
+lastUiRenderTime = now;
+const scale = curMeta.quote === "SHINE" ? 100 : 1;
+const dp = curMeta.quote === "SHINE" ? 0 : (p < 1 ? 4 : 2);
+const pref = curMeta.quote === "SHINE" ? "" : "$";
+const suf = curMeta.quote === "SHINE" ? " SHINE" : "";
+const midEl = document.getElementById("ex-mid-price");
+if (midEl) midEl.innerText = pref + (p * scale).toFixed(dp) + suf;
+if (curMeta.base !== "SOL") updateLiveCandle(p * scale, curMeta.base);
 }
 } catch (e) {}
 };
 binanceDirectSocket.onclose = () => {
-setTimeout(connectBinanceLiveStream, 1000);
+setTimeout(() => connectBinanceLiveStream(false), 1200);
 };
 binanceDirectSocket.onerror = () => {
 try { binanceDirectSocket.close(); } catch(e){}
@@ -8102,18 +8172,22 @@ tvCandleSeries.setData(cachedRawCandles);
 applyStoredMarkers();
 }
 }
-function updateLiveCandle(price) {
-if (!tvCandleSeries || cachedRawCandles.length === 0 || price <= 0) return;
+function updateLiveCandle(price, sym) {
+const targetSym = String(sym || "SOL").toUpperCase();
+if (targetSym === "SOL" && tvCandleSeries && cachedRawCandles.length > 0 && price > 0) {
 const last = cachedRawCandles[cachedRawCandles.length - 1];
 last.close = price;
 if (price > last.high) last.high = price;
 if (price < last.low) last.low = price;
 tvCandleSeries.update(last);
-if (tvTradeCandleSeries && cachedTradeCandles.length > 0) {
+}
+const meta = (typeof getExchangePairMeta === "function") ? getExchangePairMeta() : { base: "SOL", quote: "USDT" };
+if (targetSym === meta.base && tvTradeCandleSeries && cachedTradeCandles.length > 0 && price > 0) {
+const tradeP = (meta.quote === "SHINE" && targetSym === "SOL") ? (price * 100) : price;
 const lastT = cachedTradeCandles[cachedTradeCandles.length - 1];
-lastT.close = price;
-if (price > lastT.high) lastT.high = price;
-if (price < lastT.low) lastT.low = price;
+lastT.close = tradeP;
+if (tradeP > lastT.high) lastT.high = tradeP;
+if (tradeP < lastT.low) lastT.low = tradeP;
 tvTradeCandleSeries.update(lastT);
 }
 }
@@ -9689,28 +9763,40 @@ loadTradeKlines(interval);
 }
 async function loadTradeKlines(interval) {
 try {
-const res = await fetch(`https://api.binance.com/api/v3/klines?symbol=SOLUSDT&interval=${interval}&limit=48`);
+const meta = getExchangePairMeta();
+if (meta.base === "SHINE") {
+const nowS = Math.floor(Date.now() / 1000);
+const candles = [];
+const volData = [];
+for (let i = 36; i >= 0; i--) {
+const t = nowS - i * 900;
+const wave = Math.sin(i * 0.45) * 0.00018;
+const o = Number((0.01 + wave).toFixed(5));
+const c = Number((0.01 + Math.sin((i - 0.5) * 0.45) * 0.00018).toFixed(5));
+candles.push({ time: t, open: o, high: Number((Math.max(o, c) + 0.0001).toFixed(5)), low: Number((Math.min(o, c) - 0.0001).toFixed(5)), close: c });
+volData.push({ time: t, value: 12000 + (i % 5) * 3500, color: c >= o ? 'rgba(0, 229, 255, 0.55)' : 'rgba(255, 45, 120, 0.55)' });
+}
+cachedTradeCandles = candles;
+if (tvTradeCandleSeries) { tvTradeCandleSeries.setData(cachedTradeCandles); applyTradeMarkers(); }
+if (tvTradeVolumeSeries) { tvTradeVolumeSeries.setData(volData); }
+return;
+}
+const res = await fetch(`https://api.binance.com/api/v3/klines?symbol=${meta.base}USDT&interval=${interval}&limit=48`);
 const data = await res.json();
 if (Array.isArray(data) && data.length > 0) {
+const scale = meta.quote === "SHINE" ? 100 : 1;
 cachedTradeCandles = [];
 const volumeData = [];
 data.forEach(d => {
 const t = Math.floor(d[0] / 1000);
-const o = parseFloat(d[1]);
-const h = parseFloat(d[2]);
-const l = parseFloat(d[3]);
-const c = parseFloat(d[4]);
+const o = parseFloat(d[1]) * scale;
+const h = parseFloat(d[2]) * scale;
+const l = parseFloat(d[3]) * scale;
+const c = parseFloat(d[4]) * scale;
 const v = parseFloat(d[5]);
 cachedTradeCandles.push({ time: t, open: o, high: h, low: l, close: c });
-volumeData.push({
-time: t,
-value: v,
-color: c >= o ? 'rgba(0, 229, 255, 0.55)' : 'rgba(255, 45, 120, 0.55)'
+volumeData.push({ time: t, value: v, color: c >= o ? 'rgba(0, 229, 255, 0.55)' : 'rgba(255, 45, 120, 0.55)' });
 });
-});
-if (currentChartLivePrice > 0 && cachedTradeCandles.length > 0) {
-cachedTradeCandles[cachedTradeCandles.length - 1].close = currentChartLivePrice;
-}
 if (tvTradeCandleSeries) {
 tvTradeCandleSeries.setData(cachedTradeCandles);
 applyTradeMarkers();
@@ -9805,7 +9891,9 @@ const bBtn = document.getElementById("ex-tab-buy");
 const sBtn = document.getElementById("ex-tab-sell");
 const subBtn = document.getElementById("ex-btn-submit");
 const unitLbl = document.getElementById("ex-unit-label");
-const sym = (window.currentExchangeSymbol || "SOL").toUpperCase();
+const meta = (typeof getExchangePairMeta === "function") ? getExchangePairMeta() : { base: "SOL", quote: "USDT" };
+const sym = meta.base;
+const quoteSym = meta.quote;
 if (tab === 'BUY') {
 bBtn.style.background = "#00c087";
 bBtn.style.color = "#000";
@@ -9814,7 +9902,7 @@ sBtn.style.color = "#757575";
 subBtn.style.background = "#00c087";
 subBtn.style.color = "#000";
 subBtn.innerText = currentSelectedOrderType === 'Market' ? ("Buy " + sym) : ("Buy " + currentSelectedOrderType);
-unitLbl.innerText = "USDT";
+unitLbl.innerText = quoteSym;
 } else {
 sBtn.style.background = "#f6465d";
 sBtn.style.color = "#fff";
@@ -9892,12 +9980,15 @@ const effSellTok = Math.max(liveSymWalletBal, wAvailSymPos);
 const sellDp = (effSellTok > 0 && effSellTok < 0.001) ? 8 : 4;
 const symLbl = document.getElementById("ex-wallet-sym-label");
 if (symLbl) symLbl.innerText = sym;
+const exMetaBal = (typeof getExchangePairMeta === "function") ? getExchangePairMeta() : { base: sym, quote: "USDT" };
+const quoteBal = exMetaBal.quote === "SHINE" ? Number(liveOnChainWallet.shine > 0 ? liveOnChainWallet.shine : getLocalAirdropBalance()) : wAvailUsdt;
+const effBaseBal = (sym === "BNB") ? Math.max(Number(liveOnChainWallet.gas || 0), wAvailSymPos) : effSellTok;
 const balEl = document.getElementById("ex-avail-bal");
 if (balEl) {
 if (currentExchangeTab === 'BUY') {
-balEl.innerText = wAvailUsdt.toFixed(2) + " USDT";
+balEl.innerText = quoteBal.toFixed(2) + " " + exMetaBal.quote;
 } else {
-balEl.innerText = effSellTok.toFixed(sellDp) + " " + sym;
+balEl.innerText = effBaseBal.toFixed(sellDp) + " " + sym;
 }
 }
 const portUsdtEl = document.getElementById("ex-port-usdt");
@@ -10077,7 +10168,12 @@ inEl.value = calcVal.toFixed(pctDp);
 }
 function renderLiveOrderBook() {
 connectBinanceLiveStream();
-fetch("https://api.binance.com/api/v3/depth?symbol=SOLUSDT&limit=5")
+const meta = (typeof getExchangePairMeta === "function") ? getExchangePairMeta() : { base: "SOL", quote: "USDT" };
+if (meta.base === "SHINE") {
+renderRealBinanceOrderBook([[0.0103,12500],[0.0102,9400],[0.01015,7200],[0.0101,5800],[0.01005,4200]], [[0.00995,4600],[0.0099,6300],[0.00985,8100],[0.0098,9800],[0.00975,14000]]);
+return;
+}
+fetch(`https://api.binance.com/api/v3/depth?symbol=${meta.base}USDT&limit=5`)
 .then(r => r.json())
 .then(d => {
 if (d && d.asks && d.bids) {
@@ -10086,7 +10182,7 @@ renderRealBinanceOrderBook(d.asks, d.bids);
 })
 .catch(() => {});
 }
-async function executeManualPancakeSwapV2(side, amountUsdtOrRatio, tokenRatioOverride, symbolOverride) {
+async function executeManualPancakeSwapV2(side, amountUsdtOrRatio, tokenRatioOverride, symbolOverride, quoteOverride) {
 if (window.activeWalletReadOnly) {
 throw new Error("View-only wallet cannot execute real PancakeSwap trades. Connect MetaMask or Trust Wallet.");
 }
@@ -10101,7 +10197,8 @@ const provider = getPublicBscReadProvider(chainIdNum);
 const signer = provider;
 const signerAddr = userWallet;
 const cfg = twGetPancakeConfig(net.chainId);
-const usdtAddr = cfg.tokens.USDT || SHINE_NET_CONFIG.usdt;
+const qSym = String(quoteOverride || (typeof getExchangePairMeta === "function" ? getExchangePairMeta().quote : "USDT")).toUpperCase();
+const usdtAddr = qSym === "SHINE" ? (cfg.tokens.SHINE || activeShineTokenAddress) : (cfg.tokens.USDT || SHINE_NET_CONFIG.usdt);
 const symUpper = String(symbolOverride || window.currentExchangeSymbol || "SOL").toUpperCase();
 const rawSymAddr = cfg.tokens[symUpper];
 const solAddr = (rawSymAddr && rawSymAddr !== "NATIVE") ? rawSymAddr : (symUpper === "BNB" ? cfg.wbnb : cfg.tokens.SOL);
@@ -10453,6 +10550,16 @@ if (!val || val <= 0) {
 alert("Please enter a valid amount.");
 return;
 }
+const exMeta = getExchangePairMeta();
+const curSym = exMeta.base;
+const quoteSym = exMeta.quote;
+const baseUsdPrice = getSelectedExchangePrice("USDT");
+const curSymPrice = getSelectedExchangePrice(quoteSym);
+const tradeUsdVal = currentExchangeTab === 'BUY' ? (quoteSym === 'SHINE' ? val * 0.01 : val) : (val * (baseUsdPrice > 0 ? baseUsdPrice : 0));
+if (SHINE_NET_CONFIG.IS_MAINNET && tradeUsdVal < 5.0) {
+alert("Mainnet manual trade minimum is 5 USDT to protect against gas fee loss. Use zero-fee Swap for 1+ USDT trades.");
+return;
+}
 const balEl = document.getElementById("ex-avail-bal");
 let maxAvail = parseFloat(balEl ? balEl.innerText : 0) || 0;
 if (val > (maxAvail + 0.0001)) {
@@ -10477,12 +10584,14 @@ return;
 const generatedSlotId = "ATL_" + Date.now();
 const slotArea = document.getElementById("atl-slot-input-area");
 if (slotArea) slotArea.style.display = "none";
-try { await ensureVaultTokenApproval('USDT', val); } catch (e) { if (!(e && (e.code === 4001 || e.code === 'ACTION_REJECTED'))) alert(e.message || 'USDT approval required.'); return; }
+try { await ensureVaultTokenApproval(quoteSym, val); } catch (e) { if (!(e && (e.code === 4001 || e.code === 'ACTION_REJECTED'))) alert(e.message || (quoteSym + ' approval required.')); return; }
 await ensureWalletSession();
 botSocket.send(JSON.stringify({
 action: 'CREATE_AUTO_LOOP',
 slotId: generatedSlotId,
-symbol: (window.currentExchangeSymbol || "SOL").toUpperCase(),
+symbol: curSym,
+quoteSymbol: quoteSym,
+pair: exMeta.pair,
 amount: val,
 buyTrigger: bTrig,
 buyCallback: bCb,
@@ -10496,7 +10605,7 @@ if (inEl) inEl.value = "";
 return;
 }
 let finalOrderType = currentSelectedOrderType;
-let execPrice = (typeof getSelectedExchangePrice === "function" && getSelectedExchangePrice() > 0) ? getSelectedExchangePrice() : currentChartLivePrice;
+let execPrice = curSymPrice > 0 ? curSymPrice : currentChartLivePrice;
 if (finalOrderType === 'Limit') {
 const customPriceEl = document.getElementById("ex-custom-price-input");
 const parsedCustom = parseFloat(customPriceEl ? customPriceEl.value : 0);
@@ -10527,24 +10636,26 @@ return;
 }
 execPrice = tpVal > 0 ? tpVal : slVal;
 }
-const refPriceForQty = execPrice > 0 ? execPrice : ((typeof getSelectedExchangePrice === "function" && getSelectedExchangePrice() > 0) ? getSelectedExchangePrice() : currentChartLivePrice);
-let solQuantity = currentExchangeTab === 'BUY' ? (refPriceForQty > 0 ? parseFloat((val / refPriceForQty).toFixed(4)) : 0) : parseFloat(val);
+const refPriceForQty = execPrice > 0 ? execPrice : curSymPrice;
+let solQuantity = currentExchangeTab === 'BUY' ? (refPriceForQty > 0 ? parseFloat((val / refPriceForQty).toFixed(6)) : 0) : parseFloat(val);
 const orderId = (finalOrderType === 'Market' ? "MAN_" : "ORD_") + Date.now();
 const stopVal = parseFloat(document.getElementById("ex-stop-price-input") ? document.getElementById("ex-stop-price-input").value : 0) || 0;
 const rawLimitInp = parseFloat(document.getElementById("ex-custom-price-input") ? document.getElementById("ex-custom-price-input").value : 0) || 0;
 const limitVal = (finalOrderType === 'TP/SL' || finalOrderType === 'OCO') ? rawLimitInp : (rawLimitInp || execPrice);
 await ensureWalletSession();
-const curSym = (window.currentExchangeSymbol || "SOL").toUpperCase();
-const curSymPrice = (typeof getSelectedExchangePrice === "function" && getSelectedExchangePrice() > 0) ? getSelectedExchangePrice() : currentChartLivePrice;
-const approveSym = currentExchangeTab === 'BUY' ? "USDT" : curSym;
+const approveSym = currentExchangeTab === 'BUY' ? quoteSym : curSym;
+if (approveSym !== "BNB") {
 try { await ensureVaultTokenApproval(approveSym, val); } catch (appErr) {
 if (!(appErr && (appErr.code === 4001 || appErr.code === "ACTION_REJECTED"))) alert(appErr && appErr.message ? appErr.message : "Token permission failed.");
 return;
+}
 }
 const orderPayload = {
 action: finalOrderType === 'Market' ? (currentExchangeTab === 'BUY' ? "MANUAL_BUY" : "MANUAL_SELL") : "CREATE_ORDER",
 orderId: orderId,
 symbol: curSym,
+quoteSymbol: quoteSym,
+pair: exMeta.pair,
 useVault: true,
 orderType: finalOrderType.toUpperCase().replace(/\s+/g, '_').replace('/', '_'),
 side: currentExchangeTab.toUpperCase(),
@@ -11296,24 +11407,19 @@ const solAmtEl = document.getElementById("trust-sol-amount");
 const solFiatEl = document.getElementById("trust-sol-fiat");
 const shineAmtEl = document.getElementById("trust-shine-amount");
 const shineFiatEl = document.getElementById("trust-shine-fiat");
-const trxAmtEl = document.getElementById("trust-trx-amount");
-const trxFiatEl = document.getElementById("trust-trx-fiat");
 const hasSyncedWalletBal = !!(latestBackendState && latestBackendState.manualTestBalance !== undefined && String(latestBackendState.connectedWallet || '').toLowerCase() === String(userWallet || '').toLowerCase());
 let liveTestBal = hasSyncedWalletBal ? parseFloat(latestBackendState.manualTestBalance) : 0.0;
 let lockedWalletFallback = (latestBackendState ? (parseFloat(latestBackendState.walletInvested || 0) + parseFloat(latestBackendState.walletLockedUsdt || 0)) : 0);
 let effectiveUsdt = isTradeWalletConnected ? (hasSyncedWalletBal ? Math.max(0, liveTestBal) : Math.max(0, Number(liveOnChainWallet.usdt || 0) - lockedWalletFallback)) : 0.0;
 let bnbVal = isTradeWalletConnected ? (liveOnChainWallet.gas || 0.0) : 0.0;
-let solVal = (isTradeWalletConnected && latestBackendState && latestBackendState.walletSol) ? parseFloat(latestBackendState.walletSol) : 0.0;
-let trxVal = isTradeWalletConnected ? (liveOnChainWallet.trx || 0.0) : 0.0;
+let solVal = isTradeWalletConnected ? Math.max(Number(liveOnChainWallet.sol || 0), (latestBackendState && latestBackendState.walletSol ? parseFloat(latestBackendState.walletSol) : 0.0)) : 0.0;
 const mp = window.liveMarketPrices || {};
 let solPrice = currentChartLivePrice > 0 ? currentChartLivePrice : ((mp.SOL && mp.SOL.price > 0) ? mp.SOL.price : 0.0);
 let bnbPrice = (mp.BNB && mp.BNB.price > 0) ? mp.BNB.price : 580.0;
 let btcPrice = (mp.BTC && mp.BTC.price > 0) ? mp.BTC.price : 0.0;
 let ethPrice = (mp.ETH && mp.ETH.price > 0) ? mp.ETH.price : 0.0;
-let trxPrice = (mp.TRX && mp.TRX.price > 0) ? mp.TRX.price : 0.1324;
 let bnbFiat = bnbVal * bnbPrice;
 let solFiat = solVal * solPrice;
-let trxFiat = trxVal * trxPrice;
 const homeShineEl = document.getElementById("homeProfitShine");
 const parsedShine = homeShineEl ? parseFloat(homeShineEl.innerText) : 0.0;
 const shineVal = isTradeWalletConnected ? (liveOnChainWallet.shine > 0 ? liveOnChainWallet.shine : (!isNaN(parsedShine) ? parsedShine : 0.0)) : 0.0;
@@ -11322,7 +11428,7 @@ const btcVal = Number(liveOnChainWallet.btc || 0);
 const ethVal = Number(liveOnChainWallet.eth || 0);
 const btcFiat = btcVal * btcPrice;
 const ethFiat = ethVal * ethPrice;
-const totalWorth = effectiveUsdt + bnbFiat + solFiat + shineFiat + trxFiat + btcFiat + ethFiat;
+const totalWorth = effectiveUsdt + bnbFiat + solFiat + shineFiat + btcFiat + ethFiat;
 const btcAmtEl = document.getElementById("trust-btc-amount");
 const btcFiatEl = document.getElementById("trust-btc-fiat");
 const ethAmtEl = document.getElementById("trust-eth-amount");
@@ -11336,8 +11442,6 @@ if (bnbAmtEl) bnbAmtEl.innerText = bnbVal.toFixed(4);
 if (bnbFiatEl) bnbFiatEl.innerText = "$" + bnbFiat.toFixed(2);
 if (solAmtEl) solAmtEl.innerText = solVal.toFixed(4);
 if (solFiatEl) solFiatEl.innerText = "$" + solFiat.toFixed(2);
-if (trxAmtEl) trxAmtEl.innerText = trxVal.toFixed(4);
-if (trxFiatEl) trxFiatEl.innerText = "$" + trxFiat.toFixed(2);
 if (shineAmtEl) shineAmtEl.innerText = shineVal.toFixed(2);
 if (shineFiatEl) shineFiatEl.innerText = "$" + shineFiat.toFixed(2);
 if (btcAmtEl) btcAmtEl.innerText = btcVal.toFixed(5);
@@ -11358,7 +11462,6 @@ setTxt("trust-sol-rate-display", "$" + solPrice.toFixed(2));
 setTxt("trust-bnb-rate-display", "$" + bnbPrice.toFixed(2));
 setTxt("trust-btc-rate-display", "$" + btcPrice.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
 setTxt("trust-eth-rate-display", "$" + ethPrice.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
-setTxt("trust-trx-rate-display", "$" + trxPrice.toFixed(4));
 setTxt("perpsSolPriceLive", "$" + solPrice.toFixed(2));
 setTxt("perpsBnbPriceLive", "$" + bnbPrice.toFixed(2));
 setTxt("perpsBtcPriceLive", "$" + btcPrice.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
@@ -11440,30 +11543,30 @@ let currentSendTokenBalance = 0.0;
 let currentTokenFilterNet = "ALL";
 const AVAILABLE_SEND_TOKENS = [
 {
-symbol: "TRX",
-name: "Tron",
-network: "TRON",
-getRate: () => (window.liveMarketPrices && window.liveMarketPrices.TRX.price > 0) ? window.liveMarketPrices.TRX.price : 0.1324,
-getBal: () => liveOnChainWallet.trx || 0.0,
-addressType: "Paste TRON (TRX / TRC-20) address",
-iconSvg: `<svg viewBox="0 0 100 100" style="width: 38px; height: 38px; border-radius: 50%;"><circle cx="50" cy="50" r="50" fill="#FF060A"/><path d="M31.5 35.5 L60.8 41.8 L68.8 48.8 L47.5 75.5 Z" fill="none" stroke="#FFFFFF" stroke-width="4.2" stroke-linejoin="round" stroke-linecap="round"/><path d="M31.5 35.5 L50.2 52.2 L47.5 75.5" fill="none" stroke="#FFFFFF" stroke-width="4.2" stroke-linejoin="round" stroke-linecap="round"/><path d="M60.8 41.8 L50.2 52.2 L68.8 48.8" fill="none" stroke="#FFFFFF" stroke-width="4.2" stroke-linejoin="round" stroke-linecap="round"/></svg>`
+symbol: "USDT",
+name: "Tether USD (BEP-20)",
+network: "BSC",
+getRate: () => 1.0,
+getBal: () => liveOnChainWallet.usdt || 0.0,
+addressType: "Paste BNB Smart Chain (0x) address",
+iconSvg: `<svg viewBox="0 0 100 100" style="width:36px; height:36px; border-radius:50%;"><circle cx="50" cy="50" r="50" fill="#009393"/><path d="M50 42.5 C34 42.5 22 45.2 22 48.5 C22 51.8 34 54.5 50 54.5 C66 54.5 78 51.8 78 48.5 C78 45.2 66 42.5 50 42.5 Z M50 45.8 C62.5 45.8 71.5 47.7 71.5 48.5 C71.5 49.3 62.5 51.2 50 51.2 C37.5 51.2 28.5 49.3 28.5 48.5 C28.5 47.7 37.5 45.8 50 45.8 Z" fill="#FFFFFF"/><path d="M29 27 H71 V36 H56 V73 H44 V36 H29 Z" fill="#FFFFFF"/></svg>`
 },
 {
-symbol: "USDT",
-name: "Tether USD",
+symbol: "SHINE",
+name: "Shine Token (BEP-20)",
 network: "BSC",
-getRate: () => 1.00,
-getBal: () => liveOnChainWallet.usdt || 0.0,
+getRate: () => 0.01,
+getBal: () => liveOnChainWallet.shine > 0 ? liveOnChainWallet.shine : getLocalAirdropBalance(),
 addressType: "Paste BSC (BEP-20 / 0x) address",
-iconSvg: `<svg viewBox="0 0 100 100" style="width: 36px; height: 36px; border-radius: 50%;"><circle cx="50" cy="50" r="50" fill="#009393"/><path d="M50 42.5 C34 42.5 22 45.2 22 48.5 C22 51.8 34 54.5 50 54.5 C66 54.5 78 51.8 78 48.5 C78 45.2 66 42.5 50 42.5 Z M50 45.8 C62.5 45.8 71.5 47.7 71.5 48.5 C71.5 49.3 62.5 51.2 50 51.2 C37.5 51.2 28.5 49.3 28.5 48.5 C28.5 47.7 37.5 45.8 50 45.8 Z" fill="#FFFFFF"/><path d="M29 27 H71 V36 H56 V73 H44 V36 H29 Z" fill="#FFFFFF"/></svg>`
+iconSvg: `<span class="shine-real-coin-icon" style="width:36px; height:36px;"></span>`
 },
 {
 symbol: "SOL",
-name: "Solana",
-network: "SOL",
+name: "Solana (BEP-20)",
+network: "BSC",
 getRate: () => currentChartLivePrice > 0 ? currentChartLivePrice : ((window.liveMarketPrices && window.liveMarketPrices.SOL.price > 0) ? window.liveMarketPrices.SOL.price : 0),
-getBal: () => (latestBackendState && latestBackendState.walletSol ? parseFloat(latestBackendState.walletSol) : 0.0),
-addressType: "Paste Solana address",
+getBal: () => Math.max(Number(liveOnChainWallet.sol || 0), (latestBackendState && latestBackendState.walletSol ? parseFloat(latestBackendState.walletSol) : 0.0)),
+addressType: "Paste BNB Smart Chain (0x) address",
 iconSvg: `<img src="https://cryptologos.cc/logos/solana-sol-logo.png?v=024" style="width: 36px; height: 36px; border-radius: 50%;">`
 },
 {
@@ -11476,13 +11579,22 @@ addressType: "Paste BNB Smart Chain (0x) address",
 iconSvg: `<svg viewBox="0 0 32 32" style="width:36px; height:36px; border-radius:50%;"><circle cx="16" cy="16" r="16" fill="#F0B90B"/><path fill="#FFFFFF" d="M12.116 14.404L16 10.519l3.886 3.886 2.26-2.259L16 6 9.856 12.145l2.26 2.259zM6 16l2.26-2.26 2.259 2.26-2.26 2.26L6 16zm6.116 1.596L16 21.481l3.886-3.885 2.26 2.259L16 26l-6.144-6.145 2.26-2.259zm9.768-1.596l2.26-2.26 2.26 2.26-2.26 2.26-2.26-2.26zm-3.623 0L16 13.739l-2.261 2.261 2.261 2.261 2.261-2.261z"/></svg>`
 },
 {
-symbol: "SHINE",
-name: "Shine Token",
+symbol: "ETH",
+name: "Ethereum (BEP-20)",
 network: "BSC",
-getRate: () => 0.01,
-getBal: () => liveOnChainWallet.shine > 0 ? liveOnChainWallet.shine : getLocalAirdropBalance(),
-addressType: "Paste BSC (BEP-20 / 0x) address",
-iconSvg: `<span class="shine-real-coin-icon" style="width:36px; height:36px;"></span>`
+getRate: () => (window.liveMarketPrices && window.liveMarketPrices.ETH.price > 0) ? window.liveMarketPrices.ETH.price : 0,
+getBal: () => Number(liveOnChainWallet.eth || 0),
+addressType: "Paste BNB Smart Chain (0x) address",
+iconSvg: `<img src="https://cryptologos.cc/logos/ethereum-eth-logo.png?v=024" style="width: 36px; height: 36px; border-radius: 50%;">`
+},
+{
+symbol: "BTC",
+name: "Bitcoin (BEP-20)",
+network: "BSC",
+getRate: () => (window.liveMarketPrices && window.liveMarketPrices.BTC.price > 0) ? window.liveMarketPrices.BTC.price : 0,
+getBal: () => Number(liveOnChainWallet.btc || 0),
+addressType: "Paste BNB Smart Chain (0x) address",
+iconSvg: `<img src="https://cryptologos.cc/logos/bitcoin-btc-logo.png?v=024" style="width: 36px; height: 36px; border-radius: 50%;">`
 }
 ];
 function handleTrustSendAction() {
@@ -11617,7 +11729,7 @@ return /^T[1-9A-HJ-NP-Za-km-z]{33}$/.test(String(addr || "").trim());
 }
 function mwUpsertWallet(address, label, mode, provider) {
 const clean = String(address || "").trim();
-if (!clean || (!clean.startsWith("0x") && !mwIsTronAddress(clean))) return;
+if (!clean || !clean.startsWith("0x")) return;
 const list = mwLoadSavedWallets();
 const low = String(address).toLowerCase();
 const idx = list.findIndex(w => String(w.address || "").toLowerCase() === low);
@@ -11768,9 +11880,7 @@ const tokens = [
 { id: 2, key: "usdt", addr: "0x55d398326f99059fF775485246999027B3197955", dec: 18 },
 { id: 3, key: "eth",  addr: "0x2170ed0880ac9a755fd29b2688956bd959f933f8", dec: 18 },
 { id: 4, key: "btc",  addr: "0x7130d2a12b9bcbfae4f2634d864a1f1ce33eac9c", dec: 18 },
-{ id: 5, key: "sol",  addr: "0x570A5D26f7765Ecb712C0924E4De545B89fD43dF", dec: 18 },
-{ id: 6, key: "trx1", addr: "0xCE7de646e7208a4Ef112cb6ed5038FA6cC6b12e3", dec: 6 },
-{ id: 7, key: "trx2", addr: "0x85EAC5Ac2F758618dFa09bDbe0cf174e7d574D5B", dec: 18 }
+{ id: 5, key: "sol",  addr: "0x570A5D26f7765Ecb712C0924E4De545B89fD43dF", dec: 18 }
 ];
 const batch = [{ jsonrpc: "2.0", id: 1, method: "eth_getBalance", params: [evmAddr, "latest"] }]
 .concat(tokens.map(t => ({ jsonrpc: "2.0", id: t.id, method: "eth_call", params: [{ to: t.addr, data: pad }, "latest"] })));
@@ -11782,19 +11892,17 @@ const arr = await r.json();
 if (!Array.isArray(arr)) continue;
 const getHex = (id) => { const f = arr.find(x => x.id === id); return (f && f.result && f.result !== "0x") ? f.result : null; };
 const bHex = getHex(1);
-const out = { bnb: bHex ? parseFloat(ethers.utils.formatEther(bHex)) : 0, usdt: 0, eth: 0, btc: 0, sol: 0, trx: 0 };
+const out = { bnb: bHex ? parseFloat(ethers.utils.formatEther(bHex)) : 0, usdt: 0, eth: 0, btc: 0, sol: 0 };
 for (const t of tokens) {
 const h = getHex(t.id);
 if (!h) continue;
 const v = parseFloat(ethers.utils.formatUnits(h, t.dec));
-if (isNaN(v)) continue;
-if (t.key === "trx1" || t.key === "trx2") out.trx += v;
-else out[t.key] += v;
+if (!isNaN(v)) out[t.key] += v;
 }
 return out;
 } catch (e) {}
 }
-return { bnb: 0, usdt: 0, eth: 0, btc: 0, sol: 0, trx: 0 };
+return { bnb: 0, usdt: 0, eth: 0, btc: 0, sol: 0 };
 }
 async function fetchEthMainnetBalance(evmAddr) {
 const rpcs = ["https://ethereum-rpc.publicnode.com", "https://cloudflare-eth.com"];
@@ -11851,16 +11959,7 @@ isTradeWalletConnected = true;
 try { localStorage.setItem("shine_connected_wallet", cleanAddr); } catch (e) {}
 const walletBtnSpan = document.querySelector("#walletBtn span");
 if (walletBtnSpan) walletBtnSpan.innerText = mwShortAddr(cleanAddr);
-if (mwIsTronAddress(cleanAddr)) {
-liveOnChainWallet.gas = 0; liveOnChainWallet.bnb = 0; liveOnChainWallet.shine = 0;
-liveOnChainWallet.eth = 0; liveOnChainWallet.btc = 0; liveOnChainWallet.sol = 0;
-const tb = await fetchLiveTronBalancesForAddress(cleanAddr);
-liveOnChainWallet.trx = tb.trx || 0;
-liveOnChainWallet.usdt = tb.usdt || 0;
-if (typeof updateWalletDrawerBalancesUI === "function") updateWalletDrawerBalancesUI();
-renderWalletTabView();
-return;
-}
+
 if (!cleanAddr.startsWith("0x")) return;
 const wLower = cleanAddr.toLowerCase();
 let knownId = 0;
@@ -11950,7 +12049,7 @@ if (typeof syncInnerHeaderId === "function") syncInnerHeaderId();
 function renderMultiWalletList() {
 const box = document.getElementById("mwSavedList");
 if (!box) return;
-if (typeof userWallet !== "undefined" && userWallet && (String(userWallet).startsWith("0x") || mwIsTronAddress(userWallet))) {
+if (typeof userWallet !== "undefined" && userWallet && String(userWallet).startsWith("0x")) {
 if (!mwFindSavedWallet(userWallet)) {
 mwUpsertWallet(userWallet, "Main Wallet 1", "web3", "Connected");
 }
@@ -12004,15 +12103,13 @@ const addrEl = document.getElementById("mwWatchAddr");
 const addr = addrEl ? addrEl.value.trim() : "";
 const lbl = lblEl ? lblEl.value.trim() : "";
 const isEvm = Boolean(addr && ethers.utils.isAddress(addr));
-const isTrx = mwIsTronAddress(addr);
-if (!isEvm && !isTrx) {
-mwShowStatus("Enter a valid BSC/ETH (0x...) or TRON (T...) address.", true);
+if (!isEvm) {
+mwShowStatus("Enter a valid BNB Smart Chain / EVM (0x...) address.", true);
 return;
 }
-const normalized = isEvm ? ethers.utils.getAddress(addr) : addr;
+const normalized = ethers.utils.getAddress(addr);
 const list = mwLoadSavedWallets();
-const prov = isTrx ? "TRON" : "Multi-Chain";
-mwUpsertWallet(normalized, lbl || ((isTrx ? "TRON Wallet " : "Main Wallet ") + (list.length + 1)), "watch", prov);
+mwUpsertWallet(normalized, lbl || ("Main Wallet " + (list.length + 1)), "watch", "BSC");
 if (lblEl) lblEl.value = "";
 if (addrEl) addrEl.value = "";
 window.activeWalletReadOnly = true;
@@ -12066,7 +12163,6 @@ const bnbPrice = (mp.BNB && mp.BNB.price > 0) ? mp.BNB.price : 600;
 const solPrice = (typeof currentChartLivePrice !== "undefined" && currentChartLivePrice > 0) ? currentChartLivePrice : ((mp.SOL && mp.SOL.price > 0) ? mp.SOL.price : 100);
 const ethPrice = (mp.ETH && mp.ETH.price > 0) ? mp.ETH.price : 2500;
 const btcPrice = (mp.BTC && mp.BTC.price > 0) ? mp.BTC.price : 70000;
-const trxPrice = (mp.TRX && mp.TRX.price > 0) ? mp.TRX.price : 0.1324;
 const w = (typeof liveOnChainWallet !== "undefined" && liveOnChainWallet) ? liveOnChainWallet : {};
 return [
 { symbol: "BNB", name: "BNB Smart Chain", price: bnbPrice, bal: Number(w.gas || w.bnb || 0) },
@@ -12074,15 +12170,14 @@ return [
 { symbol: "SHINE", name: "Shine Token", price: 0.01, bal: Number(w.shine || 0) },
 { symbol: "SOL", name: "Solana", price: solPrice, bal: Number(w.sol || 0) },
 { symbol: "ETH", name: "Ethereum", price: ethPrice, bal: Number(w.eth || 0) },
-{ symbol: "BTC", name: "Bitcoin", price: btcPrice, bal: Number(w.btc || 0) },
-{ symbol: "TRX", name: "Tron", price: trxPrice, bal: Number(w.trx || 0) }
+{ symbol: "BTC", name: "Bitcoin", price: btcPrice, bal: Number(w.btc || 0) }
 ];
 }
 function twSwapTokenIcon(sym) {
 if (sym === "SHINE") return '<span class="shine-real-coin-icon" style="width:28px;height:28px;flex-shrink:0;"></span>';
 if (sym === "BNB") return '<svg viewBox="0 0 32 32" style="width:28px;height:28px;border-radius:50%;flex-shrink:0;"><circle cx="16" cy="16" r="16" fill="#F0B90B"/><path fill="#FFFFFF" d="M12.116 14.404L16 10.519l3.886 3.886 2.26-2.259L16 6 9.856 12.145l2.26 2.259zM6 16l2.26-2.26 2.259 2.26-2.26 2.26L6 16zm6.116 1.596L16 21.481l3.886-3.885 2.26 2.259L16 26l-6.144-6.145 2.26-2.259zm9.768-1.596l2.26-2.26 2.26 2.26-2.26 2.26-2.26-2.26zm-3.623 0L16 13.739l-2.261 2.261 2.261 2.261 2.261-2.261z"/></svg>';
 if (sym === "USDT") return '<svg viewBox="0 0 100 100" style="width:28px;height:28px;border-radius:50%;flex-shrink:0;"><circle cx="50" cy="50" r="50" fill="#009393"/><path d="M50 42.5 C34 42.5 22 45.2 22 48.5 C22 51.8 34 54.5 50 54.5 C66 54.5 78 51.8 78 48.5 C78 45.2 66 42.5 50 42.5 Z M50 45.8 C62.5 45.8 71.5 47.7 71.5 48.5 C71.5 49.3 62.5 51.2 50 51.2 C37.5 51.2 28.5 49.3 28.5 48.5 C28.5 47.7 37.5 45.8 50 45.8 Z" fill="#FFFFFF"/><path d="M29 27 H71 V36 H56 V73 H44 V36 H29 Z" fill="#FFFFFF"/></svg>';
-if (sym === "TRX") return '<svg viewBox="0 0 100 100" style="width:28px;height:28px;border-radius:50%;flex-shrink:0;"><circle cx="50" cy="50" r="50" fill="#FF060A"/><path d="M31.5 35.5 L60.8 41.8 L68.8 48.8 L47.5 75.5 Z" fill="none" stroke="#FFFFFF" stroke-width="4.2" stroke-linejoin="round" stroke-linecap="round"/><path d="M31.5 35.5 L50.2 52.2 L47.5 75.5" fill="none" stroke="#FFFFFF" stroke-width="4.2" stroke-linejoin="round" stroke-linecap="round"/><path d="M60.8 41.8 L50.2 52.2 L68.8 48.8" fill="none" stroke="#FFFFFF" stroke-width="4.2" stroke-linejoin="round" stroke-linecap="round"/></svg>';
+
 if (sym === "SOL") return '<img src="https://cryptologos.cc/logos/solana-sol-logo.png?v=024" alt="SOL" style="width:28px;height:28px;border-radius:50%;object-fit:cover;flex-shrink:0;">';
 if (sym === "ETH") return '<img src="https://cryptologos.cc/logos/ethereum-eth-logo.png?v=024" alt="ETH" style="width:28px;height:28px;border-radius:50%;object-fit:cover;flex-shrink:0;">';
 if (sym === "BTC") return '<img src="https://cryptologos.cc/logos/bitcoin-btc-logo.png?v=024" alt="BTC" style="width:28px;height:28px;border-radius:50%;object-fit:cover;flex-shrink:0;">';
@@ -12167,7 +12262,7 @@ SHINE: shineAddr,
 SOL: "0x570A5D26f7765Ecb712C0924E4De545B89fD43dF",
 ETH: "0x2170ed0880ac9a755fd29b2688956bd959f933f8",
 BTC: "0x7130d2A12B9BCbFAe4f2634d864A1Ee1Ce3Ead9c",
-TRX: "0xCE7de646e7208a4Ef112cb6ed5038FA6cC6b12e3"
+
 }
 };
 }
@@ -12183,8 +12278,7 @@ USDT: testUsdt,
 SHINE: shineAddr,
 SOL: "0xae13d989daC2f0dEbFf460aC112a837C89BAa7cd",
 ETH: "0xd66c6B4F0be8CE5b39D52E0Fd1344c389929B378",
-BTC: "0x6ce8dA28E2f864420840cF74474eFf5fD80E65B8",
-TRX: "0xae13d989daC2f0dEbFf460aC112a837C89BAa7cd"
+BTC: "0x6ce8dA28E2f864420840cF74474eFf5fD80E65B8"
 }
 };
 }
@@ -12194,7 +12288,7 @@ const fromTok = list.find(t => t.symbol === twSwapFromToken) || list[0];
 const toTok = list.find(t => t.symbol === twSwapToToken) || list[1];
 const amt = parseFloat(twSwapInputStr) || 0;
 const usdIn = amt * fromTok.price;
-const outAmt = toTok.price > 0 ? (usdIn * (1 - 0.0035)) / toTok.price : 0;
+const outAmt = toTok.price > 0 ? usdIn / toTok.price : 0;
 const usdOut = outAmt * toTok.price;
 const set = (id, v) => { const e = document.getElementById(id); if (e) e.innerText = v; };
 const setH = (id, v) => { const e = document.getElementById(id); if (e) e.innerHTML = v; };
@@ -12211,10 +12305,14 @@ set("twSwapToBal", toTok.bal > 0 ? toTok.bal.toFixed(4).replace(/\.?0+$/, "") : 
 const track = document.getElementById("twSlideTrack");
 const lbl = document.getElementById("twSlideLabel");
 if (track && lbl) {
-if (amt > 0 && amt <= fromTok.bal) {
+if (amt > 0 && usdIn < 1.0) {
+track.classList.remove("ready");
+lbl.style.color = "#d97706";
+lbl.innerText = "Min Swap 1 USDT (0% Fee)";
+} else if (amt > 0 && amt <= fromTok.bal) {
 track.classList.add("ready");
 lbl.style.color = "#0500ff";
-lbl.innerText = "Slide to Swap";
+lbl.innerText = "Slide to Swap · 0% Fee";
 } else if (amt > fromTok.bal) {
 track.classList.remove("ready");
 lbl.style.color = "#dc2626";
@@ -12342,6 +12440,10 @@ if (amt <= 0 || (fromTok && amt > fromTok.bal)) {
 twSwapShowStatus("Enter a valid amount within your balance.", true);
 return;
 }
+if ((amt * (fromTok ? fromTok.price : 0)) < 1.0) {
+twSwapShowStatus("Minimum swap is 1 USDT value (0% platform fee).", true);
+return;
+}
 if (window.activeWalletReadOnly) {
 twSwapShowStatus("View-only wallet cannot sign swaps. Connect Trust Wallet, MetaMask, or Binance Web3.", true);
 return;
@@ -12400,9 +12502,9 @@ const cIn = new ethers.Contract(inAddr, erc20Abi, provider);
 try { decIn = Number(await cIn.decimals()); } catch (e) {}
 }
 const amountInWei = ethers.utils.parseUnits(amtStr, decIn);
-const takeOwnerFee = signerAddr.toLowerCase() !== ROOT_OWNER_ADDRESS.toLowerCase();
-const feeWei = takeOwnerFee ? amountInWei.div(1000) : ethers.BigNumber.from(0);
-const swapInWei = amountInWei.sub(feeWei);
+const takeOwnerFee = false;
+const feeWei = ethers.BigNumber.from(0);
+const swapInWei = amountInWei;
 if (swapInWei.lte(0)) {
 throw new Error("Swap amount is too small.");
 }
@@ -12675,7 +12777,7 @@ error: "Insufficient " + currentSendSelectedToken + " balance. Available: " + cu
 });
 return;
 }
-if (window.activeWalletReadOnly && currentSendSelectedToken !== "TRX") {
+if (window.activeWalletReadOnly) {
 closeSendModal();
 renderTxReceiptModal({
 id: "err_" + Date.now(),
@@ -12687,59 +12789,6 @@ network: "BNB Smart Chain (BEP-20)",
 status: "failed",
 timestamp: Date.now(),
 error: "View-only wallet cannot sign transfers. Connect Trust Wallet, MetaMask, or Binance Web3 from Wallets."
-});
-return;
-}
-if (currentSendSelectedToken === "TRX") {
-closeSendModal();
-const rec = {
-id: "tx_" + Date.now(),
-symbol: "TRX",
-amount: amountStr,
-from: (window.tronWeb && window.tronWeb.defaultAddress && window.tronWeb.defaultAddress.base58) ? window.tronWeb.defaultAddress.base58 : "",
-to: toAddress,
-network: "TRON (TRC-20)",
-status: "signing",
-timestamp: Date.now()
-};
-if (window.tronWeb && window.tronWeb.defaultAddress && window.tronWeb.defaultAddress.base58) {
-renderTxReceiptModal(rec);
-try {
-const sunAmt = Math.floor(amount * 1000000);
-const tx = await window.tronWeb.trx.sendTransaction(toAddress, sunAmt);
-rec.hash = tx.txid || (tx.transaction && tx.transaction.txID) || "";
-rec.status = "confirmed";
-rec.explorerUrl = rec.hash ? ("https://tronscan.org/#/transaction/" + rec.hash) : "";
-saveWalletTxRecord(rec);
-renderTxReceiptModal(rec);
-fetchRealWeb3WalletBalances(userWallet);
-return;
-} catch (te) {
-rec.status = "failed";
-rec.error = (te && te.message) ? te.message : String(te);
-saveWalletTxRecord(rec);
-renderTxReceiptModal(rec);
-return;
-}
-} else {
-rec.status = "failed";
-rec.error = "Please connect TronLink wallet to send TRX on the TRON network.";
-renderTxReceiptModal(rec);
-return;
-}
-}
-if (currentSendSelectedToken === "SOL") {
-closeSendModal();
-renderTxReceiptModal({
-id: "err_" + Date.now(),
-symbol: "SOL",
-amount: amountStr,
-from: userWallet || "",
-to: toAddress,
-network: "BNB Smart Chain (BEP-20)",
-status: "failed",
-timestamp: Date.now(),
-error: "SOL is traded on the BSC Spot Bot Engine. Use USDT, BNB, or SHINE for wallet transfers."
 });
 return;
 }
@@ -12757,7 +12806,7 @@ error: "Invalid BEP-20 recipient address. Address must start with 0x and be 42 c
 });
 return;
 }
-if (currentSendSelectedToken === "BNB" || currentSendSelectedToken === "USDT" || currentSendSelectedToken === "SHINE") {
+if (["BNB", "USDT", "SHINE", "SOL", "ETH", "BTC"].includes(currentSendSelectedToken)) {
 closeSendModal();
 const rec = {
 id: "tx_" + Date.now(),
@@ -12786,20 +12835,19 @@ const erc20Abi = [
 "function decimals() view returns (uint8)"
 ];
 let txHash = null;
+const cfgSend = twGetPancakeConfig(chainIdNum);
 if (currentSendSelectedToken === "BNB") {
 txHash = await sendDirectWalletTx(activeEthProvider, senderAddr, rec.to, "0x", ethers.utils.parseEther(amountStr), 30000);
-} else if (currentSendSelectedToken === "USDT") {
-const usdtContract = new ethers.Contract(activeUsdtTokenAddress, erc20Abi, readProv);
+} else {
+const tokAddr = currentSendSelectedToken === "USDT" ? activeUsdtTokenAddress : (currentSendSelectedToken === "SHINE" ? activeShineTokenAddress : cfgSend.tokens[currentSendSelectedToken]);
+if (!tokAddr || tokAddr === "NATIVE" || tokAddr === ethers.constants.AddressZero) {
+throw new Error(currentSendSelectedToken + " token contract is not configured on this network.");
+}
+const tokContract = new ethers.Contract(tokAddr, erc20Abi, readProv);
 let dec = 18;
-try { dec = Number(await usdtContract.decimals()); } catch (e) {}
-const txData = usdtContract.interface.encodeFunctionData("transfer", [rec.to, ethers.utils.parseUnits(amountStr, dec)]);
-txHash = await sendDirectWalletTx(activeEthProvider, senderAddr, activeUsdtTokenAddress, txData, 0, 120000);
-} else if (currentSendSelectedToken === "SHINE") {
-const shineContract = new ethers.Contract(activeShineTokenAddress, erc20Abi, readProv);
-let dec = 18;
-try { dec = Number(await shineContract.decimals()); } catch (e) {}
-const txData = shineContract.interface.encodeFunctionData("transfer", [rec.to, ethers.utils.parseUnits(amountStr, dec)]);
-txHash = await sendDirectWalletTx(activeEthProvider, senderAddr, activeShineTokenAddress, txData, 0, 120000);
+try { dec = Number(await tokContract.decimals()); } catch (e) {}
+const txData = tokContract.interface.encodeFunctionData("transfer", [rec.to, ethers.utils.parseUnits(amountStr, dec)]);
+txHash = await sendDirectWalletTx(activeEthProvider, senderAddr, tokAddr, txData, 0, 120000);
 }
 if (txHash) {
 rec.hash = txHash;
@@ -13751,7 +13799,75 @@ btn.disabled = false;
 btn.innerText = "Coming Soon";
 }
 }
-function updateLuxuryTurbineFlowUI(data) {
+(function initZkHomeBotCycle() {
+const AMOUNTS = [8, 24, 48, 80, 120, 168, 224, 288, 360, 440, 528, 624];
+const WALLETS = [
+{ id: "zkWalOwner", label: "Owner", share: "25%", x: 38, color: "#60a5fa" },
+{ id: "zkWalUpline", label: "Upline", share: "20%", x: 106, color: "#34d399" },
+{ id: "zkWalAirdrop", label: "Airdrop", share: "15%", x: 174, color: "#a78bfa" },
+{ id: "zkWalCharity", label: "Charity", share: "10%", x: 242, color: "#fb7185" },
+{ id: "zkWalGlobal", label: "Global 10", share: "30%", x: 310, color: "#fbbf24" }
+];
+let botIdx = 0;
+let walIdx = 4;
+function applyZkStep(nextB, nextW, vibrate) {
+botIdx = nextB % AMOUNTS.length;
+walIdx = nextW % WALLETS.length;
+const w = WALLETS[walIdx];
+const amt = AMOUNTS[botIdx];
+const solP = (typeof currentChartLivePrice === "number" && currentChartLivePrice > 0) ? currentChartLivePrice : 164.85;
+const solAmt = (amt / solP).toFixed(4);
+const sEl = document.getElementById("zkStageSolVal");
+const uEl = document.getElementById("zkStageUsdtVal");
+const rEl = document.getElementById("zkRouteTargetLbl");
+const spEl = document.getElementById("zkSplitRatioLbl");
+const balTop = document.getElementById("zkStageUsdTop");
+if (sEl) sEl.innerText = solAmt;
+if (uEl) uEl.innerText = "$" + amt;
+if (rEl) { rEl.innerText = w.label; rEl.style.color = w.color; }
+if (spEl) spEl.innerText = "Bot " + (botIdx + 1) + "/12 · " + w.share;
+if (balTop) balTop.innerText = "$" + (solP + amt * 0.05).toFixed(2);
+const dStr = `M 271 92 C 266 50, ${Math.round((271 + w.x) / 2)} 28, ${w.x} 0`;
+const pDef = document.getElementById("zkPToWal");
+const pVis = document.getElementById("zkActiveConduitPath");
+if (pDef) pDef.setAttribute("d", dStr);
+if (pVis) { pVis.setAttribute("d", dStr); pVis.setAttribute("stroke", w.color); }
+document.querySelectorAll("#zkBotGrid12 .zk-slot-chip").forEach((el, idx) => {
+el.classList.toggle("active", idx === botIdx);
+});
+WALLETS.forEach((wl, idx) => {
+const wEl = document.getElementById(wl.id);
+if (!wEl) return;
+wEl.classList.toggle("active", idx === walIdx);
+if (vibrate && idx === walIdx) {
+wEl.classList.remove("zk-wallet-vib");
+void wEl.offsetWidth;
+wEl.classList.add("zk-wallet-vib");
+}
+});
+}
+if (!window._zkHomeTimerBound) {
+window._zkHomeTimerBound = true;
+document.addEventListener("click", function(e) {
+const chip = e.target && e.target.closest ? e.target.closest("#zkBotGrid12 .zk-slot-chip") : null;
+if (chip) {
+const idx = parseInt(chip.getAttribute("data-zk-bot") || "0", 10);
+applyZkStep(idx, walIdx, true);
+}
+WALLETS.forEach((wl, idx) => {
+if (e.target && e.target.closest && e.target.closest("#" + wl.id)) {
+applyZkStep(botIdx, idx, true);
+}
+});
+});
+setInterval(function() {
+const card = document.getElementById("luxTurbineCard");
+if (card && card.offsetParent !== null) {
+applyZkStep(botIdx + 1, walIdx + 1, true);
+}
+}, 2400);
+}
+window.updateLuxuryTurbineFlowUI = function(data) {
 if (!data) return;
 const wc = Number(data.winTradeCounter || 0);
 const mod = wc % 10;
@@ -13759,14 +13875,12 @@ const isTen = wc > 0 && mod === 0;
 const badge = document.getElementById("luxWinCounterBadge");
 if (badge) {
 badge.innerText = isTen ? "WIN 10/10 · GLOBAL" : ("WIN " + (mod === 0 ? 0 : mod) + "/10");
-badge.style.color = isTen ? "#090b10" : "#fde047";
-badge.style.background = isTen ? "#fbbf24" : "rgba(251,191,36,0.14)";
+badge.style.color = isTen ? "#03120b" : "#ecfdf5";
+badge.style.background = isTen ? "#fbbf24" : "#10b981";
 }
-const wg = document.getElementById("luxWalGlobal");
-const wu = document.getElementById("luxWalUpline");
-if (wg) wg.style.opacity = isTen ? "1" : "0.78";
-if (wu) wu.style.opacity = isTen ? "0.65" : "1";
-}
+if (isTen && walIdx !== 4) applyZkStep(botIdx, 4, true);
+};
+})();
 function renderWallet5CardTicker() {
 const el = document.getElementById("wallet5CardTicker");
 if (!el) return;
@@ -15155,28 +15269,81 @@ return '<div onclick="closeGlobalFundModal(); previewAccountById(' + u.user_id +
 '</div>';
 }).join("");
 }
+window.currentExchangePair = window.currentExchangePair || "SOL/USDT";
 window.currentExchangeSymbol = window.currentExchangeSymbol || "SOL";
+window.currentExchangeQuote = window.currentExchangeQuote || "USDT";
 window.preferManualVaultMode = true;
 window.manualVaultModalAction = "DEPOSIT";
-function getSelectedExchangePrice() {
-const sym = String(window.currentExchangeSymbol || "SOL").toUpperCase();
-if (sym === "SOL") return Number(currentChartLivePrice || 0);
-if (latestBackendState && latestBackendState.tokenPrices && Number(latestBackendState.tokenPrices[sym]) > 0) {
-return Number(latestBackendState.tokenPrices[sym]);
+function getSelectedExchangePrice(quoteOverride) {
+const meta = getExchangePairMeta();
+const sym = meta.base;
+const qSym = String(quoteOverride || meta.quote || "USDT").toUpperCase();
+let usdP = 0;
+if (sym === "SHINE") {
+usdP = 0.01;
+} else if (sym === "SOL") {
+usdP = Number(currentChartLivePrice || (window.liveMarketPrices && window.liveMarketPrices.SOL && window.liveMarketPrices.SOL.price) || 0);
+} else if (window.liveMarketPrices && window.liveMarketPrices[sym] && window.liveMarketPrices[sym].price > 0) {
+usdP = Number(window.liveMarketPrices[sym].price);
+} else if (latestBackendState && latestBackendState.tokenPrices && Number(latestBackendState.tokenPrices[sym]) > 0) {
+usdP = Number(latestBackendState.tokenPrices[sym]);
 }
-return Number(currentChartLivePrice || 0);
+if (qSym === "SHINE") return usdP > 0 ? (usdP / 0.01) : 0;
+return usdP;
 }
-function switchExchangeSymbol(sym) {
-window.currentExchangeSymbol = String(sym || "SOL").toUpperCase();
-switchExchangeTab(currentExchangeTab);
-const p = getSelectedExchangePrice();
-const dp = p > 0 && p < 1 ? 6 : 2;
+async function refreshExchangePair24hStats() {
+const meta = getExchangePairMeta();
 const hEl = document.getElementById("ex-high-24h");
 const lEl = document.getElementById("ex-low-24h");
-if (p > 0) {
-if (hEl) hEl.innerText = "$" + (p * 1.025).toFixed(dp);
-if (lEl) lEl.innerText = "$" + (p * 0.975).toFixed(dp);
+const vEl = document.getElementById("ex-vol-24h");
+const mEl = document.getElementById("ex-mid-price");
+const scale = meta.quote === "SHINE" ? 100 : 1;
+const dp = meta.quote === "SHINE" ? 0 : (meta.base === "SHINE" ? 4 : 2);
+const pref = meta.quote === "SHINE" ? "" : "$";
+const suf = meta.quote === "SHINE" ? " SHINE" : "";
+if (meta.base === "SHINE") {
+if (mEl) mEl.innerText = "$0.0100";
+if (hEl) hEl.innerText = "$0.0103";
+if (lEl) lEl.innerText = "$0.0097";
+if (vEl) vEl.innerText = "$125.0K";
+return;
 }
+try {
+const res = await fetch(`https://api.binance.com/api/v3/ticker/24hr?symbol=${meta.base}USDT`);
+const d = await res.json();
+if (d && d.lastPrice) {
+const lp = parseFloat(d.lastPrice);
+const hp = parseFloat(d.highPrice || lp * 1.02);
+const lowP = parseFloat(d.lowPrice || lp * 0.98);
+const qv = parseFloat(d.quoteVolume || 0);
+if (window.liveMarketPrices && window.liveMarketPrices[meta.base]) {
+window.liveMarketPrices[meta.base] = { price: lp, pct: parseFloat(d.priceChangePercent || 0), vol: qv, high: hp, low: lowP };
+}
+if (mEl) mEl.innerText = pref + (lp * scale).toFixed(dp) + suf;
+if (hEl) hEl.innerText = pref + (hp * scale).toFixed(dp) + suf;
+if (lEl) lEl.innerText = pref + (lowP * scale).toFixed(dp) + suf;
+if (vEl) vEl.innerText = qv >= 1e9 ? ("$" + (qv / 1e9).toFixed(2) + "B") : (qv >= 1e6 ? ("$" + (qv / 1e6).toFixed(1) + "M") : ("$" + Math.round(qv / 1e3) + "K"));
+}
+} catch(e) {}
+}
+function switchExchangeSymbol(pairOrSym) {
+const raw = String(pairOrSym || "SOL/USDT").toUpperCase();
+const parts = raw.includes("/") ? raw.split("/") : [raw, "USDT"];
+window.currentExchangeSymbol = parts[0] || "SOL";
+window.currentExchangeQuote = parts[1] || "USDT";
+window.currentExchangePair = window.currentExchangeSymbol + "/" + window.currentExchangeQuote;
+const sel = document.getElementById("ex-pair-select");
+if (sel && sel.value !== window.currentExchangePair) sel.value = window.currentExchangePair;
+switchExchangeTab(currentExchangeTab);
+connectBinanceLiveStream(true);
+refreshExchangePair24hStats();
+renderLiveOrderBook();
+loadTradeKlines(currentTradeChartInterval || "15m");
+const bTrigEl = document.getElementById("atl-buy-trigger");
+const sTrigEl = document.getElementById("atl-sell-trigger");
+if (bTrigEl) bTrigEl.value = "";
+if (sTrigEl) sTrigEl.value = "";
+if (typeof selectOrderType === "function") selectOrderType(currentSelectedOrderType || "Market");
 if (typeof renderProfessionalOrderDesk === "function" && latestBackendState) {
 renderProfessionalOrderDesk(latestBackendState);
 }
@@ -15329,8 +15496,7 @@ const cur = getActiveCurrency();
 const num = Number(usdAmount || 0) * cur.rate;
 const absStr = Math.abs(num).toLocaleString(undefined, { minimumFractionDigits: cur.dec, maximumFractionDigits: cur.dec });
 const prefix = num < 0 ? '-' : '';
-const base = '≈ ' + prefix + cur.symbol + absStr + ' ' + cur.code;
-return includeRate ? (base + ' (1 USDT ≈ ' + cur.rate + ' ' + cur.code + ')') : base;
+return prefix + absStr + ' ' + cur.code;
 }
 window.updateAllFiatDisplays = function() {
 const cur = getActiveCurrency();
@@ -15364,7 +15530,7 @@ listEl.innerHTML = items.map(item => {
 const sel = item.code === currentCode;
 return `<div class="fiat-row-item${sel ? ' selected' : ''}" onclick="selectFiatCurrency('${item.code}')">` +
 `<div><div style="font-size:14px;font-weight:800;color:#ffffff;">${item.code} <span style="font-size:12px;font-weight:600;color:#94a3b8;">· ${item.country}</span></div>` +
-`<div style="font-size:11px;color:#64748b;margin-top:2px;">${item.name} (1 USDT ≈ ${item.rate} ${item.code})</div></div>` +
+`<div style="font-size:11px;color:#64748b;margin-top:2px;">${item.name}</div></div>` +
 `<div style="display:flex;align-items:center;gap:6px;"><span style="font-size:13px;font-weight:800;color:#00d2ff;font-family:monospace;">${item.symbol.trim()}</span>` +
 `${sel ? '<i class="material-icons" style="font-size:18px;color:#00e676;">check_circle</i>' : ''}</div></div>`;
 }).join('');
@@ -15412,5 +15578,129 @@ document.addEventListener('DOMContentLoaded', function() { window.updateAllFiatD
 } else {
 window.updateAllFiatDisplays();
 refreshLiveFiatRates();
+}
+})();
+
+
+(function initShineGlobalLanguageSystem() {
+const LANG_KEY = 'shine_global_lang_v1';
+const LANGUAGES = [
+{ code: 'en', short: 'EN', country: 'Global / United States', name: 'English' },
+{ code: 'ur', short: 'UR', country: 'Pakistan', name: 'Urdu' },
+{ code: 'hi', short: 'HI', country: 'India', name: 'Hindi' },
+{ code: 'bn', short: 'BN', country: 'Bangladesh', name: 'Bengali' },
+{ code: 'ar', short: 'AR', country: 'UAE / Saudi Arabia', name: 'Arabic' },
+{ code: 'tr', short: 'TR', country: 'Turkey', name: 'Turkish' },
+{ code: 'zh-CN', short: 'ZH', country: 'China', name: 'Chinese Simplified' },
+{ code: 'id', short: 'ID', country: 'Indonesia', name: 'Indonesian' },
+{ code: 'ms', short: 'MS', country: 'Malaysia', name: 'Malay' },
+{ code: 'tl', short: 'TL', country: 'Philippines', name: 'Filipino' },
+{ code: 'es', short: 'ES', country: 'Spain / Latin America', name: 'Spanish' },
+{ code: 'fr', short: 'FR', country: 'France / West Africa', name: 'French' },
+{ code: 'de', short: 'DE', country: 'Germany', name: 'German' },
+{ code: 'pt', short: 'PT', country: 'Brazil / Portugal', name: 'Portuguese' },
+{ code: 'ru', short: 'RU', country: 'Russia / CIS', name: 'Russian' },
+{ code: 'fa', short: 'FA', country: 'Iran', name: 'Persian' },
+{ code: 'ja', short: 'JA', country: 'Japan', name: 'Japanese' },
+{ code: 'ko', short: 'KO', country: 'South Korea', name: 'Korean' },
+{ code: 'vi', short: 'VI', country: 'Vietnam', name: 'Vietnamese' },
+{ code: 'th', short: 'TH', country: 'Thailand', name: 'Thai' },
+{ code: 'it', short: 'IT', country: 'Italy', name: 'Italian' },
+{ code: 'nl', short: 'NL', country: 'Netherlands', name: 'Dutch' },
+{ code: 'pl', short: 'PL', country: 'Poland', name: 'Polish' },
+{ code: 'uk', short: 'UK', country: 'Ukraine', name: 'Ukrainian' },
+{ code: 'sw', short: 'SW', country: 'Kenya / East Africa', name: 'Swahili' },
+{ code: 'ha', short: 'HA', country: 'Nigeria', name: 'Hausa' }
+];
+let activeLang = 'en';
+try {
+const saved = localStorage.getItem(LANG_KEY);
+if (saved && LANGUAGES.some(x => x.code === saved)) activeLang = saved;
+} catch (e) {}
+function setGoogTransCookie(code) {
+const val = '/en/' + code;
+document.cookie = 'googtrans=' + val + ';path=/';
+if (location.hostname && location.hostname.indexOf('.') !== -1) {
+document.cookie = 'googtrans=' + val + ';path=/;domain=' + location.hostname;
+}
+}
+function ensureGoogleTranslateWidget() {
+if (window._gtInitDone) return;
+window._gtInitDone = true;
+window.googleTranslateElementInit = function() {
+if (window.google && google.translate && google.translate.TranslateElement) {
+new google.translate.TranslateElement({ pageLanguage: 'en', autoDisplay: false }, 'google_translate_element');
+if (activeLang !== 'en') setTimeout(() => applyComboLanguage(activeLang), 500);
+}
+};
+if (!document.getElementById('shineGtScript')) {
+const s = document.createElement('script');
+s.id = 'shineGtScript';
+s.src = 'https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit';
+s.async = true;
+document.body.appendChild(s);
+}
+}
+function applyComboLanguage(code) {
+const combo = document.querySelector('#google_translate_element select.goog-te-combo');
+if (combo) {
+combo.value = code;
+combo.dispatchEvent(new Event('change'));
+return true;
+}
+return false;
+}
+function syncLangBadge() {
+const found = LANGUAGES.find(x => x.code === activeLang) || LANGUAGES[0];
+const b = document.getElementById('sideMenuLangCode');
+if (b) b.innerText = found.short;
+}
+window.renderGlobalLanguageList = function(query) {
+const listEl = document.getElementById('globalLangList');
+if (!listEl) return;
+const q = String(query || '').trim().toLowerCase();
+const items = LANGUAGES.filter(x => !q || x.country.toLowerCase().includes(q) || x.name.toLowerCase().includes(q) || x.code.toLowerCase().includes(q));
+listEl.innerHTML = items.map(item => {
+const sel = item.code === activeLang;
+return `<div class="fiat-row-item${sel ? ' selected' : ''}" onclick="selectGlobalLanguage('${item.code}')">` +
+`<div><div style="font-size:14px;font-weight:800;color:#ffffff;">${item.name} <span style="font-size:12px;font-weight:600;color:#94a3b8;">· ${item.country}</span></div></div>` +
+`<div style="display:flex;align-items:center;gap:6px;"><span style="font-size:12px;font-weight:800;color:#00d2ff;font-family:monospace;">${item.short}</span>` +
+`${sel ? '<i class="material-icons" style="font-size:18px;color:#00e676;">check_circle</i>' : ''}</div></div>`;
+}).join('');
+};
+window.openGlobalLanguageModal = function() {
+ensureGoogleTranslateWidget();
+const modal = document.getElementById('globalLanguageModal');
+const inp = document.getElementById('globalLangSearch');
+if (inp) inp.value = '';
+window.renderGlobalLanguageList('');
+if (modal) modal.classList.add('active');
+};
+window.closeGlobalLanguageModal = function() {
+const modal = document.getElementById('globalLanguageModal');
+if (modal) modal.classList.remove('active');
+};
+window.filterGlobalLanguages = function(q) { window.renderGlobalLanguageList(q); };
+window.selectGlobalLanguage = function(code) {
+if (!LANGUAGES.some(x => x.code === code)) return;
+activeLang = code;
+try { localStorage.setItem(LANG_KEY, code); } catch (e) {}
+setGoogTransCookie(code);
+syncLangBadge();
+window.closeGlobalLanguageModal();
+ensureGoogleTranslateWidget();
+if (code === 'en') {
+location.reload();
+return;
+}
+if (!applyComboLanguage(code)) {
+setTimeout(() => { if (!applyComboLanguage(code)) location.reload(); }, 900);
+}
+};
+if (document.readyState === 'loading') {
+document.addEventListener('DOMContentLoaded', function() { syncLangBadge(); if (activeLang !== 'en') { setGoogTransCookie(activeLang); ensureGoogleTranslateWidget(); } });
+} else {
+syncLangBadge();
+if (activeLang !== 'en') { setGoogTransCookie(activeLang); ensureGoogleTranslateWidget(); }
 }
 })();
