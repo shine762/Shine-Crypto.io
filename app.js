@@ -2051,34 +2051,42 @@ updateWalletDrawerBalancesUI();
 }
 function computeAndApplyInstantNetworkStats(targetWalletLower, targetId) {
 if (!targetWalletLower) return;
-const wLower = targetWalletLower.toLowerCase();
+const wLower = String(targetWalletLower).toLowerCase().trim();
 const tId = Number(targetId || 0);
-const allMembers = []
-.concat(window.allNetworkMembersCache || [])
-.concat(window.onChainMembersCache || []);
-const memberByWallet = {};
-allMembers.forEach(m => {
+const memberMap = new Map();
+const rawMembers = [].concat(window.allNetworkMembersCache || []).concat(window.onChainMembersCache || []);
+rawMembers.forEach(m => {
 if (m && m.wallet_address) {
-memberByWallet[m.wallet_address.toLowerCase()] = Object.assign({}, m, {
-wallet_address: m.wallet_address.toLowerCase(),
-upline_address: m.upline_address ? m.upline_address.toLowerCase() : null
+const addr = String(m.wallet_address).toLowerCase().trim();
+const uId = Number(m.user_id || 0);
+const upAddr = m.upline_address ? String(m.upline_address).toLowerCase().trim() : null;
+const upId = Number(m.upline_id || 0);
+if (!memberMap.has(addr)) {
+memberMap.set(addr, {
+wallet_address: addr,
+user_id: uId,
+upline_address: upAddr,
+upline_id: upId,
+joined_at: m.joined_at || ""
 });
 }
-});
-const dedupMembers = Object.values(memberByWallet);
-const allRewards = []
-.concat(window.allNetworkRewardsCache || [])
-.concat(window.onChainRewardsCache || []);
-const rewardByKey = {};
-allRewards.forEach(r => {
-if (r && r.reward_key && !rewardByKey[r.reward_key] && isPostCutoffTs(r.created_at, CONTRACT_DEPLOY_CUTOFF_MS)) {
-rewardByKey[r.reward_key] = Object.assign({}, r, {
-buyer_wallet: (r.buyer_wallet || "").toLowerCase(),
-recipient_wallet: (r.recipient_wallet || "").toLowerCase()
-});
 }
 });
-const dedupRewards = Object.values(rewardByKey);
+const dedupMembers = Array.from(memberMap.values()).filter(m => m.user_id > 0);
+const rewardMap = new Map();
+const rawRewards = [].concat(window.allNetworkRewardsCache || []).concat(window.onChainRewardsCache || []);
+rawRewards.forEach(r => {
+if (r && r.reward_key && isPostCutoffTs(r.created_at, CONTRACT_DEPLOY_CUTOFF_MS)) {
+const k = String(r.reward_key).trim().toLowerCase();
+if (!rewardMap.has(k)) {
+rewardMap.set(k, Object.assign({}, r, {
+buyer_wallet: String(r.buyer_wallet || "").toLowerCase().trim(),
+recipient_wallet: String(r.recipient_wallet || "").toLowerCase().trim()
+}));
+}
+}
+});
+const dedupRewards = Array.from(rewardMap.values());
 const nowMs = Date.now();
 const oneDayMs = 24 * 60 * 60 * 1000;
 const isWithin24h = (iso) => {
@@ -2086,19 +2094,20 @@ if (!iso) return false;
 const t = new Date(iso).getTime();
 return !isNaN(t) && (nowMs - t) <= oneDayMs;
 };
-const directPartners = dedupMembers.filter(m => (m.upline_address === wLower || (tId > 0 && Number(m.upline_id) === tId)) && m.wallet_address !== wLower && Number(m.user_id) !== tId);
+const directPartners = dedupMembers.filter(m => m.wallet_address !== wLower && (m.upline_address === wLower || (tId > 0 && Number(m.upline_id) === tId)));
 const direct24hCount = directPartners.filter(m => isWithin24h(m.joined_at)).length;
-const teamQueue = [...directPartners];
 const visitedWallets = new Set([wLower]);
 const fullTeam = [];
+const teamQueue = [...directPartners];
 while (teamQueue.length > 0) {
 const curr = teamQueue.shift();
 if (!curr || visitedWallets.has(curr.wallet_address)) continue;
 visitedWallets.add(curr.wallet_address);
 fullTeam.push(curr);
+const currAddr = curr.wallet_address;
 const currId = Number(curr.user_id || 0);
-dedupMembers.filter(m => m.upline_address === curr.wallet_address || (currId > 0 && Number(m.upline_id) === currId)).forEach(ch => {
-if (!visitedWallets.has(ch.wallet_address)) teamQueue.push(ch);
+dedupMembers.filter(m => !visitedWallets.has(m.wallet_address) && (m.upline_address === currAddr || (currId > 0 && Number(m.upline_id) === currId))).forEach(ch => {
+teamQueue.push(ch);
 });
 }
 const team24hCount = fullTeam.filter(m => isWithin24h(m.joined_at)).length;
@@ -7331,7 +7340,7 @@ const titleEl = document.getElementById("vip-modal-title");
 if (titleEl) titleEl.innerText = meta.name;
 const usersEl = document.getElementById("vip-modal-total-users");
 if (usersEl) {
-usersEl.innerText = totalUsers + " ACTIVE · " + (unlocked ? ("ACTIVE ($" + slotPrice + "+)") : ("LOCKED (REQ $" + slotPrice + ")"));
+usersEl.innerText = totalUsers + " Active · " + (unlocked ? ("Active ($" + slotPrice + "+)") : ("Locked (Req $" + slotPrice + ")"));
 usersEl.style.color = meta.color;
 }
 const threshEl = document.getElementById("vip-modal-threshold");
@@ -7431,7 +7440,7 @@ const avgEntry = totalSol > 0 ? (totalInvested / totalSol) : 0;
 const sngAllocCap = Number(((sc.userBotPlan && sc.userBotPlan.counts && sc.userBotPlan.counts.singularity) || 0) * sngSlotAmt);
 const userUsdtAvail = unlocked ? Math.max(0, Math.min(Number(sc.userUsdtBalance || 0), Math.max(0, sngAllocCap - totalInvested))) : 0;
 const usersEl = document.getElementById("sng-modal-total-users");
-if (usersEl) usersEl.innerText = totalUsers + " ACTIVE · " + (unlocked ? "ACTIVE ($168+)" : "LOCKED (REQ $168)");
+if (usersEl) usersEl.innerText = totalUsers + " Active · " + (unlocked ? "Active ($168+)" : "Locked (Req $168)");
 const poolInvEl = document.getElementById("sng-modal-total-pool-invest");
 if (poolInvEl) poolInvEl.innerText = "$" + totalInitialPool.toFixed(2) + " USDT";
 const poolProfEl = document.getElementById("sng-modal-pool-profit");
@@ -7918,7 +7927,7 @@ const hAllocCap = Number(((sc.userBotPlan && sc.userBotPlan.counts && sc.userBot
 const botUsdtAvail = unlocked ? Math.max(0, Math.min(Number(sc.userUsdtBalance || 0), Math.max(0, hAllocCap - totalInvested))) : 0;
 const avgEntry = totalSol > 0 ? (totalInvested / totalSol) : 0;
 const usersEl = document.getElementById("hyper-modal-total-users");
-if (usersEl) usersEl.innerText = totalUsers + " ACTIVE · " + (unlocked ? "ACTIVE ($120+)" : "LOCKED (REQ $120)");
+if (usersEl) usersEl.innerText = totalUsers + " Active · " + (unlocked ? "Active ($120+)" : "Locked (Req $120)");
 const poolInvEl = document.getElementById("hyper-modal-total-pool-invest");
 if (poolInvEl) poolInvEl.innerText = "$" + totalInitialPool.toFixed(2) + " USDT";
 const poolProfEl = document.getElementById("hyper-modal-pool-profit");
@@ -15516,6 +15525,11 @@ if (!el) return;
 if (isFiat) {
 el.innerText = fmtFiat(val || 0, withRate);
 el.style.display = 'block';
+el.style.fontSize = '11px';
+el.style.fontWeight = '700';
+el.style.color = '#38bdf8';
+el.style.marginTop = '2px';
+el.style.letterSpacing = '0px';
 } else {
 el.style.display = 'none';
 }
