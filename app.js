@@ -3604,50 +3604,7 @@ const txt = (srcEl.innerText || '').trim();
 dstEl.innerText = txt || 'SHINE';
 }
 }
-function goToNavTab(tabName) {
-const norm = (tabName === 'Wallet' || tabName === 'Assets') ? 'Assets' : tabName;
-const overlay = document.getElementById('tradingOverlay');
-const homeNav = document.getElementById('homeBottomNavBar');
-const landingPage = document.getElementById('landingPage');
-if (landingPage && landingPage.style.display !== 'none') {
-landingPage.style.display = 'none';
-}
-document.querySelectorAll('.home-nav-item, .bot-nav-item').forEach(btn => {
-const key = btn.getAttribute('data-nav-key') || '';
-if (key === norm || (norm === 'Home' && key === 'Home')) {
-btn.classList.add('active');
-} else {
-btn.classList.remove('active');
-}
-});
-if (norm === 'Home') {
-if (overlay) {
-overlay.classList.remove('active');
-overlay.style.display = 'none';
-}
-if (homeNav) {
-homeNav.style.display = 'flex';
-homeNav.classList.remove('nav-hidden');
-}
-window.scrollTo({ top: 0, behavior: 'smooth' });
-return;
-}
-if (overlay) {
-overlay.classList.add('active');
-overlay.style.display = 'flex';
-}
-if (homeNav) {
-homeNav.style.display = 'none';
-}
-syncInnerHeaderId();
-switchBotNavigation(norm);
-if (norm === 'Bot' || norm === 'Trade') {
-requestAnimationFrame(() => {
-initTradingViewChart(currentChartInterval);
-});
-}
-startPriceInterval();
-}
+
 function toggleTrading() {
 const overlay = document.getElementById('tradingOverlay');
 if (overlay && overlay.classList.contains('active')) {
@@ -3659,27 +3616,7 @@ goToNavTab('Bot');
 function openTradingAtTab(tab) {
 goToNavTab(tab);
 }
-(function initHomeNavScrollAndHeaderSync() {
-const attachIdObserver = function() {
-syncInnerHeaderId();
-const srcEl = document.getElementById('headerIdDisplay');
-if (srcEl && typeof MutationObserver !== 'undefined') {
-new MutationObserver(syncInnerHeaderId).observe(srcEl, { childList: true, characterData: true, subtree: true });
-}
-};
-const bootAll = function() {
-attachIdObserver();
-const hNav = document.getElementById('homeBottomNavBar');
-const bNav = document.getElementById('botBottomNavBar');
-if (hNav) hNav.classList.remove('nav-hidden');
-if (bNav) bNav.classList.remove('nav-hidden');
-};
-if (document.readyState === 'loading') {
-document.addEventListener('DOMContentLoaded', bootAll);
-} else {
-bootAll();
-}
-})();
+
 let currentBotCoin = 'SOL';
 const coinConfigs = {
 'SOL': { step: 250, min: 1 }
@@ -11269,79 +11206,7 @@ if (inAmt) inAmt.value = "10.00";
 document.getElementById("atl-buy-trigger").focus();
 }
 }
-function switchBotNavigation(tab) {
-const normalizedTab = (tab === 'Wallet' || tab === 'Assets') ? 'Assets' : tab;
-const navBar = document.getElementById('botBottomNavBar');
-if (navBar) {
-navBar.classList.remove('nav-hidden');
-}
-const innerHdr = document.getElementById('innerPageTopHeader');
-if (innerHdr) innerHdr.style.display = 'flex';
-document.querySelectorAll('.bot-tab-view').forEach(view => {
-view.classList.remove('active');
-view.style.display = 'none';
-});
-const scrollBox = document.querySelector('#tradingOverlay .bot-container') || document.getElementById('tradingOverlay');
-if (scrollBox) scrollBox.scrollTop = 0;
-const tradeDesk = document.getElementById("exchangeTerminalOverlay");
-const tradeHost = document.getElementById("tradeTabContainer");
-if (normalizedTab === 'Bot' || normalizedTab === 'Home') {
-const homeView = document.getElementById('tabViewHome');
-const botView = document.getElementById('tabViewBot');
-if (homeView) {
-homeView.classList.add('active');
-homeView.style.display = 'block';
-}
-if (botView) {
-botView.classList.add('active');
-botView.style.display = 'block';
-}
-} else if (normalizedTab === 'Trade') {
-const tradeView = document.getElementById('tabViewTrade');
-if (tradeView) {
-tradeView.classList.add('active');
-tradeView.style.display = 'block';
-}
-if (tradeDesk && tradeHost) {
-tradeDesk.style.position = "static";
-tradeDesk.style.display = "block";
-tradeDesk.style.zIndex = "auto";
-tradeDesk.style.padding = "0 0 20px 0";
-if (!tradeHost.contains(tradeDesk)) {
-tradeHost.appendChild(tradeDesk);
-}
-requestAnimationFrame(() => {
-try {
-refreshExchangeBalances();
-renderLiveOrderBook();
-renderProfessionalOrderDesk(latestBackendState);
-} catch(err) {}
-});
-setTimeout(() => {
-try { initTradeManualChart(currentTradeChartInterval); } catch(e) {}
-}, 80);
-}
-} else if (normalizedTab === 'Airdrop') {
-const airdropView = document.getElementById('tabViewAirdrop');
-if (airdropView) {
-airdropView.classList.add('active');
-airdropView.style.display = 'block';
-requestAnimationFrame(() => {
-renderAirdropProductsGrid();
-updateAirdropUserBalanceUI();
-});
-}
-} else if (normalizedTab === 'Assets') {
-const walletView = document.getElementById('tabViewWallet');
-if (walletView) {
-walletView.classList.add('active');
-walletView.style.display = 'block';
-requestAnimationFrame(() => {
-renderWalletTabView();
-});
-}
-}
-}
+
 function renderWalletTabView() {
 const pillLabel = document.getElementById("trust-wallet-pill-label");
 const connBtn = document.getElementById("trust-wallet-connect-btn");
@@ -12903,11 +12768,154 @@ return;
 }
 switchBotNavigation(tab);
 }
-(function initNavScrollAndDrag() {
+function goToNavTab(tabName) {
+const norm = (tabName === 'Wallet' || tabName === 'Assets') ? 'Assets' : tabName;
+const overlay = document.getElementById('tradingOverlay');
+const homeNav = document.getElementById('homeBottomNavBar');
+const landingPage = document.getElementById('landingPage');
+if (landingPage && landingPage.style.display !== 'none') {
+landingPage.style.display = 'none';
+}
+document.querySelectorAll('.home-nav-item, .bot-nav-item').forEach(btn => {
+const key = btn.getAttribute('data-nav-key') || '';
+if (key === norm || (norm === 'Assets' && (key === 'Assets' || key === 'Wallet')) || (norm === 'Home' && key === 'Home')) {
+btn.classList.add('active');
+} else {
+btn.classList.remove('active');
+}
+});
+if (overlay) {
+overlay.classList.add('active');
+overlay.style.display = 'flex';
+}
+if (homeNav) {
+homeNav.style.display = 'none';
+}
+syncInnerHeaderId();
+switchBotNavigation(norm);
+startPriceInterval();
+}
+
+function switchBotNavigation(tab) {
+const normalizedTab = (tab === 'Wallet' || tab === 'Assets') ? 'Assets' : tab;
+const navBar = document.getElementById('botBottomNavBar');
+if (navBar) {
+navBar.classList.remove('nav-hidden');
+}
+const innerHdr = document.getElementById('innerPageTopHeader');
+if (innerHdr) innerHdr.style.display = 'flex';
+document.querySelectorAll('.bot-tab-view').forEach(view => {
+view.classList.remove('active');
+view.style.display = 'none';
+});
+const scrollBox = document.querySelector('#tradingOverlay .bot-container') || document.getElementById('tradingOverlay');
+if (scrollBox) scrollBox.scrollTop = 0;
+if (normalizedTab === 'Home') {
+const homeView = document.getElementById('tabViewHome');
+if (homeView) {
+homeView.classList.add('active');
+homeView.style.display = 'block';
+}
+requestAnimationFrame(() => {
+initTradingViewChart(currentChartInterval);
+});
+} else if (normalizedTab === 'Bot') {
+const botView = document.getElementById('tabViewBot');
+if (botView) {
+botView.classList.add('active');
+botView.style.display = 'block';
+}
+runBotTabRotatingBrainCycle();
+} else if (normalizedTab === 'Trade') {
+const tradeView = document.getElementById('tabViewTrade');
+if (tradeView) {
+tradeView.classList.add('active');
+tradeView.style.display = 'block';
+}
+const tradeDesk = document.getElementById("exchangeTerminalOverlay");
+if (tradeDesk) {
+tradeDesk.style.display = "block";
+tradeDesk.style.position = "static";
+tradeDesk.style.zIndex = "auto";
+}
+requestAnimationFrame(() => {
+try {
+refreshExchangeBalances();
+renderLiveOrderBook();
+renderProfessionalOrderDesk(latestBackendState);
+} catch(err) {}
+});
+setTimeout(() => {
+try { initTradeManualChart(currentTradeChartInterval); } catch(e) {}
+}, 80);
+} else if (normalizedTab === 'Airdrop') {
+const airdropView = document.getElementById('tabViewAirdrop');
+if (airdropView) {
+airdropView.classList.add('active');
+airdropView.style.display = 'block';
+requestAnimationFrame(() => {
+renderAirdropProductsGrid();
+updateAirdropUserBalanceUI();
+});
+}
+} else if (normalizedTab === 'Assets') {
+const walletView = document.getElementById('tabViewWallet');
+if (walletView) {
+walletView.classList.add('active');
+walletView.style.display = 'block';
+requestAnimationFrame(() => {
+renderWalletTabView();
+});
+}
+}
+}
+
+(function initHomeNavScrollAndHeaderSync() {
+const attachIdObserver = function() {
+syncInnerHeaderId();
+const srcEl = document.getElementById('headerIdDisplay');
+if (srcEl && typeof MutationObserver !== 'undefined') {
+new MutationObserver(syncInnerHeaderId).observe(srcEl, { childList: true, characterData: true, subtree: true });
+}
+};
+let lastWinY = 0;
+window.addEventListener('scroll', function() {
+const curY = window.pageYOffset || document.documentElement.scrollTop || 0;
 const hNav = document.getElementById('homeBottomNavBar');
+if (hNav && hNav.style.display !== 'none') {
+if (curY > lastWinY && curY > 50) {
+hNav.classList.add('nav-hidden');
+} else if (curY < lastWinY) {
+hNav.classList.remove('nav-hidden');
+}
+}
+lastWinY = curY <= 0 ? 0 : curY;
+}, { passive: true });
+
+const bootAll = function() {
+attachIdObserver();
+const bContainer = document.querySelector('.bot-container');
+let lastBotY = 0;
+if (bContainer) {
+bContainer.addEventListener('scroll', function() {
+const curY = bContainer.scrollTop || 0;
 const bNav = document.getElementById('botBottomNavBar');
-if (hNav) hNav.classList.remove('nav-hidden');
-if (bNav) bNav.classList.remove('nav-hidden');
+if (bNav) {
+if (curY > lastBotY && curY > 50) {
+bNav.classList.add('nav-hidden');
+} else if (curY < lastBotY) {
+bNav.classList.remove('nav-hidden');
+}
+}
+lastBotY = curY <= 0 ? 0 : curY;
+}, { passive: true });
+}
+};
+if (document.readyState === 'loading') {
+document.addEventListener('DOMContentLoaded', bootAll);
+} else {
+bootAll();
+}
 })();
 function renderAutoLoopsUI(loops) {
 const listEl = document.getElementById("atl-active-slots-list");
