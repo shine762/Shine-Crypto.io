@@ -1,22 +1,3 @@
-
-// Auto-protect Material Icons from Google Translate text corruption
-(function protectMaterialIconsGlobal() {
-  function shield() {
-    document.querySelectorAll('.material-icons, .material-icons-outlined, [class*="material-icons"]').forEach(function(el) {
-      if (!el.classList.contains('notranslate')) el.classList.add('notranslate');
-      if (el.getAttribute('translate') !== 'no') el.setAttribute('translate', 'no');
-    });
-  }
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', shield);
-  } else {
-    shield();
-  }
-  try {
-    new MutationObserver(shield).observe(document.documentElement, { childList: true, subtree: true });
-  } catch(e) {}
-})();
-
 const SHINE_NET_CONFIG = {
 IS_MAINNET: false,
 chainIdDec: 97,
@@ -10879,9 +10860,6 @@ return;
 const dexRes = null;
 dismissedOrderIds.add(posId);
 if (latestBackendState && Array.isArray(latestBackendState.walletActivePositions)) {
-  latestBackendState.walletActivePositions = latestBackendState.walletActivePositions.filter(p => p.id !== posId && !dismissedOrderIds.has(p.id));
-}
-if (latestBackendState && Array.isArray(latestBackendState.walletActivePositions)) {
 latestBackendState.walletActivePositions = latestBackendState.walletActivePositions.filter(p => p.id !== posId);
 let remSol = 0.0;
 let remInv = 0.0;
@@ -10935,7 +10913,7 @@ openOrders = [...data.walletOpenOrders];
 } else if (data && Array.isArray(data.openOrders)) {
 openOrders = [...data.openOrders];
 }
-let positions = (data && data.walletActivePositions && Array.isArray(data.walletActivePositions)) ? data.walletActivePositions.filter(p => !dismissedOrderIds.has(p.id) && (!p.walletAddress || !userWallet || p.walletAddress.toLowerCase() === userWallet.toLowerCase())) : [];
+let positions = (data && data.walletActivePositions && Array.isArray(data.walletActivePositions)) ? [...data.walletActivePositions] : [];
 let historyTrades = (data && data.manualTradesHistory && Array.isArray(data.manualTradesHistory)) ? data.manualTradesHistory : ((data && data.tradesHistory && Array.isArray(data.tradesHistory)) ? data.tradesHistory.filter(t => {
 const ordId = String(t.orderId || "");
 const execType = String(t.execType || "");
