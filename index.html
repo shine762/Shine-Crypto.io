@@ -1247,253 +1247,7 @@ Root Owner Account
     <div class="zk-slot-chip" data-zk-bot="11"><div style="min-width:0;width:100%;text-align:center;"><div style="font-size:8px;font-weight:800;color:#ecfdf5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">12. OMEGA</div><div style="font-size:9px;font-weight:800;color:#f472b6;font-family:monospace;">$624</div></div></div>
   </div>
 </div>
-<div id="exchangeTerminalOverlay" class="login-overlay" style="z-index: 16000; overflow-y: auto; padding: 18px 18px 25% 18px; position: fixed; top: 0; left: 0; width: 100%; min-height: 125%; height: auto; background: #0b0e14; box-sizing: border-box; display: none;">
-<div style="background: #11151e; border: 1px solid #1a202c; border-radius: 12px; padding: 10px 14px; margin: 0 auto 12px auto; width: 100%; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; font-family: monospace; text-align: center; box-sizing: border-box;">
-<div style="display: flex; align-items: center; justify-content: center;">
-<select id="ex-pair-select" onchange="switchExchangeSymbol(this.value)" style="background: transparent; border: none; color: #ffffff; font-size: 12px; font-weight: 900; font-family: monospace; padding: 0; outline: none; cursor: pointer; text-align: center;">
-<option value="SOL/USDT" style="background: #11151e; color: #ffffff;">SOL/USDT</option>
-<option value="BNB/USDT" style="background: #11151e; color: #ffffff;">BNB/USDT</option>
-<option value="ETH/USDT" style="background: #11151e; color: #ffffff;">ETH/USDT</option>
-<option value="BTC/USDT" style="background: #11151e; color: #ffffff;">BTC/USDT</option>
-<option value="SHINE/USDT" style="background: #11151e; color: #ffffff;">SHINE/USDT</option>
-</select>
-</div>
-<div style="display: flex; align-items: center; justify-content: center; border-left: 1px solid rgba(255,255,255,0.05);">
-<span style="color: #00c087; font-size: 12px; font-weight: 900; letter-spacing: 0.4px;">SPOT</span>
-</div>
-<div style="display: flex; align-items: center; justify-content: center; border-left: 1px solid rgba(255,255,255,0.05);">
-<span id="ex-header-wallet-usdt" style="color: #ffffff; font-size: 12px; font-weight: 900; font-family: monospace; white-space: nowrap;">0.00 USDT</span>
-</div>
-<div id="ex-wallet-btn" onclick="openConnectModal()" style="display: flex; align-items: center; justify-content: center; gap: 4px; border-left: 1px solid rgba(255,255,255,0.05); color: #00c087; font-size: 12px; font-weight: 900; font-family: monospace; cursor: pointer; white-space: nowrap;">
-<i class="material-icons" style="font-size: 14px; color: #00c087;">account_balance_wallet</i>
-<span id="ex-wallet-btn-text">CONNECT</span>
-</div>
-</div>
-<div style="background: #11151e; border: 1px solid #1a202c; border-radius: 12px; padding: 8px 6px; margin: 0 auto 16px auto; width: 100%; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; font-family: monospace; text-align: center; box-sizing: border-box; overflow: hidden;">
-<div style="display: flex; flex-direction: column; align-items: center;">
-<div style="color: #64748b; font-size: 10px; font-weight: 800; text-transform: uppercase;">24h High</div>
-<div id="ex-high-24h" style="color: #ffffff; font-size: 12px; font-weight: 900; margin-top: 3px;">$0.00</div>
-</div>
-<div style="display: flex; flex-direction: column; align-items: center; border-left: 1px solid rgba(255,255,255,0.05);">
-<div style="color: #64748b; font-size: 10px; font-weight: 800; text-transform: uppercase;">24h Low</div>
-<div id="ex-low-24h" style="color: #ffffff; font-size: 12px; font-weight: 900; margin-top: 3px;">$0.00</div>
-</div>
-<div style="display: flex; flex-direction: column; align-items: center; border-left: 1px solid rgba(255,255,255,0.05);">
-<div style="color: #64748b; font-size: 10px; font-weight: 800; text-transform: uppercase; white-space: nowrap;">24H Vol</div>
-<div id="ex-vol-24h" style="color: #ffffff; font-size: 12px; font-weight: 900; margin-top: 3px;">0</div>
-</div>
-<div style="display: flex; flex-direction: column; align-items: center; border-left: 1px solid rgba(255,255,255,0.05);">
-<div style="color: #64748b; font-size: 10px; font-weight: 800; text-transform: uppercase;">Buyers</div>
-<div id="ex-buyers-count" style="color: #00c087; font-size: 12px; font-weight: 900; margin-top: 3px;">50% BUY</div>
-</div>
-</div>
-<div style="display: grid; grid-template-columns: 1.15fr 1fr; gap: 14px; align-items: start; min-height: auto;">
-<div style="display: flex; flex-direction: column; justify-content: space-between; gap: 12px; height: 100%;">
-<div style="display: flex; background: #151a24; border-radius: 8px; padding: 3px;">
-<button id="ex-tab-buy" onclick="switchExchangeTab('BUY')" style="flex: 1; background: #00c087; color: #000; border: none; padding: 9px 0; border-radius: 6px; font-weight: 900; font-size: 12px; cursor: pointer;">Buy</button>
-<button id="ex-tab-sell" onclick="switchExchangeTab('SELL')" style="flex: 1; background: transparent; color: #757575; border: none; padding: 9px 0; border-radius: 6px; font-weight: 900; font-size: 12px; cursor: pointer;">Sell</button>
-</div>
-<div onclick="toggleOrderTypeSheet(event)" style="background: #151a24; border: 1px solid #232b3b; border-radius: 8px; padding: 10px 12px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; user-select: none;">
-<span style="color: #8c8ca1; font-size: 12px; font-weight: 800;">Order Type</span>
-<div style="display: flex; align-items: center; gap: 4px;">
-<span id="ex-current-ordertype" style="color: #fff; font-size: 13px; font-weight: 900;">Market</span>
-<i class="material-icons" style="font-size: 16px; color: #8c8ca1;">arrow_drop_down</i>
-</div>
-</div>
-<div id="atl-config-box" style="display: none; background: rgba(0, 192, 135, 0.05); border: 1px solid rgba(0, 192, 135, 0.3); border-radius: 10px; padding: 12px; flex-direction: column; gap: 10px; font-family: monospace;">
-<div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255,255,255,0.06); padding-bottom: 6px;">
-<span style="color: #00c087; font-size: 11px; font-weight: 900;">MULTI-GRID LOOP</span>
-<div style="display: flex; align-items: center; gap: 8px;">
-<span id="atl-slots-counter" style="color: #8c8ca1; font-size: 10px; font-weight: bold;">0/10 SLOTS</span>
-<button type="button" onclick="showAddLoopSlotForm()" style="background: #00c087; color: #000; border: none; border-radius: 4px; padding: 2px 8px; font-size: 11px; font-weight: 900; cursor: pointer; display: flex; align-items: center; gap: 2px;">
-<i class="material-icons" style="font-size: 14px;">add</i> ADD
-</button>
-</div>
-</div>
-<div id="atl-slot-input-area" style="display: flex; flex-direction: column; gap: 8px; background: rgba(0,0,0,0.3); padding: 8px; border-radius: 8px; border: 1px dashed rgba(0,192,135,0.3);">
-<div style="display: flex; gap: 6px;">
-<div style="flex: 1;">
-<div style="color: #8c8ca1; font-size: 9px; font-weight: bold;">BUY TRIGGER ($)</div>
-<input type="number" id="atl-buy-trigger" placeholder="90" style="width: 100%; background: #151a24; border: 1px solid #232b3b; color: #fff; padding: 6px; border-radius: 6px; font-size: 12px; font-weight: bold; box-sizing: border-box;">
-</div>
-<div style="width: 75px;">
-<div style="color: #8c8ca1; font-size: 9px; font-weight: bold;">BUY CB %</div>
-<input type="number" id="atl-buy-cb" value="0.01" step="0.01" style="width: 100%; background: #151a24; border: 1px solid #232b3b; color: #00c087; padding: 6px; border-radius: 6px; font-size: 12px; font-weight: bold; box-sizing: border-box;">
-</div>
-</div>
-<div style="display: flex; gap: 6px;">
-<div style="flex: 1;">
-<div style="color: #8c8ca1; font-size: 9px; font-weight: bold;">SELL TRIGGER ($)</div>
-<input type="number" id="atl-sell-trigger" placeholder="100" style="width: 100%; background: #151a24; border: 1px solid #232b3b; color: #fff; padding: 6px; border-radius: 6px; font-size: 12px; font-weight: bold; box-sizing: border-box;">
-</div>
-<div style="width: 75px;">
-<div style="color: #8c8ca1; font-size: 9px; font-weight: bold;">SELL CB %</div>
-<input type="number" id="atl-sell-cb" value="0.01" step="0.01" style="width: 100%; background: #151a24; border: 1px solid #232b3b; color: #FFD700; padding: 6px; border-radius: 6px; font-size: 12px; font-weight: bold; box-sizing: border-box;">
-</div>
-</div>
-<div style="display: flex; justify-content: space-between; align-items: center; background: #151a24; padding: 6px 8px; border-radius: 6px;">
-<span style="color: #ffffff; font-size: 10px; font-weight: 800;">AUTO REPEAT (LOOP)</span>
-<input type="checkbox" id="atl-auto-repeat" checked style="accent-color: #00c087; cursor: pointer; width: 15px; height: 15px;">
-</div>
-</div>
-<div id="atl-active-slots-list" style="display: flex; flex-direction: column; gap: 6px;"></div>
-</div>
-<div id="dynamic-order-fields" style="display: flex; flex-direction: column; gap: 8px;">
-<div id="ex-price-field-box" style="background: #151a24; border: 1px solid #232b3b; border-radius: 8px; padding: 10px 12px; color: #64748b; font-size: 12px; font-weight: bold; display: flex; justify-content: space-between; align-items: center;">
-<span id="ex-price-field-text">Fill at market price</span>
-<input type="number" id="ex-custom-price-input" placeholder="0.00" style="display: none; background: transparent; border: none; color: #fff; font-size: 14px; font-weight: 900; width: 100px; text-align: right; outline: none; font-family: monospace;">
-</div>
-<div id="ex-stop-field-box" style="display: none; background: #151a24; border: 1px solid #232b3b; border-radius: 8px; padding: 10px 12px; justify-content: space-between; align-items: center;">
-<span id="ex-stop-field-text" style="color: #8c8ca1; font-size: 12px; font-weight: bold;">Stop Price</span>
-<input type="number" id="ex-stop-price-input" placeholder="0.00" style="background: transparent; border: none; color: #f6465d; font-size: 14px; font-weight: 900; width: 100px; text-align: right; outline: none; font-family: monospace;">
-</div>
-<div id="ex-callback-field-box" style="display: none; background: #151a24; border: 1px solid #232b3b; border-radius: 8px; padding: 10px 12px; justify-content: space-between; align-items: center;">
-<span style="color: #8c8ca1; font-size: 12px; font-weight: bold;">Callback %</span>
-<input type="number" id="ex-callback-input" value="1.0" step="0.1" style="background: transparent; border: none; color: #00c087; font-size: 14px; font-weight: 900; width: 80px; text-align: right; outline: none; font-family: monospace;">
-</div>
-</div>
-<div style="background: #151a24; border: 1px solid #232b3b; border-radius: 8px; padding: 8px 12px; display: flex; justify-content: space-between; align-items: center;">
-<span style="color: #8c8ca1; font-size: 12px;">Amount</span>
-<div style="display: flex; align-items: center; gap: 6px;">
-<input type="number" id="ex-input-amount" placeholder="0.00" style="background: transparent; border: none; color: #fff; font-size: 15px; font-weight: bold; width: 90px; text-align: right; outline: none;">
-<span id="ex-unit-label" style="color: #8c8ca1; font-size: 11px; font-weight: bold;">USDT</span>
-</div>
-</div>
-<div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;">
-<button onclick="setExchangePct(25)" style="background: #1c2433; border: 1px solid #2d3748; color: #a0aec0; border-radius: 6px; padding: 6px 0; font-size: 10px; font-weight: bold; cursor: pointer;">25%</button>
-<button onclick="setExchangePct(50)" style="background: #1c2433; border: 1px solid #2d3748; color: #a0aec0; border-radius: 6px; padding: 6px 0; font-size: 10px; font-weight: bold; cursor: pointer;">50%</button>
-<button onclick="setExchangePct(75)" style="background: #1c2433; border: 1px solid #2d3748; color: #a0aec0; border-radius: 6px; padding: 6px 0; font-size: 10px; font-weight: bold; cursor: pointer;">75%</button>
-<button onclick="setExchangePct(100)" style="background: #1c2433; border: 1px solid #2d3748; color: #a0aec0; border-radius: 6px; padding: 6px 0; font-size: 10px; font-weight: bold; cursor: pointer;">100%</button>
-</div>
-<div style="display: flex; justify-content: space-between; font-size: 11px; color: #718096;">
-<span>Available</span>
-<span id="ex-avail-bal" style="color: #fff; font-family: monospace; font-weight: bold;">0.00 USDT</span>
-</div>
-<button id="ex-btn-submit" onclick="executeExchangeAction()" style="width: 100%; background: #00c087; color: #000; border: none; padding: 15px 0; border-radius: 10px; font-weight: 900; font-size: 14px; cursor: pointer; margin-top: 4px; box-shadow: 0 4px 14px rgba(0,192,135,0.3);">
-Buy SOL
-</button>
-<div style="background: rgba(255,255,255,0.02); border: 1px solid #1a202c; border-radius: 8px; padding: 10px; display: flex; flex-direction: column; gap: 4px;">
-<div style="display: flex; justify-content: space-between; align-items: center;">
-<span style="color: #5C6BC0; font-size: 11px; font-weight: 900; letter-spacing: 0.5px;">WALLET AVG ENTRY</span>
-<span id="ex-wallet-avg-entry" style="color: #fff; font-size: 14px; font-weight: 900; font-family: monospace;">$0.00</span>
-</div>
-<div style="display: flex; justify-content: space-between; align-items: center; font-size: 11px; font-family: monospace;">
-<span style="color: #64748b;">INVESTED:</span>
-<span style="color: #00c087; font-weight: bold;"><span id="ex-wallet-invested-disp">$0.00</span> (<span id="ex-wallet-sol-disp">0.0000</span> <span id="ex-wallet-sym-label">SOL</span>)</span>
-</div>
-</div>
-<div style="background: rgba(0, 192, 135, 0.03); border: 1px solid rgba(0, 192, 135, 0.2); border-radius: 10px; padding: 12px; display: flex; flex-direction: column; gap: 8px;">
-<div style="display: flex; justify-content: space-between; align-items: center;">
-<div style="display: flex; align-items: center; gap: 6px;">
-<div id="ex-signal-pulse-dot" style="width: 8px; height: 8px; background: #00c087; border-radius: 50%; box-shadow: 0 0 10px #00c087; animation: livePulseDot 1.2s infinite;"></div>
-<span style="color: #ffffff; font-size: 11px; font-weight: 900; letter-spacing: 0.5px;">SIGNAL</span>
-</div>
-<span id="ex-signal-action-badge" style="background: rgba(0, 192, 135, 0.2); color: #00c087; border: 1px solid #00c087; padding: 2px 7px; border-radius: 4px; font-size: 10px; font-weight: 900; font-family: monospace;">STRONG BUY</span>
-</div>
-<div style="display: flex; flex-direction: column; gap: 5px; font-family: monospace; font-size: 11px; padding-top: 4px;">
-<div style="display: flex; justify-content: space-between; align-items: center;">
-<span style="color: #8c8ca1;">ENTRY (BUY HERE):</span>
-<span id="ex-signal-entry-val" style="color: #00c087; font-weight: 900;">$0.00</span>
-</div>
-<div style="display: flex; justify-content: space-between; align-items: center;">
-<span style="color: #8c8ca1;">TARGET (SELL HERE):</span>
-<span id="ex-signal-target-val" style="color: #FFD700; font-weight: 900;">$0.00 (+1.2%)</span>
-</div>
-</div>
-</div>
-</div>
-<div style="background: #11151e; border: 1px solid #1a202c; border-radius: 8px; padding: 14px 10px; display: flex; flex-direction: column; justify-content: space-between; gap: 8px; box-sizing: border-box; height: 100%;">
-<div style="display: flex; flex-direction: column; gap: 6px;">
-<div style="display: flex; justify-content: space-between; font-size: 10px; color: #64748b; font-weight: 700; text-transform: uppercase;">
-<span>Price(USDT)</span>
-<span>Qty(SOL)</span>
-</div>
-<div id="ex-asks-book" style="display: flex; flex-direction: column; gap: 5px; font-family: monospace; font-size: 13px; font-weight: 700;"></div>
-</div>
-<div style="padding: 10px 0; text-align: center; border-top: 1px solid #1a202c; border-bottom: 1px solid #1a202c; margin: 2px 0;">
-<div id="ex-mid-price" style="font-size: 22px; font-weight: 900; color: #00c087; font-family: monospace; letter-spacing: 0.5px;">$0.00</div>
-</div>
-<div style="display: flex; flex-direction: column; gap: 6px;">
-<div id="ex-bids-book" style="display: flex; flex-direction: column; gap: 5px; font-family: monospace; font-size: 13px; font-weight: 700;"></div>
-</div>
-<div style="border-top: 1px solid #1a202c; padding-top: 10px; display: flex; flex-direction: column; gap: 8px; margin-top: auto;">
-<div style="background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.05); border-radius: 6px; padding: 8px;">
-<div style="color: #64748b; font-size: 9px; text-transform: uppercase; font-weight: bold; margin-bottom: 4px;">Portfolio Assets</div>
-<div style="display: flex; justify-content: space-between; font-size: 11px; font-family: monospace;">
-<span style="color: #8c8ca1;">USDT</span>
-<span id="ex-port-usdt" style="color: #fff; font-weight: bold;">$0.00</span>
-</div>
-<div style="display: flex; justify-content: space-between; font-size: 11px; font-family: monospace; margin-top: 2px;">
-<span style="color: #8c8ca1;">SOL</span>
-<span id="ex-port-sol" style="color: #00c087; font-weight: bold;">0.0000</span>
-</div>
-</div>
-<div style="background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.05); border-radius: 6px; padding: 8px;">
-<div style="display: flex; justify-content: space-between; align-items: baseline;">
-<span style="color: #64748b; font-size: 9px; text-transform: uppercase; font-weight: bold;">Unrealized P&L</span>
-<span id="ex-unrealized-pct" style="color: #00c087; font-size: 10px; font-weight: bold;">+0.00%</span>
-</div>
-<div id="ex-unrealized-pnl" style="color: #00c087; font-size: 14px; font-weight: 900; font-family: monospace; margin-top: 2px;">+$0.00</div>
-</div>
-<div style="background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.05); border-radius: 6px; padding: 8px;">
-<div style="color: #64748b; font-size: 9px; text-transform: uppercase; font-weight: bold;">Net Realized Profit</div>
-<div id="ex-realized-pnl" style="color: #4CAF50; font-size: 14px; font-weight: 900; font-family: monospace; margin-top: 2px;">+$0.00</div>
-</div>
-</div>
-</div>
-</div>
-<div id="exchangeOrdersSection" style="margin-top: 20px; border-top: 1px solid #1a202c; padding-top: 14px; padding-bottom: 6px;">
-<div style="display: flex; justify-content: space-between; align-items: center; overflow-x: auto; padding-bottom: 8px; border-bottom: 1px solid rgba(255,255,255,0.05); gap: 16px; white-space: nowrap;">
-<div style="display: flex; align-items: center; gap: 16px;">
-<div id="tab-opt-open-orders" onclick="switchExchangeOrderSubTab('OPEN')" style="color: #ffffff; font-size: 14px; font-weight: 800; cursor: pointer; display: flex; align-items: center; gap: 4px;">
-<span>Orders(<span id="user-open-orders-count">0</span>)</span>
-<i class="material-icons" style="font-size: 14px; color: #718096;">arrow_drop_down</i>
-</div>
-<span id="tab-opt-positions" onclick="switchExchangeOrderSubTab('POSITIONS')" style="color: #718096; font-size: 14px; font-weight: 700; cursor: pointer;">Positions(<span id="user-positions-count">0</span>)</span>
-<span id="tab-opt-history-orders" onclick="switchExchangeOrderSubTab('HISTORY')" style="color: #718096; font-size: 14px; font-weight: 700; cursor: pointer;">History</span>
-<span onclick="openEliteTradesModal()" style="color: #718096; font-size: 14px; font-weight: 700; cursor: pointer;">Elite trades</span>
-<span id="tab-opt-bots-btn" onclick="switchExchangeOrderSubTab('BOTS')" style="color: #718096; font-size: 14px; font-weight: 700; cursor: pointer;">Bots(<span id="user-copy-bots-count">0</span>)</span>
-<span id="tab-opt-chart-btn" onclick="toggleTradeChartVisibility()" style="color: #718096; font-size: 14px; font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 3px;"><i class="material-icons" style="font-size: 16px;">show_chart</i>Chart</span>
-</div>
-<i class="material-icons" onclick="switchExchangeOrderSubTab('HISTORY')" style="color: #718096; font-size: 18px; cursor: pointer;">history</i>
-</div>
-<div style="display: flex; justify-content: space-between; align-items: center; padding: 12px 0 14px 0;">
-<label style="display: flex; align-items: center; gap: 6px; cursor: pointer; color: #718096; font-size: 12px; font-weight: 600;">
-<input type="checkbox" id="exShowCurrentOrdersChk" checked onchange="renderProfessionalOrderDesk(latestBackendState)" style="accent-color: #00c087; width: 14px; height: 14px; cursor: pointer;">
-<span>Show current</span>
-</label>
-<button onclick="cancelAllUserOrders()" style="background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1); color: #e2e8f0; padding: 4px 12px; border-radius: 6px; font-size: 11px; font-weight: 700; cursor: pointer;">Cancel all</button>
-</div>
-<div id="user-open-orders-list" style="display: flex; flex-direction: column; gap: 10px;">
-<div style="text-align: center; color: #4a5568; font-size: 12px; padding: 20px 0;">NO OPEN ORDERS</div>
-</div>
-<div id="user-positions-list" style="display: none; flex-direction: column; gap: 10px;">
-<div style="text-align: center; color: #4a5568; font-size: 12px; padding: 20px 0;">NO ACTIVE HOLDINGS</div>
-</div>
-<div id="user-history-orders-list" style="display: none; flex-direction: column; gap: 10px;">
-<div style="text-align: center; color: #4a5568; font-size: 12px; padding: 20px 0;">NO EXECUTED TRADES</div>
-</div>
-<div id="user-bots-list" style="display: none; flex-direction: column; gap: 10px;">
-<div style="text-align: center; color: #4a5568; font-size: 12px; padding: 20px 0;">NO ACTIVE COPY TRADING BOTS</div>
-</div>
-</div>
-<div id="tradeManualChartWrapper" class="chart-container" style="display: none; background: #11151e; border: 1px solid #1a202c; border-radius: 14px; margin-top: 4px; margin-bottom: 30px; overflow: hidden; width: 100%; max-width: 100%; box-sizing: border-box;">
-<div style="display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; background: #151a24; border-bottom: 1px solid #1a202c;">
-<div style="display: flex; gap: 6px;">
-<div class="interval-btn active" id="tint-1m" onclick="changeTradeInterval('1m')">1m</div>
-<div class="interval-btn" id="tint-15m" onclick="changeTradeInterval('15m')">15m</div>
-<div class="interval-btn" id="tint-1h" onclick="changeTradeInterval('1h')">1h</div>
-<div class="interval-btn" id="tint-4h" onclick="changeTradeInterval('4h')">4h</div>
-<div class="interval-btn" id="tint-1d" onclick="changeTradeInterval('1d')">1D</div>
-</div>
-<div style="display: flex; align-items: center; gap: 8px;">
-<span style="color: #00e5ff; font-size: 11px; font-family: monospace; font-weight: 800;">SOL/USDT</span>
-<i class="material-icons" onclick="toggleTradeChartVisibility()" style="color: #8c8ca1; font-size: 18px; cursor: pointer;">close</i>
-</div>
-</div>
-<div id="custom_trade_chart" style="width: 100%; height: 580px; aspect-ratio: 9/16; position: relative; background: #0b0e14;"></div>
-</div>
-</div>
+
 <div class="bot-card">
 <div style="display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 12px; margin-bottom: 14px;">
 <div style="display: flex; align-items: center; gap: 8px;">
@@ -1708,9 +1462,7 @@ BRAIN: Analyzing liquidity pools and monitoring price volatility...
 </div>
 <div id="dynamic-phases-container"></div>
 </div>
-<div id="tabViewTrade" class="bot-tab-view">
-<div id="tradeTabContainer"></div>
-</div>
+
 <div id="tabViewBot" class="bot-tab-view">
 <div class="bot-card" style="margin-bottom: 16px;">
 <div style="display: flex; align-items: center; justify-content: center; border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 10px; margin-bottom: 12px; gap: 8px;">
@@ -2820,7 +2572,259 @@ Connecting to backend live stream...
 <div id="airdropInventoryView" style="display: none; flex-direction: column; gap: 12px;"></div>
 <div id="airdropHistoryView" style="display: none; flex-direction: column; gap: 10px;"></div>
 </div>
-<div id="tabViewWallet" class="bot-tab-view" style="display: none; width: 100vw !important; margin-left: calc(-50vw + 50%) !important; margin-right: calc(-50vw + 50%) !important; padding: 2px 16px 85px 16px !important; box-sizing: border-box !important; font-family: 'Plus Jakarta Sans', -apple-system, sans-serif;">
+<div id="tabViewTrade" class="bot-tab-view">
+<div id="tradeTabContainer">
+<div id="exchangeTerminalOverlay" style="width: 100%; max-width: 480px; margin: 0 auto; padding: 0 0 96px 0; box-sizing: border-box; overflow-x: hidden; display: block;">
+<div style="background: #11151e; border: 1px solid #1a202c; border-radius: 12px; padding: 10px 14px; margin: 0 auto 12px auto; width: 100%; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; font-family: monospace; text-align: center; box-sizing: border-box;">
+<div style="display: flex; align-items: center; justify-content: center;">
+<select id="ex-pair-select" onchange="switchExchangeSymbol(this.value)" style="background: transparent; border: none; color: #ffffff; font-size: 12px; font-weight: 900; font-family: monospace; padding: 0; outline: none; cursor: pointer; text-align: center;">
+<option value="SOL/USDT" style="background: #11151e; color: #ffffff;">SOL/USDT</option>
+<option value="BNB/USDT" style="background: #11151e; color: #ffffff;">BNB/USDT</option>
+<option value="ETH/USDT" style="background: #11151e; color: #ffffff;">ETH/USDT</option>
+<option value="BTC/USDT" style="background: #11151e; color: #ffffff;">BTC/USDT</option>
+<option value="SHINE/USDT" style="background: #11151e; color: #ffffff;">SHINE/USDT</option>
+</select>
+</div>
+<div style="display: flex; align-items: center; justify-content: center; border-left: 1px solid rgba(255,255,255,0.05);">
+<span style="color: #00c087; font-size: 12px; font-weight: 900; letter-spacing: 0.4px;">SPOT</span>
+</div>
+<div style="display: flex; align-items: center; justify-content: center; border-left: 1px solid rgba(255,255,255,0.05);">
+<span id="ex-header-wallet-usdt" style="color: #ffffff; font-size: 12px; font-weight: 900; font-family: monospace; white-space: nowrap;">0.00 USDT</span>
+</div>
+<div id="ex-wallet-btn" onclick="openConnectModal()" style="display: flex; align-items: center; justify-content: center; gap: 4px; border-left: 1px solid rgba(255,255,255,0.05); color: #00c087; font-size: 12px; font-weight: 900; font-family: monospace; cursor: pointer; white-space: nowrap;">
+<i class="material-icons" style="font-size: 14px; color: #00c087;">account_balance_wallet</i>
+<span id="ex-wallet-btn-text">CONNECT</span>
+</div>
+</div>
+<div style="background: #11151e; border: 1px solid #1a202c; border-radius: 12px; padding: 8px 6px; margin: 0 auto 16px auto; width: 100%; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; font-family: monospace; text-align: center; box-sizing: border-box; overflow: hidden;">
+<div style="display: flex; flex-direction: column; align-items: center;">
+<div style="color: #64748b; font-size: 10px; font-weight: 800; text-transform: uppercase;">24h High</div>
+<div id="ex-high-24h" style="color: #ffffff; font-size: 12px; font-weight: 900; margin-top: 3px;">$0.00</div>
+</div>
+<div style="display: flex; flex-direction: column; align-items: center; border-left: 1px solid rgba(255,255,255,0.05);">
+<div style="color: #64748b; font-size: 10px; font-weight: 800; text-transform: uppercase;">24h Low</div>
+<div id="ex-low-24h" style="color: #ffffff; font-size: 12px; font-weight: 900; margin-top: 3px;">$0.00</div>
+</div>
+<div style="display: flex; flex-direction: column; align-items: center; border-left: 1px solid rgba(255,255,255,0.05);">
+<div style="color: #64748b; font-size: 10px; font-weight: 800; text-transform: uppercase; white-space: nowrap;">24H Vol</div>
+<div id="ex-vol-24h" style="color: #ffffff; font-size: 12px; font-weight: 900; margin-top: 3px;">0</div>
+</div>
+<div style="display: flex; flex-direction: column; align-items: center; border-left: 1px solid rgba(255,255,255,0.05);">
+<div style="color: #64748b; font-size: 10px; font-weight: 800; text-transform: uppercase;">Buyers</div>
+<div id="ex-buyers-count" style="color: #00c087; font-size: 12px; font-weight: 900; margin-top: 3px;">50% BUY</div>
+</div>
+</div>
+<div style="display: grid; grid-template-columns: 1.15fr 1fr; gap: 14px; align-items: start; min-height: auto;">
+<div style="display: flex; flex-direction: column; justify-content: space-between; gap: 12px; height: 100%;">
+<div style="display: flex; background: #151a24; border-radius: 8px; padding: 3px;">
+<button id="ex-tab-buy" onclick="switchExchangeTab('BUY')" style="flex: 1; background: #00c087; color: #000; border: none; padding: 9px 0; border-radius: 6px; font-weight: 900; font-size: 12px; cursor: pointer;">Buy</button>
+<button id="ex-tab-sell" onclick="switchExchangeTab('SELL')" style="flex: 1; background: transparent; color: #757575; border: none; padding: 9px 0; border-radius: 6px; font-weight: 900; font-size: 12px; cursor: pointer;">Sell</button>
+</div>
+<div onclick="toggleOrderTypeSheet(event)" style="background: #151a24; border: 1px solid #232b3b; border-radius: 8px; padding: 10px 12px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; user-select: none;">
+<span style="color: #8c8ca1; font-size: 12px; font-weight: 800;">Order Type</span>
+<div style="display: flex; align-items: center; gap: 4px;">
+<span id="ex-current-ordertype" style="color: #fff; font-size: 13px; font-weight: 900;">Market</span>
+<i class="material-icons" style="font-size: 16px; color: #8c8ca1;">arrow_drop_down</i>
+</div>
+</div>
+<div id="atl-config-box" style="display: none; background: rgba(0, 192, 135, 0.05); border: 1px solid rgba(0, 192, 135, 0.3); border-radius: 10px; padding: 12px; flex-direction: column; gap: 10px; font-family: monospace;">
+<div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255,255,255,0.06); padding-bottom: 6px;">
+<span style="color: #00c087; font-size: 11px; font-weight: 900;">MULTI-GRID LOOP</span>
+<div style="display: flex; align-items: center; gap: 8px;">
+<span id="atl-slots-counter" style="color: #8c8ca1; font-size: 10px; font-weight: bold;">0/10 SLOTS</span>
+<button type="button" onclick="showAddLoopSlotForm()" style="background: #00c087; color: #000; border: none; border-radius: 4px; padding: 2px 8px; font-size: 11px; font-weight: 900; cursor: pointer; display: flex; align-items: center; gap: 2px;">
+<i class="material-icons" style="font-size: 14px;">add</i> ADD
+</button>
+</div>
+</div>
+<div id="atl-slot-input-area" style="display: flex; flex-direction: column; gap: 8px; background: rgba(0,0,0,0.3); padding: 8px; border-radius: 8px; border: 1px dashed rgba(0,192,135,0.3);">
+<div style="display: flex; gap: 6px;">
+<div style="flex: 1;">
+<div style="color: #8c8ca1; font-size: 9px; font-weight: bold;">BUY TRIGGER ($)</div>
+<input type="number" id="atl-buy-trigger" placeholder="90" style="width: 100%; background: #151a24; border: 1px solid #232b3b; color: #fff; padding: 6px; border-radius: 6px; font-size: 12px; font-weight: bold; box-sizing: border-box;">
+</div>
+<div style="width: 75px;">
+<div style="color: #8c8ca1; font-size: 9px; font-weight: bold;">BUY CB %</div>
+<input type="number" id="atl-buy-cb" value="0.01" step="0.01" style="width: 100%; background: #151a24; border: 1px solid #232b3b; color: #00c087; padding: 6px; border-radius: 6px; font-size: 12px; font-weight: bold; box-sizing: border-box;">
+</div>
+</div>
+<div style="display: flex; gap: 6px;">
+<div style="flex: 1;">
+<div style="color: #8c8ca1; font-size: 9px; font-weight: bold;">SELL TRIGGER ($)</div>
+<input type="number" id="atl-sell-trigger" placeholder="100" style="width: 100%; background: #151a24; border: 1px solid #232b3b; color: #fff; padding: 6px; border-radius: 6px; font-size: 12px; font-weight: bold; box-sizing: border-box;">
+</div>
+<div style="width: 75px;">
+<div style="color: #8c8ca1; font-size: 9px; font-weight: bold;">SELL CB %</div>
+<input type="number" id="atl-sell-cb" value="0.01" step="0.01" style="width: 100%; background: #151a24; border: 1px solid #232b3b; color: #FFD700; padding: 6px; border-radius: 6px; font-size: 12px; font-weight: bold; box-sizing: border-box;">
+</div>
+</div>
+<div style="display: flex; justify-content: space-between; align-items: center; background: #151a24; padding: 6px 8px; border-radius: 6px;">
+<span style="color: #ffffff; font-size: 10px; font-weight: 800;">AUTO REPEAT (LOOP)</span>
+<input type="checkbox" id="atl-auto-repeat" checked style="accent-color: #00c087; cursor: pointer; width: 15px; height: 15px;">
+</div>
+</div>
+<div id="atl-active-slots-list" style="display: flex; flex-direction: column; gap: 6px;"></div>
+</div>
+<div id="dynamic-order-fields" style="display: flex; flex-direction: column; gap: 8px;">
+<div id="ex-price-field-box" style="background: #151a24; border: 1px solid #232b3b; border-radius: 8px; padding: 10px 12px; color: #64748b; font-size: 12px; font-weight: bold; display: flex; justify-content: space-between; align-items: center;">
+<span id="ex-price-field-text">Fill at market price</span>
+<input type="number" id="ex-custom-price-input" placeholder="0.00" style="display: none; background: transparent; border: none; color: #fff; font-size: 14px; font-weight: 900; width: 100px; text-align: right; outline: none; font-family: monospace;">
+</div>
+<div id="ex-stop-field-box" style="display: none; background: #151a24; border: 1px solid #232b3b; border-radius: 8px; padding: 10px 12px; justify-content: space-between; align-items: center;">
+<span id="ex-stop-field-text" style="color: #8c8ca1; font-size: 12px; font-weight: bold;">Stop Price</span>
+<input type="number" id="ex-stop-price-input" placeholder="0.00" style="background: transparent; border: none; color: #f6465d; font-size: 14px; font-weight: 900; width: 100px; text-align: right; outline: none; font-family: monospace;">
+</div>
+<div id="ex-callback-field-box" style="display: none; background: #151a24; border: 1px solid #232b3b; border-radius: 8px; padding: 10px 12px; justify-content: space-between; align-items: center;">
+<span style="color: #8c8ca1; font-size: 12px; font-weight: bold;">Callback %</span>
+<input type="number" id="ex-callback-input" value="1.0" step="0.1" style="background: transparent; border: none; color: #00c087; font-size: 14px; font-weight: 900; width: 80px; text-align: right; outline: none; font-family: monospace;">
+</div>
+</div>
+<div style="background: #151a24; border: 1px solid #232b3b; border-radius: 8px; padding: 8px 12px; display: flex; justify-content: space-between; align-items: center;">
+<span style="color: #8c8ca1; font-size: 12px;">Amount</span>
+<div style="display: flex; align-items: center; gap: 6px;">
+<input type="number" id="ex-input-amount" placeholder="0.00" style="background: transparent; border: none; color: #fff; font-size: 15px; font-weight: bold; width: 90px; text-align: right; outline: none;">
+<span id="ex-unit-label" style="color: #8c8ca1; font-size: 11px; font-weight: bold;">USDT</span>
+</div>
+</div>
+<div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;">
+<button onclick="setExchangePct(25)" style="background: #1c2433; border: 1px solid #2d3748; color: #a0aec0; border-radius: 6px; padding: 6px 0; font-size: 10px; font-weight: bold; cursor: pointer;">25%</button>
+<button onclick="setExchangePct(50)" style="background: #1c2433; border: 1px solid #2d3748; color: #a0aec0; border-radius: 6px; padding: 6px 0; font-size: 10px; font-weight: bold; cursor: pointer;">50%</button>
+<button onclick="setExchangePct(75)" style="background: #1c2433; border: 1px solid #2d3748; color: #a0aec0; border-radius: 6px; padding: 6px 0; font-size: 10px; font-weight: bold; cursor: pointer;">75%</button>
+<button onclick="setExchangePct(100)" style="background: #1c2433; border: 1px solid #2d3748; color: #a0aec0; border-radius: 6px; padding: 6px 0; font-size: 10px; font-weight: bold; cursor: pointer;">100%</button>
+</div>
+<div style="display: flex; justify-content: space-between; font-size: 11px; color: #718096;">
+<span>Available</span>
+<span id="ex-avail-bal" style="color: #fff; font-family: monospace; font-weight: bold;">0.00 USDT</span>
+</div>
+<button id="ex-btn-submit" onclick="executeExchangeAction()" style="width: 100%; background: #00c087; color: #000; border: none; padding: 15px 0; border-radius: 10px; font-weight: 900; font-size: 14px; cursor: pointer; margin-top: 4px; box-shadow: 0 4px 14px rgba(0,192,135,0.3);">
+Buy SOL
+</button>
+<div style="background: rgba(255,255,255,0.02); border: 1px solid #1a202c; border-radius: 8px; padding: 10px; display: flex; flex-direction: column; gap: 4px;">
+<div style="display: flex; justify-content: space-between; align-items: center;">
+<span style="color: #5C6BC0; font-size: 11px; font-weight: 900; letter-spacing: 0.5px;">WALLET AVG ENTRY</span>
+<span id="ex-wallet-avg-entry" style="color: #fff; font-size: 14px; font-weight: 900; font-family: monospace;">$0.00</span>
+</div>
+<div style="display: flex; justify-content: space-between; align-items: center; font-size: 11px; font-family: monospace;">
+<span style="color: #64748b;">INVESTED:</span>
+<span style="color: #00c087; font-weight: bold;"><span id="ex-wallet-invested-disp">$0.00</span> (<span id="ex-wallet-sol-disp">0.0000</span> <span id="ex-wallet-sym-label">SOL</span>)</span>
+</div>
+</div>
+<div style="background: rgba(0, 192, 135, 0.03); border: 1px solid rgba(0, 192, 135, 0.2); border-radius: 10px; padding: 12px; display: flex; flex-direction: column; gap: 8px;">
+<div style="display: flex; justify-content: space-between; align-items: center;">
+<div style="display: flex; align-items: center; gap: 6px;">
+<div id="ex-signal-pulse-dot" style="width: 8px; height: 8px; background: #00c087; border-radius: 50%; box-shadow: 0 0 10px #00c087; animation: livePulseDot 1.2s infinite;"></div>
+<span style="color: #ffffff; font-size: 11px; font-weight: 900; letter-spacing: 0.5px;">SIGNAL</span>
+</div>
+<span id="ex-signal-action-badge" style="background: rgba(0, 192, 135, 0.2); color: #00c087; border: 1px solid #00c087; padding: 2px 7px; border-radius: 4px; font-size: 10px; font-weight: 900; font-family: monospace;">STRONG BUY</span>
+</div>
+<div style="display: flex; flex-direction: column; gap: 5px; font-family: monospace; font-size: 11px; padding-top: 4px;">
+<div style="display: flex; justify-content: space-between; align-items: center;">
+<span style="color: #8c8ca1;">ENTRY (BUY HERE):</span>
+<span id="ex-signal-entry-val" style="color: #00c087; font-weight: 900;">$0.00</span>
+</div>
+<div style="display: flex; justify-content: space-between; align-items: center;">
+<span style="color: #8c8ca1;">TARGET (SELL HERE):</span>
+<span id="ex-signal-target-val" style="color: #FFD700; font-weight: 900;">$0.00 (+1.2%)</span>
+</div>
+</div>
+</div>
+</div>
+<div style="background: #11151e; border: 1px solid #1a202c; border-radius: 8px; padding: 14px 10px; display: flex; flex-direction: column; justify-content: space-between; gap: 8px; box-sizing: border-box; height: 100%;">
+<div style="display: flex; flex-direction: column; gap: 6px;">
+<div style="display: flex; justify-content: space-between; font-size: 10px; color: #64748b; font-weight: 700; text-transform: uppercase;">
+<span>Price(USDT)</span>
+<span>Qty(SOL)</span>
+</div>
+<div id="ex-asks-book" style="display: flex; flex-direction: column; gap: 5px; font-family: monospace; font-size: 13px; font-weight: 700;"></div>
+</div>
+<div style="padding: 10px 0; text-align: center; border-top: 1px solid #1a202c; border-bottom: 1px solid #1a202c; margin: 2px 0;">
+<div id="ex-mid-price" style="font-size: 22px; font-weight: 900; color: #00c087; font-family: monospace; letter-spacing: 0.5px;">$0.00</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px;">
+<div id="ex-bids-book" style="display: flex; flex-direction: column; gap: 5px; font-family: monospace; font-size: 13px; font-weight: 700;"></div>
+</div>
+<div style="border-top: 1px solid #1a202c; padding-top: 10px; display: flex; flex-direction: column; gap: 8px; margin-top: auto;">
+<div style="background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.05); border-radius: 6px; padding: 8px;">
+<div style="color: #64748b; font-size: 9px; text-transform: uppercase; font-weight: bold; margin-bottom: 4px;">Portfolio Assets</div>
+<div style="display: flex; justify-content: space-between; font-size: 11px; font-family: monospace;">
+<span style="color: #8c8ca1;">USDT</span>
+<span id="ex-port-usdt" style="color: #fff; font-weight: bold;">$0.00</span>
+</div>
+<div style="display: flex; justify-content: space-between; font-size: 11px; font-family: monospace; margin-top: 2px;">
+<span style="color: #8c8ca1;">SOL</span>
+<span id="ex-port-sol" style="color: #00c087; font-weight: bold;">0.0000</span>
+</div>
+</div>
+<div style="background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.05); border-radius: 6px; padding: 8px;">
+<div style="display: flex; justify-content: space-between; align-items: baseline;">
+<span style="color: #64748b; font-size: 9px; text-transform: uppercase; font-weight: bold;">Unrealized P&L</span>
+<span id="ex-unrealized-pct" style="color: #00c087; font-size: 10px; font-weight: bold;">+0.00%</span>
+</div>
+<div id="ex-unrealized-pnl" style="color: #00c087; font-size: 14px; font-weight: 900; font-family: monospace; margin-top: 2px;">+$0.00</div>
+</div>
+<div style="background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.05); border-radius: 6px; padding: 8px;">
+<div style="color: #64748b; font-size: 9px; text-transform: uppercase; font-weight: bold;">Net Realized Profit</div>
+<div id="ex-realized-pnl" style="color: #4CAF50; font-size: 14px; font-weight: 900; font-family: monospace; margin-top: 2px;">+$0.00</div>
+</div>
+</div>
+</div>
+</div>
+<div id="exchangeOrdersSection" style="margin-top: 20px; border-top: 1px solid #1a202c; padding-top: 14px; padding-bottom: 6px;">
+<div style="display: flex; justify-content: space-between; align-items: center; overflow-x: auto; padding-bottom: 8px; border-bottom: 1px solid rgba(255,255,255,0.05); gap: 16px; white-space: nowrap;">
+<div style="display: flex; align-items: center; gap: 16px;">
+<div id="tab-opt-open-orders" onclick="switchExchangeOrderSubTab('OPEN')" style="color: #ffffff; font-size: 14px; font-weight: 800; cursor: pointer; display: flex; align-items: center; gap: 4px;">
+<span>Orders(<span id="user-open-orders-count">0</span>)</span>
+<i class="material-icons" style="font-size: 14px; color: #718096;">arrow_drop_down</i>
+</div>
+<span id="tab-opt-positions" onclick="switchExchangeOrderSubTab('POSITIONS')" style="color: #718096; font-size: 14px; font-weight: 700; cursor: pointer;">Positions(<span id="user-positions-count">0</span>)</span>
+<span id="tab-opt-history-orders" onclick="switchExchangeOrderSubTab('HISTORY')" style="color: #718096; font-size: 14px; font-weight: 700; cursor: pointer;">History</span>
+<span onclick="openEliteTradesModal()" style="color: #718096; font-size: 14px; font-weight: 700; cursor: pointer;">Elite trades</span>
+<span id="tab-opt-bots-btn" onclick="switchExchangeOrderSubTab('BOTS')" style="color: #718096; font-size: 14px; font-weight: 700; cursor: pointer;">Bots(<span id="user-copy-bots-count">0</span>)</span>
+<span id="tab-opt-chart-btn" onclick="toggleTradeChartVisibility()" style="color: #718096; font-size: 14px; font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 3px;"><i class="material-icons" style="font-size: 16px;">show_chart</i>Chart</span>
+</div>
+<i class="material-icons" onclick="switchExchangeOrderSubTab('HISTORY')" style="color: #718096; font-size: 18px; cursor: pointer;">history</i>
+</div>
+<div style="display: flex; justify-content: space-between; align-items: center; padding: 12px 0 14px 0;">
+<label style="display: flex; align-items: center; gap: 6px; cursor: pointer; color: #718096; font-size: 12px; font-weight: 600;">
+<input type="checkbox" id="exShowCurrentOrdersChk" checked onchange="renderProfessionalOrderDesk(latestBackendState)" style="accent-color: #00c087; width: 14px; height: 14px; cursor: pointer;">
+<span>Show current</span>
+</label>
+<button onclick="cancelAllUserOrders()" style="background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1); color: #e2e8f0; padding: 4px 12px; border-radius: 6px; font-size: 11px; font-weight: 700; cursor: pointer;">Cancel all</button>
+</div>
+<div id="user-open-orders-list" style="display: flex; flex-direction: column; gap: 10px;">
+<div style="text-align: center; color: #4a5568; font-size: 12px; padding: 20px 0;">NO OPEN ORDERS</div>
+</div>
+<div id="user-positions-list" style="display: none; flex-direction: column; gap: 10px;">
+<div style="text-align: center; color: #4a5568; font-size: 12px; padding: 20px 0;">NO ACTIVE HOLDINGS</div>
+</div>
+<div id="user-history-orders-list" style="display: none; flex-direction: column; gap: 10px;">
+<div style="text-align: center; color: #4a5568; font-size: 12px; padding: 20px 0;">NO EXECUTED TRADES</div>
+</div>
+<div id="user-bots-list" style="display: none; flex-direction: column; gap: 10px;">
+<div style="text-align: center; color: #4a5568; font-size: 12px; padding: 20px 0;">NO ACTIVE COPY TRADING BOTS</div>
+</div>
+</div>
+<div id="tradeManualChartWrapper" class="chart-container" style="display: none; background: #11151e; border: 1px solid #1a202c; border-radius: 14px; margin-top: 4px; margin-bottom: 30px; overflow: hidden; width: 100%; max-width: 100%; box-sizing: border-box;">
+<div style="display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; background: #151a24; border-bottom: 1px solid #1a202c;">
+<div style="display: flex; gap: 6px;">
+<div class="interval-btn active" id="tint-1m" onclick="changeTradeInterval('1m')">1m</div>
+<div class="interval-btn" id="tint-15m" onclick="changeTradeInterval('15m')">15m</div>
+<div class="interval-btn" id="tint-1h" onclick="changeTradeInterval('1h')">1h</div>
+<div class="interval-btn" id="tint-4h" onclick="changeTradeInterval('4h')">4h</div>
+<div class="interval-btn" id="tint-1d" onclick="changeTradeInterval('1d')">1D</div>
+</div>
+<div style="display: flex; align-items: center; gap: 8px;">
+<span style="color: #00e5ff; font-size: 11px; font-family: monospace; font-weight: 800;">SOL/USDT</span>
+<i class="material-icons" onclick="toggleTradeChartVisibility()" style="color: #8c8ca1; font-size: 18px; cursor: pointer;">close</i>
+</div>
+</div>
+<div id="custom_trade_chart" style="width: 100%; height: 580px; aspect-ratio: 9/16; position: relative; background: #0b0e14;"></div>
+</div>
+</div>
+</div>
+</div>
+
+<div id="tabViewWallet" class="bot-tab-view" style="display: none; width: 100% !important; padding: 2px 0 85px 0 !important; box-sizing: border-box !important; font-family: 'Plus Jakarta Sans', -apple-system, sans-serif;">
 <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 2px; margin-bottom: 18px; gap: 8px;">
 <button type="button" onclick="openMultiWalletManager()" style="display: flex; align-items: center; gap: 8px; background: transparent; padding: 4px 2px; border-radius: 20px; border: none; cursor: pointer; outline: none; min-width: 0;">
 <div id="trust-wallet-pill-avatar" style="width: 26px; height: 26px; background: #f39c12; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 14px;">
