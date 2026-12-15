@@ -14,39 +14,6 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="styles.css">
-<style id="layout-patch">
-#botBottomNavBar, #homeBottomNavBar, .bot-nav-bar, .home-nav-bar {
-  position: fixed !important;
-  bottom: 0 !important;
-  left: 0 !important;
-  right: 0 !important;
-  width: 100% !important;
-  z-index: 999999 !important;
-  padding-bottom: env(safe-area-inset-bottom, 14px) !important;
-  transform: translateZ(0) !important;
-}
-.chart-container, #tradeManualChartWrapper {
-  width: 100% !important;
-  max-width: 100% !important;
-  overflow: hidden !important;
-  box-sizing: border-box !important;
-}
-#fiatCurrencySearch {
-  border: none !important;
-  outline: none !important;
-  background: #11151e !important;
-  box-shadow: none !important;
-  color: #fff !important;
-}
-.fiat-sub-val {
-  display: block !important;
-  font-size: 11px !important;
-  margin-left: 14px !important;
-  margin-top: 1px !important;
-  opacity: 0.8 !important;
-  letter-spacing: 0.3px !important;
-}
-</style>
 </head>
 <body>
 <div class="container">
@@ -1232,7 +1199,7 @@ Root Owner Account
 <div style="text-align: center; margin-top: 10px; margin-bottom: 20px;">
 <div style="color: #757575; font-size: 12px; text-transform: uppercase; letter-spacing: 2px; margin-bottom: 4px;">Live SOL Price</div>
 <div id="large-live-sol" style="font-size: 42px; font-weight: 900; color: #fff; font-family: monospace; text-shadow: 0 0 20px rgba(255,255,255,0.25);">$0.00</div>
-</div>l
+</div>
 <div id="luxTurbineCard" style="background:#070b12;border:1px solid rgba(0,210,255,0.25);border-radius:18px;padding:12px;position:relative;overflow:hidden;box-sizing:border-box;margin-bottom:16px;">
   <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
     <div style="display:flex;align-items:center;gap:6px;">
@@ -2131,7 +2098,7 @@ Connecting to backend live stream...
 </div>
 <button onclick="openHyperTitanDetailsModal()" style="width: 100%; background: #1c2433; color: #00e5ff; border: 1px solid #2d3748; border-radius: 10px; padding: 12px 0; font-size: 11px; font-weight: 900; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; letter-spacing: 0.5px; text-transform: uppercase;">
 <i class="material-icons" style="font-size: 16px;">info</i>
-<span>HYPER POOL INFO</span>
+<span>SHINE HYPER TITAN POOL INFO</span>
 </button>
 </div>
 <div class="bot-card" id="singularityDashboardCard" style="border: none; background: radial-gradient(circle at top right, #241433 0%, #0d0817 100%); margin-top: 16px;">
@@ -2244,7 +2211,7 @@ Connecting to backend live stream...
 <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px;">
 <div style="flex: 1;">
 <div style="font-size: 10px; color: #8c8ca1; font-weight: 800; text-transform: uppercase; white-space: nowrap;">IDLE FUND AVAILABLE</div>
-<div id="k7-pool-total" style="font-size: 16px; font-weight: 900; color: #10b981; font-family: monospace; margin-top: 2px; white-space: nowrap;">$0.00</div>
+<div id="k8-pool-total" style="font-size: 16px; font-weight: 900; color: #818cf8; font-family: monospace; margin-top: 2px; white-space: nowrap;">$0.00</div>
 </div>
 <div style="flex: 1; padding-left: 12px;">
 <div style="font-size: 10px; color: #8c8ca1; font-weight: 800; text-transform: uppercase; white-space: nowrap;">SOVEREIGN SOL HOLDING</div>
@@ -2803,7 +2770,7 @@ Connecting to backend live stream...
 </div>
 <button onclick="openVipBotDetailsModal('k12')" style="width: 100%; background: #1c2433; color: #f472b6; border: 1px solid #2d3748; border-radius: 10px; padding: 12px 0; font-size: 11px; font-weight: 900; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; letter-spacing: 0.5px; text-transform: uppercase;">
 <i class="material-icons" style="font-size: 16px;">info</i>
-<span>OMEGA POOL INFO</span>
+<span>SHINE OMEGA CROWN POOL INFO</span>
 </button>
 </div>
 </div>
@@ -3618,6 +3585,7 @@ Next
 </button>
 </nav>
 </div>
+</div>
 <div id="profileEditOverlay" class="profile-edit-overlay">
 <div class="edit-header">
 <div class="breadcrumb">Dashboard / <span>Profile</span></div>
@@ -4158,7 +4126,7 @@ Each trade slot requires 10 USDT. Subscribing with 10 USDT opens 1 slot; 20 USDT
 <div style="background: #11151e; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 8px;">
 <div style="display: flex; justify-content: space-between; align-items: center;">
 <div style="display: flex; align-items: center; gap: 6px;">
-<span style="color: #ffffff; font-weight: 900; font-size: 14px;">12. OMEGA</span>
+<span style="color: #ffffff; font-weight: 900; font-size: 14px;">12. OMEGA CROWN</span>
 <span style="background: rgba(244, 114, 182, 0.14); color: #f472b6; padding: 2px 6px; border-radius: 4px; font-size: 9px; font-weight: 800;">VIP CROWN</span>
 </div>
 <span style="color: #00c087; font-weight: 900; font-size: 12px; font-family: monospace;">WIN RATE: 99%</span>
@@ -4879,7 +4847,7 @@ Each trade slot requires 10 USDT. Subscribing with 10 USDT opens 1 slot; 20 USDT
 </div>
 </div>
 <nav class="home-nav-bar" id="homeBottomNavBar">
-<button class="home-nav-item active" type="button" onclick="openTradingAtTab('Home')">
+<button class="home-nav-item active" type="button" onclick="window.scrollTo({top: 0, behavior: 'smooth'});">
 <svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
 <span>Home</span>
 </button>
