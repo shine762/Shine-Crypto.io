@@ -8994,7 +8994,6 @@ msgEl.innerText = 'Please wait, your transaction is in progress. You will be abl
 }
 if (closeBtn) closeBtn.style.display = 'none';
 if (loginWrap) loginWrap.style.display = 'none';
-        if (t3Btn) { t3Btn.disabled = true; }
 if (t3Btn) {
 t3Btn.disabled = true;
 t3Btn.style.background = '#1e2330';
