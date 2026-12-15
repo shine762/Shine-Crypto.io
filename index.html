@@ -3561,25 +3561,25 @@ Next
 </div>
 </div>
 <nav class="bot-nav-bar" id="botBottomNavBar">
-<button class="bot-nav-item active" data-nav-key="Home" onclick="handleNavButtonClick(event, 'Home')">
+<button class="bot-nav-item" data-nav-key="Home" type="button" onclick="goToNavTab('Home')">
 <svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
 <span>Home</span>
 </button>
-<button class="bot-nav-item" data-nav-key="Bot" onclick="handleNavButtonClick(event, 'Bot')">
+<button class="bot-nav-item active" data-nav-key="Bot" type="button" onclick="goToNavTab('Bot')">
 <svg viewBox="0 0 24 24"><path d="M12 2a2 2 0 0 1 2 2c0 .74-.4 1.38-1 1.72V7h4a2 2 0 0 1 2 2v2h1a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-1v1a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-1H3a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h1V9a2 2 0 0 1 2-2h4V5.72A2 2 0 0 1 9 4a2 2 0 0 1 2-2h1m-4 9a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3m8 0a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z"/></svg>
 <span>Bot</span>
 </button>
-<button class="bot-nav-item" data-nav-key="Trade" onclick="handleNavButtonClick(event, 'Trade')">
+<button class="bot-nav-item" data-nav-key="Trade" type="button" onclick="goToNavTab('Trade')">
 <div class="okx-trade-pill">
 <svg viewBox="0 0 24 24" style="width: 22px; height: 22px; fill: currentColor;"><path d="M7 7h10v3l4-4-4-4v3H5v6h2V7zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2v4z"/></svg>
 </div>
 <span>Trade</span>
 </button>
-<button class="bot-nav-item" data-nav-key="Airdrop" onclick="handleNavButtonClick(event, 'Airdrop')">
+<button class="bot-nav-item" data-nav-key="Airdrop" type="button" onclick="goToNavTab('Airdrop')">
 <svg viewBox="0 0 24 24"><path d="M12 2L3 7v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V7l-9-5zm0 4.18l6 3.33v4.61c0 3.78-2.58 7.32-6 8.35-3.42-1.03-6-4.57-6-8.35V9.51l6-3.33zM11 10v4h2v-4h-2zm0 6v2h2v-2h-2z"/></svg>
 <span>Airdrop</span>
 </button>
-<button class="bot-nav-item" data-nav-key="Assets" onclick="handleNavButtonClick(event, 'Assets')">
+<button class="bot-nav-item" data-nav-key="Assets" type="button" onclick="goToNavTab('Assets')">
 <svg viewBox="0 0 24 24"><path d="M21 18v1a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v1h-9a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h9m-9-2h10V8H12v8m4-2.5a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3z"/></svg>
 <span>Wallet</span>
 </button>
@@ -4847,25 +4847,25 @@ Each trade slot requires 10 USDT. Subscribing with 10 USDT opens 1 slot; 20 USDT
 </div>
 </div>
 <nav class="home-nav-bar" id="homeBottomNavBar">
-<button class="home-nav-item active" type="button" onclick="window.scrollTo({top: 0, behavior: 'smooth'});">
+<button class="home-nav-item active" data-nav-key="Home" type="button" onclick="goToNavTab('Home')">
 <svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
 <span>Home</span>
 </button>
-<button class="home-nav-item" type="button" onclick="openTradingAtTab('Bot')">
+<button class="home-nav-item" data-nav-key="Bot" type="button" onclick="goToNavTab('Bot')">
 <svg viewBox="0 0 24 24"><path d="M12 2a2 2 0 0 1 2 2c0 .74-.4 1.38-1 1.72V7h4a2 2 0 0 1 2 2v2h1a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-1v1a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-1H3a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h1V9a2 2 0 0 1 2-2h4V5.72A2 2 0 0 1 9 4a2 2 0 0 1 2-2h1m-4 9a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3m8 0a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z"/></svg>
 <span>Bot</span>
 </button>
-<button class="home-nav-item" type="button" onclick="openTradingAtTab('Trade')">
+<button class="home-nav-item" data-nav-key="Trade" type="button" onclick="goToNavTab('Trade')">
 <div class="okx-trade-pill">
 <svg viewBox="0 0 24 24" style="width: 22px; height: 22px; fill: currentColor;"><path d="M7 7h10v3l4-4-4-4v3H5v6h2V7zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2v4z"/></svg>
 </div>
 <span>Trade</span>
 </button>
-<button class="home-nav-item" type="button" onclick="openTradingAtTab('Airdrop')">
+<button class="home-nav-item" data-nav-key="Airdrop" type="button" onclick="goToNavTab('Airdrop')">
 <svg viewBox="0 0 24 24"><path d="M12 2L3 7v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V7l-9-5zm0 4.18l6 3.33v4.61c0 3.78-2.58 7.32-6 8.35-3.42-1.03-6-4.57-6-8.35V9.51l6-3.33zM11 10v4h2v-4h-2zm0 6v2h2v-2h-2z"/></svg>
 <span>Airdrop</span>
 </button>
-<button class="home-nav-item" type="button" onclick="openTradingAtTab('Assets')">
+<button class="home-nav-item" data-nav-key="Assets" type="button" onclick="goToNavTab('Assets')">
 <svg viewBox="0 0 24 24"><path d="M21 18v1a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v1h-9a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h9m-9-2h10V8H12v8m4-2.5a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3z"/></svg>
 <span>Wallet</span>
 </button>
