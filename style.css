@@ -1247,184 +1247,7 @@ font-family: 'Plus Jakarta Sans', 'Roboto', sans-serif;
 overflow: hidden;
 }
 .trading-overlay.active { display: flex; }
-.bot-nav-bar {
-position: fixed !important;
-top: auto !important;
-bottom: 0 !important;
-left: 0 !important;
-right: 0 !important;
-width: 100% !important;
-max-width: 480px !important;
-margin: 0 auto !important;
-height: 64px !important;
-background: #0d111a !important;
-border-top: 1px solid rgba(255, 255, 255, 0.08) !important;
-box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.85) !important;
-display: flex !important;
-justify-content: space-around !important;
-align-items: center !important;
-gap: 2px !important;
-z-index: 20000 !important;
-box-sizing: border-box !important;
-padding: 4px 6px max(6px, env(safe-area-inset-bottom, 6px)) !important;
-pointer-events: auto !important;
-transform: none !important;
--webkit-transform: none !important;
-opacity: 1 !important;
-}
-.bot-nav-bar.nav-hidden {
-transform: none !important;
--webkit-transform: none !important;
-opacity: 1 !important;
-}
-.bot-nav-item {
-display: flex;
-flex-direction: column;
-align-items: center;
-justify-content: flex-end;
-color: #e2e8f0;
-cursor: pointer;
-flex: 1;
-gap: 2px;
-background: transparent;
-border: none;
-border-radius: 12px;
-backdrop-filter: none;
--webkit-backdrop-filter: none;
-box-shadow: none;
-outline: none;
-padding: 4px 2px 2px;
-touch-action: manipulation;
--webkit-tap-highlight-color: transparent;
-user-select: none;
-pointer-events: auto;
-text-shadow: 0 2px 6px rgba(0, 0, 0, 0.95);
-filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.85));
-transition: transform 0.1s ease, color 0.1s ease;
-}
-.bot-nav-item.dragging-nav-btn {
-transform: scale(1.18);
-filter: drop-shadow(0 0 12px rgba(0, 210, 255, 0.85));
-z-index: 20010;
-}
-.okx-trade-pill {
-width: 38px;
-height: 38px;
-border-radius: 50%;
-background: #ffffff;
-color: #0b0e14;
-display: flex;
-align-items: center;
-justify-content: center;
-box-shadow: 0 4px 16px rgba(0, 0, 0, 0.75), 0 0 12px rgba(255, 255, 255, 0.2);
-transition: all 0.2s ease;
-}
-.bot-nav-item.active .okx-trade-pill {
-background: #00d2ff;
-color: #0b0e14;
-box-shadow: 0 4px 18px rgba(0, 210, 255, 0.55);
-}
-.bot-nav-item:active {
-transform: scale(0.92);
-}
-.bot-nav-item svg {
-width: 22px;
-height: 22px;
-fill: currentColor;
-transition: all 0.2s ease;
-}
-.bot-nav-item span {
-font-size: 11px;
-font-weight: 700;
-letter-spacing: 0.5px;
-}
-.bot-nav-item.active {
-color: #00d2ff;
-}
-.bot-nav-item.active svg {
-fill: #00d2ff;
-filter: drop-shadow(0 0 6px rgba(0, 210, 255, 0.6));
-}
-.home-nav-bar {
-position: fixed !important;
-top: auto !important;
-bottom: 0 !important;
-left: 0 !important;
-right: 0 !important;
-width: 100% !important;
-max-width: 480px !important;
-margin: 0 auto !important;
-height: 64px !important;
-background: #0d111a !important;
-border-top: 1px solid rgba(255, 255, 255, 0.08) !important;
-box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.85) !important;
-display: flex !important;
-justify-content: space-around !important;
-align-items: center !important;
-gap: 2px !important;
-z-index: 8000 !important;
-box-sizing: border-box !important;
-padding: 4px 6px max(6px, env(safe-area-inset-bottom, 6px)) !important;
-pointer-events: auto !important;
-transform: none !important;
--webkit-transform: none !important;
-opacity: 1 !important;
-}
-.landing-page:not([style*="display: none"]) ~ * #homeBottomNavBar,
-.landing-page:not([style*="display: none"]) ~ #homeBottomNavBar {
-display: none !important;
-}
-.home-nav-item {
-display: flex;
-flex-direction: column;
-align-items: center;
-justify-content: flex-end;
-color: #e2e8f0;
-cursor: pointer;
-flex: 1;
-gap: 2px;
-background: transparent;
-border: none;
-border-radius: 12px;
-backdrop-filter: none;
--webkit-backdrop-filter: none;
-box-shadow: none;
-outline: none;
-padding: 4px 2px 2px;
-touch-action: manipulation;
--webkit-tap-highlight-color: transparent;
-user-select: none;
-pointer-events: auto;
-text-shadow: 0 2px 6px rgba(0, 0, 0, 0.95);
-filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.85));
-transition: transform 0.1s ease, color 0.1s ease;
-}
-.home-nav-item:active {
-transform: scale(0.92);
-}
-.home-nav-item svg {
-width: 22px;
-height: 22px;
-fill: currentColor;
-transition: all 0.2s ease;
-}
-.home-nav-item span {
-font-size: 11px;
-font-weight: 700;
-letter-spacing: 0.5px;
-}
-.home-nav-item.active {
-color: #00d2ff;
-}
-.home-nav-item.active svg {
-fill: #00d2ff;
-filter: drop-shadow(0 0 6px rgba(0, 210, 255, 0.6));
-}
-.home-nav-item.active .okx-trade-pill {
-background: #00d2ff;
-color: #0b0e14;
-box-shadow: 0 4px 18px rgba(0, 210, 255, 0.55);
-}
+
 .bot-tab-view {
 display: none;
 width: 100%;
@@ -3231,42 +3054,17 @@ box-shadow: none !important;
 .fiat-picker-trigger:active {
 transform: scale(0.95);
 }
-.home-nav-bar {
-position: fixed !important;
-top: auto !important;
-bottom: 0px !important;
-left: 50% !important;
-right: auto !important;
-transform: translateX(-50%) !important;
--webkit-transform: translateX(-50%) !important;
-width: 100% !important;
-max-width: 480px !important;
-margin: 0 auto !important;
-height: 64px !important;
-background: #0b0e17 !important;
-border-top: 1px solid rgba(255, 255, 255, 0.08) !important;
-box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.95) !important;
-display: flex !important;
-justify-content: space-around !important;
-align-items: center !important;
-gap: 2px !important;
-z-index: 8000 !important;
-box-sizing: border-box !important;
-padding: 4px 6px max(6px, env(safe-area-inset-bottom, 6px)) !important;
-pointer-events: auto !important;
-opacity: 1 !important;
-}
+.home-nav-bar,
 .bot-nav-bar {
 position: fixed !important;
 top: auto !important;
-bottom: 0px !important;
-left: 50% !important;
-right: auto !important;
-transform: translateX(-50%) !important;
--webkit-transform: translateX(-50%) !important;
+bottom: 0 !important;
+left: 0 !important;
+right: 0 !important;
+margin-left: auto !important;
+margin-right: auto !important;
 width: 100% !important;
 max-width: 480px !important;
-margin: 0 auto !important;
 height: 64px !important;
 background: #0b0e17 !important;
 border-top: 1px solid rgba(255, 255, 255, 0.08) !important;
@@ -3277,11 +3075,25 @@ align-items: center !important;
 gap: 2px !important;
 z-index: 20000 !important;
 box-sizing: border-box !important;
-padding: 4px 6px max(6px, env(safe-area-inset-bottom, 6px)) !important;
+padding: 4px 6px env(safe-area-inset-bottom, 0px) !important;
 pointer-events: auto !important;
+transform: translate3d(0, 0, 0) !important;
+-webkit-transform: translate3d(0, 0, 0) !important;
 opacity: 1 !important;
+transition: transform 0.25s ease, opacity 0.25s ease !important;
+-webkit-transition: -webkit-transform 0.25s ease, opacity 0.25s ease !important;
 }
-.home-nav-item, .bot-nav-item {
+
+.home-nav-bar.nav-hidden,
+.bot-nav-bar.nav-hidden {
+transform: translate3d(0, 130%, 0) !important;
+-webkit-transform: translate3d(0, 130%, 0) !important;
+opacity: 0 !important;
+pointer-events: none !important;
+}
+
+.home-nav-item,
+.bot-nav-item {
 display: flex;
 flex-direction: column;
 align-items: center;
@@ -3301,27 +3113,58 @@ user-select: none;
 pointer-events: auto;
 transition: transform 0.1s ease, color 0.1s ease;
 }
-.home-nav-item:active, .bot-nav-item:active {
+
+.home-nav-item:active,
+.bot-nav-item:active {
 transform: scale(0.92);
 }
-.home-nav-item svg, .bot-nav-item svg {
+
+.home-nav-item svg,
+.bot-nav-item svg {
 width: 22px;
 height: 22px;
 fill: currentColor;
 transition: all 0.2s ease;
 }
-.home-nav-item span, .bot-nav-item span {
+
+.home-nav-item span,
+.bot-nav-item span {
 font-size: 11px;
 font-weight: 700;
 letter-spacing: 0.5px;
 }
-.home-nav-item.active, .bot-nav-item.active {
+
+.home-nav-item.active,
+.bot-nav-item.active {
 color: #00d2ff;
 }
-.home-nav-item.active svg, .bot-nav-item.active svg {
+
+.home-nav-item.active svg,
+.bot-nav-item.active svg {
 fill: #00d2ff;
 filter: drop-shadow(0 0 6px rgba(0, 210, 255, 0.6));
 }
+
+.okx-trade-pill {
+width: 38px;
+height: 38px;
+border-radius: 50%;
+background: #ffffff;
+color: #0b0e14;
+display: flex;
+align-items: center;
+justify-content: center;
+box-shadow: 0 4px 16px rgba(0, 0, 0, 0.75), 0 0 12px rgba(255, 255, 255, 0.2);
+transition: all 0.2s ease;
+}
+
+.home-nav-item.active .okx-trade-pill,
+.bot-nav-item.active .okx-trade-pill {
+background: #00d2ff;
+color: #0b0e14;
+box-shadow: 0 4px 18px rgba(0, 210, 255, 0.55);
+}
+
 .landing-page:not([style*="display: none"]) ~ * #homeBottomNavBar,
 .landing-page:not([style*="display: none"]) ~ #homeBottomNavBar {
 display: none !important;
