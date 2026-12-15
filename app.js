@@ -2051,42 +2051,34 @@ updateWalletDrawerBalancesUI();
 }
 function computeAndApplyInstantNetworkStats(targetWalletLower, targetId) {
 if (!targetWalletLower) return;
-const wLower = String(targetWalletLower).toLowerCase().trim();
+const wLower = targetWalletLower.toLowerCase();
 const tId = Number(targetId || 0);
-const memberMap = new Map();
-const rawMembers = [].concat(window.allNetworkMembersCache || []).concat(window.onChainMembersCache || []);
-rawMembers.forEach(m => {
+const allMembers = []
+.concat(window.allNetworkMembersCache || [])
+.concat(window.onChainMembersCache || []);
+const memberByWallet = {};
+allMembers.forEach(m => {
 if (m && m.wallet_address) {
-const addr = String(m.wallet_address).toLowerCase().trim();
-const uId = Number(m.user_id || 0);
-const upAddr = m.upline_address ? String(m.upline_address).toLowerCase().trim() : null;
-const upId = Number(m.upline_id || 0);
-if (!memberMap.has(addr)) {
-memberMap.set(addr, {
-wallet_address: addr,
-user_id: uId,
-upline_address: upAddr,
-upline_id: upId,
-joined_at: m.joined_at || ""
+memberByWallet[m.wallet_address.toLowerCase()] = Object.assign({}, m, {
+wallet_address: m.wallet_address.toLowerCase(),
+upline_address: m.upline_address ? m.upline_address.toLowerCase() : null
 });
 }
+});
+const dedupMembers = Object.values(memberByWallet);
+const allRewards = []
+.concat(window.allNetworkRewardsCache || [])
+.concat(window.onChainRewardsCache || []);
+const rewardByKey = {};
+allRewards.forEach(r => {
+if (r && r.reward_key && !rewardByKey[r.reward_key] && isPostCutoffTs(r.created_at, CONTRACT_DEPLOY_CUTOFF_MS)) {
+rewardByKey[r.reward_key] = Object.assign({}, r, {
+buyer_wallet: (r.buyer_wallet || "").toLowerCase(),
+recipient_wallet: (r.recipient_wallet || "").toLowerCase()
+});
 }
 });
-const dedupMembers = Array.from(memberMap.values()).filter(m => m.user_id > 0);
-const rewardMap = new Map();
-const rawRewards = [].concat(window.allNetworkRewardsCache || []).concat(window.onChainRewardsCache || []);
-rawRewards.forEach(r => {
-if (r && r.reward_key && isPostCutoffTs(r.created_at, CONTRACT_DEPLOY_CUTOFF_MS)) {
-const k = String(r.reward_key).trim().toLowerCase();
-if (!rewardMap.has(k)) {
-rewardMap.set(k, Object.assign({}, r, {
-buyer_wallet: String(r.buyer_wallet || "").toLowerCase().trim(),
-recipient_wallet: String(r.recipient_wallet || "").toLowerCase().trim()
-}));
-}
-}
-});
-const dedupRewards = Array.from(rewardMap.values());
+const dedupRewards = Object.values(rewardByKey);
 const nowMs = Date.now();
 const oneDayMs = 24 * 60 * 60 * 1000;
 const isWithin24h = (iso) => {
@@ -2094,20 +2086,19 @@ if (!iso) return false;
 const t = new Date(iso).getTime();
 return !isNaN(t) && (nowMs - t) <= oneDayMs;
 };
-const directPartners = dedupMembers.filter(m => m.wallet_address !== wLower && (m.upline_address === wLower || (tId > 0 && Number(m.upline_id) === tId)));
+const directPartners = dedupMembers.filter(m => (m.upline_address === wLower || (tId > 0 && Number(m.upline_id) === tId)) && m.wallet_address !== wLower && Number(m.user_id) !== tId);
 const direct24hCount = directPartners.filter(m => isWithin24h(m.joined_at)).length;
+const teamQueue = [...directPartners];
 const visitedWallets = new Set([wLower]);
 const fullTeam = [];
-const teamQueue = [...directPartners];
 while (teamQueue.length > 0) {
 const curr = teamQueue.shift();
 if (!curr || visitedWallets.has(curr.wallet_address)) continue;
 visitedWallets.add(curr.wallet_address);
 fullTeam.push(curr);
-const currAddr = curr.wallet_address;
 const currId = Number(curr.user_id || 0);
-dedupMembers.filter(m => !visitedWallets.has(m.wallet_address) && (m.upline_address === currAddr || (currId > 0 && Number(m.upline_id) === currId))).forEach(ch => {
-teamQueue.push(ch);
+dedupMembers.filter(m => m.upline_address === curr.wallet_address || (currId > 0 && Number(m.upline_id) === currId)).forEach(ch => {
+if (!visitedWallets.has(ch.wallet_address)) teamQueue.push(ch);
 });
 }
 const team24hCount = fullTeam.filter(m => isWithin24h(m.joined_at)).length;
@@ -3604,19 +3595,137 @@ const txt = (srcEl.innerText || '').trim();
 dstEl.innerText = txt || 'SHINE';
 }
 }
-
 function toggleTrading() {
 const overlay = document.getElementById('tradingOverlay');
-if (overlay && overlay.classList.contains('active')) {
-goToNavTab('Home');
+const homeNav = document.getElementById('homeBottomNavBar');
+overlay.classList.toggle('active');
+if(overlay.classList.contains('active')) {
+syncInnerHeaderId();
+if (homeNav) {
+homeNav.classList.remove('nav-hidden');
+homeNav.style.display = 'none';
+}
+requestAnimationFrame(() => {
+initTradingViewChart(currentChartInterval);
+});
+startPriceInterval();
 } else {
-goToNavTab('Bot');
+if (homeNav) {
+homeNav.style.display = 'flex';
+homeNav.classList.remove('nav-hidden');
+}
+clearInterval(window.priceTicker);
 }
 }
 function openTradingAtTab(tab) {
-goToNavTab(tab);
+const overlay = document.getElementById('tradingOverlay');
+if (!overlay) return;
+syncInnerHeaderId();
+switchBotNavigation(tab);
+if (!overlay.classList.contains('active')) {
+const homeNav = document.getElementById('homeBottomNavBar');
+overlay.classList.add('active');
+if (homeNav) {
+homeNav.classList.remove('nav-hidden');
+homeNav.style.display = 'none';
 }
-
+if (tab === 'Home' || tab === 'Trade') {
+requestAnimationFrame(() => {
+initTradingViewChart(currentChartInterval);
+});
+}
+startPriceInterval();
+}
+}
+(function initHomeNavScrollAndHeaderSync() {
+let lastScrollY = window.scrollY || 0;
+let scrollTicking = false;
+window.addEventListener('scroll', function() {
+if (scrollTicking) return;
+scrollTicking = true;
+requestAnimationFrame(function() {
+const nav = document.getElementById('homeBottomNavBar');
+const overlay = document.getElementById('tradingOverlay');
+const curY = window.scrollY || document.documentElement.scrollTop || document.body.scrollTop || 0;
+if (nav && (!overlay || !overlay.classList.contains('active'))) {
+if (curY <= 24) {
+nav.classList.remove('nav-hidden');
+} else if (curY > lastScrollY + 4) {
+nav.classList.add('nav-hidden');
+} else if (curY < lastScrollY - 4) {
+nav.classList.remove('nav-hidden');
+}
+}
+lastScrollY = curY < 0 ? 0 : curY;
+scrollTicking = false;
+});
+}, { passive: true });
+const attachIdObserver = function() {
+syncInnerHeaderId();
+const srcEl = document.getElementById('headerIdDisplay');
+if (srcEl && typeof MutationObserver !== 'undefined') {
+new MutationObserver(syncInnerHeaderId).observe(srcEl, { childList: true, characterData: true, subtree: true });
+}
+};
+const bindInnerScrollEl = function(el) {
+if (!el || el.dataset.navScrollBound === '1') return;
+el.dataset.navScrollBound = '1';
+let lastInnerY = 0;
+let innerTick = false;
+el.addEventListener('scroll', function() {
+if (innerTick) return;
+innerTick = true;
+requestAnimationFrame(function() {
+const bNav = document.getElementById('botBottomNavBar');
+const cy = el.scrollTop || 0;
+if (bNav) {
+if (cy <= 20) bNav.classList.remove('nav-hidden');
+else if (cy > lastInnerY + 4) bNav.classList.add('nav-hidden');
+else if (cy < lastInnerY - 4) bNav.classList.remove('nav-hidden');
+}
+lastInnerY = cy < 0 ? 0 : cy;
+innerTick = false;
+});
+}, { passive: true });
+};
+const attachInnerNavScroll = function() {
+bindInnerScrollEl(document.querySelector('#tradingOverlay .bot-container'));
+bindInnerScrollEl(document.getElementById('exchangeTerminalOverlay'));
+};
+const pinNavToViewport = function() {
+const hNav = document.getElementById('homeBottomNavBar');
+const bNav = document.getElementById('botBottomNavBar');
+const ae = document.activeElement;
+const isInputFocused = !!(ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA' || ae.tagName === 'SELECT'));
+const vv = window.visualViewport;
+const kbGap = vv ? Math.max(0, Math.round(window.innerHeight - (vv.height + vv.offsetTop))) : 0;
+const hideForKb = isInputFocused && kbGap > 160;
+if (hNav) {
+hNav.style.top = 'auto';
+hNav.style.setProperty('bottom', '0px', 'important');
+if (hideForKb) hNav.classList.add('nav-hidden');
+}
+if (bNav) {
+bNav.style.top = 'auto';
+bNav.style.setProperty('bottom', '0px', 'important');
+if (hideForKb) bNav.classList.add('nav-hidden');
+}
+};
+if (window.visualViewport) {
+window.visualViewport.addEventListener('resize', pinNavToViewport, { passive: true });
+}
+window.addEventListener('resize', pinNavToViewport, { passive: true });
+const bootAll = function() {
+attachIdObserver();
+attachInnerNavScroll();
+pinNavToViewport();
+};
+if (document.readyState === 'loading') {
+document.addEventListener('DOMContentLoaded', bootAll);
+} else {
+bootAll();
+}
+})();
 let currentBotCoin = 'SOL';
 const coinConfigs = {
 'SOL': { step: 250, min: 1 }
@@ -7222,7 +7331,7 @@ const titleEl = document.getElementById("vip-modal-title");
 if (titleEl) titleEl.innerText = meta.name;
 const usersEl = document.getElementById("vip-modal-total-users");
 if (usersEl) {
-usersEl.innerText = totalUsers + " Active · " + (unlocked ? ("Active ($" + slotPrice + "+)") : ("Locked (Req $" + slotPrice + ")"));
+usersEl.innerText = totalUsers + " ACTIVE · " + (unlocked ? ("ACTIVE ($" + slotPrice + "+)") : ("LOCKED (REQ $" + slotPrice + ")"));
 usersEl.style.color = meta.color;
 }
 const threshEl = document.getElementById("vip-modal-threshold");
@@ -7322,7 +7431,7 @@ const avgEntry = totalSol > 0 ? (totalInvested / totalSol) : 0;
 const sngAllocCap = Number(((sc.userBotPlan && sc.userBotPlan.counts && sc.userBotPlan.counts.singularity) || 0) * sngSlotAmt);
 const userUsdtAvail = unlocked ? Math.max(0, Math.min(Number(sc.userUsdtBalance || 0), Math.max(0, sngAllocCap - totalInvested))) : 0;
 const usersEl = document.getElementById("sng-modal-total-users");
-if (usersEl) usersEl.innerText = totalUsers + " Active · " + (unlocked ? "Active ($168+)" : "Locked (Req $168)");
+if (usersEl) usersEl.innerText = totalUsers + " ACTIVE · " + (unlocked ? "ACTIVE ($168+)" : "LOCKED (REQ $168)");
 const poolInvEl = document.getElementById("sng-modal-total-pool-invest");
 if (poolInvEl) poolInvEl.innerText = "$" + totalInitialPool.toFixed(2) + " USDT";
 const poolProfEl = document.getElementById("sng-modal-pool-profit");
@@ -7809,7 +7918,7 @@ const hAllocCap = Number(((sc.userBotPlan && sc.userBotPlan.counts && sc.userBot
 const botUsdtAvail = unlocked ? Math.max(0, Math.min(Number(sc.userUsdtBalance || 0), Math.max(0, hAllocCap - totalInvested))) : 0;
 const avgEntry = totalSol > 0 ? (totalInvested / totalSol) : 0;
 const usersEl = document.getElementById("hyper-modal-total-users");
-if (usersEl) usersEl.innerText = totalUsers + " Active · " + (unlocked ? "Active ($120+)" : "Locked (Req $120)");
+if (usersEl) usersEl.innerText = totalUsers + " ACTIVE · " + (unlocked ? "ACTIVE ($120+)" : "LOCKED (REQ $120)");
 const poolInvEl = document.getElementById("hyper-modal-total-pool-invest");
 if (poolInvEl) poolInvEl.innerText = "$" + totalInitialPool.toFixed(2) + " USDT";
 const poolProfEl = document.getElementById("hyper-modal-pool-profit");
@@ -8876,6 +8985,7 @@ msgEl.innerText = 'Please wait, your transaction is in progress. You will be abl
 }
 if (closeBtn) closeBtn.style.display = 'none';
 if (loginWrap) loginWrap.style.display = 'none';
+        if (t3Btn) { t3Btn.disabled = true; }
 if (t3Btn) {
 t3Btn.disabled = true;
 t3Btn.style.background = '#1e2330';
@@ -8920,11 +9030,6 @@ if (invM) invM.classList.remove('active');
 const chkM = document.getElementById('forsageChecksModal');
 if (chkM) chkM.classList.remove('active');
 closeForsageSuccessModal();
-const homeNav = document.getElementById('homeBottomNavBar');
-if (homeNav) {
-homeNav.style.display = 'flex';
-homeNav.classList.remove('nav-hidden');
-}
 if (userWallet) {
 if (window.lastSyncedWallet !== userWallet.toLowerCase() || !window.currentLoggedInId) {
 syncOnChainUserData();
@@ -11206,7 +11311,90 @@ if (inAmt) inAmt.value = "10.00";
 document.getElementById("atl-buy-trigger").focus();
 }
 }
-
+function switchBotNavigation(tab) {
+const normalizedTab = tab === 'Wallet' ? 'Assets' : tab;
+const navBar = document.getElementById('botBottomNavBar');
+if (navBar) {
+navBar.classList.remove('nav-hidden');
+navBar.style.top = 'auto';
+navBar.style.bottom = '0px';
+}
+const innerHdr = document.getElementById('innerPageTopHeader');
+if (innerHdr) innerHdr.style.display = (normalizedTab === 'Home') ? 'flex' : 'none';
+document.querySelectorAll('.bot-nav-item').forEach(el => {
+const attr = el.getAttribute('onclick') || '';
+if (attr.includes("'" + normalizedTab + "'")) {
+el.classList.add('active');
+} else {
+el.classList.remove('active');
+}
+});
+document.querySelectorAll('.bot-tab-view').forEach(view => {
+view.classList.remove('active');
+view.style.display = 'none';
+});
+const scrollBox = document.querySelector('#tradingOverlay .bot-container') || document.getElementById('tradingOverlay');
+if (scrollBox) scrollBox.scrollTop = 0;
+const tradeDesk = document.getElementById("exchangeTerminalOverlay");
+const tradeHost = document.getElementById("tradeTabContainer");
+if (normalizedTab === 'Trade') {
+const tradeView = document.getElementById('tabViewTrade');
+if (tradeView) {
+tradeView.classList.add('active');
+tradeView.style.display = 'block';
+}
+if (tradeDesk && tradeHost) {
+tradeDesk.style.position = "static";
+tradeDesk.style.display = "block";
+tradeDesk.style.zIndex = "auto";
+tradeDesk.style.padding = "0 0 20px 0";
+if (!tradeHost.contains(tradeDesk)) {
+tradeHost.appendChild(tradeDesk);
+}
+requestAnimationFrame(() => {
+try {
+refreshExchangeBalances();
+renderLiveOrderBook();
+renderProfessionalOrderDesk(latestBackendState);
+} catch(err) {}
+});
+setTimeout(() => {
+try { initTradeManualChart(currentTradeChartInterval); } catch(e) {}
+}, 80);
+}
+} else if (normalizedTab === 'Bot') {
+const botView = document.getElementById('tabViewBot');
+if (botView) {
+botView.classList.add('active');
+botView.style.display = 'block';
+}
+} else if (normalizedTab === 'Home') {
+const homeView = document.getElementById('tabViewHome');
+if (homeView) {
+homeView.classList.add('active');
+homeView.style.display = 'block';
+}
+} else if (normalizedTab === 'Airdrop') {
+const airdropView = document.getElementById('tabViewAirdrop');
+if (airdropView) {
+airdropView.classList.add('active');
+airdropView.style.display = 'block';
+requestAnimationFrame(() => {
+renderAirdropProductsGrid();
+updateAirdropUserBalanceUI();
+});
+}
+} else if (normalizedTab === 'Assets') {
+const walletView = document.getElementById('tabViewWallet');
+if (walletView) {
+walletView.classList.add('active');
+walletView.style.display = 'block';
+requestAnimationFrame(() => {
+renderWalletTabView();
+});
+}
+}
+}
 function renderWalletTabView() {
 const pillLabel = document.getElementById("trust-wallet-pill-label");
 const connBtn = document.getElementById("trust-wallet-connect-btn");
@@ -12768,154 +12956,26 @@ return;
 }
 switchBotNavigation(tab);
 }
-function goToNavTab(tabName) {
-const norm = (tabName === 'Wallet' || tabName === 'Assets') ? 'Assets' : tabName;
-const overlay = document.getElementById('tradingOverlay');
-const homeNav = document.getElementById('homeBottomNavBar');
-const landingPage = document.getElementById('landingPage');
-if (landingPage && landingPage.style.display !== 'none') {
-landingPage.style.display = 'none';
-}
-document.querySelectorAll('.home-nav-item, .bot-nav-item').forEach(btn => {
-const key = btn.getAttribute('data-nav-key') || '';
-if (key === norm || (norm === 'Assets' && (key === 'Assets' || key === 'Wallet')) || (norm === 'Home' && key === 'Home')) {
-btn.classList.add('active');
-} else {
-btn.classList.remove('active');
-}
-});
-if (overlay) {
-overlay.classList.add('active');
-overlay.style.display = 'flex';
-}
-if (homeNav) {
-homeNav.style.display = 'none';
-}
-syncInnerHeaderId();
-switchBotNavigation(norm);
-startPriceInterval();
-}
-
-function switchBotNavigation(tab) {
-const normalizedTab = (tab === 'Wallet' || tab === 'Assets') ? 'Assets' : tab;
+(function initNavScrollAndDrag() {
+try {
+localStorage.removeItem('shine_nav_float_pos_v1');
+} catch (e) {}
 const navBar = document.getElementById('botBottomNavBar');
 if (navBar) {
 navBar.classList.remove('nav-hidden');
 }
-const innerHdr = document.getElementById('innerPageTopHeader');
-if (innerHdr) innerHdr.style.display = 'flex';
-document.querySelectorAll('.bot-tab-view').forEach(view => {
-view.classList.remove('active');
-view.style.display = 'none';
+const orderedKeys = ['Home', 'Bot', 'Trade', 'Airdrop', 'Assets'];
+orderedKeys.forEach(k => {
+const btn = document.querySelector('.bot-nav-item[data-nav-key="' + k + '"]');
+if (btn && navBar) {
+btn.style.position = '';
+btn.style.left = '';
+btn.style.top = '';
+btn.style.width = '';
+btn.style.zIndex = '';
+navBar.appendChild(btn);
+}
 });
-const scrollBox = document.querySelector('#tradingOverlay .bot-container') || document.getElementById('tradingOverlay');
-if (scrollBox) scrollBox.scrollTop = 0;
-if (normalizedTab === 'Home') {
-const homeView = document.getElementById('tabViewHome');
-if (homeView) {
-homeView.classList.add('active');
-homeView.style.display = 'block';
-}
-requestAnimationFrame(() => {
-initTradingViewChart(currentChartInterval);
-});
-} else if (normalizedTab === 'Bot') {
-const botView = document.getElementById('tabViewBot');
-if (botView) {
-botView.classList.add('active');
-botView.style.display = 'block';
-}
-runBotTabRotatingBrainCycle();
-} else if (normalizedTab === 'Trade') {
-const tradeView = document.getElementById('tabViewTrade');
-if (tradeView) {
-tradeView.classList.add('active');
-tradeView.style.display = 'block';
-}
-const tradeDesk = document.getElementById("exchangeTerminalOverlay");
-if (tradeDesk) {
-tradeDesk.style.display = "block";
-tradeDesk.style.position = "static";
-tradeDesk.style.zIndex = "auto";
-}
-requestAnimationFrame(() => {
-try {
-refreshExchangeBalances();
-renderLiveOrderBook();
-renderProfessionalOrderDesk(latestBackendState);
-} catch(err) {}
-});
-setTimeout(() => {
-try { initTradeManualChart(currentTradeChartInterval); } catch(e) {}
-}, 80);
-} else if (normalizedTab === 'Airdrop') {
-const airdropView = document.getElementById('tabViewAirdrop');
-if (airdropView) {
-airdropView.classList.add('active');
-airdropView.style.display = 'block';
-requestAnimationFrame(() => {
-renderAirdropProductsGrid();
-updateAirdropUserBalanceUI();
-});
-}
-} else if (normalizedTab === 'Assets') {
-const walletView = document.getElementById('tabViewWallet');
-if (walletView) {
-walletView.classList.add('active');
-walletView.style.display = 'block';
-requestAnimationFrame(() => {
-renderWalletTabView();
-});
-}
-}
-}
-
-(function initHomeNavScrollAndHeaderSync() {
-const attachIdObserver = function() {
-syncInnerHeaderId();
-const srcEl = document.getElementById('headerIdDisplay');
-if (srcEl && typeof MutationObserver !== 'undefined') {
-new MutationObserver(syncInnerHeaderId).observe(srcEl, { childList: true, characterData: true, subtree: true });
-}
-};
-let lastWinY = 0;
-window.addEventListener('scroll', function() {
-const curY = window.pageYOffset || document.documentElement.scrollTop || 0;
-const hNav = document.getElementById('homeBottomNavBar');
-if (hNav && hNav.style.display !== 'none') {
-if (curY > lastWinY && curY > 50) {
-hNav.classList.add('nav-hidden');
-} else if (curY < lastWinY) {
-hNav.classList.remove('nav-hidden');
-}
-}
-lastWinY = curY <= 0 ? 0 : curY;
-}, { passive: true });
-
-const bootAll = function() {
-attachIdObserver();
-const bContainer = document.querySelector('.bot-container');
-let lastBotY = 0;
-if (bContainer) {
-bContainer.addEventListener('scroll', function() {
-const curY = bContainer.scrollTop || 0;
-const bNav = document.getElementById('botBottomNavBar');
-if (bNav) {
-if (curY > lastBotY && curY > 50) {
-bNav.classList.add('nav-hidden');
-} else if (curY < lastBotY) {
-bNav.classList.remove('nav-hidden');
-}
-}
-lastBotY = curY <= 0 ? 0 : curY;
-}, { passive: true });
-}
-};
-if (document.readyState === 'loading') {
-document.addEventListener('DOMContentLoaded', bootAll);
-} else {
-bootAll();
-}
 })();
 function renderAutoLoopsUI(loops) {
 const listEl = document.getElementById("atl-active-slots-list");
@@ -15456,11 +15516,6 @@ if (!el) return;
 if (isFiat) {
 el.innerText = fmtFiat(val || 0, withRate);
 el.style.display = 'block';
-el.style.fontSize = '11px';
-el.style.fontWeight = '700';
-el.style.color = '#38bdf8';
-el.style.marginTop = '2px';
-el.style.letterSpacing = '0px';
 } else {
 el.style.display = 'none';
 }
