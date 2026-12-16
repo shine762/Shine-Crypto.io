@@ -7082,9 +7082,10 @@ let lastUiRenderTime = 0;
 function getExchangePairMeta() {
 const raw = String(window.currentExchangePair || (window.currentExchangeSymbol ? (window.currentExchangeSymbol + "/USDT") : "SOL/USDT")).toUpperCase();
 const parts = raw.split("/");
-const base = parts[0] || "SOL";
-const quote = parts[1] || "USDT";
-return { pair: base + "/" + quote, base: base, quote: quote, binanceSymbol: (base === "SHINE" ? "SOLUSDT" : (base + "USDT")) };
+let base = parts[0] || "SOL";
+if (base === "SHINE") base = "SOL";
+const quote = "USDT";
+return { pair: base + "/USDT", base: base, quote: quote, binanceSymbol: base + "USDT" };
 }
 function renderRealBinanceOrderBook(asks, bids) {
 const asksEl = document.getElementById("ex-asks-book");
@@ -7331,7 +7332,7 @@ const titleEl = document.getElementById("vip-modal-title");
 if (titleEl) titleEl.innerText = meta.name;
 const usersEl = document.getElementById("vip-modal-total-users");
 if (usersEl) {
-usersEl.innerText = totalUsers + " ACTIVE · " + (unlocked ? ("ACTIVE ($" + slotPrice + "+)") : ("LOCKED (REQ $" + slotPrice + ")"));
+usersEl.innerText = totalUsers + " Active" + (unlocked ? ("ACTIVE ($" + slotPrice + "+)") : ("LOCKED (REQ $" + slotPrice + ")"));
 usersEl.style.color = meta.color;
 }
 const threshEl = document.getElementById("vip-modal-threshold");
@@ -7431,7 +7432,7 @@ const avgEntry = totalSol > 0 ? (totalInvested / totalSol) : 0;
 const sngAllocCap = Number(((sc.userBotPlan && sc.userBotPlan.counts && sc.userBotPlan.counts.singularity) || 0) * sngSlotAmt);
 const userUsdtAvail = unlocked ? Math.max(0, Math.min(Number(sc.userUsdtBalance || 0), Math.max(0, sngAllocCap - totalInvested))) : 0;
 const usersEl = document.getElementById("sng-modal-total-users");
-if (usersEl) usersEl.innerText = totalUsers + " ACTIVE · " + (unlocked ? "ACTIVE ($168+)" : "LOCKED (REQ $168)");
+if (usersEl) usersEl.innerText = totalUsers + " Active" + (unlocked ? "ACTIVE ($168+)" : "LOCKED (REQ $168)");
 const poolInvEl = document.getElementById("sng-modal-total-pool-invest");
 if (poolInvEl) poolInvEl.innerText = "$" + totalInitialPool.toFixed(2) + " USDT";
 const poolProfEl = document.getElementById("sng-modal-pool-profit");
@@ -7545,7 +7546,7 @@ const botUsdtAvail = unlocked ? Math.max(0, Math.min(Number(sc.userUsdtBalance |
 const uShareEl = document.getElementById("k1-modal-user-share");
 if (uShareEl) uShareEl.innerText = "$" + totalInvested.toFixed(2) + " (" + (totalInitialPool > 0 ? ((totalInvested / totalInitialPool) * 100).toFixed(1) : "0.0") + "%)";
 const usersEl = document.getElementById("k1-modal-total-users");
-if (usersEl) usersEl.innerText = totalUsers.toString();
+if (usersEl) usersEl.innerText = totalUsers + " Active";
 const poolInvEl = document.getElementById("k1-modal-total-pool-invest");
 if (poolInvEl) poolInvEl.innerText = "$" + totalInitialPool.toFixed(2) + " USDT";
 const poolProfEl = document.getElementById("k1-modal-pool-profit");
@@ -7649,7 +7650,7 @@ const botUsdtAvail = unlocked ? Math.max(0, Math.min(Number(sc.userUsdtBalance |
 const uShareEl = document.getElementById("k2-modal-user-share");
 if (uShareEl) uShareEl.innerText = "$" + totalInvested.toFixed(2) + " (" + (totalInitialPool > 0 ? ((totalInvested / totalInitialPool) * 100).toFixed(1) : "0.0") + "%)";
 const usersEl = document.getElementById("k2-modal-total-users");
-if (usersEl) usersEl.innerText = totalUsers.toString();
+if (usersEl) usersEl.innerText = totalUsers + " Active";
 const poolInvEl = document.getElementById("k2-modal-total-pool-invest");
 if (poolInvEl) poolInvEl.innerText = "$" + totalInitialPool.toFixed(2) + " USDT";
 const poolProfEl = document.getElementById("k2-modal-pool-profit");
@@ -7753,7 +7754,7 @@ const botUsdtAvail = unlocked ? Math.max(0, Math.min(Number(sc.userUsdtBalance |
 const uShareEl = document.getElementById("k3-modal-user-share");
 if (uShareEl) uShareEl.innerText = "$" + totalInvested.toFixed(2) + " (" + (totalInitialPool > 0 ? ((totalInvested / totalInitialPool) * 100).toFixed(1) : "0.0") + "%)";
 const usersEl = document.getElementById("k3-modal-total-users");
-if (usersEl) usersEl.innerText = totalUsers.toString();
+if (usersEl) usersEl.innerText = totalUsers + " Active";
 const poolInvEl = document.getElementById("k3-modal-total-pool-invest");
 if (poolInvEl) poolInvEl.innerText = "$" + totalInitialPool.toFixed(2) + " USDT";
 const poolProfEl = document.getElementById("k3-modal-pool-profit");
@@ -7918,7 +7919,7 @@ const hAllocCap = Number(((sc.userBotPlan && sc.userBotPlan.counts && sc.userBot
 const botUsdtAvail = unlocked ? Math.max(0, Math.min(Number(sc.userUsdtBalance || 0), Math.max(0, hAllocCap - totalInvested))) : 0;
 const avgEntry = totalSol > 0 ? (totalInvested / totalSol) : 0;
 const usersEl = document.getElementById("hyper-modal-total-users");
-if (usersEl) usersEl.innerText = totalUsers + " ACTIVE · " + (unlocked ? "ACTIVE ($120+)" : "LOCKED (REQ $120)");
+if (usersEl) usersEl.innerText = totalUsers + " Active" + (unlocked ? "ACTIVE ($120+)" : "LOCKED (REQ $120)");
 const poolInvEl = document.getElementById("hyper-modal-total-pool-invest");
 if (poolInvEl) poolInvEl.innerText = "$" + totalInitialPool.toFixed(2) + " USDT";
 const poolProfEl = document.getElementById("hyper-modal-pool-profit");
@@ -10847,7 +10848,12 @@ return;
 }
 await ensureWalletSession();
 const posList = (latestBackendState && Array.isArray(latestBackendState.walletActivePositions)) ? latestBackendState.walletActivePositions : [];
-const targetPos = posList.find(p => p.id === posId);
+const targetPos = posList.find(p => String(p.id) === String(posId));
+let closedIds = JSON.parse(sessionStorage.getItem("shine_closed_manual_pos") || "[]");
+if (!closedIds.includes(String(posId))) {
+closedIds.push(String(posId));
+sessionStorage.setItem("shine_closed_manual_pos", JSON.stringify(closedIds));
+}
 const posSym = String((targetPos && targetPos.symbol) || window.currentExchangeSymbol || "SOL").toUpperCase();
 const totalSol = posList.reduce((acc, p) => acc + parseFloat(p.solAmount || 0), 0);
 const sellSol = targetPos ? parseFloat(targetPos.solAmount || 0) : totalSol;
@@ -10913,7 +10919,19 @@ openOrders = [...data.walletOpenOrders];
 } else if (data && Array.isArray(data.openOrders)) {
 openOrders = [...data.openOrders];
 }
+let closedSavedIds = [];
+try { closedSavedIds = JSON.parse(sessionStorage.getItem("shine_closed_manual_pos") || "[]"); } catch(e){}
 let positions = (data && data.walletActivePositions && Array.isArray(data.walletActivePositions)) ? [...data.walletActivePositions] : [];
+if (userWallet) {
+const curUser = userWallet.toLowerCase();
+positions = positions.filter(p => {
+if (p.walletAddress && p.walletAddress.toLowerCase() !== curUser) return false;
+if (closedSavedIds.includes(String(p.id)) || dismissedOrderIds.has(String(p.id))) return false;
+return true;
+});
+} else {
+positions = [];
+}
 let historyTrades = (data && data.manualTradesHistory && Array.isArray(data.manualTradesHistory)) ? data.manualTradesHistory : ((data && data.tradesHistory && Array.isArray(data.tradesHistory)) ? data.tradesHistory.filter(t => {
 const ordId = String(t.orderId || "");
 const execType = String(t.execType || "");
@@ -15627,6 +15645,9 @@ document.cookie = 'googtrans=' + val + ';path=/;domain=' + location.hostname;
 function ensureGoogleTranslateWidget() {
 if (window._gtInitDone) return;
 window._gtInitDone = true;
+document.querySelectorAll('.material-icons, i, svg, .bot-brand-logo').forEach(el => {
+el.classList.add('notranslate');
+});
 window.googleTranslateElementInit = function() {
 if (window.google && google.translate && google.translate.TranslateElement) {
 new google.translate.TranslateElement({ pageLanguage: 'en', autoDisplay: false }, 'google_translate_element');
