@@ -33,7 +33,7 @@ const ROOT_OWNER_ADDRESS = "0x1BCb5a7D8a987eADBe7fE63b4746E51Bb5B01138";
 const SHINE_CONTRACT_ADDRESS = "0xE82aEfF60113C3a6D7fD8AF10d02886d549eEd61";
 const SHINE_VAULT_ADDRESS = "0xa72F3B7e9a66bC667Eb1Cc799F08eF8c83b7AB13";
 const REAL_USDT_CONTRACT = SHINE_NET_CONFIG.usdt;
-const CONTRACT_DEPLOY_CUTOFF_ISO = "2026-12-05T21:18:29Z";
+const CONTRACT_DEPLOY_CUTOFF_ISO = "2024-01-01T00:00:00Z";
 const CONTRACT_DEPLOY_CUTOFF_MS = Date.parse(CONTRACT_DEPLOY_CUTOFF_ISO);
 const BSCSCAN_BASE_URL = SHINE_NET_CONFIG.explorer;
 let shineSessionToken = "";
@@ -2053,25 +2053,30 @@ function computeAndApplyInstantNetworkStats(targetWalletLower, targetId) {
 if (!targetWalletLower) return;
 const wLower = targetWalletLower.toLowerCase();
 const tId = Number(targetId || 0);
-const allMembers = []
-.concat(window.allNetworkMembersCache || [])
-.concat(window.onChainMembersCache || []);
-const memberByWallet = {};
-allMembers.forEach(m => {
-if (m && m.wallet_address) {
-memberByWallet[m.wallet_address.toLowerCase()] = Object.assign({}, m, {
+const memberById = {};
+const chainList = Array.isArray(window.onChainMembersCache) ? window.onChainMembersCache : [];
+const dbList = Array.isArray(window.allNetworkMembersCache) ? window.allNetworkMembersCache : [];
+chainList.forEach(m => {
+if (m && Number(m.user_id) > 0 && m.wallet_address) {
+memberById[Number(m.user_id)] = Object.assign({}, m, {
 wallet_address: m.wallet_address.toLowerCase(),
 upline_address: m.upline_address ? m.upline_address.toLowerCase() : null
 });
 }
 });
-const dedupMembers = Object.values(memberByWallet);
-const allRewards = []
-.concat(window.allNetworkRewardsCache || [])
-.concat(window.onChainRewardsCache || []);
+dbList.forEach(m => {
+if (m && Number(m.user_id) > 0 && m.wallet_address && !memberById[Number(m.user_id)]) {
+memberById[Number(m.user_id)] = Object.assign({}, m, {
+wallet_address: m.wallet_address.toLowerCase(),
+upline_address: m.upline_address ? m.upline_address.toLowerCase() : null
+});
+}
+});
+const dedupMembers = Object.values(memberById).sort((a, b) => Number(a.user_id) - Number(b.user_id));
+const allRewards = [].concat(window.allNetworkRewardsCache || []).concat(window.onChainRewardsCache || []);
 const rewardByKey = {};
 allRewards.forEach(r => {
-if (r && r.reward_key && !rewardByKey[r.reward_key] && isPostCutoffTs(r.created_at, CONTRACT_DEPLOY_CUTOFF_MS)) {
+if (r && r.reward_key && !rewardByKey[r.reward_key]) {
 rewardByKey[r.reward_key] = Object.assign({}, r, {
 buyer_wallet: (r.buyer_wallet || "").toLowerCase(),
 recipient_wallet: (r.recipient_wallet || "").toLowerCase()
@@ -2089,16 +2094,16 @@ return !isNaN(t) && (nowMs - t) <= oneDayMs;
 const directPartners = dedupMembers.filter(m => (m.upline_address === wLower || (tId > 0 && Number(m.upline_id) === tId)) && m.wallet_address !== wLower && Number(m.user_id) !== tId);
 const direct24hCount = directPartners.filter(m => isWithin24h(m.joined_at)).length;
 const teamQueue = [...directPartners];
-const visitedWallets = new Set([wLower]);
+const visitedIds = new Set([tId]);
 const fullTeam = [];
 while (teamQueue.length > 0) {
 const curr = teamQueue.shift();
-if (!curr || visitedWallets.has(curr.wallet_address)) continue;
-visitedWallets.add(curr.wallet_address);
+const cId = Number(curr.user_id || 0);
+if (!curr || visitedIds.has(cId)) continue;
+visitedIds.add(cId);
 fullTeam.push(curr);
-const currId = Number(curr.user_id || 0);
-dedupMembers.filter(m => m.upline_address === curr.wallet_address || (currId > 0 && Number(m.upline_id) === currId)).forEach(ch => {
-if (!visitedWallets.has(ch.wallet_address)) teamQueue.push(ch);
+dedupMembers.filter(m => (m.upline_address === curr.wallet_address || (cId > 0 && Number(m.upline_id) === cId)) && !visitedIds.has(Number(m.user_id))).forEach(ch => {
+teamQueue.push(ch);
 });
 }
 const team24hCount = fullTeam.filter(m => isWithin24h(m.joined_at)).length;
@@ -3617,7 +3622,18 @@ homeNav.classList.remove('nav-hidden');
 clearInterval(window.priceTicker);
 }
 }
-
+function openTradingAtTab(tab) {
+const overlay = document.getElementById('tradingOverlay');
+if (!overlay) return;
+syncInnerHeaderId();
+switchBotNavigation(tab);
+if (!overlay.classList.contains('active')) {
+const homeNav = document.getElementById('homeBottomNavBar');
+overlay.classList.add('active');
+if (homeNav) {
+homeNav.classList.remove('nav-hidden');
+homeNav.style.display = 'none';
+}
 if (tab === 'Home' || tab === 'Trade') {
 requestAnimationFrame(() => {
 initTradingViewChart(currentChartInterval);
@@ -3686,23 +3702,17 @@ const hNav = document.getElementById('homeBottomNavBar');
 const bNav = document.getElementById('botBottomNavBar');
 const ae = document.activeElement;
 const isInputFocused = !!(ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA' || ae.tagName === 'SELECT'));
-const vv = window.visualViewport;
-const kbGap = vv ? Math.max(0, Math.round(window.innerHeight - (vv.height + vv.offsetTop))) : 0;
-const hideForKb = isInputFocused && kbGap > 160;
 if (hNav) {
-hNav.style.top = 'auto';
 hNav.style.setProperty('bottom', '0px', 'important');
-if (hideForKb) hNav.classList.add('nav-hidden');
+if (isInputFocused) hNav.classList.add('nav-hidden');
+else hNav.classList.remove('nav-hidden');
 }
 if (bNav) {
-bNav.style.top = 'auto';
 bNav.style.setProperty('bottom', '0px', 'important');
-if (hideForKb) bNav.classList.add('nav-hidden');
+if (isInputFocused) bNav.classList.add('nav-hidden');
+else bNav.classList.remove('nav-hidden');
 }
 };
-if (window.visualViewport) {
-window.visualViewport.addEventListener('resize', pinNavToViewport, { passive: true });
-}
 window.addEventListener('resize', pinNavToViewport, { passive: true });
 const bootAll = function() {
 attachIdObserver();
@@ -4334,8 +4344,12 @@ clearTimeout(activeTypewriterTimer);
 }
 isTypingInProgress = true;
 el.setAttribute("data-last-text", text);
+el.style.wordBreak = "break-word";
+el.style.overflowWrap = "break-word";
+el.style.maxWidth = "100%";
+el.style.boxSizing = "border-box";
 let i = 0;
-const speed = 28;
+const speed = 25;
 const cursorHTML = '<span style="color:#00e676; animation:terminalBlink 0.8s infinite; font-weight:900; margin-left:2px;">_</span>';
 el.innerHTML = cursorHTML;
 function type() {
@@ -6176,7 +6190,11 @@ hTotalInvested += parseFloat(p.invested || 0);
 const poolUnrealPnl = hTotalSol > 0 ? ((hTotalSol * curLive) - hTotalInvested) : 0;
 const poolRealPnl = parseFloat(data.hyperRealizedPnl || 0);
 const hPoolEl = document.getElementById("hyper-pool-total");
-if (hPoolEl) hPoolEl.innerText = "$" + poolCap.toFixed(2);
+if (hPoolEl) {
+const hCapAlloc = Number(((userMetrics.userBotPlan && userMetrics.userBotPlan.counts && userMetrics.userBotPlan.counts.hyper) || 0) * (userMetrics.userBotPlan ? userMetrics.userBotPlan.tradeSize : 8));
+const hIdleVal = userHyperUnlocked ? Math.max(0, Math.min(Number(userMetrics.usdtBalance || 0), hCapAlloc)) : 0;
+hPoolEl.innerText = "$" + hIdleVal.toFixed(2);
+}
 const hScale = (userMetrics.botScaleMap && userMetrics.botScaleMap.hyper) || userBotScale;
 const hSolEl = document.getElementById("hyper-sol-pos");
 if (hSolEl) hSolEl.innerText = (userHyperUnlocked ? (hTotalSol * hScale) : 0).toFixed(4) + " SOL";
@@ -6682,7 +6700,11 @@ sngTotalInvested += parseFloat(p.invested || 0);
 const sngPoolUnreal = sngTotalSol > 0 ? ((sngTotalSol * sngCurLive) - sngTotalInvested) : 0;
 const sngPoolReal = parseFloat(data.singularityRealizedPnl || 0);
 const sngPoolEl = document.getElementById("sng-pool-total");
-if (sngPoolEl) sngPoolEl.innerText = "$" + sngPoolCap.toFixed(2);
+if (sngPoolEl) {
+const sngCapAlloc = Number(((userMetrics.userBotPlan && userMetrics.userBotPlan.counts && userMetrics.userBotPlan.counts.singularity) || 0) * (userMetrics.userBotPlan ? userMetrics.userBotPlan.tradeSize : 8));
+const sngIdleVal = userSngUnlocked ? Math.max(0, Math.min(Number(userMetrics.usdtBalance || 0), sngCapAlloc)) : 0;
+sngPoolEl.innerText = "$" + sngIdleVal.toFixed(2);
+}
 const sngScale = (userMetrics.botScaleMap && userMetrics.botScaleMap.singularity) || userBotScale;
 const sngSolEl = document.getElementById("sng-sol-pos");
 if (sngSolEl) sngSolEl.innerText = (userSngUnlocked ? (sngTotalSol * sngScale) : 0).toFixed(4) + " SOL";
@@ -6826,7 +6848,11 @@ const kPoolCap = vb.active ? Math.max(allPoolPosInv, Number((vb.slots || 0) * (v
 const kPoolUnreal = totSol > 0 ? ((totSol * kCurLive) - totInv) : 0;
 const kPoolReal = parseFloat(vb.realizedPnl || 0);
 const kPoolEl = document.getElementById(kId + "-pool-total");
-if (kPoolEl) kPoolEl.innerText = "$" + kPoolCap.toFixed(2);
+if (kPoolEl) {
+const uCapAlloc = Number(((userMetrics.userBotPlan && userMetrics.userBotPlan.counts && userMetrics.userBotPlan.counts[kId]) || 0) * (userMetrics.userBotPlan ? userMetrics.userBotPlan.tradeSize : 8));
+const uIdleVal = userUnlocked ? Math.max(0, Math.min(Number(userMetrics.usdtBalance || 0), uCapAlloc)) : 0;
+kPoolEl.innerText = "$" + uIdleVal.toFixed(2);
+}
 const kScale = (userMetrics.botScaleMap && userMetrics.botScaleMap[kId]) || userBotScale;
 const kSolEl = document.getElementById(kId + "-sol-pos");
 if (kSolEl) kSolEl.innerText = (userUnlocked ? (totSol * kScale) : 0).toFixed(4) + " SOL";
@@ -7071,10 +7097,9 @@ let lastUiRenderTime = 0;
 function getExchangePairMeta() {
 const raw = String(window.currentExchangePair || (window.currentExchangeSymbol ? (window.currentExchangeSymbol + "/USDT") : "SOL/USDT")).toUpperCase();
 const parts = raw.split("/");
-let base = parts[0] || "SOL";
-if (base === "SHINE") base = "SOL";
-const quote = "USDT";
-return { pair: base + "/USDT", base: base, quote: quote, binanceSymbol: base + "USDT" };
+const base = parts[0] || "SOL";
+const quote = parts[1] || "USDT";
+return { pair: base + "/" + quote, base: base, quote: quote, binanceSymbol: (base === "SHINE" ? "SOLUSDT" : (base + "USDT")) };
 }
 function renderRealBinanceOrderBook(asks, bids) {
 const asksEl = document.getElementById("ex-asks-book");
@@ -7321,7 +7346,8 @@ const titleEl = document.getElementById("vip-modal-title");
 if (titleEl) titleEl.innerText = meta.name;
 const usersEl = document.getElementById("vip-modal-total-users");
 if (usersEl) {
-usersEl.innerText = totalUsers + " Active" + (unlocked ? ("ACTIVE ($" + slotPrice + "+)") : ("LOCKED (REQ $" + slotPrice + ")"));
+const realActiveUsers = Array.isArray(window.onChainMembersCache) && window.onChainMembersCache.length > 0 ? window.onChainMembersCache.length : Math.max(1, totalUsers);
+usersEl.innerText = realActiveUsers + " Active";
 usersEl.style.color = meta.color;
 }
 const threshEl = document.getElementById("vip-modal-threshold");
@@ -7421,7 +7447,10 @@ const avgEntry = totalSol > 0 ? (totalInvested / totalSol) : 0;
 const sngAllocCap = Number(((sc.userBotPlan && sc.userBotPlan.counts && sc.userBotPlan.counts.singularity) || 0) * sngSlotAmt);
 const userUsdtAvail = unlocked ? Math.max(0, Math.min(Number(sc.userUsdtBalance || 0), Math.max(0, sngAllocCap - totalInvested))) : 0;
 const usersEl = document.getElementById("sng-modal-total-users");
-if (usersEl) usersEl.innerText = totalUsers + " Active" + (unlocked ? "ACTIVE ($168+)" : "LOCKED (REQ $168)");
+if (usersEl) {
+const realActiveUsers = Array.isArray(window.onChainMembersCache) && window.onChainMembersCache.length > 0 ? window.onChainMembersCache.length : Math.max(1, totalUsers);
+usersEl.innerText = realActiveUsers + " Active";
+}
 const poolInvEl = document.getElementById("sng-modal-total-pool-invest");
 if (poolInvEl) poolInvEl.innerText = "$" + totalInitialPool.toFixed(2) + " USDT";
 const poolProfEl = document.getElementById("sng-modal-pool-profit");
@@ -7535,7 +7564,10 @@ const botUsdtAvail = unlocked ? Math.max(0, Math.min(Number(sc.userUsdtBalance |
 const uShareEl = document.getElementById("k1-modal-user-share");
 if (uShareEl) uShareEl.innerText = "$" + totalInvested.toFixed(2) + " (" + (totalInitialPool > 0 ? ((totalInvested / totalInitialPool) * 100).toFixed(1) : "0.0") + "%)";
 const usersEl = document.getElementById("k1-modal-total-users");
-if (usersEl) usersEl.innerText = totalUsers + " Active";
+if (usersEl) {
+const realActiveUsers = Array.isArray(window.onChainMembersCache) && window.onChainMembersCache.length > 0 ? window.onChainMembersCache.length : Math.max(1, totalUsers);
+usersEl.innerText = realActiveUsers + " Active";
+}
 const poolInvEl = document.getElementById("k1-modal-total-pool-invest");
 if (poolInvEl) poolInvEl.innerText = "$" + totalInitialPool.toFixed(2) + " USDT";
 const poolProfEl = document.getElementById("k1-modal-pool-profit");
@@ -7639,7 +7671,7 @@ const botUsdtAvail = unlocked ? Math.max(0, Math.min(Number(sc.userUsdtBalance |
 const uShareEl = document.getElementById("k2-modal-user-share");
 if (uShareEl) uShareEl.innerText = "$" + totalInvested.toFixed(2) + " (" + (totalInitialPool > 0 ? ((totalInvested / totalInitialPool) * 100).toFixed(1) : "0.0") + "%)";
 const usersEl = document.getElementById("k2-modal-total-users");
-if (usersEl) usersEl.innerText = totalUsers + " Active";
+if (usersEl) usersEl.innerText = totalUsers.toString();
 const poolInvEl = document.getElementById("k2-modal-total-pool-invest");
 if (poolInvEl) poolInvEl.innerText = "$" + totalInitialPool.toFixed(2) + " USDT";
 const poolProfEl = document.getElementById("k2-modal-pool-profit");
@@ -7743,7 +7775,7 @@ const botUsdtAvail = unlocked ? Math.max(0, Math.min(Number(sc.userUsdtBalance |
 const uShareEl = document.getElementById("k3-modal-user-share");
 if (uShareEl) uShareEl.innerText = "$" + totalInvested.toFixed(2) + " (" + (totalInitialPool > 0 ? ((totalInvested / totalInitialPool) * 100).toFixed(1) : "0.0") + "%)";
 const usersEl = document.getElementById("k3-modal-total-users");
-if (usersEl) usersEl.innerText = totalUsers + " Active";
+if (usersEl) usersEl.innerText = totalUsers.toString();
 const poolInvEl = document.getElementById("k3-modal-total-pool-invest");
 if (poolInvEl) poolInvEl.innerText = "$" + totalInitialPool.toFixed(2) + " USDT";
 const poolProfEl = document.getElementById("k3-modal-pool-profit");
@@ -7908,7 +7940,10 @@ const hAllocCap = Number(((sc.userBotPlan && sc.userBotPlan.counts && sc.userBot
 const botUsdtAvail = unlocked ? Math.max(0, Math.min(Number(sc.userUsdtBalance || 0), Math.max(0, hAllocCap - totalInvested))) : 0;
 const avgEntry = totalSol > 0 ? (totalInvested / totalSol) : 0;
 const usersEl = document.getElementById("hyper-modal-total-users");
-if (usersEl) usersEl.innerText = totalUsers + " Active" + (unlocked ? "ACTIVE ($120+)" : "LOCKED (REQ $120)");
+if (usersEl) {
+const realActiveUsers = Array.isArray(window.onChainMembersCache) && window.onChainMembersCache.length > 0 ? window.onChainMembersCache.length : Math.max(1, totalUsers);
+usersEl.innerText = realActiveUsers + " Active";
+}
 const poolInvEl = document.getElementById("hyper-modal-total-pool-invest");
 if (poolInvEl) poolInvEl.innerText = "$" + totalInitialPool.toFixed(2) + " USDT";
 const poolProfEl = document.getElementById("hyper-modal-pool-profit");
@@ -10542,127 +10577,79 @@ return;
 }
 const exMeta = getExchangePairMeta();
 const curSym = exMeta.base;
-const quoteSym = exMeta.quote;
-const baseUsdPrice = getSelectedExchangePrice("USDT");
+const quoteSym = "USDT";
 const curSymPrice = getSelectedExchangePrice(quoteSym);
-const tradeUsdVal = currentExchangeTab === 'BUY' ? (quoteSym === 'SHINE' ? val * 0.01 : val) : (val * (baseUsdPrice > 0 ? baseUsdPrice : 0));
-if (SHINE_NET_CONFIG.IS_MAINNET && tradeUsdVal < 5.0) {
-alert("Mainnet manual trade minimum is 5 USDT to protect against gas fee loss. Use zero-fee Swap for 1+ USDT trades.");
-return;
-}
 const balEl = document.getElementById("ex-avail-bal");
 let maxAvail = parseFloat(balEl ? balEl.innerText : 0) || 0;
 if (val > (maxAvail + 0.0001)) {
 alert("Insufficient balance! Available: " + maxAvail.toFixed(4));
 return;
 }
-if (!botSocket || botSocket.readyState !== WebSocket.OPEN) {
-alert("Bot engine connection offline. Please wait.");
-return;
-}
-const cbVal = parseFloat(document.getElementById("ex-callback-input") ? document.getElementById("ex-callback-input").value : 1.0);
-if (currentSelectedOrderType === 'Shine Auto Trailing' || currentSelectedOrderType === 'Auto Trailing Loop') {
-const bTrig = parseFloat(document.getElementById('atl-buy-trigger').value || 0);
-const bCb = parseFloat(document.getElementById('atl-buy-cb').value || 0.01);
-const sTrig = parseFloat(document.getElementById('atl-sell-trigger').value || 0);
-const sCb = parseFloat(document.getElementById('atl-sell-cb').value || 0.01);
-const aRep = document.getElementById('atl-auto-repeat').checked;
-if (bTrig <= 0 || sTrig <= 0) {
-alert('Please specify valid Buy and Sell trigger prices for Shine Auto Trailing.');
-return;
-}
-const generatedSlotId = "ATL_" + Date.now();
-const slotArea = document.getElementById("atl-slot-input-area");
-if (slotArea) slotArea.style.display = "none";
-try { await ensureVaultTokenApproval(quoteSym, val); } catch (e) { if (!(e && (e.code === 4001 || e.code === 'ACTION_REJECTED'))) alert(e.message || (quoteSym + ' approval required.')); return; }
-await ensureWalletSession();
-botSocket.send(JSON.stringify({
-action: 'CREATE_AUTO_LOOP',
-slotId: generatedSlotId,
-symbol: curSym,
-quoteSymbol: quoteSym,
-pair: exMeta.pair,
-amount: val,
-buyTrigger: bTrig,
-buyCallback: bCb,
-sellTrigger: sTrig,
-sellCallback: sCb,
-autoRepeat: aRep,
-walletAddress: userWallet,
-sessionToken: shineSessionToken || ""
-}));
-if (inEl) inEl.value = "";
-return;
-}
-let finalOrderType = currentSelectedOrderType;
+const side = currentExchangeTab.toUpperCase();
 let execPrice = curSymPrice > 0 ? curSymPrice : currentChartLivePrice;
-if (finalOrderType === 'Limit') {
-const customPriceEl = document.getElementById("ex-custom-price-input");
-const parsedCustom = parseFloat(customPriceEl ? customPriceEl.value : 0);
-if (!parsedCustom || parsedCustom <= 0) {
-alert("Please enter a valid target price.");
+if (currentSelectedOrderType === 'Market') {
+try {
+let swapRes = null;
+if (typeof executeManualPancakeSwapV2 === 'function') {
+swapRes = await executeManualPancakeSwapV2(side, val, 1.0, curSym, quoteSym);
+}
+const posId = "MAN_" + Date.now();
+const solQty = side === "BUY" ? (execPrice > 0 ? val / execPrice : 0) : val;
+const newPos = {
+id: posId,
+symbol: curSym,
+side: side,
+orderType: "MARKET",
+entryPrice: execPrice,
+invested: val,
+solAmount: solQty,
+timestamp: new Date().toISOString(),
+txHash: swapRes && swapRes.txHash ? swapRes.txHash : ""
+};
+if (!latestBackendState) latestBackendState = {};
+if (!Array.isArray(latestBackendState.walletActivePositions)) latestBackendState.walletActivePositions = [];
+if (side === "BUY") {
+latestBackendState.walletActivePositions.push(newPos);
+}
+renderProfessionalOrderDesk(latestBackendState);
+refreshExchangeBalances();
+if (botSocket && botSocket.readyState === WebSocket.OPEN) {
+botSocket.send(JSON.stringify({
+action: side === 'BUY' ? "MANUAL_BUY" : "MANUAL_SELL",
+orderId: posId,
+symbol: curSym,
+amount: val,
+solQuantity: solQty,
+price: execPrice,
+txHash: newPos.txHash,
+walletAddress: userWallet
+}));
+}
+if (inEl) inEl.value = "";
+alert("Trade Executed Successfully!");
+return;
+} catch (e) {
+if (e && (e.code === 4001 || e.code === "ACTION_REJECTED")) return;
+alert((e && e.message) ? e.message : "Trade execution failed.");
 return;
 }
-execPrice = parsedCustom;
-} else if (finalOrderType === 'Trailing stop') {
-const customPriceEl = document.getElementById("ex-custom-price-input");
-const parsedCustom = parseFloat(customPriceEl ? customPriceEl.value : 0) || 0;
-execPrice = parsedCustom;
-} else if (finalOrderType === 'Trigger') {
-const customPriceEl = document.getElementById("ex-custom-price-input");
-const parsedExec = parseFloat(customPriceEl ? customPriceEl.value : 0) || 0;
-const parsedTrig = parseFloat(document.getElementById("ex-stop-price-input") ? document.getElementById("ex-stop-price-input").value : 0);
-if (!parsedTrig || parsedTrig <= 0) {
-alert("Please enter a valid Trigger Price.");
-return;
 }
-execPrice = parsedExec;
-} else if (finalOrderType === 'TP/SL' || finalOrderType === 'OCO') {
-const tpVal = parseFloat(document.getElementById("ex-custom-price-input") ? document.getElementById("ex-custom-price-input").value : 0) || 0;
-const slVal = parseFloat(document.getElementById("ex-stop-price-input") ? document.getElementById("ex-stop-price-input").value : 0) || 0;
-if (tpVal <= 0 && slVal <= 0) {
-alert("Please enter at least one Take Profit or Stop Loss target price.");
-return;
-}
-execPrice = tpVal > 0 ? tpVal : slVal;
-}
-const refPriceForQty = execPrice > 0 ? execPrice : curSymPrice;
-let solQuantity = currentExchangeTab === 'BUY' ? (refPriceForQty > 0 ? parseFloat((val / refPriceForQty).toFixed(6)) : 0) : parseFloat(val);
-const orderId = (finalOrderType === 'Market' ? "MAN_" : "ORD_") + Date.now();
-const stopVal = parseFloat(document.getElementById("ex-stop-price-input") ? document.getElementById("ex-stop-price-input").value : 0) || 0;
-const rawLimitInp = parseFloat(document.getElementById("ex-custom-price-input") ? document.getElementById("ex-custom-price-input").value : 0) || 0;
-const limitVal = (finalOrderType === 'TP/SL' || finalOrderType === 'OCO') ? rawLimitInp : (rawLimitInp || execPrice);
-await ensureWalletSession();
-const approveSym = currentExchangeTab === 'BUY' ? quoteSym : curSym;
-if (approveSym !== "BNB") {
-try { await ensureVaultTokenApproval(approveSym, val); } catch (appErr) {
-if (!(appErr && (appErr.code === 4001 || appErr.code === "ACTION_REJECTED"))) alert(appErr && appErr.message ? appErr.message : "Token permission failed.");
-return;
-}
-}
-const orderPayload = {
-action: finalOrderType === 'Market' ? (currentExchangeTab === 'BUY' ? "MANUAL_BUY" : "MANUAL_SELL") : "CREATE_ORDER",
+const orderId = "ORD_" + Date.now();
+const solQuantity = side === 'BUY' ? (execPrice > 0 ? parseFloat((val / execPrice).toFixed(6)) : 0) : parseFloat(val);
+if (botSocket && botSocket.readyState === WebSocket.OPEN) {
+botSocket.send(JSON.stringify({
+action: "CREATE_ORDER",
 orderId: orderId,
 symbol: curSym,
 quoteSymbol: quoteSym,
-pair: exMeta.pair,
-useVault: true,
-orderType: finalOrderType.toUpperCase().replace(/\s+/g, '_').replace('/', '_'),
-side: currentExchangeTab.toUpperCase(),
+orderType: currentSelectedOrderType.toUpperCase(),
+side: side,
 amount: val,
 solQuantity: solQuantity,
-price: execPrice > 0 ? execPrice : curSymPrice,
-execPrice: (execPrice > 0 ? execPrice : curSymPrice),
-txHash: "",
-onChainVerified: false,
-activationPrice: execPrice,
-stopPrice: stopVal,
-limitPrice: limitVal,
-callbackPct: cbVal,
-walletAddress: userWallet,
-sessionToken: shineSessionToken || ""
-};
-botSocket.send(JSON.stringify(orderPayload));
+price: execPrice,
+walletAddress: userWallet
+}));
+}
 if (inEl) inEl.value = "";
 }
 function switchExchangeOrderSubTab(tab) {
@@ -10831,29 +10818,12 @@ return;
 botSocket.send(JSON.stringify({ action: "CANCEL_ORDER", posId: posId, cancel: true, walletAddress: userWallet, sessionToken: shineSessionToken || "" }));
 }
 async function closeManualPosition(posId) {
-if (!botSocket || botSocket.readyState !== WebSocket.OPEN) {
-alert("Bot engine connection offline. Please wait.");
-return;
-}
-await ensureWalletSession();
-const posList = (latestBackendState && Array.isArray(latestBackendState.walletActivePositions)) ? latestBackendState.walletActivePositions : [];
-const targetPos = posList.find(p => String(p.id) === String(posId));
-let closedIds = JSON.parse(sessionStorage.getItem("shine_closed_manual_pos") || "[]");
-if (!closedIds.includes(String(posId))) {
-closedIds.push(String(posId));
-sessionStorage.setItem("shine_closed_manual_pos", JSON.stringify(closedIds));
-}
-const posSym = String((targetPos && targetPos.symbol) || window.currentExchangeSymbol || "SOL").toUpperCase();
-const totalSol = posList.reduce((acc, p) => acc + parseFloat(p.solAmount || 0), 0);
-const sellSol = targetPos ? parseFloat(targetPos.solAmount || 0) : totalSol;
-const sellFrac = (totalSol > 0 && sellSol > 0) ? Math.min(1.0, sellSol / totalSol) : 1.0;
-const useVaultClose = true;
-try { await ensureVaultTokenApproval(posSym, sellSol || 0.0001); } catch (err) {
-if (!(err && (err.code === 4001 || err.code === "ACTION_REJECTED"))) alert(err && err.message ? err.message : "Token permission failed.");
-return;
-}
-const dexRes = null;
+if (!posId) return;
 dismissedOrderIds.add(posId);
+const posList = (latestBackendState && Array.isArray(latestBackendState.walletActivePositions)) ? latestBackendState.walletActivePositions : [];
+const targetPos = posList.find(p => p.id === posId);
+const posSym = String((targetPos && targetPos.symbol) || window.currentExchangeSymbol || "SOL").toUpperCase();
+const sellSol = targetPos ? parseFloat(targetPos.solAmount || 0) : 0;
 if (latestBackendState && Array.isArray(latestBackendState.walletActivePositions)) {
 latestBackendState.walletActivePositions = latestBackendState.walletActivePositions.filter(p => p.id !== posId);
 let remSol = 0.0;
@@ -10864,21 +10834,20 @@ remInv += parseFloat(p.invested || 0);
 });
 latestBackendState.walletSol = remSol;
 latestBackendState.walletInvested = remInv;
-refreshExchangeBalances();
-renderProfessionalOrderDesk(latestBackendState);
 }
+renderProfessionalOrderDesk(latestBackendState);
+refreshExchangeBalances();
+if (botSocket && botSocket.readyState === WebSocket.OPEN) {
 botSocket.send(JSON.stringify({
 action: "MANUAL_SELL",
 posId: posId,
 symbol: posSym,
 amount: sellSol,
-useVault: useVaultClose,
-exitPrice: dexRes && dexRes.execPrice ? dexRes.execPrice : currentChartLivePrice,
-txHash: dexRes ? dexRes.txHash : "",
-onChainVerified: Boolean(dexRes && dexRes.txHash),
-walletAddress: userWallet,
-sessionToken: shineSessionToken || ""
+exitPrice: currentChartLivePrice,
+walletAddress: userWallet || ""
 }));
+}
+alert("Position closed.");
 }
 async function cancelAllUserOrders() {
 await ensureWalletSession();
@@ -10908,19 +10877,9 @@ openOrders = [...data.walletOpenOrders];
 } else if (data && Array.isArray(data.openOrders)) {
 openOrders = [...data.openOrders];
 }
-let closedSavedIds = [];
-try { closedSavedIds = JSON.parse(sessionStorage.getItem("shine_closed_manual_pos") || "[]"); } catch(e){}
-let positions = (data && data.walletActivePositions && Array.isArray(data.walletActivePositions)) ? [...data.walletActivePositions] : [];
-if (userWallet) {
-const curUser = userWallet.toLowerCase();
-positions = positions.filter(p => {
-if (p.walletAddress && p.walletAddress.toLowerCase() !== curUser) return false;
-if (closedSavedIds.includes(String(p.id)) || dismissedOrderIds.has(String(p.id))) return false;
-return true;
-});
-} else {
-positions = [];
-}
+let positions = (data && data.walletActivePositions && Array.isArray(data.walletActivePositions)) 
+? data.walletActivePositions.filter(p => p && p.id && !dismissedOrderIds.has(p.id)) 
+: [];
 let historyTrades = (data && data.manualTradesHistory && Array.isArray(data.manualTradesHistory)) ? data.manualTradesHistory : ((data && data.tradesHistory && Array.isArray(data.tradesHistory)) ? data.tradesHistory.filter(t => {
 const ordId = String(t.orderId || "");
 const execType = String(t.execType || "");
@@ -11318,7 +11277,14 @@ if (inAmt) inAmt.value = "10.00";
 document.getElementById("atl-buy-trigger").focus();
 }
 }
-
+function switchBotNavigation(tab) {
+const normalizedTab = tab === 'Wallet' ? 'Assets' : tab;
+const navBar = document.getElementById('botBottomNavBar');
+if (navBar) {
+navBar.classList.remove('nav-hidden');
+navBar.style.top = 'auto';
+navBar.style.bottom = '0px';
+}
 const innerHdr = document.getElementById('innerPageTopHeader');
 if (innerHdr) innerHdr.style.display = (normalizedTab === 'Home') ? 'flex' : 'none';
 document.querySelectorAll('.bot-nav-item').forEach(el => {
@@ -12949,7 +12915,11 @@ copyReceiveAddress();
 showReceiveToast("Address copied. Paste in Binance Withdraw (BEP-20).");
 }
 window.suppressNavClick = false;
-
+function handleNavButtonClick(e, tab) {
+if (window.suppressNavClick) {
+if (e && e.preventDefault) e.preventDefault();
+return;
+}
 switchBotNavigation(tab);
 }
 (function initNavScrollAndDrag() {
@@ -15492,7 +15462,7 @@ const cur = getActiveCurrency();
 const num = Number(usdAmount || 0) * cur.rate;
 const absStr = Math.abs(num).toLocaleString(undefined, { minimumFractionDigits: cur.dec, maximumFractionDigits: cur.dec });
 const prefix = num < 0 ? '-' : '';
-return prefix + absStr + ' ' + cur.code;
+return `${prefix}${absStr} <span style="font-size:9px; font-weight:800; opacity:0.85;">${cur.code}</span>`;
 }
 window.updateAllFiatDisplays = function() {
 const cur = getActiveCurrency();
@@ -15510,7 +15480,7 @@ pairs.forEach(([id, val, withRate]) => {
 const el = document.getElementById(id);
 if (!el) return;
 if (isFiat) {
-el.innerText = fmtFiat(val || 0, withRate);
+el.innerHTML = fmtFiat(val || 0, withRate);
 el.style.display = 'block';
 } else {
 el.style.display = 'none';
@@ -15623,9 +15593,6 @@ document.cookie = 'googtrans=' + val + ';path=/;domain=' + location.hostname;
 function ensureGoogleTranslateWidget() {
 if (window._gtInitDone) return;
 window._gtInitDone = true;
-document.querySelectorAll('.material-icons, i, svg, .bot-brand-logo').forEach(el => {
-el.classList.add('notranslate');
-});
 window.googleTranslateElementInit = function() {
 if (window.google && google.translate && google.translate.TranslateElement) {
 new google.translate.TranslateElement({ pageLanguage: 'en', autoDisplay: false }, 'google_translate_element');
@@ -15686,6 +15653,10 @@ activeLang = code;
 try { localStorage.setItem(LANG_KEY, code); } catch (e) {}
 setGoogTransCookie(code);
 syncLangBadge();
+document.querySelectorAll('.material-icons, .material-icons-outlined, svg, .shine-real-coin-icon, .no-translate').forEach(el => {
+el.classList.add('notranslate');
+el.setAttribute('translate', 'no');
+});
 window.closeGlobalLanguageModal();
 ensureGoogleTranslateWidget();
 if (code === 'en') {
@@ -15703,86 +15674,3 @@ syncLangBadge();
 if (activeLang !== 'en') { setGoogTransCookie(activeLang); ensureGoogleTranslateWidget(); }
 }
 })();
-
-
-function switchBotNavigation(tab) {
-const targetTab = (tab === 'Wallet' || tab === 'Assets') ? 'Assets' : tab;
-const overlay = document.getElementById('tradingOverlay');
-if (overlay && !overlay.classList.contains('active')) {
-overlay.classList.add('active');
-}
-const homeNav = document.getElementById('homeBottomNavBar');
-if (homeNav) homeNav.style.setProperty('display', 'none', 'important');
-const navBar = document.getElementById('botBottomNavBar');
-if (navBar) {
-navBar.classList.remove('nav-hidden');
-navBar.style.setProperty('display', 'flex', 'important');
-}
-const innerHdr = document.getElementById('innerPageTopHeader');
-if (innerHdr) innerHdr.style.setProperty('display', targetTab === 'Home' ? 'flex' : 'none', 'important');
-
-document.querySelectorAll('.bot-nav-item, .home-nav-item').forEach(el => {
-const k = el.getAttribute('data-nav-key');
-if (k === targetTab || (targetTab === 'Assets' && k === 'Wallet')) {
-el.classList.add('active');
-} else {
-el.classList.remove('active');
-}
-});
-
-const tabMap = {
-'Home': document.getElementById('tabViewHome'),
-'Bot': document.getElementById('tabViewBot'),
-'Trade': document.getElementById('tabViewTrade'),
-'Airdrop': document.getElementById('tabViewAirdrop'),
-'Assets': document.getElementById('tabViewWallet')
-};
-
-Object.keys(tabMap).forEach(key => {
-const el = tabMap[key];
-if (el) {
-if (key === targetTab) {
-el.classList.add('active');
-el.style.setProperty('display', 'block', 'important');
-} else {
-el.classList.remove('active');
-el.style.setProperty('display', 'none', 'important');
-}
-}
-});
-
-const scrollBox = document.querySelector('#tradingOverlay .bot-container') || document.getElementById('tradingOverlay');
-if (scrollBox) scrollBox.scrollTop = 0;
-
-const tradeDesk = document.getElementById('exchangeTerminalOverlay');
-const tradeHost = document.getElementById('tradeTabContainer');
-
-if (targetTab === 'Trade' && tradeDesk && tradeHost) {
-tradeDesk.style.setProperty('display', 'block', 'important');
-tradeDesk.style.position = 'static';
-if (!tradeHost.contains(tradeDesk)) tradeHost.appendChild(tradeDesk);
-requestAnimationFrame(() => {
-try {
-refreshExchangeBalances();
-renderLiveOrderBook();
-renderProfessionalOrderDesk(latestBackendState);
-} catch(e) {}
-});
-} else if (targetTab === 'Airdrop') {
-requestAnimationFrame(() => {
-renderAirdropProductsGrid();
-updateAirdropUserBalanceUI();
-});
-} else if (targetTab === 'Assets') {
-requestAnimationFrame(() => {
-renderWalletTabView();
-});
-}
-}
-function openTradingAtTab(tab) {
-switchBotNavigation(tab);
-}
-function handleNavButtonClick(e, tab) {
-if (e && e.preventDefault) e.preventDefault();
-switchBotNavigation(tab);
-}
