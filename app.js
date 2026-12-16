@@ -53,6 +53,7 @@ return shineSessionToken;
 return "";
 }
 async function ensureWalletSession(forcePrompt) {
+window.lastSessionAuthError = "";
 if (!userWallet || !userWallet.startsWith("0x")) return "";
 const wLow = userWallet.toLowerCase();
 if (!forcePrompt && shineSessionToken && shineSessionWallet === wLow) return shineSessionToken;
@@ -62,21 +63,43 @@ if (cached) return cached;
 }
 if (window.activeWalletReadOnly) return "";
 const rawProv = (typeof getSafeRegistrationProvider === "function") ? getSafeRegistrationProvider() : window.ethereum;
-if (!rawProv) return "";
+if (!rawProv) {
+window.lastSessionAuthError = "Web3 wallet provider not found.";
+return "";
+}
 try {
+if (typeof ensureBscNetwork === "function") {
+await ensureBscNetwork(rawProv);
+}
 const nRes = await fetchWithFallback("/api/auth/nonce/" + wLow);
-if (!nRes || !nRes.ok) return "";
+if (!nRes || !nRes.ok) {
+window.lastSessionAuthError = "Bot backend server offline or suspended. Please start backend server.";
+return "";
+}
 const nData = await nRes.json();
-if (!nData || !nData.success || !nData.message) return "";
+if (!nData || !nData.success || !nData.message) {
+window.lastSessionAuthError = (nData && nData.error) ? nData.error : "Auth nonce unavailable.";
+return "";
+}
+let sig = "";
+try {
 const provider = new ethers.providers.Web3Provider(rawProv);
 const signer = provider.getSigner();
-const sig = await signer.signMessage(nData.message);
+sig = await signer.signMessage(nData.message);
+} catch (signErr) {
+if (signErr && (signErr.code === 4001 || signErr.code === "ACTION_REJECTED")) throw signErr;
+const hexMsg = ethers.utils.hexlify(ethers.utils.toUtf8Bytes(nData.message));
+sig = await rawProv.request({ method: "personal_sign", params: [hexMsg, wLow] });
+}
 const vRes = await fetchWithFallback("/api/auth/verify", {
 method: "POST",
 headers: { "Content-Type": "application/json" },
 body: JSON.stringify({ wallet: wLow, signature: sig })
 });
-if (!vRes || !vRes.ok) return "";
+if (!vRes || !vRes.ok) {
+window.lastSessionAuthError = "Server session verification failed.";
+return "";
+}
 const vData = await vRes.json();
 if (vData && vData.success && vData.sessionToken) {
 shineSessionToken = vData.sessionToken;
@@ -89,7 +112,14 @@ botSocket.send(JSON.stringify({ action: "SET_WALLET", walletAddress: userWallet,
 }
 return shineSessionToken;
 }
-} catch (e) {}
+window.lastSessionAuthError = (vData && vData.error) ? vData.error : "Wallet signature mismatch.";
+} catch (e) {
+if (e && (e.code === 4001 || e.code === "ACTION_REJECTED")) {
+window.lastSessionAuthError = "Wallet 1-time auth signature cancelled.";
+throw e;
+}
+window.lastSessionAuthError = (e && e.message) ? e.message : "Wallet auth error.";
+}
 return "";
 }
 try {
@@ -1193,6 +1223,9 @@ exWBtn.onclick = openConnectedWalletDrawer;
 }
 const dispW = document.getElementById('displayWallet');
 if (dispW) dispW.innerText = shortAddr;
+if (addr && addr.startsWith("0x") && typeof restoreCachedWalletSession === "function") {
+restoreCachedWalletSession(addr.toLowerCase());
+}
 if (botSocket && botSocket.readyState === WebSocket.OPEN && addr && addr.startsWith("0x")) {
 botSocket.send(JSON.stringify({ action: "SET_WALLET", walletAddress: addr, sessionToken: shineSessionToken || "" }));
 }
@@ -4287,7 +4320,38 @@ setBackendStatusUI(true);
 try {
 const data = JSON.parse(event.data);
 if (data && data.tradeError) {
+window._pendingManualTradeReset = true;
+const subBtn = document.getElementById("ex-btn-submit");
+if (subBtn) {
+subBtn.disabled = false;
+if (typeof selectOrderType === "function") {
+const mTxt = currentSelectedOrderType === "Market"
+? ((currentExchangeTab === "BUY" ? "Buy " : "Sell ") + (window.currentExchangeSymbol || "SOL"))
+: ((currentSelectedOrderType === "Shine Auto Trailing" || currentSelectedOrderType === "Auto Trailing Loop") ? "Start Shine Auto Trailing" : ((currentExchangeTab === "BUY" ? "Buy " : "Sell ") + currentSelectedOrderType));
+subBtn.innerText = mTxt;
+}
+}
 alert(data.tradeError);
+return;
+}
+if (data && data.tradeSuccess) {
+const subBtn = document.getElementById("ex-btn-submit");
+if (subBtn) {
+subBtn.disabled = false;
+const mTxt = currentSelectedOrderType === "Market"
+? ((currentExchangeTab === "BUY" ? "Buy " : "Sell ") + (window.currentExchangeSymbol || "SOL"))
+: ((currentSelectedOrderType === "Shine Auto Trailing" || currentSelectedOrderType === "Auto Trailing Loop") ? "Start Shine Auto Trailing" : ((currentExchangeTab === "BUY" ? "Buy " : "Sell ") + currentSelectedOrderType));
+subBtn.innerText = mTxt;
+}
+const inEl = document.getElementById("ex-input-amount");
+if (inEl) inEl.value = "";
+if (userWallet && userWallet.startsWith("0x")) {
+setTimeout(() => fetchRealWeb3WalletBalances(userWallet), 800);
+}
+if (typeof refreshExchangeBalances === "function") {
+setTimeout(() => refreshExchangeBalances(), 900);
+}
+alert(data.tradeMessage || "Trade Executed Successfully!");
 return;
 }
 requestAnimationFrame(() => handleBotData(data));
@@ -6972,7 +7036,7 @@ calls.push({ target: activeShineTokenAddress, allowFailure: true, callData: erc2
 calls.push({ target: activeShineTokenAddress, allowFailure: true, callData: erc20Iface.encodeFunctionData("decimals", []) });
 }
 [["sol", cfg.tokens.SOL], ["eth", cfg.tokens.ETH], ["btc", cfg.tokens.BTC]].forEach(([k, tAddr]) => {
-if (tAddr && tAddr !== "NATIVE" && tAddr !== ethers.constants.AddressZero && (k !== "sol" || !cfg.wbnb || tAddr.toLowerCase() !== cfg.wbnb.toLowerCase())) {
+if (tAddr && tAddr !== "NATIVE" && tAddr !== ethers.constants.AddressZero) {
 extraMeta.push({ key: k, startIdx: calls.length });
 calls.push({ target: tAddr, allowFailure: true, callData: erc20Iface.encodeFunctionData("balanceOf", [addr]) });
 calls.push({ target: tAddr, allowFailure: true, callData: erc20Iface.encodeFunctionData("decimals", []) });
@@ -9224,17 +9288,22 @@ if (preferredType) {
 const dedicated = getDedicatedEthereumProvider(preferredType);
 if (dedicated) return dedicated;
 }
+if (window.ethereum) {
+if (window.ethereum.providers && Array.isArray(window.ethereum.providers)) {
+const meta = window.ethereum.providers.find(p => p.isMetaMask && !p.isTrust);
+if (meta) return meta;
+const trust = window.ethereum.providers.find(p => p.isTrust || p.isTrustWallet);
+if (trust) return trust;
+return window.ethereum.providers[0];
+}
+if (window.ethereum.isMetaMask && !window.ethereum.isTrust) {
+return window.ethereum;
+}
+}
 if (window.trustwallet && window.trustwallet.ethereum) {
 return window.trustwallet.ethereum;
 }
 if (window.ethereum) {
-if (window.ethereum.providers && Array.isArray(window.ethereum.providers)) {
-const trust = window.ethereum.providers.find(p => p.isTrust || p.isTrustWallet);
-if (trust) return trust;
-const meta = window.ethereum.providers.find(p => p.isMetaMask);
-if (meta) return meta;
-return window.ethereum.providers[0];
-}
 return window.ethereum;
 }
 return null;
@@ -10629,6 +10698,135 @@ return;
 }
 const side = currentExchangeTab.toUpperCase();
 let execPrice = curSymPrice > 0 ? curSymPrice : currentChartLivePrice;
+const isAutoLoopMode = (currentSelectedOrderType === 'Shine Auto Trailing' || currentSelectedOrderType === 'Auto Trailing Loop');
+const useVaultFlow = Boolean(window.preferManualVaultMode !== false);
+const wsReady = Boolean(botSocket && botSocket.readyState === WebSocket.OPEN);
+const subBtn = document.getElementById("ex-btn-submit");
+const origBtnTxt = subBtn ? subBtn.innerText : "";
+
+if (!wsReady && (currentSelectedOrderType !== 'Market' || useVaultFlow)) {
+if (currentSelectedOrderType !== 'Market') {
+alert("Bot server offline or suspended. Limit / Auto Trailing / TP-SL orders require live bot server.");
+return;
+}
+const fallbackOk = confirm("Bot server is currently offline/suspended. Swap directly from MetaMask wallet instead? (Direct wallet swap asks MetaMask signature)");
+if (!fallbackOk) return;
+}
+
+if (useVaultFlow && wsReady) {
+try {
+if (subBtn) { subBtn.disabled = true; subBtn.innerText = "Authorizing..."; }
+const tok = await ensureWalletSession();
+if (!tok) {
+if (subBtn) { subBtn.disabled = false; subBtn.innerText = origBtnTxt; }
+alert(window.lastSessionAuthError || "Please approve 1-time wallet session signature first.");
+return;
+}
+const approveSym = (isAutoLoopMode || side === "BUY") ? quoteSym : curSym;
+if (subBtn) subBtn.innerText = "Checking Approval...";
+await ensureVaultTokenApproval(approveSym, val);
+
+if (isAutoLoopMode) {
+const bTrig = parseFloat((document.getElementById("atl-buy-trigger") || {}).value || 0);
+const sTrig = parseFloat((document.getElementById("atl-sell-trigger") || {}).value || 0);
+const bCb = parseFloat((document.getElementById("atl-buy-cb") || {}).value || 0.01) || 0.01;
+const sCb = parseFloat((document.getElementById("atl-sell-cb") || {}).value || 0.01) || 0.01;
+const autoRep = Boolean((document.getElementById("atl-auto-repeat") || {}).checked !== false);
+if (!bTrig || bTrig <= 0 || !sTrig || sTrig <= 0) {
+if (subBtn) { subBtn.disabled = false; subBtn.innerText = origBtnTxt; }
+alert("Please enter valid Buy Trigger and Sell Target prices.");
+return;
+}
+if (subBtn) subBtn.innerText = "Starting Auto Trailing...";
+botSocket.send(JSON.stringify({
+action: "CREATE_AUTO_LOOP",
+amount: val,
+buyTrigger: bTrig,
+buyCallback: bCb,
+sellTrigger: sTrig,
+sellCallback: sCb,
+autoRepeat: autoRep,
+symbol: curSym,
+quoteSymbol: quoteSym,
+walletAddress: userWallet,
+sessionToken: shineSessionToken || ""
+}));
+setTimeout(() => { if (subBtn && subBtn.disabled) { subBtn.disabled = false; subBtn.innerText = origBtnTxt; } }, 12000);
+return;
+}
+
+if (currentSelectedOrderType === 'Market') {
+const posId = "MAN_" + Date.now();
+const solQty = side === "BUY" ? (execPrice > 0 ? val / execPrice : 0) : val;
+if (subBtn) subBtn.innerText = "Swapping on PancakeSwap...";
+botSocket.send(JSON.stringify({
+action: side === 'BUY' ? "MANUAL_BUY" : "MANUAL_SELL",
+side: side,
+orderId: posId,
+symbol: curSym,
+quoteSymbol: quoteSym,
+amount: val,
+solQuantity: solQty,
+price: execPrice,
+execPrice: execPrice,
+walletAddress: userWallet,
+sessionToken: shineSessionToken || ""
+}));
+setTimeout(() => { if (subBtn && subBtn.disabled) { subBtn.disabled = false; subBtn.innerText = origBtnTxt; } }, 45000);
+return;
+}
+
+const customP = parseFloat((document.getElementById("ex-custom-price-input") || {}).value || 0);
+const stopP = parseFloat((document.getElementById("ex-stop-price-input") || {}).value || 0);
+const cbPct = parseFloat((document.getElementById("ex-callback-input") || {}).value || 1.0) || 1.0;
+const typeMap = {
+'Limit': 'LIMIT',
+'Trigger': 'TRIGGER',
+'Trailing stop': 'TRAILING_STOP',
+'TP/SL': 'TP_SL',
+'OCO': 'OCO'
+};
+const mappedType = typeMap[currentSelectedOrderType] || currentSelectedOrderType.toUpperCase().replace(/\s+/g, "_");
+if ((mappedType === 'LIMIT' || mappedType === 'TP_SL' || mappedType === 'OCO') && (!customP || customP <= 0)) {
+if (subBtn) { subBtn.disabled = false; subBtn.innerText = origBtnTxt; }
+alert("Please enter a valid target price.");
+return;
+}
+if ((mappedType === 'TRIGGER' || mappedType === 'TP_SL' || mappedType === 'OCO') && (!stopP || stopP <= 0)) {
+if (subBtn) { subBtn.disabled = false; subBtn.innerText = origBtnTxt; }
+alert("Please enter a valid stop/trigger price.");
+return;
+}
+const orderId = "ORD_" + Date.now();
+const refPrice = customP > 0 ? customP : (stopP > 0 ? stopP : execPrice);
+const solQuantity = side === 'BUY' ? (refPrice > 0 ? parseFloat((val / refPrice).toFixed(6)) : 0) : parseFloat(val);
+if (subBtn) subBtn.innerText = "Placing Order...";
+botSocket.send(JSON.stringify({
+action: "CREATE_ORDER",
+orderId: orderId,
+symbol: curSym,
+quoteSymbol: quoteSym,
+orderType: mappedType,
+side: side,
+amount: val,
+solQuantity: solQuantity,
+price: refPrice,
+limitPrice: customP > 0 ? customP : 0,
+stopPrice: stopP > 0 ? stopP : 0,
+callbackPct: cbPct,
+walletAddress: userWallet,
+sessionToken: shineSessionToken || ""
+}));
+setTimeout(() => { if (subBtn && subBtn.disabled) { subBtn.disabled = false; subBtn.innerText = origBtnTxt; } }, 12000);
+return;
+} catch (e) {
+if (subBtn) { subBtn.disabled = false; subBtn.innerText = origBtnTxt; }
+if (e && (e.code === 4001 || e.code === "ACTION_REJECTED")) return;
+alert((e && e.message) ? e.message : "Trade execution failed.");
+return;
+}
+}
+
 if (currentSelectedOrderType === 'Market') {
 try {
 let swapRes = null;
@@ -10656,24 +10854,6 @@ latestBackendState.walletActivePositions.push(newPos);
 }
 renderProfessionalOrderDesk(latestBackendState);
 refreshExchangeBalances();
-if (botSocket && botSocket.readyState === WebSocket.OPEN) {
-botSocket.send(JSON.stringify({
-action: side === 'BUY' ? "MANUAL_BUY" : "MANUAL_SELL",
-side: side,
-orderId: posId,
-symbol: curSym,
-quoteSymbol: quoteSym,
-amount: val,
-solQuantity: solQty,
-filledSol: side === "BUY" ? solQty : 0,
-filledUsdt: side === "SELL" ? filledOut : 0,
-price: execPrice,
-execPrice: execPrice,
-txHash: newPos.txHash,
-walletAddress: userWallet,
-sessionToken: shineSessionToken || ""
-}));
-}
 if (inEl) inEl.value = "";
 alert("Trade Executed Successfully!");
 return;
@@ -10683,23 +10863,6 @@ alert((e && e.message) ? e.message : "Trade execution failed.");
 return;
 }
 }
-const orderId = "ORD_" + Date.now();
-const solQuantity = side === 'BUY' ? (execPrice > 0 ? parseFloat((val / execPrice).toFixed(6)) : 0) : parseFloat(val);
-if (botSocket && botSocket.readyState === WebSocket.OPEN) {
-botSocket.send(JSON.stringify({
-action: "CREATE_ORDER",
-orderId: orderId,
-symbol: curSym,
-quoteSymbol: quoteSym,
-orderType: currentSelectedOrderType.toUpperCase(),
-side: side,
-amount: val,
-solQuantity: solQuantity,
-price: execPrice,
-walletAddress: userWallet
-}));
-}
-if (inEl) inEl.value = "";
 }
 function switchExchangeOrderSubTab(tab) {
 const tabOpen = document.getElementById("tab-opt-open-orders");
@@ -10868,25 +11031,20 @@ botSocket.send(JSON.stringify({ action: "CANCEL_ORDER", posId: posId, cancel: tr
 }
 async function closeManualPosition(posId) {
 if (!posId) return;
-dismissedOrderIds.add(posId);
 const posList = (latestBackendState && Array.isArray(latestBackendState.walletActivePositions)) ? latestBackendState.walletActivePositions : [];
 const targetPos = posList.find(p => p.id === posId);
 const posSym = String((targetPos && targetPos.symbol) || window.currentExchangeSymbol || "SOL").toUpperCase();
 const sellSol = targetPos ? parseFloat(targetPos.solAmount || 0) : 0;
-if (latestBackendState && Array.isArray(latestBackendState.walletActivePositions)) {
-latestBackendState.walletActivePositions = latestBackendState.walletActivePositions.filter(p => p.id !== posId);
-let remSol = 0.0;
-let remInv = 0.0;
-latestBackendState.walletActivePositions.forEach(p => {
-remSol += parseFloat(p.solAmount || 0);
-remInv += parseFloat(p.invested || 0);
-});
-latestBackendState.walletSol = remSol;
-latestBackendState.walletInvested = remInv;
+if (!botSocket || botSocket.readyState !== WebSocket.OPEN) {
+alert("Bot server is offline. Please reconnect server first.");
+return;
 }
-renderProfessionalOrderDesk(latestBackendState);
-refreshExchangeBalances();
-if (botSocket && botSocket.readyState === WebSocket.OPEN) {
+try {
+await ensureWalletSession();
+if (sellSol > 0) {
+await ensureVaultTokenApproval(posSym, sellSol);
+}
+dismissedOrderIds.add(posId);
 botSocket.send(JSON.stringify({
 action: "MANUAL_SELL",
 side: "SELL",
@@ -10897,8 +11055,11 @@ exitPrice: currentChartLivePrice,
 walletAddress: userWallet || "",
 sessionToken: (typeof shineSessionToken !== "undefined" ? shineSessionToken : "") || ""
 }));
+} catch (e) {
+if (!(e && (e.code === 4001 || e.code === "ACTION_REJECTED"))) {
+alert((e && e.message) ? e.message : "Failed to close position.");
 }
-alert("Position closed.");
+}
 }
 async function cancelAllUserOrders() {
 await ensureWalletSession();
@@ -15557,10 +15718,26 @@ const vaultReadAbi = ["function userManualBalances(address,address) view returns
 const vRead = new ethers.Contract(vaultAddr, vaultReadAbi, prov);
 let dec = 18;
 try { dec = Number(await erc.decimals()); } catch (e) {}
-const needWei = ethers.utils.parseUnits(Math.max(0.00000001, Number(minHumanAmt || 1)).toFixed(Math.min(8, dec)), dec);
-const [balWei, allowWei, vaultBalWei] = await Promise.all([erc.balanceOf(userWallet), erc.allowance(userWallet, vaultAddr), vRead.userManualBalances(userWallet, tAddr).catch(() => ethers.BigNumber.from(0))]);
+let needWei = ethers.utils.parseUnits(Math.max(0.00000001, Number(minHumanAmt || 1)).toFixed(Math.min(8, dec)), dec);
+let [balWei, allowWei, vaultBalWei] = await Promise.all([erc.balanceOf(userWallet), erc.allowance(userWallet, vaultAddr), vRead.userManualBalances(userWallet, tAddr).catch(() => ethers.BigNumber.from(0))]);
 if (vaultBalWei.gte(needWei)) return true;
-if (balWei.lt(needWei)) throw new Error("Insufficient wallet " + sym + " balance.");
+if (sym === "BNB" && balWei.lt(needWei)) {
+const natBal = await prov.getBalance(userWallet).catch(() => ethers.BigNumber.from(0));
+const shortfall = needWei.sub(balWei);
+if (natBal.gt(shortfall.add(ethers.utils.parseEther("0.002")))) {
+const wbnbIface = new ethers.utils.Interface(["function deposit() payable"]);
+const wrapHash = await sendDirectWalletTx(rawProv, userWallet, tAddr, wbnbIface.encodeFunctionData("deposit", []), shortfall.toHexString(), 80000);
+await waitForTxReceiptPublic(wrapHash);
+balWei = await erc.balanceOf(userWallet).catch(() => balWei);
+}
+}
+if (balWei.lt(needWei)) {
+if (balWei.gte(needWei.mul(97).div(100))) {
+needWei = balWei;
+} else {
+throw new Error("Insufficient wallet " + sym + " balance.");
+}
+}
 if (allowWei.lt(needWei)) {
 const appData = erc.interface.encodeFunctionData("approve", [vaultAddr, ethers.constants.MaxUint256]);
 const appHash = await sendDirectWalletTx(rawProv, userWallet, tAddr, appData, 0, 90000);
