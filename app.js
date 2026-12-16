@@ -3641,17 +3641,21 @@ if(overlay.classList.contains('active')) {
 syncInnerHeaderId();
 if (homeNav) {
 homeNav.classList.remove('nav-hidden');
-homeNav.style.display = 'none';
+homeNav.style.setProperty('display', 'none', 'important');
 }
 requestAnimationFrame(() => {
 initTradingViewChart(currentChartInterval);
+if (typeof window._shinePinNav === 'function') window._shinePinNav();
 });
 startPriceInterval();
 } else {
 if (homeNav) {
-homeNav.style.display = 'flex';
+homeNav.style.setProperty('display', 'flex', 'important');
 homeNav.classList.remove('nav-hidden');
 }
+requestAnimationFrame(() => {
+if (typeof window._shinePinNav === 'function') window._shinePinNav();
+});
 clearInterval(window.priceTicker);
 }
 }
@@ -3665,20 +3669,23 @@ const homeNav = document.getElementById('homeBottomNavBar');
 overlay.classList.add('active');
 if (homeNav) {
 homeNav.classList.remove('nav-hidden');
-homeNav.style.display = 'none';
+homeNav.style.setProperty('display', 'none', 'important');
 }
 if (tab === 'Home' || tab === 'Trade') {
 requestAnimationFrame(() => {
 initTradingViewChart(currentChartInterval);
 });
 }
+requestAnimationFrame(() => {
+if (typeof window._shinePinNav === 'function') window._shinePinNav();
+});
 startPriceInterval();
 }
 }
 (function initHomeNavScrollAndHeaderSync() {
-let lastScrollY = window.scrollY || 0;
+let lastScrollY = window.scrollY || document.documentElement.scrollTop || document.body.scrollTop || 0;
 let scrollTicking = false;
-window.addEventListener('scroll', function() {
+const onHomeScroll = function() {
 if (scrollTicking) return;
 scrollTicking = true;
 requestAnimationFrame(function() {
@@ -3686,7 +3693,7 @@ const nav = document.getElementById('homeBottomNavBar');
 const overlay = document.getElementById('tradingOverlay');
 const curY = window.scrollY || document.documentElement.scrollTop || document.body.scrollTop || 0;
 if (nav && (!overlay || !overlay.classList.contains('active'))) {
-if (curY <= 24) {
+if (curY <= 18) {
 nav.classList.remove('nav-hidden');
 } else if (curY > lastScrollY + 3) {
 nav.classList.add('nav-hidden');
@@ -3697,7 +3704,9 @@ nav.classList.remove('nav-hidden');
 lastScrollY = curY < 0 ? 0 : curY;
 scrollTicking = false;
 });
-}, { passive: true });
+};
+window.addEventListener('scroll', onHomeScroll, { passive: true });
+document.addEventListener('scroll', onHomeScroll, { passive: true });
 const attachIdObserver = function() {
 syncInnerHeaderId();
 const srcEl = document.getElementById('headerIdDisplay');
@@ -3708,7 +3717,7 @@ new MutationObserver(syncInnerHeaderId).observe(srcEl, { childList: true, charac
 const bindInnerScrollEl = function(el) {
 if (!el || el.dataset.navScrollBound === '1') return;
 el.dataset.navScrollBound = '1';
-let lastInnerY = 0;
+let lastInnerY = el.scrollTop || 0;
 let innerTick = false;
 el.addEventListener('scroll', function() {
 if (innerTick) return;
@@ -3717,7 +3726,7 @@ requestAnimationFrame(function() {
 const bNav = document.getElementById('botBottomNavBar');
 const cy = el.scrollTop || 0;
 if (bNav) {
-if (cy <= 20) bNav.classList.remove('nav-hidden');
+if (cy <= 16) bNav.classList.remove('nav-hidden');
 else if (cy > lastInnerY + 3) bNav.classList.add('nav-hidden');
 else if (cy < lastInnerY - 3) bNav.classList.remove('nav-hidden');
 }
@@ -3731,6 +3740,32 @@ bindInnerScrollEl(document.querySelector('#tradingOverlay .bot-container'));
 bindInnerScrollEl(document.getElementById('exchangeTerminalOverlay'));
 };
 let kbWasOpen = false;
+const syncNavViewportBottom = function(el, hideForKeyboard, vv) {
+if (!el) return;
+el.style.setProperty('top', 'auto', 'important');
+el.style.removeProperty('transform');
+el.style.removeProperty('-webkit-transform');
+el.style.removeProperty('left');
+el.style.removeProperty('right');
+if (hideForKeyboard) {
+el.style.setProperty('bottom', '0px', 'important');
+el.classList.add('nav-hidden');
+return;
+}
+if (kbWasOpen) el.classList.remove('nav-hidden');
+el.style.setProperty('bottom', '0px', 'important');
+if (!el.classList.contains('nav-hidden') && getComputedStyle(el).display !== 'none') {
+const scaleOk = !vv || !vv.scale || Math.abs(vv.scale - 1) < 0.05;
+if (scaleOk) {
+const rect = el.getBoundingClientRect();
+const targetBottom = vv ? (vv.offsetTop + vv.height) : window.innerHeight;
+const gapBelow = Math.round(targetBottom - rect.bottom);
+if (gapBelow > 1 && gapBelow < 220) {
+el.style.setProperty('bottom', (-gapBelow) + 'px', 'important');
+}
+}
+}
+};
 const pinNavToViewport = function() {
 const hNav = document.getElementById('homeBottomNavBar');
 const bNav = document.getElementById('botBottomNavBar');
@@ -3741,27 +3776,14 @@ const layoutH = document.documentElement.clientHeight || window.innerHeight;
 const visualBottom = vv ? (vv.offsetTop + vv.height) : window.innerHeight;
 const kbGap = Math.max(0, Math.round(layoutH - visualBottom));
 const hideForKeyboard = isInputFocused && kbGap > 140;
-const mmOffset = (!hideForKeyboard && visualBottom > layoutH) ? Math.round(layoutH - visualBottom) : 0;
-const bottomCss = mmOffset + 'px';
-if (hNav) {
-hNav.style.setProperty('top', 'auto', 'important');
-hNav.style.setProperty('bottom', bottomCss, 'important');
-hNav.style.removeProperty('transform');
-if (hideForKeyboard) hNav.classList.add('nav-hidden');
-else if (kbWasOpen) hNav.classList.remove('nav-hidden');
-}
-if (bNav) {
-bNav.style.setProperty('top', 'auto', 'important');
-bNav.style.setProperty('bottom', bottomCss, 'important');
-bNav.style.removeProperty('transform');
-if (hideForKeyboard) bNav.classList.add('nav-hidden');
-else if (kbWasOpen) bNav.classList.remove('nav-hidden');
-}
+syncNavViewportBottom(hNav, hideForKeyboard, vv);
+syncNavViewportBottom(bNav, hideForKeyboard, vv);
 kbWasOpen = hideForKeyboard;
 };
+window._shinePinNav = pinNavToViewport;
 window.addEventListener('resize', pinNavToViewport, { passive: true });
 window.addEventListener('orientationchange', pinNavToViewport, { passive: true });
-window.addEventListener('touchend', pinNavToViewport, { passive: true });
+window.addEventListener('pageshow', pinNavToViewport, { passive: true });
 document.addEventListener('focusin', pinNavToViewport, true);
 document.addEventListener('focusout', function() { setTimeout(pinNavToViewport, 80); }, true);
 if (window.visualViewport) {
@@ -3772,6 +3794,7 @@ const bootAll = function() {
 attachIdObserver();
 attachInnerNavScroll();
 pinNavToViewport();
+setTimeout(pinNavToViewport, 250);
 };
 if (document.readyState === 'loading') {
 document.addEventListener('DOMContentLoaded', bootAll);
@@ -11591,8 +11614,7 @@ const normalizedTab = tab === 'Wallet' ? 'Assets' : tab;
 const navBar = document.getElementById('botBottomNavBar');
 if (navBar) {
 navBar.classList.remove('nav-hidden');
-navBar.style.top = 'auto';
-navBar.style.bottom = '0px';
+if (typeof window._shinePinNav === 'function') window._shinePinNav();
 }
 const innerHdr = document.getElementById('innerPageTopHeader');
 if (innerHdr) innerHdr.style.display = (normalizedTab === 'Home') ? 'flex' : 'none';
