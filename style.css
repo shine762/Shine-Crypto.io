@@ -8,12 +8,16 @@
 --text-secondary: #FFFFFFB3;
 --link-blue: #5C6BC0;
 }
-html, body {
+html {
 margin: 0;
 padding: 0;
 width: 100%;
-max-width: 100%;
-overflow-x: hidden;
+background-color: var(--primary-bg);
+}
+body {
+margin: 0;
+padding: 0;
+width: 100%;
 overflow-x: clip;
 font-family: 'Plus Jakarta Sans', 'Roboto', sans-serif;
 background-color: var(--primary-bg);
@@ -1260,7 +1264,6 @@ bottom: 0;
 left: 0;
 width: 100%;
 height: 100%;
-height: 100dvh;
 background: #1E1E2C;
 z-index: 9000;
 display: none;
@@ -1454,9 +1457,9 @@ width: 100%;
 box-sizing: border-box;
 }
 #tabViewTrade {
-width: 100vw !important;
-margin-left: calc(-50vw + 50%) !important;
-margin-right: calc(-50vw + 50%) !important;
+width: calc(100% + 40px) !important;
+margin-left: -20px !important;
+margin-right: -20px !important;
 padding: 0 !important;
 box-sizing: border-box !important;
 }
@@ -3239,7 +3242,7 @@ justify-content: center;
 
 .fiat-picker-trigger { display: inline-flex !important; align-items: center !important; gap: 3px !important; background: transparent !important; border: none !important; color: #94a3b8 !important; border-radius: 6px !important; padding: 0 2px !important; font-size: 11px !important; font-weight: 800 !important; cursor: pointer !important; line-height: 1 !important; box-shadow: none !important; }
 .fiat-picker-trigger:active { transform: scale(0.95); }
-.bot-nav-bar, .home-nav-bar { position: fixed !important; top: auto !important; bottom: 0px !important; left: 0 !important; right: 0 !important; transform: none !important; -webkit-transform: none !important; width: 100% !important; max-width: 480px !important; margin: 0 auto !important; height: calc(64px + env(safe-area-inset-bottom, 0px)) !important; min-height: 64px !important; padding: 6px 8px calc(8px + env(safe-area-inset-bottom, 0px)) !important; background: linear-gradient(180deg, rgba(14,18,27,0.88) 0%, #0e121b 38%, #090c12 100%) !important; backdrop-filter: blur(12px) !important; -webkit-backdrop-filter: blur(12px) !important; box-shadow: 0 -8px 24px rgba(0,0,0,0.72) !important; border-top: 1px solid rgba(255,255,255,0.08) !important; display: flex !important; justify-content: space-around !important; align-items: flex-end !important; gap: 4px !important; overflow: visible !important; box-sizing: border-box !important; } .bot-nav-item, .home-nav-item { background: transparent !important; border: none !important; box-shadow: none !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; padding: 2px 4px !important; margin: 0 !important; flex: 1 !important; display: flex !important; flex-direction: column !important; align-items: center !important; justify-content: flex-end !important; gap: 3px !important; min-width: 0 !important; } .bot-nav-item .okx-trade-pill, .home-nav-item .okx-trade-pill { width: 38px !important; height: 38px !important; border-radius: 50% !important; background: #ffffff !important; color: #0b0e14 !important; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.72), 0 0 12px rgba(255, 255, 255, 0.28) !important; display: flex !important; align-items: center !important; justify-content: center !important; margin-top: -8px !important; transition: all 0.2s ease !important; } .bot-nav-item.active .okx-trade-pill, .home-nav-item.active .okx-trade-pill { background: #00d2ff !important; color: #0b0e14 !important; box-shadow: 0 4px 18px rgba(0, 210, 255, 0.58) !important; } .bot-nav-item .okx-trade-pill svg, .home-nav-item .okx-trade-pill svg, .bot-nav-item.active .okx-trade-pill svg, .home-nav-item.active .okx-trade-pill svg { width: 20px !important; height: 20px !important; fill: #0b0e14 !important; filter: none !important; }
+.bot-nav-bar, .home-nav-bar { position: fixed !important; top: auto !important; bottom: 0px !important; left: 0 !important; right: 0 !important; width: 100% !important; max-width: 480px !important; margin: 0 auto !important; height: auto !important; min-height: 0 !important; padding: 0 8px calc(2px + env(safe-area-inset-bottom, 0px)) !important; background: transparent !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; box-shadow: none !important; border-top: none !important; display: flex !important; justify-content: space-around !important; align-items: flex-end !important; gap: 4px !important; overflow: visible !important; box-sizing: border-box !important; pointer-events: none !important; transform: translate3d(0, 0, 0); -webkit-transform: translate3d(0, 0, 0); opacity: 1 !important; transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.15s ease !important; will-change: transform, opacity; } .bot-nav-bar.nav-hidden, .home-nav-bar.nav-hidden { display: flex !important; transform: translate3d(0, 125%, 0) !important; -webkit-transform: translate3d(0, 125%, 0) !important; opacity: 0 !important; pointer-events: none !important; } .bot-nav-bar.nav-hidden .bot-nav-item, .home-nav-bar.nav-hidden .home-nav-item { pointer-events: none !important; } .bot-nav-item, .home-nav-item { background: transparent !important; border: none !important; box-shadow: none !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; padding: 4px 4px 2px !important; margin: 0 !important; flex: 1 !important; display: flex !important; flex-direction: column !important; align-items: center !important; justify-content: flex-end !important; gap: 2px !important; min-width: 0 !important; pointer-events: auto !important; } .bot-nav-item .okx-trade-pill, .home-nav-item .okx-trade-pill { width: 38px !important; height: 38px !important; border-radius: 50% !important; background: #ffffff !important; color: #0b0e14 !important; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.72), 0 0 12px rgba(255, 255, 255, 0.25) !important; display: flex !important; align-items: center !important; justify-content: center !important; margin-top: 0 !important; transition: all 0.2s ease !important; } .bot-nav-item.active .okx-trade-pill, .home-nav-item.active .okx-trade-pill { background: #00d2ff !important; color: #0b0e14 !important; box-shadow: 0 4px 18px rgba(0, 210, 255, 0.58) !important; } .bot-nav-item .okx-trade-pill svg, .home-nav-item .okx-trade-pill svg, .bot-nav-item.active .okx-trade-pill svg, .home-nav-item.active .okx-trade-pill svg { width: 20px !important; height: 20px !important; fill: #0b0e14 !important; filter: none !important; }
 .goog-te-banner-frame.skiptranslate, .goog-te-balloon-frame, .VIpgJd-ZVi9od-ORHb-OEVmcd, .VIpgJd-ZVi9od-l4eHX-hSRGPd, #goog-gt-tt { display: none !important; visibility: hidden !important; height: 0 !important; }
 body { top: 0px !important; position: static !important; }
 @keyframes zkWalletVib { 0%, 100% { transform: translate3d(0,0,0) scale(1); } 25% { transform: translate3d(-1.5px,-1px,0) rotate(-1.4deg) scale(1.05); } 55% { transform: translate3d(1.5px,1px,0) rotate(1.4deg) scale(1.05); } }

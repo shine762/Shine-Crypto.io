@@ -3676,6 +3676,28 @@ startPriceInterval();
 }
 }
 (function initHomeNavScrollAndHeaderSync() {
+let lastScrollY = window.scrollY || 0;
+let scrollTicking = false;
+window.addEventListener('scroll', function() {
+if (scrollTicking) return;
+scrollTicking = true;
+requestAnimationFrame(function() {
+const nav = document.getElementById('homeBottomNavBar');
+const overlay = document.getElementById('tradingOverlay');
+const curY = window.scrollY || document.documentElement.scrollTop || document.body.scrollTop || 0;
+if (nav && (!overlay || !overlay.classList.contains('active'))) {
+if (curY <= 24) {
+nav.classList.remove('nav-hidden');
+} else if (curY > lastScrollY + 3) {
+nav.classList.add('nav-hidden');
+} else if (curY < lastScrollY - 3) {
+nav.classList.remove('nav-hidden');
+}
+}
+lastScrollY = curY < 0 ? 0 : curY;
+scrollTicking = false;
+});
+}, { passive: true });
 const attachIdObserver = function() {
 syncInnerHeaderId();
 const srcEl = document.getElementById('headerIdDisplay');
@@ -3683,32 +3705,63 @@ if (srcEl && typeof MutationObserver !== 'undefined') {
 new MutationObserver(syncInnerHeaderId).observe(srcEl, { childList: true, characterData: true, subtree: true });
 }
 };
+const bindInnerScrollEl = function(el) {
+if (!el || el.dataset.navScrollBound === '1') return;
+el.dataset.navScrollBound = '1';
+let lastInnerY = 0;
+let innerTick = false;
+el.addEventListener('scroll', function() {
+if (innerTick) return;
+innerTick = true;
+requestAnimationFrame(function() {
+const bNav = document.getElementById('botBottomNavBar');
+const cy = el.scrollTop || 0;
+if (bNav) {
+if (cy <= 20) bNav.classList.remove('nav-hidden');
+else if (cy > lastInnerY + 3) bNav.classList.add('nav-hidden');
+else if (cy < lastInnerY - 3) bNav.classList.remove('nav-hidden');
+}
+lastInnerY = cy < 0 ? 0 : cy;
+innerTick = false;
+});
+}, { passive: true });
+};
+const attachInnerNavScroll = function() {
+bindInnerScrollEl(document.querySelector('#tradingOverlay .bot-container'));
+bindInnerScrollEl(document.getElementById('exchangeTerminalOverlay'));
+};
+let kbWasOpen = false;
 const pinNavToViewport = function() {
 const hNav = document.getElementById('homeBottomNavBar');
 const bNav = document.getElementById('botBottomNavBar');
 const ae = document.activeElement;
 const isInputFocused = !!(ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA' || ae.tagName === 'SELECT'));
 const vv = window.visualViewport;
-const kbGap = vv ? (window.innerHeight - (vv.height + vv.offsetTop)) : 0;
-const hideForKeyboard = isInputFocused || kbGap > 140;
+const layoutH = document.documentElement.clientHeight || window.innerHeight;
+const visualBottom = vv ? (vv.offsetTop + vv.height) : window.innerHeight;
+const kbGap = Math.max(0, Math.round(layoutH - visualBottom));
+const hideForKeyboard = isInputFocused && kbGap > 140;
+const mmOffset = (!hideForKeyboard && visualBottom > layoutH) ? Math.round(layoutH - visualBottom) : 0;
+const bottomCss = mmOffset + 'px';
 if (hNav) {
 hNav.style.setProperty('top', 'auto', 'important');
-hNav.style.setProperty('bottom', '0px', 'important');
-hNav.style.setProperty('transform', 'none', 'important');
+hNav.style.setProperty('bottom', bottomCss, 'important');
+hNav.style.removeProperty('transform');
 if (hideForKeyboard) hNav.classList.add('nav-hidden');
-else hNav.classList.remove('nav-hidden');
+else if (kbWasOpen) hNav.classList.remove('nav-hidden');
 }
 if (bNav) {
 bNav.style.setProperty('top', 'auto', 'important');
-bNav.style.setProperty('bottom', '0px', 'important');
-bNav.style.setProperty('transform', 'none', 'important');
+bNav.style.setProperty('bottom', bottomCss, 'important');
+bNav.style.removeProperty('transform');
 if (hideForKeyboard) bNav.classList.add('nav-hidden');
-else bNav.classList.remove('nav-hidden');
+else if (kbWasOpen) bNav.classList.remove('nav-hidden');
 }
+kbWasOpen = hideForKeyboard;
 };
 window.addEventListener('resize', pinNavToViewport, { passive: true });
 window.addEventListener('orientationchange', pinNavToViewport, { passive: true });
-window.addEventListener('scroll', pinNavToViewport, { passive: true });
+window.addEventListener('touchend', pinNavToViewport, { passive: true });
 document.addEventListener('focusin', pinNavToViewport, true);
 document.addEventListener('focusout', function() { setTimeout(pinNavToViewport, 80); }, true);
 if (window.visualViewport) {
@@ -3717,6 +3770,7 @@ window.visualViewport.addEventListener('scroll', pinNavToViewport, { passive: tr
 }
 const bootAll = function() {
 attachIdObserver();
+attachInnerNavScroll();
 pinNavToViewport();
 };
 if (document.readyState === 'loading') {
