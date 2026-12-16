@@ -3676,28 +3676,6 @@ startPriceInterval();
 }
 }
 (function initHomeNavScrollAndHeaderSync() {
-let lastScrollY = window.scrollY || 0;
-let scrollTicking = false;
-window.addEventListener('scroll', function() {
-if (scrollTicking) return;
-scrollTicking = true;
-requestAnimationFrame(function() {
-const nav = document.getElementById('homeBottomNavBar');
-const overlay = document.getElementById('tradingOverlay');
-const curY = window.scrollY || document.documentElement.scrollTop || document.body.scrollTop || 0;
-if (nav && (!overlay || !overlay.classList.contains('active'))) {
-if (curY <= 24) {
-nav.classList.remove('nav-hidden');
-} else if (curY > lastScrollY + 4) {
-nav.classList.add('nav-hidden');
-} else if (curY < lastScrollY - 4) {
-nav.classList.remove('nav-hidden');
-}
-}
-lastScrollY = curY < 0 ? 0 : curY;
-scrollTicking = false;
-});
-}, { passive: true });
 const attachIdObserver = function() {
 syncInnerHeaderId();
 const srcEl = document.getElementById('headerIdDisplay');
@@ -3705,51 +3683,40 @@ if (srcEl && typeof MutationObserver !== 'undefined') {
 new MutationObserver(syncInnerHeaderId).observe(srcEl, { childList: true, characterData: true, subtree: true });
 }
 };
-const bindInnerScrollEl = function(el) {
-if (!el || el.dataset.navScrollBound === '1') return;
-el.dataset.navScrollBound = '1';
-let lastInnerY = 0;
-let innerTick = false;
-el.addEventListener('scroll', function() {
-if (innerTick) return;
-innerTick = true;
-requestAnimationFrame(function() {
-const bNav = document.getElementById('botBottomNavBar');
-const cy = el.scrollTop || 0;
-if (bNav) {
-if (cy <= 20) bNav.classList.remove('nav-hidden');
-else if (cy > lastInnerY + 4) bNav.classList.add('nav-hidden');
-else if (cy < lastInnerY - 4) bNav.classList.remove('nav-hidden');
-}
-lastInnerY = cy < 0 ? 0 : cy;
-innerTick = false;
-});
-}, { passive: true });
-};
-const attachInnerNavScroll = function() {
-bindInnerScrollEl(document.querySelector('#tradingOverlay .bot-container'));
-bindInnerScrollEl(document.getElementById('exchangeTerminalOverlay'));
-};
 const pinNavToViewport = function() {
 const hNav = document.getElementById('homeBottomNavBar');
 const bNav = document.getElementById('botBottomNavBar');
 const ae = document.activeElement;
 const isInputFocused = !!(ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA' || ae.tagName === 'SELECT'));
+const vv = window.visualViewport;
+const kbGap = vv ? (window.innerHeight - (vv.height + vv.offsetTop)) : 0;
+const hideForKeyboard = isInputFocused || kbGap > 140;
 if (hNav) {
+hNav.style.setProperty('top', 'auto', 'important');
 hNav.style.setProperty('bottom', '0px', 'important');
-if (isInputFocused) hNav.classList.add('nav-hidden');
+hNav.style.setProperty('transform', 'none', 'important');
+if (hideForKeyboard) hNav.classList.add('nav-hidden');
 else hNav.classList.remove('nav-hidden');
 }
 if (bNav) {
+bNav.style.setProperty('top', 'auto', 'important');
 bNav.style.setProperty('bottom', '0px', 'important');
-if (isInputFocused) bNav.classList.add('nav-hidden');
+bNav.style.setProperty('transform', 'none', 'important');
+if (hideForKeyboard) bNav.classList.add('nav-hidden');
 else bNav.classList.remove('nav-hidden');
 }
 };
 window.addEventListener('resize', pinNavToViewport, { passive: true });
+window.addEventListener('orientationchange', pinNavToViewport, { passive: true });
+window.addEventListener('scroll', pinNavToViewport, { passive: true });
+document.addEventListener('focusin', pinNavToViewport, true);
+document.addEventListener('focusout', function() { setTimeout(pinNavToViewport, 80); }, true);
+if (window.visualViewport) {
+window.visualViewport.addEventListener('resize', pinNavToViewport, { passive: true });
+window.visualViewport.addEventListener('scroll', pinNavToViewport, { passive: true });
+}
 const bootAll = function() {
 attachIdObserver();
-attachInnerNavScroll();
 pinNavToViewport();
 };
 if (document.readyState === 'loading') {
@@ -14055,29 +14022,29 @@ btn.innerText = "Coming Soon";
 }
 (function initZkHomeBotCycle() {
 const BOTS = [
-{ idx: 0, code: "B1", name: "VELOCITY DCA", amt: 8, color: "#10b981", x: 48, y: 210 },
-{ idx: 1, code: "B2", name: "APEX SCALPER", amt: 24, color: "#22d3ee", x: 105, y: 210 },
-{ idx: 2, code: "B3", name: "QUANTUM PULSE", amt: 48, color: "#fbbf24", x: 162, y: 210 },
-{ idx: 3, code: "B4", name: "TITAN ABYSS", amt: 80, color: "#f43f5e", x: 218, y: 210 },
-{ idx: 4, code: "B5", name: "HYPER TITAN", amt: 120, color: "#34d399", x: 275, y: 210 },
-{ idx: 5, code: "B6", name: "SINGULARITY", amt: 168, color: "#818cf8", x: 332, y: 210 },
-{ idx: 6, code: "B7", name: "SOVEREIGN ALPHA", amt: 224, color: "#14b8a6", x: 48, y: 266 },
-{ idx: 7, code: "B8", name: "OBSIDIAN ORACLE", amt: 288, color: "#10b981", x: 105, y: 266 },
-{ idx: 8, code: "B9", name: "IMPERIAL NEXUS", amt: 360, color: "#fb923c", x: 162, y: 266 },
-{ idx: 9, code: "B10", name: "APEX PHOENIX", amt: 440, color: "#facc15", x: 218, y: 266 },
-{ idx: 10, code: "B11", name: "COSMIC VANGUARD", amt: 528, color: "#38bdf8", x: 275, y: 266 },
-{ idx: 11, code: "B12", name: "OMEGA CROWN", amt: 624, color: "#f472b6", x: 332, y: 266 }
+{ idx: 0, code: "B1", name: "VELOCITY DCA", amt: 8, color: "#10b981", x: 48, y: 204 },
+{ idx: 1, code: "B2", name: "APEX SCALPER", amt: 24, color: "#22d3ee", x: 105, y: 204 },
+{ idx: 2, code: "B3", name: "QUANTUM PULSE", amt: 48, color: "#fbbf24", x: 162, y: 204 },
+{ idx: 3, code: "B4", name: "TITAN ABYSS", amt: 80, color: "#f43f5e", x: 218, y: 204 },
+{ idx: 4, code: "B5", name: "HYPER TITAN", amt: 120, color: "#34d399", x: 275, y: 204 },
+{ idx: 5, code: "B6", name: "SINGULARITY", amt: 168, color: "#818cf8", x: 332, y: 204 },
+{ idx: 6, code: "B7", name: "SOVEREIGN ALPHA", amt: 224, color: "#14b8a6", x: 48, y: 258 },
+{ idx: 7, code: "B8", name: "OBSIDIAN ORACLE", amt: 288, color: "#10b981", x: 105, y: 258 },
+{ idx: 8, code: "B9", name: "IMPERIAL NEXUS", amt: 360, color: "#fb923c", x: 162, y: 258 },
+{ idx: 9, code: "B10", name: "APEX PHOENIX", amt: 440, color: "#facc15", x: 218, y: 258 },
+{ idx: 10, code: "B11", name: "COSMIC VANGUARD", amt: 528, color: "#38bdf8", x: 275, y: 258 },
+{ idx: 11, code: "B12", name: "OMEGA CROWN", amt: 624, color: "#f472b6", x: 332, y: 258 }
 ];
 const WALLETS = [
-{ id: "zkWalOwner", label: "Owner", share: "25%", x: 42, y: 26, color: "#60a5fa" },
-{ id: "zkWalUpline", label: "Upline", share: "20%", x: 116, y: 26, color: "#34d399" },
-{ id: "zkWalAirdrop", label: "Airdrop", share: "15%", x: 190, y: 26, color: "#a78bfa" },
-{ id: "zkWalCharity", label: "Charity", share: "10%", x: 264, y: 26, color: "#fb7185" },
-{ id: "zkWalGlobal", label: "Global 10", share: "30%", x: 338, y: 26, color: "#fbbf24" }
+{ id: "zkWalOwner", label: "Owner", share: "25%", x: 42, y: 24, color: "#60a5fa" },
+{ id: "zkWalUpline", label: "Upline", share: "20%", x: 116, y: 24, color: "#34d399" },
+{ id: "zkWalAirdrop", label: "Airdrop", share: "15%", x: 190, y: 24, color: "#a78bfa" },
+{ id: "zkWalCharity", label: "Charity", share: "10%", x: 264, y: 24, color: "#fb7185" },
+{ id: "zkWalGlobal", label: "Global 10", share: "30%", x: 338, y: 24, color: "#fbbf24" }
 ];
-const SOL_NODE = { x: 76, y: 122 };
-const PRISM_NODE = { x: 190, y: 122 };
-const USDT_NODE = { x: 304, y: 122 };
+const SOL_NODE = { x: 76, y: 116 };
+const PRISM_NODE = { x: 190, y: 116 };
+const USDT_NODE = { x: 304, y: 116 };
 let botIdx = 0;
 let walIdx = 4;
 let particles = [];
@@ -14087,126 +14054,139 @@ let solPulseAt = 0;
 let prismPulseAt = 0;
 let usdtPulseAt = 0;
 let wasVisible = false;
+
 function quadPt(t, x0, y0, cx, cy, x1, y1) {
 const u = 1 - t;
 return { x: u * u * x0 + 2 * u * t * cx + t * t * x1, y: u * u * y0 + 2 * u * t * cy + t * t * y1 };
 }
-function solLogoSvg(x, y, scale) {
-return '<g transform="translate(' + x.toFixed(1) + ',' + y.toFixed(1) + ') scale(' + scale.toFixed(3) + ')">' +
+
+function solLogoSvg(x, y, scale, rotDeg) {
+return '<g transform="translate(' + x.toFixed(1) + ',' + y.toFixed(1) + ') rotate(' + rotDeg.toFixed(1) + ') scale(' + scale.toFixed(3) + ')">' +
 '<circle r="10.5" fill="#070d18" stroke="#22d3ee" stroke-width="1.4"/>' +
 '<path d="M -5.2 -4.2 H 4.2 L 5.6 -2.4 H -3.8 Z" fill="url(#zkSolGrad)"/>' +
 '<path d="M -3.8 -0.9 H 5.6 L 4.2 0.9 H -5.2 Z" fill="url(#zkSolGrad)"/>' +
 '<path d="M -5.2 2.4 H 4.2 L 5.6 4.2 H -3.8 Z" fill="url(#zkSolGrad)"/>' +
 '</g>';
 }
+
 function usdtLogoSvg(x, y, scale) {
 return '<g transform="translate(' + x.toFixed(1) + ',' + y.toFixed(1) + ') scale(' + scale.toFixed(3) + ')">' +
-'<circle r="10.5" fill="#009393" stroke="#6ee7b7" stroke-width="1.4"/>' +
-'<path d="M -4.8 -4.4 H 4.8 V -2.5 H 1.2 V 5.2 H -1.2 V -2.5 H -4.8 Z" fill="#ffffff"/>' +
-'<ellipse cx="0" cy="-0.3" rx="5.5" ry="1.5" fill="none" stroke="#ffffff" stroke-width="1.15"/>' +
+'<circle r="9.5" fill="#009393" stroke="#6ee7b7" stroke-width="1.35"/>' +
+'<path d="M -4.3 -4 H 4.3 V -2.2 H 1.1 V 4.7 H -1.1 V -2.2 H -4.3 Z" fill="#ffffff"/>' +
+'<ellipse cx="0" cy="-0.3" rx="5" ry="1.35" fill="none" stroke="#ffffff" stroke-width="1.05"/>' +
 '</g>';
 }
-function spawnBotFlow(bIdx, wIdx) {
+
+function spawnBotFlow(bIdx) {
 const now = performance.now();
 const b = BOTS[bIdx];
-const midBx = (b.x + SOL_NODE.x) * 0.5 - 18;
-const midBy = (b.y + SOL_NODE.y) * 0.5 - 6;
-particles.push({ kind: "sol", sx: b.x, sy: b.y, cx: midBx, cy: midBy, ex: SOL_NODE.x, ey: SOL_NODE.y, startTime: now, dur: 620, onEnd: "sol" });
-particles.push({ kind: "sol", sx: SOL_NODE.x, sy: SOL_NODE.y, cx: 133, cy: 112, ex: PRISM_NODE.x, ey: PRISM_NODE.y, startTime: now + 520, dur: 460, onEnd: "prism" });
-particles.push({ kind: "usdt", sx: PRISM_NODE.x, sy: PRISM_NODE.y, cx: 247, cy: 112, ex: USDT_NODE.x, ey: USDT_NODE.y, startTime: now + 940, dur: 460, onEnd: "usdt" });
+const midBx = (b.x + SOL_NODE.x) * 0.5 - 22;
+const midBy = (b.y + SOL_NODE.y) * 0.5 - 16;
+particles.push({ kind: "sol", spin: 540, sx: b.x, sy: b.y, cx: midBx, cy: midBy, ex: SOL_NODE.x, ey: SOL_NODE.y, startTime: now, dur: 660, onEnd: "sol" });
+particles.push({ kind: "sol", spin: 360, sx: SOL_NODE.x, sy: SOL_NODE.y, cx: 133, cy: 100, ex: PRISM_NODE.x, ey: PRISM_NODE.y, startTime: now + 600, dur: 460, onEnd: "prism" });
+particles.push({ kind: "usdt", spin: 0, sx: PRISM_NODE.x, sy: PRISM_NODE.y, cx: 247, cy: 100, ex: USDT_NODE.x, ey: USDT_NODE.y, startTime: now + 1020, dur: 460, onEnd: "usdt" });
 WALLETS.forEach((wl, idx) => {
-const delay = idx === wIdx ? 1320 : 1420 + idx * 75;
+const delay = 1440 + idx * 95;
 const midWx = (USDT_NODE.x + wl.x) * 0.5 + (wl.x < USDT_NODE.x ? -16 : 16);
-const midWy = Math.min(USDT_NODE.y, wl.y) - 18;
-particles.push({ kind: "usdt", sx: USDT_NODE.x, sy: USDT_NODE.y, cx: midWx, cy: midWy, ex: wl.x, ey: wl.y + 10, startTime: now + delay, dur: 680, onEnd: wl.id });
+const midWy = Math.min(USDT_NODE.y, wl.y) - 20;
+particles.push({ kind: "usdt", spin: 0, sx: USDT_NODE.x, sy: USDT_NODE.y, cx: midWx, cy: midWy, ex: wl.x, ey: wl.y + 10, startTime: now + delay, dur: 660, onEnd: wl.id });
 });
 }
+
 function renderZkSvg(nowMs) {
 const svgEl = document.getElementById("luxTurbineSvg");
 if (!svgEl) return;
 const b = BOTS[botIdx];
 const solP = (typeof currentChartLivePrice === "number" && currentChartLivePrice > 0) ? currentChartLivePrice : 164.85;
 const solAmt = (b.amt / solP).toFixed(4);
-const midBx = (b.x + SOL_NODE.x) * 0.5 - 18;
-const midBy = (b.y + SOL_NODE.y) * 0.5 - 6;
+const midBx = (b.x + SOL_NODE.x) * 0.5 - 22;
+const midBy = (b.y + SOL_NODE.y) * 0.5 - 16;
+
 const conduitsHtml =
-'<path d="M ' + b.x + ',' + b.y + ' Q ' + midBx + ',' + midBy + ' ' + SOL_NODE.x + ',' + SOL_NODE.y + '" fill="none" stroke="url(#zkBeamSol)" stroke-width="1.8" class="zk-dash-flow" opacity="0.82"/>' +
-'<path d="M ' + SOL_NODE.x + ',' + SOL_NODE.y + ' Q 133,112 ' + PRISM_NODE.x + ',' + PRISM_NODE.y + '" fill="none" stroke="#22d3ee" stroke-width="1.8" class="zk-dash-flow" opacity="0.72"/>' +
-'<path d="M ' + PRISM_NODE.x + ',' + PRISM_NODE.y + ' Q 247,112 ' + USDT_NODE.x + ',' + USDT_NODE.y + '" fill="none" stroke="#10b981" stroke-width="1.8" class="zk-dash-flow" opacity="0.78"/>' +
-WALLETS.map((wl, idx) => {
+'<path d="M ' + b.x + ',' + b.y + ' Q ' + midBx + ',' + midBy + ' ' + SOL_NODE.x + ',' + SOL_NODE.y + '" fill="none" stroke="url(#zkBeamSol)" stroke-width="1.8" class="zk-dash-flow" opacity="0.85"/>' +
+'<path d="M ' + SOL_NODE.x + ',' + SOL_NODE.y + ' Q 133,100 ' + PRISM_NODE.x + ',' + PRISM_NODE.y + '" fill="none" stroke="#22d3ee" stroke-width="1.8" class="zk-dash-flow" opacity="0.78"/>' +
+'<path d="M ' + PRISM_NODE.x + ',' + PRISM_NODE.y + ' Q 247,100 ' + USDT_NODE.x + ',' + USDT_NODE.y + '" fill="none" stroke="#10b981" stroke-width="1.8" class="zk-dash-flow" opacity="0.82"/>' +
+WALLETS.map((wl) => {
 const mwx = (USDT_NODE.x + wl.x) * 0.5 + (wl.x < USDT_NODE.x ? -16 : 16);
-const mwy = Math.min(USDT_NODE.y, wl.y) - 18;
-const isMain = idx === walIdx;
-return '<path d="M ' + USDT_NODE.x + ',' + USDT_NODE.y + ' Q ' + mwx + ',' + mwy + ' ' + wl.x + ',' + (wl.y + 10) + '" fill="none" stroke="' + wl.color + '" stroke-width="' + (isMain ? '2' : '1.1') + '" stroke-opacity="' + (isMain ? '0.88' : '0.28') + '" ' + (isMain ? 'class="zk-dash-flow"' : 'stroke-dasharray="3 5"') + '/>';
+const mwy = Math.min(USDT_NODE.y, wl.y) - 20;
+return '<path d="M ' + USDT_NODE.x + ',' + USDT_NODE.y + ' Q ' + mwx + ',' + mwy + ' ' + wl.x + ',' + (wl.y + 10) + '" fill="none" stroke="' + wl.color + '" stroke-width="1.5" stroke-opacity="0.65" class="zk-dash-flow"/>';
 }).join("");
+
 const walletsHtml = WALLETS.map((wl, idx) => {
 const elap = nowMs - (wp[wl.id] || 0);
-const pulsing = elap >= 0 && elap < 380;
-const sc = 1 + (pulsing ? (1 - elap / 380) * 0.18 : 0);
+const pulsing = elap >= 0 && elap < 420;
+const sc = 1 + (pulsing ? (1 - elap / 420) * 0.2 : 0);
 const isAct = idx === walIdx;
 return '<g id="' + wl.id + '" class="zk-wal-box' + (isAct ? ' active' : '') + '" transform="translate(' + wl.x + ',' + wl.y + ') scale(' + sc.toFixed(3) + ')">' +
-(isAct || pulsing ? '<circle cx="0" cy="0" r="21" fill="' + wl.color + '" opacity="' + (pulsing ? '0.24' : '0.10') + '"/>' : '') +
-'<path d="M -14 -8 C -14 -10.5 -12 -12 -10 -12 H 10 C 12 -12 14 -10.5 14 -8 V 8.5 C 14 10.5 12 12 10 12 H -10 C -12 12 -14 10.5 -14 8.5 Z" fill="' + wl.color + '" opacity="' + (pulsing || isAct ? '1' : '0.88') + '"/>' +
+(pulsing || isAct ? '<circle cx="0" cy="0" r="20" fill="' + wl.color + '" opacity="' + (pulsing ? '0.28' : '0.12') + '"/>' : '') +
+'<path d="M -14 -8 C -14 -10.5 -12 -12 -10 -12 H 10 C 12 -12 14 -10.5 14 -8 V 8.5 C 14 10.5 12 12 10 12 H -10 C -12 12 -14 10.5 -14 8.5 Z" fill="' + wl.color + '" opacity="' + (pulsing || isAct ? '1' : '0.92') + '"/>' +
 '<path d="M -11 -12 L 7.5 -15.5 C 9 -15.9 10.5 -14.7 10.5 -13 V -12 Z" fill="' + wl.color + '" opacity="0.72"/>' +
 '<rect x="2.5" y="-3.5" width="11.5" height="7" rx="2.5" fill="#0B101D"/>' +
 '<circle cx="6.8" cy="0" r="1.7" fill="' + wl.color + '"/>' +
-'<text x="0" y="23" text-anchor="middle" fill="' + (isAct ? '#ffffff' : wl.color) + '" font-size="8.4" font-weight="800">' + wl.label + '</text>' +
-'<text x="0" y="32" text-anchor="middle" fill="#94a3b8" font-size="7" font-weight="700">' + wl.share + '</text>' +
+'<text x="0" y="22" text-anchor="middle" fill="' + (pulsing || isAct ? '#ffffff' : wl.color) + '" font-size="8.2" font-weight="800">' + wl.label + '</text>' +
+'<text x="0" y="31" text-anchor="middle" fill="#94a3b8" font-size="7" font-weight="700">' + wl.share + '</text>' +
 '</g>';
 }).join("");
+
 const solSc = 1 + ((nowMs - solPulseAt >= 0 && nowMs - solPulseAt < 340) ? (1 - (nowMs - solPulseAt) / 340) * 0.14 : 0);
 const prSc = 1 + ((nowMs - prismPulseAt >= 0 && nowMs - prismPulseAt < 360) ? (1 - (nowMs - prismPulseAt) / 360) * 0.18 : 0);
 const usSc = 1 + ((nowMs - usdtPulseAt >= 0 && nowMs - usdtPulseAt < 340) ? (1 - (nowMs - usdtPulseAt) / 340) * 0.14 : 0);
+
 const chamberHtml =
 '<g transform="translate(' + SOL_NODE.x + ',' + SOL_NODE.y + ') scale(' + solSc.toFixed(3) + ')">' +
-'<circle r="27" fill="#070d18" stroke="#22d3ee" stroke-width="1.8" filter="url(#zkGlow)"/>' +
-'<circle r="21" fill="none" stroke="rgba(34,211,238,0.28)" stroke-width="1" stroke-dasharray="4 4" class="zk-halo-spin"/>' +
-'<path d="M -9.5 -7.5 H 7.5 L 10 -4.2 H -7 Z" fill="url(#zkSolGrad)"/>' +
-'<path d="M -7 -1.6 H 10 L 7.5 1.7 H -9.5 Z" fill="url(#zkSolGrad)"/>' +
-'<path d="M -9.5 4.2 H 7.5 L 10 7.5 H -7 Z" fill="url(#zkSolGrad)"/>' +
-'<text x="0" y="38" text-anchor="middle" fill="#22d3ee" font-size="8.5" font-weight="800" font-family="monospace">' + solAmt + ' SOL</text>' +
+'<circle r="25" fill="#070d18" stroke="#22d3ee" stroke-width="1.8" filter="url(#zkGlow)"/>' +
+'<circle r="20" fill="none" stroke="rgba(34,211,238,0.28)" stroke-width="1" stroke-dasharray="4 4" class="zk-halo-spin"/>' +
+'<path d="M -9 -7 H 7 L 9.5 -3.8 H -6.5 Z" fill="url(#zkSolGrad)"/>' +
+'<path d="M -6.5 -1.5 H 9.5 L 7 1.7 H -9 Z" fill="url(#zkSolGrad)"/>' +
+'<path d="M -9 4 H 7 L 9.5 7.2 H -6.5 Z" fill="url(#zkSolGrad)"/>' +
+'<text x="0" y="36" text-anchor="middle" fill="#22d3ee" font-size="8.2" font-weight="800" font-family="monospace">' + solAmt + ' SOL</text>' +
 '</g>' +
 '<g transform="translate(' + PRISM_NODE.x + ',' + PRISM_NODE.y + ') scale(' + prSc.toFixed(3) + ')">' +
-'<circle r="24" fill="rgba(16,185,129,0.08)" stroke="#22d3ee" stroke-width="1.2" stroke-dasharray="5 5" class="zk-halo-spin"/>' +
-'<circle r="17" fill="rgba(251,191,36,0.07)" stroke="#fbbf24" stroke-width="1.2" stroke-dasharray="4 4" class="zk-halo-spin-rev"/>' +
-'<polygon points="0,-12 12,0 0,12 -12,0" fill="#0d1726" stroke="#10b981" stroke-width="1.6" class="zk-swap-pulse"/>' +
-'<path d="M -5 -2 H 4 L 2 -4.5 M 5 2 H -4 L -2 4.5" fill="none" stroke="#ffffff" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>' +
-'<text x="0" y="34" text-anchor="middle" fill="#94a3b8" font-size="7.5" font-weight="800">SWAP ZK</text>' +
+'<circle r="22" fill="rgba(16,185,129,0.08)" stroke="#22d3ee" stroke-width="1.2" stroke-dasharray="5 5" class="zk-halo-spin"/>' +
+'<circle r="16" fill="rgba(251,191,36,0.07)" stroke="#fbbf24" stroke-width="1.2" stroke-dasharray="4 4" class="zk-halo-spin-rev"/>' +
+'<polygon points="0,-11.5 11.5,0 0,11.5 -11.5,0" fill="#0d1726" stroke="#10b981" stroke-width="1.6" class="zk-swap-pulse"/>' +
+'<path d="M -4.8 -2 H 3.8 L 2 -4.2 M 4.8 2 H -3.8 L -2 4.2" fill="none" stroke="#ffffff" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>' +
+'<text x="0" y="32" text-anchor="middle" fill="#94a3b8" font-size="7.4" font-weight="800">CONVERT</text>' +
 '</g>' +
 '<g transform="translate(' + USDT_NODE.x + ',' + USDT_NODE.y + ') scale(' + usSc.toFixed(3) + ')">' +
-'<circle r="27" fill="#009393" stroke="#6ee7b7" stroke-width="1.8" filter="url(#zkGlow)"/>' +
-'<circle r="21" fill="none" stroke="rgba(255,255,255,0.28)" stroke-width="1" stroke-dasharray="4 4" class="zk-halo-spin-rev"/>' +
-'<path d="M -10 -9 H 10 V -5 H 2.4 V 11 H -2.4 V -5 H -10 Z" fill="#ffffff"/>' +
-'<ellipse cx="0" cy="-0.4" rx="11.5" ry="3.1" fill="none" stroke="#ffffff" stroke-width="2.1"/>' +
-'<text x="0" y="38" text-anchor="middle" fill="#6ee7b7" font-size="9" font-weight="900" font-family="monospace">$' + b.amt + ' USDT</text>' +
+'<circle r="25" fill="#009393" stroke="#6ee7b7" stroke-width="1.8" filter="url(#zkGlow)"/>' +
+'<circle r="20" fill="none" stroke="rgba(255,255,255,0.28)" stroke-width="1" stroke-dasharray="4 4" class="zk-halo-spin-rev"/>' +
+'<path d="M -9.5 -8.5 H 9.5 V -4.8 H 2.3 V 10.5 H -2.3 V -4.8 H -9.5 Z" fill="#ffffff"/>' +
+'<ellipse cx="0" cy="-0.4" rx="11" ry="2.9" fill="none" stroke="#ffffff" stroke-width="2"/>' +
+'<text x="0" y="36" text-anchor="middle" fill="#6ee7b7" font-size="8.5" font-weight="900" font-family="monospace">$' + b.amt + ' USDT</text>' +
 '</g>';
+
 const botsHtml =
-'<text x="190" y="182" text-anchor="middle" fill="#64748b" font-size="8" font-weight="800" letter-spacing="1">12 AUTONOMOUS SOL &rarr; USDT BOTS</text>' +
+'<text x="190" y="176" text-anchor="middle" fill="#94a3b8" font-size="7.8" font-weight="800" letter-spacing="0.9">12 AUTONOMOUS SOL &rarr; USDT BOTS</text>' +
 BOTS.map((bt, idx) => {
 const isAct = idx === botIdx;
 return '<g data-zk-bot-node="' + idx + '" transform="translate(' + bt.x + ',' + bt.y + ')" style="cursor:pointer;">' +
-(isAct ? '<circle r="19" fill="' + bt.color + '" opacity="0.18"/>' : '') +
-'<circle r="14" fill="' + (isAct ? bt.color : '#0d1424') + '" stroke="' + bt.color + '" stroke-width="' + (isAct ? '2' : '1.4') + '" stroke-opacity="' + (isAct ? '1' : '0.72') + '" ' + (isAct ? 'filter="url(#zkGlow)"' : '') + '/>' +
-'<text x="0" y="3" text-anchor="middle" fill="' + (isAct ? '#060a11' : '#e2e8f0') + '" font-size="8.5" font-weight="900">' + bt.code + '</text>' +
-'<text x="0" y="24" text-anchor="middle" fill="' + (isAct ? bt.color : '#94a3b8') + '" font-size="7.5" font-weight="800" font-family="monospace">$' + bt.amt + '</text>' +
+(isAct ? '<circle r="18" fill="' + bt.color + '" opacity="0.2"/>' : '') +
+'<circle r="13.5" fill="' + (isAct ? bt.color : '#1b1d2e') + '" stroke="' + bt.color + '" stroke-width="' + (isAct ? '2' : '1.25') + '"/>' +
+'<text x="0" y="3" text-anchor="middle" fill="' + (isAct ? '#060a11' : '#e2e8f0') + '" font-size="8.4" font-weight="900">' + bt.code + '</text>' +
+'<text x="0" y="23" text-anchor="middle" fill="' + (isAct ? bt.color : '#94a3b8') + '" font-size="7.4" font-weight="800" font-family="monospace">$' + bt.amt + '</text>' +
 '</g>';
 }).join("");
+
 const flyHtml = particles.map(p => {
 if (nowMs < p.startTime) return "";
 const rawT = Math.min(1, Math.max(0, (nowMs - p.startTime) / p.dur));
 const easeT = rawT < 0.5 ? 2 * rawT * rawT : 1 - Math.pow(-2 * rawT + 2, 2) / 2;
 const pos = quadPt(easeT, p.sx, p.sy, p.cx, p.cy, p.ex, p.ey);
-const sc = rawT > 0.85 ? Math.max(0.4, 1 - (rawT - 0.85) * 3) : (0.85 + Math.sin(rawT * Math.PI) * 0.2);
-return p.kind === "sol" ? solLogoSvg(pos.x, pos.y, sc) : usdtLogoSvg(pos.x, pos.y, sc);
+const sc = rawT > 0.85 ? Math.max(0.45, 1 - (rawT - 0.85) * 3) : (0.85 + Math.sin(rawT * Math.PI) * 0.22);
+const rot = (p.spin || 0) * rawT;
+return p.kind === "sol" ? solLogoSvg(pos.x, pos.y, sc, rot) : usdtLogoSvg(pos.x, pos.y, sc);
 }).join("");
+
 svgEl.innerHTML =
 '<defs>' +
 '<linearGradient id="zkSolGrad" x1="0%" y1="100%" x2="100%" y2="0%"><stop offset="0%" stop-color="#9945FF"/><stop offset="50%" stop-color="#14F195"/><stop offset="100%" stop-color="#00C2FF"/></linearGradient>' +
 '<linearGradient id="zkBeamSol" x1="0%" y1="100%" x2="100%" y2="0%"><stop offset="0%" stop-color="' + b.color + '"/><stop offset="100%" stop-color="#22d3ee"/></linearGradient>' +
-'<filter id="zkGlow" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="2.4" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>' +
+'<filter id="zkGlow" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="2.2" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>' +
 '</defs>' +
 conduitsHtml + walletsHtml + chamberHtml + botsHtml + flyHtml;
 }
+
 function applyZkStep(nextB, nextW, vibrate) {
 botIdx = nextB % BOTS.length;
 walIdx = nextW % WALLETS.length;
@@ -14222,16 +14202,14 @@ const balTop = document.getElementById("zkStageUsdTop");
 if (sEl) sEl.innerText = solAmt;
 if (uEl) uEl.innerText = "$" + b.amt;
 if (rEl) { rEl.innerText = w.label; rEl.style.color = w.color; }
-if (spEl) spEl.innerText = "Bot " + (botIdx + 1) + "/12 · " + w.share;
+if (spEl) spEl.innerText = "Bot " + (botIdx + 1) + "/12 · 5 Wallets";
 if (balTop) balTop.innerText = "$" + (solP + b.amt * 0.05).toFixed(2);
-document.querySelectorAll("#zkBotGrid12 .zk-slot-chip").forEach((el, idx) => {
-el.classList.toggle("active", idx === botIdx);
-});
 if (vibrate) {
-spawnBotFlow(botIdx, walIdx);
+spawnBotFlow(botIdx);
 }
 renderZkSvg(performance.now());
 }
+
 function zkAnimTick(now) {
 const card = document.getElementById("luxTurbineCard");
 const vis = !!(card && card.offsetParent !== null);
@@ -14239,7 +14217,7 @@ if (vis) {
 if (!wasVisible) {
 wasVisible = true;
 particles = [];
-spawnBotFlow(botIdx, walIdx);
+spawnBotFlow(botIdx);
 }
 const alive = [];
 for (let i = 0; i < particles.length; i++) {
@@ -14263,15 +14241,10 @@ wasVisible = false;
 }
 requestAnimationFrame(zkAnimTick);
 }
+
 if (!window._zkHomeTimerBound) {
 window._zkHomeTimerBound = true;
 document.addEventListener("click", function(e) {
-const chip = e.target && e.target.closest ? e.target.closest("#zkBotGrid12 .zk-slot-chip") : null;
-if (chip) {
-const idx = parseInt(chip.getAttribute("data-zk-bot") || "0", 10);
-applyZkStep(idx, walIdx, true);
-return;
-}
 const svgNode = e.target && e.target.closest ? e.target.closest("[data-zk-bot-node]") : null;
 if (svgNode) {
 const idx = parseInt(svgNode.getAttribute("data-zk-bot-node") || "0", 10);
@@ -14291,8 +14264,9 @@ const card = document.getElementById("luxTurbineCard");
 if (card && card.offsetParent !== null) {
 applyZkStep(botIdx + 1, walIdx + 1, true);
 }
-}, 2600);
+}, 2850);
 }
+
 window.updateLuxuryTurbineFlowUI = function(data) {
 if (!data) return;
 const wc = Number(data.winTradeCounter || 0);
