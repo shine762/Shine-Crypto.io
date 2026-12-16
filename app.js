@@ -4071,7 +4071,7 @@ const userBotSpecs = [
 { name: "SHINE HOME DCA", color: "#00e676", minFund: 8, dip: 0.20, pos: filterPos(data.activePositions), tsLow: parseFloat(data.trailingLow || 0), trailPct: "+0.65%" },
 { name: "SHINE APEX VELOCITY", color: "#00d2ff", minFund: 24, dip: 0.30, pos: filterPos(data.microPositions), tsLow: parseFloat(data.microTsLow || 0), trailPct: "+0.50%" },
 { name: "SHINE QUANTUM PULSE", color: "#FF8C00", minFund: 48, dip: 0.50, pos: filterPos(data.killer2Positions), tsLow: parseFloat(data.killer2TsLow || 0), trailPct: "+0.50%" },
-{ name: "SHINE TITAN ABYSS", color: "#FF1493", minFund: 80, dip: 0.60, pos: filterPos(data.killer3Positions), tsLow: parseFloat(data.killer3TsLow || 0), trailPct: "+0.50%" },
+{ name: "SHINE TITAN ABYSS", color: "#FF1493", minFund: 80, dip: 0.80, pos: filterPos(data.killer3Positions), tsLow: parseFloat(data.killer3TsLow || 0), trailPct: "+0.50%" },
 { name: "SHINE HYPER TITAN", color: "#00e676", minFund: 120, dip: 0.80, pos: filterPos(data.hyperPositions), tsLow: parseFloat(data.hyperTsLow || 0), trailPct: "+0.50%" },
 { name: "SHINE TITAN SINGULARITY", color: "#e040fb", minFund: 168, dip: 1.00, pos: filterPos(data.singularityPositions), tsLow: parseFloat(data.singularityTsLow || 0), trailPct: "+0.50%" },
 { name: "SHINE SOVEREIGN ALPHA", color: "#10b981", minFund: 224, dip: 1.40, pos: filterPos(vipMap.k7 && vipMap.k7.positions), tsLow: parseFloat((vipMap.k7 && vipMap.k7.tsLow) || 0), trailPct: "+0.30%" },
@@ -4734,57 +4734,131 @@ return "home";
 }
 function computeUserBotAllocation(capital) {
 const cap = Math.max(0, Number(capital || 0));
+const botIds = SHINE_BOT_SPECS.map(b => b.id);
 const counts = {};
-SHINE_BOT_SPECS.forEach(b => { counts[b.id] = 0; });
+const pools = {};
+const tradeSizes = {};
+botIds.forEach(bid => { counts[bid] = 0; pools[bid] = 0; tradeSizes[bid] = 0; });
 if (cap < 8.0) {
-return { totalSlots: 0, tradeSize: 0.0, counts: counts, activeBots: [] };
+return { totalSlots: 0, tradeSize: 0.0, counts: counts, tradeSizes: tradeSizes, botFunds: pools, activeBots: [] };
 }
-let totalSlots = 0;
-let tradeSize = 8.0;
-if (cap >= 288.0) {
-totalSlots = 24;
-tradeSize = Math.max(8.0, Math.round((cap / 24.0) * 100) / 100);
-} else {
-totalSlots = Math.min(24, Math.max(1, Math.floor(cap / 8.0)));
-tradeSize = 8.0;
+const slotAdds80 = [];
+progListAll.forEach(p => {
+(progPrices[p] || []).forEach(gp => { slotAdds80.push(Math.round(Number(gp) * 0.80 * 100) / 100); });
+});
+let remCap = cap;
+if (cap >= 8.0) {
+counts.home = 1; pools.home = 8.0; remCap = Math.round((cap - 8.0) * 100) / 100;
 }
-const activeBots = SHINE_BOT_SPECS.filter(b => cap >= b.minFund).map(b => b.id);
-const n = activeBots.length;
-if (n === 1) {
-counts.home = totalSlots;
-} else if (n === 2) {
-counts.home = Math.max(1, Math.floor((totalSlots + 1) / 2));
-counts.micro = Math.max(1, totalSlots - counts.home);
-} else if (n === 3) {
+if (cap >= 24.0) {
+counts.home = 2; counts.micro = 1; pools.home = 16.0; pools.micro = 8.0; remCap = Math.round((cap - 24.0) * 100) / 100;
+} else if (remCap >= 8.0) {
+const extraS = Math.floor(remCap / 8.0);
+counts.home += extraS; pools.home += extraS * 8.0; remCap = Math.round((remCap - extraS * 8.0) * 100) / 100;
+}
+if (cap >= 48.0) {
 counts.home = 2; counts.micro = 2; counts.killer2 = 2;
-const rem = Math.max(0, totalSlots - 6);
-for (let idx = 0; idx < rem; idx++) counts[activeBots[idx % 3]] += 1;
-} else if (n === 4) {
-counts.home = 3; counts.micro = 3; counts.killer2 = 2; counts.killer3 = 2;
-const rem = Math.max(0, totalSlots - 10);
-for (let idx = 0; idx < rem; idx++) counts[activeBots[idx % 4]] += 1;
-} else if (n === 5) {
-counts.home = 4; counts.micro = 3; counts.killer2 = 3; counts.killer3 = 2;
-counts.hyper = Math.max(1, Math.min(3, totalSlots - 12));
-const rem = Math.max(0, totalSlots - 12 - counts.hyper);
-for (let idx = 0; idx < rem; idx++) counts[activeBots[idx % 5]] += 1;
-} else if (n === 6) {
-counts.home = 4; counts.micro = 4; counts.killer2 = 4; counts.killer3 = 3; counts.hyper = 3;
-counts.singularity = Math.max(1, totalSlots - 18);
-} else if (n === 7) {
-counts.home = 4; counts.micro = 4; counts.killer2 = 4; counts.killer3 = 3; counts.hyper = 3; counts.singularity = 3; counts.k7 = 3;
-} else if (n === 8) {
-counts.home = 4; counts.micro = 4; counts.killer2 = 3; counts.killer3 = 3; counts.hyper = 3; counts.singularity = 3; counts.k7 = 2; counts.k8 = 2;
-} else if (n === 9) {
-counts.home = 3; counts.micro = 3; counts.killer2 = 3; counts.killer3 = 3; counts.hyper = 3; counts.singularity = 3; counts.k7 = 2; counts.k8 = 2; counts.k9 = 2;
-} else if (n === 10) {
-counts.home = 3; counts.micro = 3; counts.killer2 = 3; counts.killer3 = 3; counts.hyper = 2; counts.singularity = 2; counts.k7 = 2; counts.k8 = 2; counts.k9 = 2; counts.k10 = 2;
-} else if (n === 11) {
-counts.home = 3; counts.micro = 3; counts.killer2 = 2; counts.killer3 = 2; counts.hyper = 2; counts.singularity = 2; counts.k7 = 2; counts.k8 = 2; counts.k9 = 2; counts.k10 = 2; counts.k11 = 2;
-} else {
-activeBots.forEach(bid => { counts[bid] = 2; });
+botIds.slice(0, 3).forEach(bid => { pools[bid] = counts[bid] * 8.0; });
+remCap = Math.round((cap - 48.0) * 100) / 100;
+} else if (cap >= 24.0 && remCap >= 8.0) {
+const extraS = Math.floor(remCap / 8.0);
+const addOrd = ["micro", "home"];
+for (let i = 0; i < extraS; i++) { const tb = addOrd[i % addOrd.length]; counts[tb] += 1; pools[tb] += 8.0; }
+remCap = Math.round((remCap - extraS * 8.0) * 100) / 100;
 }
-return { totalSlots: totalSlots, tradeSize: tradeSize, counts: counts, activeBots: activeBots };
+if (cap >= 80.0) {
+counts.home = 3; counts.micro = 3; counts.killer2 = 2; counts.killer3 = 2;
+botIds.slice(0, 4).forEach(bid => { pools[bid] = counts[bid] * 8.0; });
+remCap = Math.round((cap - 80.0) * 100) / 100;
+} else if (cap >= 48.0 && remCap >= 8.0) {
+const extraS = Math.floor(remCap / 8.0);
+const addOrd = ["home", "micro", "killer2"];
+for (let i = 0; i < extraS; i++) { const tb = addOrd[i % addOrd.length]; counts[tb] += 1; pools[tb] += 8.0; }
+remCap = Math.round((remCap - extraS * 8.0) * 100) / 100;
+}
+if (cap >= 120.0) {
+counts.hyper = 5; pools.hyper = 40.0; remCap = Math.round((cap - 120.0) * 100) / 100;
+} else if (cap >= 80.0 && remCap >= 8.0) {
+const extraS = Math.floor(remCap / 8.0);
+for (let i = 0; i < extraS; i++) { const tb = botIds[i % 4]; counts[tb] += 1; pools[tb] += 8.0; }
+remCap = Math.round((remCap - extraS * 8.0) * 100) / 100;
+}
+if (cap >= 168.0) {
+counts.home = 4; counts.singularity = 5; pools.home = 32.0; pools.singularity = 40.0; remCap = Math.round((cap - 168.0) * 100) / 100;
+} else if (cap >= 120.0 && remCap >= 8.0) {
+const extraS = Math.floor(remCap / 8.0);
+for (let i = 0; i < extraS; i++) { const tb = botIds[i % 5]; counts[tb] += 1; pools[tb] += 8.0; }
+remCap = Math.round((remCap - extraS * 8.0) * 100) / 100;
+}
+if (cap >= 224.0) {
+counts.home = 5; counts.micro = 5; counts.killer2 = 3; counts.k7 = 3;
+pools.home = 40.0; pools.micro = 40.0; pools.killer2 = 24.0; pools.k7 = 24.0;
+remCap = Math.round((cap - 224.0) * 100) / 100;
+} else if (cap >= 168.0 && remCap >= 8.0) {
+const extraS = Math.floor(remCap / 8.0);
+const addOrd = ["home", "micro", "micro", "killer2"];
+for (let i = 0; i < extraS; i++) { const tb = addOrd[i % addOrd.length]; counts[tb] += 1; pools[tb] += 8.0; }
+remCap = Math.round((remCap - extraS * 8.0) * 100) / 100;
+}
+if (cap >= 288.0) {
+counts.killer2 = 5; counts.killer3 = 5; counts.k8 = 3;
+pools.killer2 = 40.0; pools.killer3 = 40.0; pools.k8 = 24.0;
+remCap = Math.round((cap - 288.0) * 100) / 100;
+} else if (cap >= 224.0 && remCap >= 8.0) {
+const extraS = Math.floor(remCap / 8.0);
+const addOrd = ["killer2", "killer2", "killer3", "killer3", "killer3"];
+for (let i = 0; i < extraS; i++) { const tb = addOrd[i % addOrd.length]; counts[tb] += 1; pools[tb] += 8.0; }
+remCap = Math.round((remCap - extraS * 8.0) * 100) / 100;
+}
+let cumThresh = 288.0;
+for (let sIdx = 9; sIdx <= 120; sIdx++) {
+const add = slotAdds80[sIdx - 1] || 0;
+const prevT = cumThresh;
+cumThresh = Math.round((cumThresh + add) * 100) / 100;
+if (cap < prevT) break;
+if (sIdx <= 12) {
+const unlockBid = botIds[sIdx - 1];
+const surplusBid = botIds[sIdx - 9];
+if (cap >= cumThresh) {
+counts[unlockBid] = 3; pools[unlockBid] = 24.0;
+pools[surplusBid] = Math.round((pools[surplusBid] + (add - 24.0)) * 100) / 100;
+remCap = Math.round((cap - cumThresh) * 100) / 100;
+} else {
+if (remCap > 0) { pools[surplusBid] = Math.round((pools[surplusBid] + remCap) * 100) / 100; remCap = 0; }
+break;
+}
+} else {
+const targetBid = botIds[(sIdx - 9) % 12];
+const take = (cap >= cumThresh) ? add : Math.max(0, remCap);
+if (take > 0) {
+pools[targetBid] = Math.round((pools[targetBid] + take) * 100) / 100;
+remCap = (cap >= cumThresh) ? Math.round(Math.max(0, cap - cumThresh) * 100) / 100 : 0;
+}
+if (cap < cumThresh) break;
+}
+}
+if (remCap > 0) {
+if (cap > 80000.0) {
+let sIdx = 121;
+while (remCap > 0.0001) {
+const chunk = Math.min(remCap, 1600.0);
+const tb = botIds[(sIdx - 9) % 12];
+pools[tb] = Math.round((pools[tb] + chunk) * 100) / 100;
+remCap = Math.round((remCap - chunk) * 100) / 100;
+sIdx++;
+}
+} else {
+pools.home = Math.round((pools.home + remCap) * 100) / 100;
+}
+}
+const activeBots = SHINE_BOT_SPECS.filter(b => counts[b.id] > 0).map(b => b.id);
+let totalSlots = 0;
+activeBots.forEach(bid => {
+totalSlots += counts[bid];
+pools[bid] = Math.round(pools[bid] * 100) / 100;
+tradeSizes[bid] = Math.max(8.0, Math.round((pools[bid] / counts[bid]) * 100) / 100);
+});
+return { totalSlots: totalSlots, tradeSize: tradeSizes.home || 8.0, counts: counts, tradeSizes: tradeSizes, botFunds: pools, activeBots: activeBots };
 }
 function fitStatNumberFont(el, basePx, isPill) {
 if (!el) return;
@@ -4946,18 +5020,18 @@ const botScaleMap = {};
 const uBotInvestedMap = {};
 SHINE_BOT_SPECS.forEach(b => {
 const bid = b.id;
-const uMaxBotCap = (userCapital >= 24.0 && userCapital < 48.0 && (bid === "home" || bid === "micro"))
-? (uPlan.totalSlots * uPlan.tradeSize) / 2.0
-: ((uPlan.counts[bid] || 0) * uPlan.tradeSize);
-const gMaxBotCap = (gPlan.counts[bid] || 0) * gPlan.tradeSize;
+const uBSize = (uPlan.tradeSizes && uPlan.tradeSizes[bid]) || uPlan.tradeSize || 8.0;
+const gBSize = (gPlan.tradeSizes && gPlan.tradeSizes[bid]) || gPlan.tradeSize || 8.0;
+const uMaxBotCap = (uPlan.botFunds && uPlan.botFunds[bid]) || ((uPlan.counts[bid] || 0) * uBSize);
+const gMaxBotCap = (gPlan.botFunds && gPlan.botFunds[bid]) || ((gPlan.counts[bid] || 0) * gBSize);
 botScaleMap[bid] = (gMaxBotCap > 0 && uMaxBotCap > 0) ? Math.min(1.0, uMaxBotCap / gMaxBotCap) : scaleRatio;
 const uSlots = uOpenSlotsMap[bid] || 0;
 const arr = botPositionsMap[bid] || [];
 let bInv = 0;
 let bSol = 0;
 let bUnreal = 0;
-if (uSlots > 0 && arr.length > 0 && uPlan.tradeSize > 0) {
-bInv = Math.min(Math.max(0, userCapital - investedAmount), uSlots * uPlan.tradeSize);
+if (uSlots > 0 && arr.length > 0 && uBSize > 0) {
+bInv = Math.min(Math.max(0, userCapital - investedAmount), uSlots * uBSize);
 const totalRawInv = arr.reduce((s, p) => s + parseFloat(p.invested || 0), 0);
 const totalRawSol = arr.reduce((s, p) => s + parseFloat(p.solAmount || 0), 0);
 const avgE = totalRawSol > 0 && totalRawInv > 0 ? (totalRawInv / totalRawSol) : avgPrice;
@@ -6177,7 +6251,7 @@ const activePosList = (userHomeUnlocked && userBotScale > 0 && homeAllowedOpen >
 if (activePosList.length > 0) {
 if (botBadge) botBadge.innerText = activePosList.length + " OPEN";
 const openCount = activePosList.length;
-const maxUserSlots = 24;
+const maxUserSlots = Math.max(1, Number((userMetrics.userBotPlan && userMetrics.userBotPlan.counts && userMetrics.userBotPlan.counts.home) || 5));
 let dotsHTML = '';
 for (let i = 1; i <= maxUserSlots; i++) {
 dotsHTML += i <= openCount
@@ -6204,7 +6278,9 @@ const rowsHTML = activePosList.map(pos => {
 const isMacro = pos.isMacro;
 const rndNum = pos.round || 1;
 const ePrice = parseFloat(pos.entryPrice || 0).toFixed(2);
-const sAmt = (parseFloat(pos.solAmount || 0) * userBotScale).toFixed(4);
+const hSlotAmt = Math.max(8.0, Number((userMetrics.userBotPlan && userMetrics.userBotPlan.tradeSizes && userMetrics.userBotPlan.tradeSizes.home) || (userMetrics.userBotPlan && userMetrics.userBotPlan.tradeSize) || 8.0));
+const hEp = parseFloat(pos.entryPrice || 0);
+const sAmt = (hEp > 0 ? (hSlotAmt / hEp) : (parseFloat(pos.solAmount || 0) * userBotScale)).toFixed(4);
 const labelColor = isMacro ? "#FFD700" : "#00d2ff";
 const badgeText = isMacro ? "27% MACRO VAULT" : ("ROUND " + rndNum);
 return '<div style="display:flex; justify-content:space-between; align-items:center; width:100%; padding:8px 0; border-bottom:1px solid rgba(255,255,255,0.05); color:white; font-size:12px; font-family:monospace;">' +
@@ -6255,7 +6331,7 @@ const poolUnrealPnl = hTotalSol > 0 ? ((hTotalSol * curLive) - hTotalInvested) :
 const poolRealPnl = parseFloat(data.hyperRealizedPnl || 0);
 const hPoolEl = document.getElementById("hyper-pool-total");
 if (hPoolEl) {
-const hCapAlloc = Number(((userMetrics.userBotPlan && userMetrics.userBotPlan.counts && userMetrics.userBotPlan.counts.hyper) || 0) * (userMetrics.userBotPlan ? userMetrics.userBotPlan.tradeSize : 8));
+const hCapAlloc = Number((userMetrics.userBotPlan && userMetrics.userBotPlan.botFunds && userMetrics.userBotPlan.botFunds.hyper) || (((userMetrics.userBotPlan && userMetrics.userBotPlan.counts && userMetrics.userBotPlan.counts.hyper) || 0) * ((userMetrics.userBotPlan && userMetrics.userBotPlan.tradeSizes && userMetrics.userBotPlan.tradeSizes.hyper) || 8)));
 const hIdleVal = userHyperUnlocked ? Math.max(0, Math.min(Number(userMetrics.usdtBalance || 0), hCapAlloc)) : 0;
 hPoolEl.innerText = "$" + hIdleVal.toFixed(2);
 }
@@ -6362,16 +6438,16 @@ hPill1.style.background = "rgba(0, 229, 255, 0.25)";
 const mAllowedOpen = Number((userMetrics.uOpenSlotsMap && userMetrics.uOpenSlotsMap.micro) || 0);
 const k2AllowedOpen = Number((userMetrics.uOpenSlotsMap && userMetrics.uOpenSlotsMap.killer2) || 0);
 const k3AllowedOpen = Number((userMetrics.uOpenSlotsMap && userMetrics.uOpenSlotsMap.killer3) || 0);
-const uSlotSize = Math.max(8.0, Number((userMetrics.userBotPlan && userMetrics.userBotPlan.tradeSize) || 8.0));
-const mapUserBotSlotPos = (arr, limit) => (limit > 0 && Array.isArray(arr))
+const getBotSlotSize = (bid) => Math.max(8.0, Number((userMetrics.userBotPlan && userMetrics.userBotPlan.tradeSizes && userMetrics.userBotPlan.tradeSizes[bid]) || (userMetrics.userBotPlan && userMetrics.userBotPlan.tradeSize) || 8.0));
+const mapUserBotSlotPos = (arr, limit, slotSize) => (limit > 0 && Array.isArray(arr))
 ? arr.filter(p => isPostCutoffTs(p.timestamp || p.created_at, CONTRACT_DEPLOY_CUTOFF_MS)).slice(0, limit).map(p => {
 const ep = parseFloat(p.entryPrice || 0);
-return Object.assign({}, p, { invested: uSlotSize, solAmount: ep > 0 ? (uSlotSize / ep) : parseFloat(p.solAmount || 0) });
+return Object.assign({}, p, { invested: slotSize, solAmount: ep > 0 ? (slotSize / ep) : parseFloat(p.solAmount || 0) });
 })
 : [];
-const mUserPos = userMicroUnlocked ? mapUserBotSlotPos(data.microPositions, mAllowedOpen) : [];
-const k2UserPos = userK2Unlocked ? mapUserBotSlotPos(data.killer2Positions, k2AllowedOpen) : [];
-const k3UserPos = userK3Unlocked ? mapUserBotSlotPos(data.killer3Positions, k3AllowedOpen) : [];
+const mUserPos = userMicroUnlocked ? mapUserBotSlotPos(data.microPositions, mAllowedOpen, getBotSlotSize("micro")) : [];
+const k2UserPos = userK2Unlocked ? mapUserBotSlotPos(data.killer2Positions, k2AllowedOpen, getBotSlotSize("killer2")) : [];
+const k3UserPos = userK3Unlocked ? mapUserBotSlotPos(data.killer3Positions, k3AllowedOpen, getBotSlotSize("killer3")) : [];
 const mUserInv = document.getElementById("micro-user-invest-display");
 if (mUserInv) {
 let mTotalInv = 0;
@@ -6392,7 +6468,7 @@ k3UserInv.innerText = "$" + k3TotalInv.toFixed(2) + " USDT";
 }
 const mIdleEl = document.getElementById("micro-idle-fund");
 if (mIdleEl && data.microIdleFundAvail !== undefined) {
-const mCapAlloc = Number(((userMetrics.userBotPlan && userMetrics.userBotPlan.counts && userMetrics.userBotPlan.counts.micro) || 0) * uSlotSize);
+const mCapAlloc = Number((userMetrics.userBotPlan && userMetrics.userBotPlan.botFunds && userMetrics.userBotPlan.botFunds.micro) || (((userMetrics.userBotPlan && userMetrics.userBotPlan.counts && userMetrics.userBotPlan.counts.micro) || 0) * getBotSlotSize("micro")));
 const mCurInv = mUserPos.reduce((s, p) => s + parseFloat(p.invested || 0), 0);
 const mIdleVal = userMicroUnlocked ? Math.max(0, Math.min(Number(userMetrics.usdtBalance || 0), Math.max(0, mCapAlloc - mCurInv))) : 0;
 mIdleEl.innerText = "$" + mIdleVal.toFixed(2);
@@ -6503,7 +6579,7 @@ mPill1.style.background = "rgba(0, 210, 255, 0.25)";
 }
 const k2IdleEl = document.getElementById("killer2-idle-fund");
 if (k2IdleEl && data.killer2IdleFundAvail !== undefined) {
-const k2CapAlloc = Number(((userMetrics.userBotPlan && userMetrics.userBotPlan.counts && userMetrics.userBotPlan.counts.killer2) || 0) * uSlotSize);
+const k2CapAlloc = Number((userMetrics.userBotPlan && userMetrics.userBotPlan.botFunds && userMetrics.userBotPlan.botFunds.killer2) || (((userMetrics.userBotPlan && userMetrics.userBotPlan.counts && userMetrics.userBotPlan.counts.killer2) || 0) * getBotSlotSize("killer2")));
 const k2CurInv = k2UserPos.reduce((s, p) => s + parseFloat(p.invested || 0), 0);
 const k2IdleVal = userK2Unlocked ? Math.max(0, Math.min(Number(userMetrics.usdtBalance || 0), Math.max(0, k2CapAlloc - k2CurInv))) : 0;
 k2IdleEl.innerText = "$" + k2IdleVal.toFixed(2);
@@ -6614,7 +6690,7 @@ k2Pill1.style.background = "rgba(0, 210, 255, 0.25)";
 }
 const k3IdleEl = document.getElementById("killer3-idle-fund");
 if (k3IdleEl && data.killer3IdleFundAvail !== undefined) {
-const k3CapAlloc = Number(((userMetrics.userBotPlan && userMetrics.userBotPlan.counts && userMetrics.userBotPlan.counts.killer3) || 0) * uSlotSize);
+const k3CapAlloc = Number((userMetrics.userBotPlan && userMetrics.userBotPlan.botFunds && userMetrics.userBotPlan.botFunds.killer3) || (((userMetrics.userBotPlan && userMetrics.userBotPlan.counts && userMetrics.userBotPlan.counts.killer3) || 0) * getBotSlotSize("killer3")));
 const k3CurInv = k3UserPos.reduce((s, p) => s + parseFloat(p.invested || 0), 0);
 const k3IdleVal = userK3Unlocked ? Math.max(0, Math.min(Number(userMetrics.usdtBalance || 0), Math.max(0, k3CapAlloc - k3CurInv))) : 0;
 k3IdleEl.innerText = "$" + k3IdleVal.toFixed(2);
@@ -6675,9 +6751,9 @@ k3DipStatus.style.color = "#00e676";
 if (k3TsHigh) k3TsHigh.innerText = data.killer3TsHigh !== undefined ? "$" + parseFloat(data.killer3TsHigh).toFixed(2) : "$" + k3PeakVal.toFixed(2);
 if (k3TsLow) k3TsLow.innerText = data.killer3TsLow !== undefined && parseFloat(data.killer3TsLow) > 0 ? "$" + parseFloat(data.killer3TsLow).toFixed(2) : "$0.00";
 const k3RefBase = k3PosList.length > 0 ? Math.min(...k3PosList.map(p => parseFloat(p.entryPrice || livePrice))) : (parseFloat(data.killer3LastRefPrice || 0) > 0 ? parseFloat(data.killer3LastRefPrice) : livePrice);
-if (k3T1) k3T1.innerText = "$" + (k3RefBase - 0.60).toFixed(2);
-if (k3T2) k3T2.innerText = "$" + (k3RefBase - 0.96).toFixed(2);
-if (k3T3) k3T3.innerText = "$" + (k3RefBase - 1.50).toFixed(2);
+if (k3T1) k3T1.innerText = "$" + (k3RefBase - 0.80).toFixed(2);
+if (k3T2) k3T2.innerText = "$" + (k3RefBase - 1.28).toFixed(2);
+if (k3T3) k3T3.innerText = "$" + (k3RefBase - 2.00).toFixed(2);
 if (k3TbLow) k3TbLow.innerText = "$" + parseFloat(data.killer3TbLowest > 0 ? data.killer3TbLowest : livePrice).toFixed(2);
 const k3TbBadge = document.getElementById("killer3-tb-status-badge");
 const k3TbPill1 = document.getElementById("killer3-tb-stage-pill-1");
@@ -6765,7 +6841,7 @@ const sngPoolUnreal = sngTotalSol > 0 ? ((sngTotalSol * sngCurLive) - sngTotalIn
 const sngPoolReal = parseFloat(data.singularityRealizedPnl || 0);
 const sngPoolEl = document.getElementById("sng-pool-total");
 if (sngPoolEl) {
-const sngCapAlloc = Number(((userMetrics.userBotPlan && userMetrics.userBotPlan.counts && userMetrics.userBotPlan.counts.singularity) || 0) * (userMetrics.userBotPlan ? userMetrics.userBotPlan.tradeSize : 8));
+const sngCapAlloc = Number((userMetrics.userBotPlan && userMetrics.userBotPlan.botFunds && userMetrics.userBotPlan.botFunds.singularity) || (((userMetrics.userBotPlan && userMetrics.userBotPlan.counts && userMetrics.userBotPlan.counts.singularity) || 0) * getBotSlotSize("singularity")));
 const sngIdleVal = userSngUnlocked ? Math.max(0, Math.min(Number(userMetrics.usdtBalance || 0), sngCapAlloc)) : 0;
 sngPoolEl.innerText = "$" + sngIdleVal.toFixed(2);
 }
@@ -6913,7 +6989,7 @@ const kPoolUnreal = totSol > 0 ? ((totSol * kCurLive) - totInv) : 0;
 const kPoolReal = parseFloat(vb.realizedPnl || 0);
 const kPoolEl = document.getElementById(kId + "-pool-total");
 if (kPoolEl) {
-const uCapAlloc = Number(((userMetrics.userBotPlan && userMetrics.userBotPlan.counts && userMetrics.userBotPlan.counts[kId]) || 0) * (userMetrics.userBotPlan ? userMetrics.userBotPlan.tradeSize : 8));
+const uCapAlloc = Number((userMetrics.userBotPlan && userMetrics.userBotPlan.botFunds && userMetrics.userBotPlan.botFunds[kId]) || (((userMetrics.userBotPlan && userMetrics.userBotPlan.counts && userMetrics.userBotPlan.counts[kId]) || 0) * getBotSlotSize(kId)));
 const uIdleVal = userUnlocked ? Math.max(0, Math.min(Number(userMetrics.usdtBalance || 0), uCapAlloc)) : 0;
 kPoolEl.innerText = "$" + uIdleVal.toFixed(2);
 }
@@ -7384,7 +7460,7 @@ const unlocked = Boolean((sc.userCapital || 0) >= minFund && scale > 0);
 const totalUsers = Math.max(1, Number(sc.activeUsersTotalCount || 1));
 const rawPos = Array.isArray(vb.positions) ? vb.positions : [];
 const vLimit = Number((sc.uOpenSlotsMap && sc.uOpenSlotsMap[kId]) || 0);
-const vSlotAmt = Math.max(8.0, Number((sc.userBotPlan && sc.userBotPlan.tradeSize) || 8.0));
+const vSlotAmt = Math.max(8.0, Number((sc.userBotPlan && sc.userBotPlan.tradeSizes && sc.userBotPlan.tradeSizes[kId]) || (sc.userBotPlan && sc.userBotPlan.tradeSize) || 8.0));
 const posList = (unlocked && vb.active && vLimit > 0)
 ? rawPos.filter(p => isPostCutoffTs(p.timestamp || p.created_at, CONTRACT_DEPLOY_CUTOFF_MS)).slice(0, vLimit).map(p => {
 const ep = parseFloat(p.entryPrice || 0);
@@ -7402,7 +7478,7 @@ totalInvested += parseFloat(p.invested || 0);
 const poolProfit = sumBotPostJoinUserProfit(vb.tradesHistory, data.tradesHistory, CONTRACT_DEPLOY_CUTOFF_MS, 1.0, t => String(t.orderId || t.order_id || "").toUpperCase().startsWith(kId.toUpperCase() + "_"));
 const userProfit = unlocked ? sumBotPostJoinUserProfit(vb.tradesHistory, data.tradesHistory, sc.userJoinedAtMs, scale, t => String(t.orderId || t.order_id || "").toUpperCase().startsWith(kId.toUpperCase() + "_")) : 0;
 const avgEntry = totalSol > 0 ? (totalInvested / totalSol) : 0;
-const vAllocCap = Number(((sc.userBotPlan && sc.userBotPlan.counts && sc.userBotPlan.counts[kId]) || 0) * vSlotAmt);
+const vAllocCap = Number((sc.userBotPlan && sc.userBotPlan.botFunds && sc.userBotPlan.botFunds[kId]) || (((sc.userBotPlan && sc.userBotPlan.counts && sc.userBotPlan.counts[kId]) || 0) * vSlotAmt));
 const userUsdtAvail = unlocked ? Math.max(0, Math.min(Number(sc.userUsdtBalance || 0), Math.max(0, vAllocCap - totalInvested))) : 0;
 const dotEl = document.getElementById("vip-modal-dot");
 if (dotEl) { dotEl.style.background = meta.color; dotEl.style.boxShadow = "0 0 12px " + meta.color; }
@@ -7450,9 +7526,9 @@ if (contEl) {
 if (posList.length === 0) {
 contEl.innerHTML = "NO ACTIVE BOT POSITIONS";
 } else {
-const allowedSlots = Number(vb.slots || 24);
+const allowedSlots = Math.max(1, Number((sc.userBotPlan && sc.userBotPlan.counts && sc.userBotPlan.counts[kId]) || vb.slots || 3));
 let dotsHTML = "";
-for (let i = 1; i <= 24; i++) {
+for (let i = 1; i <= allowedSlots; i++) {
 dotsHTML += i <= posList.length
 ? `<span style="color:${meta.color}; font-size:10px; text-align:center;">●</span>`
 : `<span style="color:#444; font-size:10px; text-align:center;">○</span>`;
@@ -7490,7 +7566,7 @@ const scale = (sc.botScaleMap && sc.botScaleMap.singularity) || sc.userBotScale 
 const unlocked = Boolean(sc.userSngUnlocked && scale > 0);
 const totalUsers = Math.max(1, Number(sc.activeUsersTotalCount || data.singularityUsers || 1));
 const sngLimit = Number((sc.uOpenSlotsMap && sc.uOpenSlotsMap.singularity) || 0);
-const sngSlotAmt = Math.max(8.0, Number((sc.userBotPlan && sc.userBotPlan.tradeSize) || 8.0));
+const sngSlotAmt = Math.max(8.0, Number((sc.userBotPlan && sc.userBotPlan.tradeSizes && sc.userBotPlan.tradeSizes.singularity) || (sc.userBotPlan && sc.userBotPlan.tradeSize) || 8.0));
 const posList = (unlocked && data.singularityActive && sngLimit > 0 && Array.isArray(data.singularityPositions))
 ? data.singularityPositions.filter(p => isPostCutoffTs(p.timestamp || p.created_at, CONTRACT_DEPLOY_CUTOFF_MS)).slice(0, sngLimit).map(p => {
 const ep = parseFloat(p.entryPrice || 0);
@@ -7508,7 +7584,7 @@ totalInvested += parseFloat(p.invested || 0);
 const poolProfit = sumBotPostJoinUserProfit(data.singularityTradesHistory, data.tradesHistory, CONTRACT_DEPLOY_CUTOFF_MS, 1.0, t => { const id = String(t.orderId || t.order_id || "").toUpperCase(); const ex = String(t.execType || t.exec_type || "").toUpperCase(); return id.startsWith("SNG_") || ex.includes("SINGULARITY"); });
 const userProfit = unlocked ? sumBotPostJoinUserProfit(data.singularityTradesHistory, data.tradesHistory, sc.userJoinedAtMs, scale, t => { const id = String(t.orderId || t.order_id || "").toUpperCase(); const ex = String(t.execType || t.exec_type || "").toUpperCase(); return id.startsWith("SNG_") || ex.includes("SINGULARITY"); }) : 0;
 const avgEntry = totalSol > 0 ? (totalInvested / totalSol) : 0;
-const sngAllocCap = Number(((sc.userBotPlan && sc.userBotPlan.counts && sc.userBotPlan.counts.singularity) || 0) * sngSlotAmt);
+const sngAllocCap = Number((sc.userBotPlan && sc.userBotPlan.botFunds && sc.userBotPlan.botFunds.singularity) || (((sc.userBotPlan && sc.userBotPlan.counts && sc.userBotPlan.counts.singularity) || 0) * sngSlotAmt));
 const userUsdtAvail = unlocked ? Math.max(0, Math.min(Number(sc.userUsdtBalance || 0), Math.max(0, sngAllocCap - totalInvested))) : 0;
 const usersEl = document.getElementById("sng-modal-total-users");
 if (usersEl) {
@@ -7545,7 +7621,7 @@ reEl.style.color = userProfit >= 0 ? "#4CAF50" : "#f6465d";
 const badgeEl = document.getElementById("sng-modal-positions-badge");
 const contEl = document.getElementById("sng-modal-positions-container");
 if (badgeEl) badgeEl.innerText = posList.length + " OPEN";
-let allowedSlots = 24;
+let allowedSlots = Math.max(1, Number((sc.userBotPlan && sc.userBotPlan.counts && sc.userBotPlan.counts.singularity) || 5));
 if (contEl) {
 if (posList.length === 0) {
 contEl.innerHTML = "NO ACTIVE BOT POSITIONS";
@@ -7606,7 +7682,7 @@ const scale = (sc.botScaleMap && sc.botScaleMap.micro) || sc.userBotScale || 0;
 const unlocked = Boolean(sc.userMicroUnlocked && scale > 0);
 const totalUsers = Math.max(1, Number(sc.activeUsersTotalCount || data.microPoolUsers || 1));
 const k1Limit = Number((sc.uOpenSlotsMap && sc.uOpenSlotsMap.micro) || 0);
-const k1SlotAmt = Math.max(8.0, Number((sc.userBotPlan && sc.userBotPlan.tradeSize) || 8.0));
+const k1SlotAmt = Math.max(8.0, Number((sc.userBotPlan && sc.userBotPlan.tradeSizes && sc.userBotPlan.tradeSizes.micro) || (sc.userBotPlan && sc.userBotPlan.tradeSize) || 8.0));
 const posList = (unlocked && k1Limit > 0 && Array.isArray(data.microPositions))
 ? data.microPositions.filter(p => isPostCutoffTs(p.timestamp || p.created_at, CONTRACT_DEPLOY_CUTOFF_MS)).slice(0, k1Limit).map(p => {
 const ep = parseFloat(p.entryPrice || 0);
@@ -7623,7 +7699,7 @@ totalInvested += parseFloat(p.invested || 0);
 const realProfit = sumBotPostJoinUserProfit(data.microTradesHistory, data.tradesHistory, CONTRACT_DEPLOY_CUTOFF_MS, 1.0, t => { const id = String(t.orderId || t.order_id || "").toUpperCase(); const ex = String(t.execType || t.exec_type || "").toUpperCase(); return id.startsWith("M_") || ex.includes("MICRO") || ex.includes("APEX"); });
 const userRealizedProfit = unlocked ? sumBotPostJoinUserProfit(data.microTradesHistory, data.tradesHistory, sc.userJoinedAtMs, scale, t => { const id = String(t.orderId || t.order_id || "").toUpperCase(); const ex = String(t.execType || t.exec_type || "").toUpperCase(); return id.startsWith("M_") || ex.includes("MICRO") || ex.includes("APEX"); }) : 0;
 const avgEntry = totalSol > 0 ? (totalInvested / totalSol) : 0;
-const k1AllocCap = Number(((sc.userBotPlan && sc.userBotPlan.counts && sc.userBotPlan.counts.micro) || 0) * k1SlotAmt);
+const k1AllocCap = Number((sc.userBotPlan && sc.userBotPlan.botFunds && sc.userBotPlan.botFunds.micro) || (((sc.userBotPlan && sc.userBotPlan.counts && sc.userBotPlan.counts.micro) || 0) * k1SlotAmt));
 const botUsdtAvail = unlocked ? Math.max(0, Math.min(Number(sc.userUsdtBalance || 0), Math.max(0, k1AllocCap - totalInvested))) : 0;
 const uShareEl = document.getElementById("k1-modal-user-share");
 if (uShareEl) uShareEl.innerText = "$" + totalInvested.toFixed(2) + " (" + (totalInitialPool > 0 ? ((totalInvested / totalInitialPool) * 100).toFixed(1) : "0.0") + "%)";
@@ -7664,7 +7740,7 @@ if (contEl) {
 if (posList.length === 0) {
 contEl.innerHTML = "NO ACTIVE BOT POSITIONS";
 } else {
-const maxK1Slots = 24;
+const maxK1Slots = Math.max(1, Number((sc.userBotPlan && sc.userBotPlan.counts && sc.userBotPlan.counts.micro) || 5));
 let dotsHTML = '';
 for (let i = 1; i <= maxK1Slots; i++) {
 dotsHTML += i <= posList.length 
@@ -7713,7 +7789,7 @@ const scale = (sc.botScaleMap && sc.botScaleMap.killer2) || sc.userBotScale || 0
 const unlocked = Boolean(sc.userK2Unlocked && scale > 0);
 const totalUsers = Math.max(1, Number(sc.activeUsersTotalCount || data.killer2PoolUsers || 1));
 const k2Limit = Number((sc.uOpenSlotsMap && sc.uOpenSlotsMap.killer2) || 0);
-const k2SlotAmt = Math.max(8.0, Number((sc.userBotPlan && sc.userBotPlan.tradeSize) || 8.0));
+const k2SlotAmt = Math.max(8.0, Number((sc.userBotPlan && sc.userBotPlan.tradeSizes && sc.userBotPlan.tradeSizes.killer2) || (sc.userBotPlan && sc.userBotPlan.tradeSize) || 8.0));
 const posList = (unlocked && k2Limit > 0 && Array.isArray(data.killer2Positions))
 ? data.killer2Positions.filter(p => isPostCutoffTs(p.timestamp || p.created_at, CONTRACT_DEPLOY_CUTOFF_MS)).slice(0, k2Limit).map(p => {
 const ep = parseFloat(p.entryPrice || 0);
@@ -7730,7 +7806,7 @@ totalInvested += parseFloat(p.invested || 0);
 const realProfit = sumBotPostJoinUserProfit(data.killer2TradesHistory, data.tradesHistory, CONTRACT_DEPLOY_CUTOFF_MS, 1.0, t => { const id = String(t.orderId || t.order_id || "").toUpperCase(); const ex = String(t.execType || t.exec_type || "").toUpperCase(); return id.startsWith("K2_") || ex.includes("KILLER2") || ex.includes("KILLER_2") || ex.includes("QUANTUM"); });
 const userRealizedProfit = unlocked ? sumBotPostJoinUserProfit(data.killer2TradesHistory, data.tradesHistory, sc.userJoinedAtMs, scale, t => { const id = String(t.orderId || t.order_id || "").toUpperCase(); const ex = String(t.execType || t.exec_type || "").toUpperCase(); return id.startsWith("K2_") || ex.includes("KILLER2") || ex.includes("KILLER_2") || ex.includes("QUANTUM"); }) : 0;
 const avgEntry = totalSol > 0 ? (totalInvested / totalSol) : 0;
-const k2AllocCap = Number(((sc.userBotPlan && sc.userBotPlan.counts && sc.userBotPlan.counts.killer2) || 0) * k2SlotAmt);
+const k2AllocCap = Number((sc.userBotPlan && sc.userBotPlan.botFunds && sc.userBotPlan.botFunds.killer2) || (((sc.userBotPlan && sc.userBotPlan.counts && sc.userBotPlan.counts.killer2) || 0) * k2SlotAmt));
 const botUsdtAvail = unlocked ? Math.max(0, Math.min(Number(sc.userUsdtBalance || 0), Math.max(0, k2AllocCap - totalInvested))) : 0;
 const uShareEl = document.getElementById("k2-modal-user-share");
 if (uShareEl) uShareEl.innerText = "$" + totalInvested.toFixed(2) + " (" + (totalInitialPool > 0 ? ((totalInvested / totalInitialPool) * 100).toFixed(1) : "0.0") + "%)";
@@ -7768,7 +7844,7 @@ if (contEl) {
 if (posList.length === 0) {
 contEl.innerHTML = "NO ACTIVE BOT POSITIONS";
 } else {
-const maxK2Slots = 24;
+const maxK2Slots = Math.max(1, Number((sc.userBotPlan && sc.userBotPlan.counts && sc.userBotPlan.counts.killer2) || 5));
 let dotsHTML = '';
 for (let i = 1; i <= maxK2Slots; i++) {
 dotsHTML += i <= posList.length 
@@ -7817,7 +7893,7 @@ const scale = (sc.botScaleMap && sc.botScaleMap.killer3) || sc.userBotScale || 0
 const unlocked = Boolean(sc.userK3Unlocked && scale > 0);
 const totalUsers = Math.max(1, Number(sc.activeUsersTotalCount || data.killer3PoolUsers || 1));
 const k3Limit = Number((sc.uOpenSlotsMap && sc.uOpenSlotsMap.killer3) || 0);
-const k3SlotAmt = Math.max(8.0, Number((sc.userBotPlan && sc.userBotPlan.tradeSize) || 8.0));
+const k3SlotAmt = Math.max(8.0, Number((sc.userBotPlan && sc.userBotPlan.tradeSizes && sc.userBotPlan.tradeSizes.killer3) || (sc.userBotPlan && sc.userBotPlan.tradeSize) || 8.0));
 const posList = (unlocked && k3Limit > 0 && Array.isArray(data.killer3Positions))
 ? data.killer3Positions.filter(p => isPostCutoffTs(p.timestamp || p.created_at, CONTRACT_DEPLOY_CUTOFF_MS)).slice(0, k3Limit).map(p => {
 const ep = parseFloat(p.entryPrice || 0);
@@ -7834,7 +7910,7 @@ totalInvested += parseFloat(p.invested || 0);
 const realProfit = sumBotPostJoinUserProfit(data.killer3TradesHistory, data.tradesHistory, CONTRACT_DEPLOY_CUTOFF_MS, 1.0, t => { const id = String(t.orderId || t.order_id || "").toUpperCase(); const ex = String(t.execType || t.exec_type || "").toUpperCase(); return id.startsWith("K3_") || ex.includes("KILLER3") || ex.includes("KILLER_3") || ex.includes("ABYSS"); });
 const userRealizedProfit = unlocked ? sumBotPostJoinUserProfit(data.killer3TradesHistory, data.tradesHistory, sc.userJoinedAtMs, scale, t => { const id = String(t.orderId || t.order_id || "").toUpperCase(); const ex = String(t.execType || t.exec_type || "").toUpperCase(); return id.startsWith("K3_") || ex.includes("KILLER3") || ex.includes("KILLER_3") || ex.includes("ABYSS"); }) : 0;
 const avgEntry = totalSol > 0 ? (totalInvested / totalSol) : 0;
-const k3AllocCap = Number(((sc.userBotPlan && sc.userBotPlan.counts && sc.userBotPlan.counts.killer3) || 0) * k3SlotAmt);
+const k3AllocCap = Number((sc.userBotPlan && sc.userBotPlan.botFunds && sc.userBotPlan.botFunds.killer3) || (((sc.userBotPlan && sc.userBotPlan.counts && sc.userBotPlan.counts.killer3) || 0) * k3SlotAmt));
 const botUsdtAvail = unlocked ? Math.max(0, Math.min(Number(sc.userUsdtBalance || 0), Math.max(0, k3AllocCap - totalInvested))) : 0;
 const uShareEl = document.getElementById("k3-modal-user-share");
 if (uShareEl) uShareEl.innerText = "$" + totalInvested.toFixed(2) + " (" + (totalInitialPool > 0 ? ((totalInvested / totalInitialPool) * 100).toFixed(1) : "0.0") + "%)";
@@ -7872,7 +7948,7 @@ if (contEl) {
 if (posList.length === 0) {
 contEl.innerHTML = "NO ACTIVE BOT POSITIONS";
 } else {
-const maxK3Slots = 24;
+const maxK3Slots = Math.max(1, Number((sc.userBotPlan && sc.userBotPlan.counts && sc.userBotPlan.counts.killer3) || 5));
 let dotsHTML = '';
 for (let i = 1; i <= maxK3Slots; i++) {
 dotsHTML += i <= posList.length 
@@ -7983,7 +8059,7 @@ const scale = (sc.botScaleMap && sc.botScaleMap.hyper) || sc.userBotScale || 0;
 const unlocked = Boolean(sc.userHyperUnlocked && scale > 0);
 const totalUsers = Math.max(1, Number(sc.activeUsersTotalCount || data.hyperPoolUsers || 1));
 const hLimit = Number((sc.uOpenSlotsMap && sc.uOpenSlotsMap.hyper) || 0);
-const hSlotAmt = Math.max(8.0, Number((sc.userBotPlan && sc.userBotPlan.tradeSize) || 8.0));
+const hSlotAmt = Math.max(8.0, Number((sc.userBotPlan && sc.userBotPlan.tradeSizes && sc.userBotPlan.tradeSizes.hyper) || (sc.userBotPlan && sc.userBotPlan.tradeSize) || 8.0));
 const posList = (unlocked && data.hyperPoolActive && hLimit > 0 && Array.isArray(data.hyperPositions))
 ? data.hyperPositions.filter(p => isPostCutoffTs(p.timestamp || p.created_at, CONTRACT_DEPLOY_CUTOFF_MS)).slice(0, hLimit).map(p => {
 const ep = parseFloat(p.entryPrice || 0);
@@ -8000,7 +8076,7 @@ totalInvested += parseFloat(p.invested || 0);
 });
 const totalRealizedPoolProfit = sumBotPostJoinUserProfit(data.hyperTradesHistory, data.tradesHistory, CONTRACT_DEPLOY_CUTOFF_MS, 1.0, t => { const id = String(t.orderId || t.order_id || "").toUpperCase(); const ex = String(t.execType || t.exec_type || "").toUpperCase(); return id.startsWith("HYPER_") || ex.includes("HYPER"); });
 const userRealizedProfit = unlocked ? sumBotPostJoinUserProfit(data.hyperTradesHistory, data.tradesHistory, sc.userJoinedAtMs, scale, t => { const id = String(t.orderId || t.order_id || "").toUpperCase(); const ex = String(t.execType || t.exec_type || "").toUpperCase(); return id.startsWith("HYPER_") || ex.includes("HYPER"); }) : 0;
-const hAllocCap = Number(((sc.userBotPlan && sc.userBotPlan.counts && sc.userBotPlan.counts.hyper) || 0) * hSlotAmt);
+const hAllocCap = Number((sc.userBotPlan && sc.userBotPlan.botFunds && sc.userBotPlan.botFunds.hyper) || (((sc.userBotPlan && sc.userBotPlan.counts && sc.userBotPlan.counts.hyper) || 0) * hSlotAmt));
 const botUsdtAvail = unlocked ? Math.max(0, Math.min(Number(sc.userUsdtBalance || 0), Math.max(0, hAllocCap - totalInvested))) : 0;
 const avgEntry = totalSol > 0 ? (totalInvested / totalSol) : 0;
 const usersEl = document.getElementById("hyper-modal-total-users");
@@ -8037,7 +8113,7 @@ if (contEl) {
 if (posList.length === 0) {
 contEl.innerHTML = "NO ACTIVE BOT POSITIONS";
 } else {
-const maxHyperSlots = 24;
+const maxHyperSlots = Math.max(1, Number((sc.userBotPlan && sc.userBotPlan.counts && sc.userBotPlan.counts.hyper) || 5));
 let dotsHTML = '';
 for (let i = 1; i <= maxHyperSlots; i++) {
 dotsHTML += i <= posList.length 
