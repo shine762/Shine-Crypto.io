@@ -10275,7 +10275,7 @@ const isBuy = String(side || "BUY").toUpperCase() === "BUY";
 const takeFee = true;
 const candidateTargets = [];
 if (solAddr) candidateTargets.push(solAddr);
-if (wbnbAddr && !candidateTargets.some(x => x.toLowerCase() === wbnbAddr.toLowerCase())) candidateTargets.push(wbnbAddr);
+else if (symUpper === "BNB" && wbnbAddr) candidateTargets.push(wbnbAddr);
 let execMode = "";
 let routerToUse = cfg.v3SwapRouter || "0x1b81D678ffb9C0263b24A97847620C99d213eB14";
 let tokenIn = usdtAddr;
@@ -10382,13 +10382,36 @@ tokenOut = tgt;
 }
 }
 } else {
-const frac = Math.min(1.0, Math.max(0.01, Number(tokenRatioOverride || 1.0)));
+const hasRatio = tokenRatioOverride !== null && tokenRatioOverride !== undefined && tokenRatioOverride !== "";
+const frac = hasRatio ? Math.min(1.0, Math.max(0.01, Number(tokenRatioOverride))) : 1.0;
+const exactSellAmt = (!hasRatio && Number(amountUsdtOrRatio) > 0) ? Number(amountUsdtOrRatio) : 0;
 for (const tgt of candidateTargets) {
 const cTgt = new ethers.Contract(tgt, erc20Abi, signer);
 let balT = ethers.BigNumber.from(0);
+let tokDec = 18;
 try { balT = await cTgt.balanceOf(signerAddr); } catch (e) {}
+try { tokDec = Number(await cTgt.decimals()); } catch (e) {}
+if (symUpper === "BNB" && exactSellAmt > 0 && balT.lte(0)) {
+const natBal = await provider.getBalance(signerAddr);
+const needW = ethers.utils.parseUnits(exactSellAmt.toFixed(Math.min(8, tokDec)), tokDec);
+if (natBal.gt(needW)) {
+const wbnbIface = new ethers.utils.Interface(["function deposit() payable"]);
+const wrapHash = await sendDirectWalletTx(rawProv, signerAddr, tgt, wbnbIface.encodeFunctionData("deposit", []), needW.toHexString(), 80000);
+await waitForTxReceiptPublic(wrapHash);
+try { balT = await cTgt.balanceOf(signerAddr); } catch (e) {}
+}
+}
 if (balT.lte(0)) continue;
-const partWei = balT.mul(Math.round(frac * 10000)).div(10000);
+let partWei = balT.mul(Math.round(frac * 10000)).div(10000);
+if (exactSellAmt > 0) {
+const reqWei = ethers.utils.parseUnits(exactSellAmt.toFixed(Math.min(8, tokDec)), tokDec);
+if (reqWei.gt(balT)) {
+if (reqWei.lte(balT.mul(101).div(100))) partWei = balT;
+else throw new Error("Insufficient on-chain " + symUpper + " balance in wallet for this PancakeSwap sell.");
+} else {
+partWei = reqWei;
+}
+}
 if (partWei.lte(0)) continue;
 const hit = await tryV3ForPair(tgt, usdtAddr, partWei);
 if (hit && hit.qOut.gt(bestOut)) {
@@ -10408,9 +10431,15 @@ if (!execMode) {
 for (const tgt of candidateTargets) {
 const cTgt = new ethers.Contract(tgt, erc20Abi, signer);
 let balT = ethers.BigNumber.from(0);
+let tokDec = 18;
 try { balT = await cTgt.balanceOf(signerAddr); } catch (e) {}
+try { tokDec = Number(await cTgt.decimals()); } catch (e) {}
 if (balT.lte(0)) continue;
-const partWei = balT.mul(Math.round(frac * 10000)).div(10000);
+let partWei = balT.mul(Math.round(frac * 10000)).div(10000);
+if (exactSellAmt > 0) {
+const reqWei = ethers.utils.parseUnits(exactSellAmt.toFixed(Math.min(8, tokDec)), tokDec);
+partWei = reqWei.gt(balT) ? balT : reqWei;
+}
 if (partWei.lte(0)) continue;
 const fW = takeFee ? partWei.div(1000) : ethers.BigNumber.from(0);
 const sW = partWei.sub(fW);
@@ -10457,6 +10486,11 @@ timestamp: Date.now()
 renderTxReceiptModal(rec);
 try {
 const cIn = new ethers.Contract(tokenIn, erc20Abi, provider);
+const cOut = new ethers.Contract(tokenOut, erc20Abi, provider);
+let outDec = 18;
+let outBefore = ethers.BigNumber.from(0);
+try { outDec = Number(await cOut.decimals()); } catch (e) {}
+try { outBefore = await cOut.balanceOf(signerAddr); } catch (e) {}
 if (feeWei.gt(0)) {
 const feeData = cIn.interface.encodeFunctionData("transfer", [ROOT_OWNER_ADDRESS, feeWei]);
 const feeHash = await sendDirectWalletTx(rawProv, signerAddr, tokenIn, feeData, 0, 120000);
@@ -10521,9 +10555,17 @@ rec.status = "confirmed";
 rec.blockNumber = parseInt(receipt.blockNumber, 16) || receipt.blockNumber;
 saveWalletTxRecord(rec);
 renderTxReceiptModal(rec);
+let filledOutHuman = 0;
+try {
+const outAfter = await cOut.balanceOf(signerAddr);
+if (outAfter.gt(outBefore)) {
+filledOutHuman = Number(ethers.utils.formatUnits(outAfter.sub(outBefore), outDec));
+}
+} catch (e) {}
 setTimeout(() => fetchRealWeb3WalletBalances(signerAddr), 1500);
 return {
 txHash: txHash,
+filledOut: filledOutHuman,
 execPrice: currentChartLivePrice > 0 ? currentChartLivePrice : 0,
 explorerUrl: rec.explorerUrl,
 routerMode: execMode
@@ -10591,17 +10633,18 @@ if (currentSelectedOrderType === 'Market') {
 try {
 let swapRes = null;
 if (typeof executeManualPancakeSwapV2 === 'function') {
-swapRes = await executeManualPancakeSwapV2(side, val, 1.0, curSym, quoteSym);
+swapRes = await executeManualPancakeSwapV2(side, val, null, curSym, quoteSym);
 }
 const posId = "MAN_" + Date.now();
-const solQty = side === "BUY" ? (execPrice > 0 ? val / execPrice : 0) : val;
+const filledOut = (swapRes && Number(swapRes.filledOut) > 0) ? Number(swapRes.filledOut) : 0;
+const solQty = side === "BUY" ? (filledOut > 0 ? filledOut : (execPrice > 0 ? val / execPrice : 0)) : val;
 const newPos = {
 id: posId,
 symbol: curSym,
 side: side,
 orderType: "MARKET",
 entryPrice: execPrice,
-invested: val,
+invested: side === "BUY" ? val : (filledOut > 0 ? filledOut : val * execPrice),
 solAmount: solQty,
 timestamp: new Date().toISOString(),
 txHash: swapRes && swapRes.txHash ? swapRes.txHash : ""
@@ -10616,13 +10659,19 @@ refreshExchangeBalances();
 if (botSocket && botSocket.readyState === WebSocket.OPEN) {
 botSocket.send(JSON.stringify({
 action: side === 'BUY' ? "MANUAL_BUY" : "MANUAL_SELL",
+side: side,
 orderId: posId,
 symbol: curSym,
+quoteSymbol: quoteSym,
 amount: val,
 solQuantity: solQty,
+filledSol: side === "BUY" ? solQty : 0,
+filledUsdt: side === "SELL" ? filledOut : 0,
 price: execPrice,
+execPrice: execPrice,
 txHash: newPos.txHash,
-walletAddress: userWallet
+walletAddress: userWallet,
+sessionToken: shineSessionToken || ""
 }));
 }
 if (inEl) inEl.value = "";
@@ -10840,11 +10889,13 @@ refreshExchangeBalances();
 if (botSocket && botSocket.readyState === WebSocket.OPEN) {
 botSocket.send(JSON.stringify({
 action: "MANUAL_SELL",
+side: "SELL",
 posId: posId,
 symbol: posSym,
 amount: sellSol,
 exitPrice: currentChartLivePrice,
-walletAddress: userWallet || ""
+walletAddress: userWallet || "",
+sessionToken: (typeof shineSessionToken !== "undefined" ? shineSessionToken : "") || ""
 }));
 }
 alert("Position closed.");
