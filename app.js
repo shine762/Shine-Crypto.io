@@ -5969,7 +5969,7 @@ largeSol.innerText = "$" + livePrice.toFixed(2);
 }
 const phaseRoundEl = document.getElementById("live-phase-round");
 if (phaseRoundEl) phaseRoundEl.innerText = "PHASE " + phase + " | ROUND " + round;
-const roundAllocs = { 1: "2.00%", 2: "4.00%", 3: "6.00%", 4: "8.00%", 5: "10.00%", 6: "20.00%", 7: "25.00%", 8: "25.00%", 9: "AIRDROP 5%", 10: "CHARITY 5%" };
+const roundAllocs = { 1: "8.00%", 2: "8.00%", 3: "8.00%", 4: "8.00%", 5: "8.00%", 6: "15.00%", 7: "20.00%", 8: "25.00%", 9: "AIRDROP 5%", 10: "CHARITY 5%" };
 const effectiveAlloc = (round === 9 || round === 10) ? roundAllocs[round] : (data.allocationPct ? (parseFloat(data.allocationPct).toFixed(2) + "%") : (roundAllocs[round] || alloc));
 const fundUsageEl = document.getElementById("live-fund-usage");
 if (fundUsageEl) fundUsageEl.innerText = effectiveAlloc;
