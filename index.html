@@ -717,7 +717,7 @@ Root Owner Account
 </section>
 </div>
 <section class="stats-grid">
-<div class="shine-vip-card" onclick="toggleTrading(); switchBotNavigation('Airdrop');">
+<div class="shine-vip-card" onclick="openShineRoadmapModal();">
 <div class="shine-vip-orbit-stage">
 <div class="shine-vip-outer-ring">
 <span class="shine-vip-dot d1"></span>
@@ -6520,5 +6520,1006 @@ Warning: Withdrawing resets all upgraded slots above V1-L0 ($10) to 0 and stops 
   }, 4000);
 })();
 </script>
+<!-- SHINE_VIP_ROADMAP_START -->
+<style>
+#shineRoadmapModal {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  background: #070d16;
+  color: #f8fafc;
+  overflow-y: auto;
+  overflow-x: hidden;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  -webkit-overflow-scrolling: touch;
+}
+#shineRoadmapModal.open {
+  display: block;
+}
+#shineRoadmapModal * {
+  box-sizing: border-box;
+}
+.srm-bg {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 18% 12%, rgba(45, 212, 191, 0.13), transparent 42%),
+    radial-gradient(circle at 84% 22%, rgba(245, 158, 11, 0.10), transparent 38%),
+    radial-gradient(circle at 50% 90%, rgba(56, 189, 248, 0.10), transparent 45%);
+}
+.srm-wrap {
+  position: relative;
+  z-index: 2;
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 12px 12px 48px 12px;
+}
+.srm-nav {
+  position: sticky;
+  top: 8px;
+  z-index: 30;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 12px;
+  margin-bottom: 16px;
+  border-radius: 16px;
+  border: 1px solid rgba(56, 189, 248, 0.25);
+  background: rgba(10, 20, 35, 0.94);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+}
+.srm-nav-tabs {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.srm-nav-btn {
+  min-height: 36px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  border: 1px solid #1e293b;
+  background: rgba(15, 23, 42, 0.78);
+  color: #cbd5e1;
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.srm-nav-btn:hover {
+  border-color: rgba(34, 211, 238, 0.6);
+  color: #ffffff;
+}
+.srm-close-btn {
+  min-height: 36px;
+  padding: 6px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(251, 191, 36, 0.5);
+  background: rgba(245, 158, 11, 0.15);
+  color: #fde68a;
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.srm-section {
+  border-radius: 22px;
+  border: 1px solid rgba(6, 182, 212, 0.26);
+  background: linear-gradient(180deg, rgba(11, 22, 37, 0.96) 0%, rgba(8, 16, 28, 0.98) 100%);
+  padding: 20px 16px;
+  box-shadow: 0 18px 60px rgba(0, 0, 0, 0.55);
+  scroll-margin-top: 76px;
+}
+@media (min-width: 640px) {
+  .srm-section { padding: 26px 26px; }
+}
+.srm-spine {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 6px 0;
+}
+.srm-spine-line {
+  width: 2px;
+  height: 26px;
+  background: linear-gradient(180deg, rgba(34, 211, 238, 0.8), rgba(251, 191, 36, 0.85));
+}
+.srm-spine-node {
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(251, 191, 36, 0.65);
+  background: #0b1728;
+  color: #fcd34d;
+  font-family: monospace;
+  font-size: 11px;
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 0 18px rgba(251, 191, 36, 0.28);
+}
+.srm-hdr {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid rgba(6, 182, 212, 0.22);
+}
+.srm-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.srm-brand-title {
+  font-size: 21px;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  color: #ffffff;
+  line-height: 1;
+}
+.srm-brand-sub {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.26em;
+  color: #fcd34d;
+  margin-top: 4px;
+}
+.srm-card {
+  border-radius: 16px;
+  border: 1px solid rgba(56, 189, 248, 0.24);
+  background: rgba(12, 24, 40, 0.92);
+  padding: 16px;
+}
+.srm-welcome {
+  border-radius: 12px;
+  border: 1px solid rgba(251, 191, 36, 0.35);
+  background: linear-gradient(180deg, rgba(245, 158, 11, 0.12), rgba(15, 23, 42, 0.92));
+  padding: 14px;
+  text-align: center;
+}
+.srm-grid-2 {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+  align-items: center;
+}
+@media (min-width: 720px) {
+  .srm-grid-2 { grid-template-columns: 1fr 1fr; }
+}
+.srm-grid-4 {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+@media (min-width: 720px) {
+  .srm-grid-4 { grid-template-columns: repeat(4, 1fr); }
+}
+.srm-grid-3 {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+@media (min-width: 720px) {
+  .srm-grid-3 { grid-template-columns: repeat(3, 1fr); }
+}
+.srm-stream-card {
+  border-radius: 14px;
+  border: 1px solid rgba(51, 65, 85, 0.85);
+  background: rgba(15, 31, 51, 0.92);
+  padding: 14px 10px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.srm-num-badge {
+  width: 26px;
+  height: 26px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 8px;
+}
+.srm-pillar {
+  border-radius: 16px;
+  padding: 16px;
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+.srm-pillar-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.srm-gold-btn {
+  min-height: 46px;
+  padding: 12px 24px;
+  border-radius: 12px;
+  border: 1px solid rgba(253, 224, 71, 0.8);
+  background: linear-gradient(90deg, #d97706, #f59e0b, #eab308);
+  color: #090d16;
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  cursor: pointer;
+  box-shadow: 0 8px 24px rgba(245, 158, 11, 0.3);
+}
+.srm-charity-asset-btn {
+  min-height: 44px;
+  border-radius: 12px;
+  border: 1px solid #334155;
+  background: rgba(15, 23, 42, 0.65);
+  color: #cbd5e1;
+  font-size: 13px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+}
+.srm-charity-asset-btn.active {
+  border-color: #34d399;
+  background: rgba(16, 185, 129, 0.20);
+  color: #ffffff;
+  box-shadow: 0 0 16px rgba(16, 185, 129, 0.2);
+}
+.srm-pct-btn {
+  min-height: 40px;
+  border-radius: 10px;
+  border: 1px solid #334155;
+  background: rgba(15, 23, 42, 0.65);
+  color: #cbd5e1;
+  font-family: monospace;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.srm-pct-btn.active {
+  border-color: #34d399;
+  background: rgba(16, 185, 129, 0.22);
+  color: #a7f3d0;
+}
+.srm-donate-cta {
+  width: 100%;
+  min-height: 48px;
+  border-radius: 12px;
+  border: 1px solid rgba(252, 211, 77, 0.65);
+  background: linear-gradient(90deg, #2e3a28, #1c4a3d, #1a6650);
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 900;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  cursor: pointer;
+}
+</style>
+
+<div id="shineRoadmapModal" role="dialog" aria-modal="true" aria-label="Shine Crypto.io VIP Roadmap">
+  <div class="srm-bg"></div>
+  <div class="srm-wrap">
+    <!-- Sticky Top Roadmap Navigation -->
+    <div class="srm-nav">
+      <div class="srm-nav-tabs">
+        <button type="button" class="srm-nav-btn" onclick="scrollRoadmapSection('srm-sec-1')"><span style="color:#fcd34d;">01</span> Vision</button>
+        <button type="button" class="srm-nav-btn" onclick="scrollRoadmapSection('srm-sec-2')"><span style="color:#fcd34d;">02</span> Business</button>
+        <button type="button" class="srm-nav-btn" onclick="scrollRoadmapSection('srm-sec-3')"><span style="color:#fcd34d;">03</span> Tokenomics</button>
+        <button type="button" class="srm-nav-btn" onclick="scrollRoadmapSection('srm-sec-4')"><span style="color:#6ee7b7;">04</span> Charity</button>
+      </div>
+      <button type="button" class="srm-close-btn" onclick="closeShineRoadmapModal()">&#10005; Close</button>
+    </div>
+
+    <!-- ==================== SECTION 01: PROJECT VISION & BOT TRADING ==================== -->
+    <section id="srm-sec-1" class="srm-section">
+      <div class="srm-hdr">
+        <div class="srm-brand">
+          <svg viewBox="0 0 64 64" fill="none" style="width:44px;height:44px;flex-shrink:0;">
+            <defs>
+              <linearGradient id="srmDiaTop" x1="12" y1="10" x2="52" y2="54" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#99F6E4"/><stop offset="45%" stop-color="#2DD4BF"/><stop offset="100%" stop-color="#0F766E"/>
+              </linearGradient>
+            </defs>
+            <path d="M12 14L13.5 18.5L18 20L13.5 21.5L12 26L10.5 21.5L6 20L10.5 18.5L12 14Z" fill="#FDE047"/>
+            <path d="M52 12L53 15L56 16L53 17L52 20L51 17L48 16L51 15L52 12Z" fill="#5EEAD4"/>
+            <polygon points="20,16 44,16 54,28 32,52 10,28" fill="url(#srmDiaTop)" stroke="#CCFBF1" stroke-width="1.2"/>
+            <polygon points="20,16 44,16 39,28 25,28" fill="#CCFBF1" fill-opacity="0.55"/>
+            <polygon points="25,28 39,28 32,52" fill="#5EEAD4" fill-opacity="0.45"/>
+            <path d="M20 16L25 28L32 52M44 16L39 28L32 52M10 28H54" stroke="#F59E0B" stroke-width="1"/>
+          </svg>
+          <div>
+            <div class="srm-brand-title">SHINE</div>
+            <div class="srm-brand-sub">CRYPTO.IO</div>
+          </div>
+        </div>
+        <div style="font-size:11px;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;color:#6ee7b7;">
+          AIRDROP LIVE <span style="color:#64748b;margin:0 4px;">&middot;</span> <span style="color:#a5f3fc;">WEB3 PROJECT ROADMAP</span>
+        </div>
+      </div>
+
+      <h1 style="text-align:center;font-size:19px;font-weight:900;color:#ffffff;margin:16px 0 14px 0;">
+        <span style="color:#fcd34d;">SHINE CRYPTO.IO</span> - THE ULTIMATE ROADMAP &amp; ECOSYSTEM
+      </h1>
+
+      <div style="font-size:13px;font-weight:900;color:#ffffff;text-transform:uppercase;margin-bottom:10px;">
+        <span style="color:#fbbf24;">1:</span> PROJECT VISION &amp; REVOLUTIONARY BOT TRADING
+      </div>
+
+      <div class="srm-card" style="display:flex;flex-direction:column;gap:16px;">
+        <div class="srm-welcome">
+          <div style="font-size:14px;font-weight:900;color:#ffffff;text-transform:uppercase;">
+            WELCOME TO THE FUTURE OF PASSIVE INCOME - A LIFETIME BUSINESS MODEL
+          </div>
+          <div style="font-size:12px;color:#cbd5e1;margin-top:6px;line-height:1.5;">
+            A professional decentralized Web3 ecosystem built for continuous lifetime rewards without physical limitations.
+          </div>
+        </div>
+
+        <div style="text-align:center;font-size:12px;font-weight:900;letter-spacing:0.12em;color:#67e8f9;text-transform:uppercase;">
+          AI-POWERED ALGORITHMIC TRADING BOT
+        </div>
+
+        <div class="srm-grid-2">
+          <!-- Bot Candlestick + AI Chip + Buy/Sell + Automated Trading SVG -->
+          <div>
+            <svg viewBox="0 0 340 235" fill="none" style="width:100%;height:auto;display:block;">
+              <defs>
+                <linearGradient id="srmBotArrow" x1="60" y1="185" x2="292" y2="76" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#2DD4BF"/><stop offset="55%" stop-color="#6EE7B7"/><stop offset="100%" stop-color="#FBBF24"/>
+                </linearGradient>
+              </defs>
+              <rect x="4" y="4" width="332" height="227" rx="14" fill="#0A1322" stroke="#1E3A5F" stroke-opacity="0.55"/>
+              <line x1="18" y1="78" x2="322" y2="78" stroke="#1E3A5F" stroke-opacity="0.3" stroke-dasharray="3 4"/>
+              <line x1="18" y1="114" x2="322" y2="114" stroke="#1E3A5F" stroke-opacity="0.3" stroke-dasharray="3 4"/>
+              <line x1="18" y1="150" x2="322" y2="150" stroke="#1E3A5F" stroke-opacity="0.3" stroke-dasharray="3 4"/>
+              <rect x="18" y="18" width="124" height="58" rx="9" fill="#0D192B" stroke="#2DD4BF" stroke-opacity="0.45" stroke-width="1.2"/>
+              <rect x="31" y="27" width="34" height="32" rx="5" fill="#1E293B" stroke="#38BDF8" stroke-width="1.4"/>
+              <rect x="37" y="33" width="22" height="20" rx="3" fill="#0F2942" stroke="#FBBF24" stroke-opacity="0.7"/>
+              <circle cx="48" cy="43" r="3.5" fill="#FDE047"/>
+              <polyline points="78,58 92,46 104,52 118,34 132,38" stroke="#2DD4BF" stroke-width="1.8" stroke-linecap="round"/>
+              <polyline points="78,44 92,38 106,41 120,27 132,29" stroke="#FBBF24" stroke-width="1.6" stroke-linecap="round"/>
+              <path d="M52 76V102H88" stroke="#2DD4BF" stroke-width="1.5" stroke-dasharray="3 3"/>
+              <!-- Candlesticks -->
+              <line x1="96" y1="122" x2="96" y2="158" stroke="#10B981" stroke-width="1.5"/><rect x="92" y="132" width="8" height="16" rx="1.5" fill="#10B981"/>
+              <line x1="112" y1="116" x2="112" y2="150" stroke="#F43F5E" stroke-width="1.5"/><rect x="108" y="132" width="8" height="10" rx="1.5" fill="#F43F5E"/>
+              <line x1="128" y1="110" x2="128" y2="144" stroke="#10B981" stroke-width="1.5"/><rect x="124" y="120" width="8" height="20" rx="1.5" fill="#10B981"/>
+              <line x1="144" y1="102" x2="144" y2="134" stroke="#10B981" stroke-width="1.5"/><rect x="140" y="108" width="8" height="14" rx="1.5" fill="#10B981"/>
+              <line x1="160" y1="106" x2="160" y2="136" stroke="#F43F5E" stroke-width="1.5"/><rect x="156" y="110" width="8" height="18" rx="1.5" fill="#F43F5E"/>
+              <line x1="176" y1="95" x2="176" y2="128" stroke="#10B981" stroke-width="1.5"/><rect x="172" y="102" width="8" height="23" rx="1.5" fill="#10B981"/>
+              <line x1="192" y1="80" x2="192" y2="115" stroke="#10B981" stroke-width="1.5"/><rect x="188" y="86" width="8" height="18" rx="1.5" fill="#10B981"/>
+              <line x1="208" y1="66" x2="208" y2="105" stroke="#F43F5E" stroke-width="1.5"/><rect x="204" y="86" width="8" height="10" rx="1.5" fill="#F43F5E"/>
+              <line x1="224" y1="52" x2="224" y2="92" stroke="#10B981" stroke-width="1.5"/><rect x="220" y="62" width="8" height="26" rx="1.5" fill="#10B981"/>
+              <line x1="240" y1="48" x2="240" y2="88" stroke="#F43F5E" stroke-width="1.5"/><rect x="236" y="60" width="8" height="14" rx="1.5" fill="#F43F5E"/>
+              <line x1="256" y1="42" x2="256" y2="82" stroke="#10B981" stroke-width="1.5"/><rect x="252" y="50" width="8" height="22" rx="1.5" fill="#10B981"/>
+              <line x1="272" y1="36" x2="272" y2="76" stroke="#10B981" stroke-width="1.5"/><rect x="268" y="44" width="8" height="8" rx="1.5" fill="#10B981"/>
+              <!-- Diagonal Trend Arrow -->
+              <path d="M58 184L142 144L174 152L284 74" stroke="url(#srmBotArrow)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+              <polygon points="292,69 275,71 285,84" fill="#FDE047"/>
+              <!-- Buy / Sell Badges -->
+              <rect x="124" y="165" width="40" height="22" rx="11" fill="#065F46" stroke="#34D399" stroke-width="1.4"/>
+              <text x="144" y="180" text-anchor="middle" fill="#ECFDF5" font-size="10.5" font-weight="700">Buy</text>
+              <rect x="220" y="29" width="40" height="22" rx="11" fill="#881337" stroke="#FB7185" stroke-width="1.4"/>
+              <text x="240" y="44" text-anchor="middle" fill="#FFF1F2" font-size="10.5" font-weight="700">Sell</text>
+              <!-- Automated Trading Mini Card -->
+              <rect x="186" y="148" width="136" height="68" rx="9" fill="#0D1A2E" stroke="#38BDF8" stroke-opacity="0.45" stroke-width="1.2"/>
+              <text x="254" y="165" text-anchor="middle" fill="#E2E8F0" font-size="9.5" font-weight="700">Automated Trading</text>
+              <rect x="199" y="196" width="7" height="10" rx="1.5" fill="#38BDF8"/>
+              <rect x="213" y="190" width="7" height="16" rx="1.5" fill="#38BDF8"/>
+              <rect x="227" y="186" width="7" height="20" rx="1.5" fill="#2DD4BF"/>
+              <rect x="241" y="182" width="7" height="24" rx="1.5" fill="#34D399"/>
+              <rect x="255" y="177" width="7" height="29" rx="1.5" fill="#FBBF24"/>
+              <rect x="269" y="173" width="7" height="33" rx="1.5" fill="#FBBF24"/>
+              <rect x="283" y="170" width="7" height="36" rx="1.5" fill="#FDE047"/>
+              <polyline points="198,195 224,186 248,188 274,175 304,168" stroke="#CCFBF1" stroke-width="1.6" stroke-linecap="round"/>
+            </svg>
+          </div>
+
+          <!-- 3 Bot Feature Rows -->
+          <div style="display:flex;flex-direction:column;gap:14px;">
+            <div style="display:flex;align-items:flex-start;gap:12px;">
+              <div style="width:38px;height:38px;border-radius:10px;border:1px solid rgba(34,211,238,0.4);background:rgba(6,182,212,0.12);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:17px;">&#129302;</div>
+              <div>
+                <div style="font-size:13px;font-weight:800;color:#ffffff;">Automated Multi-Strategy Trading Bot</div>
+                <div style="font-size:11.5px;color:#cbd5e1;line-height:1.45;margin-top:2px;">Real-time algorithmic market scanning executing high-frequency arbitrage and quantitative crypto trades 24/7.</div>
+              </div>
+            </div>
+            <div style="display:flex;align-items:flex-start;gap:12px;">
+              <div style="width:38px;height:38px;border-radius:10px;border:1px solid rgba(251,191,36,0.4);background:rgba(245,158,11,0.12);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:17px;">&#128737;&#65039;</div>
+              <div>
+                <div style="font-size:13px;font-weight:800;color:#ffffff;">Zero Risk, Zero Physical Overhead</div>
+                <div style="font-size:11.5px;color:#cbd5e1;line-height:1.45;margin-top:2px;">Entirely automated decentralized execution designed to protect principal capital while generating consistent passive yield.</div>
+              </div>
+            </div>
+            <div style="display:flex;align-items:flex-start;gap:12px;">
+              <div style="width:38px;height:38px;border-radius:10px;border:1px solid rgba(52,211,153,0.4);background:rgba(16,185,129,0.12);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:17px;">&#128220;</div>
+              <div>
+                <div style="font-size:13px;font-weight:800;color:#ffffff;">100% Transparent Smart Contract</div>
+                <div style="font-size:11.5px;color:#cbd5e1;line-height:1.45;margin-top:2px;">On-chain trading execution verified directly on the blockchain with immutable payout distribution.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Slot Upgrade & 4 Profit Streams -->
+      <div style="font-size:13px;font-weight:900;color:#ffffff;text-transform:uppercase;margin:18px 0 10px 0;">
+        <span style="color:#fbbf24;">2:</span> SLOT UPGRADE &amp; MULTI-STREAM PROFIT ENGINE
+      </div>
+      <div class="srm-card">
+        <div class="srm-grid-2" style="margin-bottom:14px;">
+          <div style="border-radius:12px;border:1px solid rgba(251,191,36,0.65);background:linear-gradient(90deg,rgba(8,51,68,0.9),rgba(15,23,42,0.95),rgba(69,26,3,0.6));padding:14px;text-align:center;">
+            <div style="font-size:14px;font-weight:900;color:#ffffff;">SLOT UPGRADE</div>
+            <div style="font-size:14px;font-weight:900;color:#fcd34d;">REWARDS SYSTEM</div>
+          </div>
+          <div style="border-radius:12px;border:1px solid #334155;background:rgba(15,23,42,0.8);padding:12px;font-size:11.5px;color:#cbd5e1;line-height:1.45;">
+            Upgrade Slots to unlock massive compounding multipliers. One-time setup, lifetime recurring yield!
+          </div>
+        </div>
+        <div class="srm-grid-4">
+          <div class="srm-stream-card">
+            <div class="srm-num-badge" style="border:1px solid rgba(34,211,238,0.6);color:#67e8f9;background:rgba(6,182,212,0.16);">1</div>
+            <div style="font-size:11px;font-weight:900;color:#67e8f9;">TEAM PROFIT</div>
+            <div style="font-size:11px;color:#cbd5e1;margin-top:5px;line-height:1.4;">Multi-tier affiliate matrix rewards boosting earnings from active network growth.</div>
+          </div>
+          <div class="srm-stream-card">
+            <div class="srm-num-badge" style="border:1px solid rgba(251,191,36,0.6);color:#fcd34d;background:rgba(245,158,11,0.16);">2</div>
+            <div style="font-size:11px;font-weight:900;color:#fcd34d;">UNCONDITIONAL PROFIT</div>
+            <div style="font-size:11px;color:#cbd5e1;margin-top:5px;line-height:1.4;">Direct earnings and base yield generated independently of referrals.</div>
+          </div>
+          <div class="srm-stream-card">
+            <div class="srm-num-badge" style="border:1px solid rgba(56,189,248,0.6);color:#7dd3fc;background:rgba(14,165,233,0.16);">3</div>
+            <div style="font-size:11px;font-weight:900;color:#7dd3fc;">TRADING PROFIT</div>
+            <div style="font-size:11px;color:#cbd5e1;margin-top:5px;line-height:1.4;">Continuous automated distribution from algorithmic bot trading pools.</div>
+          </div>
+          <div class="srm-stream-card">
+            <div class="srm-num-badge" style="border:1px solid rgba(251,191,36,0.6);color:#fcd34d;background:rgba(245,158,11,0.16);">4</div>
+            <div style="font-size:11px;font-weight:900;color:#fcd34d;">GLOBAL PROFIT</div>
+            <div style="font-size:11px;color:#cbd5e1;margin-top:5px;line-height:1.4;">Community revenue-sharing pool distributed globally to top tier slot holders.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Spine 01 -> 02 -->
+    <div class="srm-spine"><div class="srm-spine-line"></div><div class="srm-spine-node">02</div><div class="srm-spine-line"></div></div>
+
+    <!-- ==================== SECTION 02: PASSIVE INCOME BUSINESS MODEL ==================== -->
+    <section id="srm-sec-2" class="srm-section">
+      <div style="text-align:center;margin-bottom:14px;">
+        <div style="font-size:11px;font-weight:800;letter-spacing:0.15em;text-transform:uppercase;color:#67e8f9;">
+          SECTION 02: THE PASSIVE INCOME BUSINESS MODEL &mdash; WHY SHINE IS UNSTOPPABLE
+        </div>
+        <h2 style="font-size:21px;font-weight:900;color:#ffffff;margin:6px 0 0 0;">
+          A REAL, RISK-FREE PASSIVE INCOME REVOLUTION
+        </h2>
+      </div>
+
+      <!-- Infinity + Shield + Smart Contract Hero SVG -->
+      <svg viewBox="0 0 640 165" fill="none" style="width:100%;max-width:620px;margin:0 auto 14px auto;display:block;">
+        <defs>
+          <linearGradient id="srmInfLoop" x1="255" y1="62" x2="385" y2="112" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#5EEAD4"/><stop offset="50%" stop-color="#BAE6FD"/><stop offset="100%" stop-color="#FBBF24"/>
+          </linearGradient>
+          <linearGradient id="srmRingT" x1="265" y1="24" x2="375" y2="80" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#38BDF8"/><stop offset="100%" stop-color="#FBBF24"/>
+          </linearGradient>
+          <linearGradient id="srmRingB" x1="375" y1="150" x2="265" y2="95" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#F59E0B"/><stop offset="100%" stop-color="#2DD4BF"/>
+          </linearGradient>
+        </defs>
+        <path d="M24 85H144M48 58H112L128 74H148M48 112H112L128 96H148M494 85H616M492 74H512L530 58H592M492 96H512L530 112H592" stroke="#334155" stroke-width="1.5"/>
+        <path d="M180 40L210 51V82C210 103 196 119 180 127C164 119 150 103 150 82V51L180 40Z" fill="#0F2942" stroke="#7DD3FC" stroke-width="2.2"/>
+        <path d="M167 82L176 92L194 72" stroke="#FBBF24" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M214 85H252" stroke="#5EEAD4" stroke-width="2.5"/><polygon points="256,85 247,80 247,90" fill="#5EEAD4"/>
+        <path d="M384 85H422" stroke="#FBBF24" stroke-width="2.5"/><polygon points="426,85 417,80 417,90" fill="#FBBF24"/>
+        <path d="M266 54C282 24 324 16 356 32C368 38 377 47 382 58" stroke="url(#srmRingT)" stroke-width="6" stroke-linecap="round"/>
+        <polygon points="386,65 371,57 385,49" fill="#FBBF24"/>
+        <path d="M374 116C358 146 316 154 284 138C272 132 263 123 258 112" stroke="url(#srmRingB)" stroke-width="6" stroke-linecap="round"/>
+        <polygon points="254,105 269,113 255,121" fill="#2DD4BF"/>
+        <path d="M320 85C307 68 295 64 284 66C272 68 266 76 266 85C266 94 272 102 284 104C295 106 307 102 320 85ZM320 85C333 102 345 106 356 104C368 102 374 94 374 85C374 76 368 68 356 66C345 64 333 68 320 85Z" stroke="url(#srmInfLoop)" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <rect x="434" y="45" width="44" height="58" rx="6" fill="#0F2942" stroke="#38BDF8" stroke-width="2"/>
+        <text x="456" y="66" text-anchor="middle" fill="#BAE6FD" font-size="15" font-weight="800">$</text>
+        <line x1="443" y1="76" x2="469" y2="76" stroke="#7DD3FC" stroke-width="2"/>
+        <line x1="443" y1="86" x2="463" y2="86" stroke="#7DD3FC" stroke-width="2"/>
+        <path d="M470 94V87C470 82 473.5 79 478 79C482.5 79 486 82 486 87V94" stroke="#FDE047" stroke-width="2.6"/>
+        <rect x="466" y="93" width="24" height="21" rx="4" fill="#F59E0B" stroke="#FEF08A" stroke-width="1.4"/>
+      </svg>
+
+      <div style="display:flex;flex-direction:column;gap:12px;">
+        <div class="srm-pillar" style="border:1px solid rgba(251,191,36,0.5);background:linear-gradient(90deg,rgba(245,158,11,0.10),rgba(14,27,44,0.95));">
+          <div class="srm-pillar-icon" style="border:1px solid rgba(251,191,36,0.45);background:rgba(245,158,11,0.15);font-size:20px;">&#128176;</div>
+          <div>
+            <div style="font-size:13.5px;font-weight:900;color:#ffffff;">100% PASSIVE INCOME GENERATION</div>
+            <div style="font-size:12px;font-weight:700;color:#fde68a;margin-top:2px;">&ldquo;Invest Once, Earn Forever&rdquo;</div>
+            <div style="font-size:12px;color:#cbd5e1;line-height:1.45;margin-top:4px;">A true lifetime business model requiring zero physical maintenance, zero operations, and zero risk of physical loss. Complete digital autonomy backed by immutable smart contracts.</div>
+          </div>
+        </div>
+
+        <div class="srm-pillar" style="border:1px solid rgba(34,211,238,0.5);background:linear-gradient(90deg,rgba(6,182,212,0.10),rgba(14,27,44,0.95));">
+          <div class="srm-pillar-icon" style="border:1px solid rgba(34,211,238,0.45);background:rgba(6,182,212,0.15);font-size:20px;">&#128279;</div>
+          <div>
+            <div style="font-size:13.5px;font-weight:900;color:#ffffff;">THE POWER OF NETWORK BOOSTING (TEAM ACCELERATOR)</div>
+            <div style="font-size:12px;font-weight:700;color:#a5f3fc;margin-top:2px;">&ldquo;Build Your Team, Boost Your Yield&rdquo;</div>
+            <div style="font-size:12px;color:#cbd5e1;line-height:1.45;margin-top:4px;">
+              While 100% passive income is guaranteed through automated trading and slots, team building acts as a compounding turbocharger:
+              <div style="margin-top:5px;color:#e2e8f0;">
+                &bull; Direct Sponsor Commissions (Up to 40%)<br/>
+                &bull; Multi-Level Team Royalty Pools<br/>
+                &bull; Peer-to-Peer Instant Payouts
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="srm-pillar" style="border:1px solid rgba(129,140,248,0.5);background:linear-gradient(90deg,rgba(99,102,241,0.10),rgba(14,27,44,0.95));">
+          <div class="srm-pillar-icon" style="border:1px solid rgba(129,140,248,0.45);background:rgba(99,102,241,0.15);font-size:20px;">&#128274;</div>
+          <div>
+            <div style="font-size:13.5px;font-weight:900;color:#ffffff;">SYSTEM SECURITY &amp; IMMUTABILITY</div>
+            <div style="font-size:12px;font-weight:700;color:#c7d2fe;margin-top:2px;">&ldquo;Built to Endure&rdquo;</div>
+            <div style="font-size:12px;color:#cbd5e1;line-height:1.45;margin-top:4px;">100% decentralized, non-custodial architecture, audited smart contracts, zero human interference, and open-source on-chain transparency. Your gateway to generational financial freedom.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Comparison Box -->
+      <div class="srm-card" style="margin-top:14px;">
+        <div style="text-align:center;font-size:13px;font-weight:800;color:#ffffff;margin-bottom:12px;">
+          Traditional Business vs. Shine Crypto Lifetime Model
+        </div>
+        <div class="srm-grid-2">
+          <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center;padding:10px;border-radius:12px;background:rgba(15,23,42,0.75);border:1px solid rgba(244,63,94,0.25);">
+            <div><div style="font-size:16px;">&#127970;</div><div style="font-size:10px;color:#cbd5e1;margin-top:4px;">High Physical Overhead</div></div>
+            <div><div style="font-size:16px;">&#9888;&#65039;</div><div style="font-size:10px;color:#fda4af;margin-top:4px;">Capital Risk</div></div>
+            <div><div style="font-size:16px;">&#9881;&#65039;</div><div style="font-size:10px;color:#cbd5e1;margin-top:4px;">Manual Labor</div></div>
+            <div><div style="font-size:16px;">&#128201;</div><div style="font-size:10px;color:#cbd5e1;margin-top:4px;">Limited Scaling</div></div>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center;padding:10px;border-radius:12px;background:rgba(8,51,68,0.35);border:1px solid rgba(34,211,238,0.4);">
+            <div><div style="font-size:16px;">&#9201;&#65039;</div><div style="font-size:10px;color:#a5f3fc;font-weight:700;margin-top:4px;">24/7 Automation</div></div>
+            <div><div style="font-size:16px;">&#128737;&#65039;</div><div style="font-size:10px;color:#fde68a;font-weight:700;margin-top:4px;">Zero Overhead</div></div>
+            <div><div style="font-size:16px;">&#128176;</div><div style="font-size:10px;color:#fcd34d;font-weight:700;margin-top:4px;">Passive Profit</div></div>
+            <div><div style="font-size:16px;">&#128200;</div><div style="font-size:10px;color:#6ee7b7;font-weight:700;margin-top:4px;">Exponential Team</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div style="text-align:center;margin-top:14px;font-size:15px;font-weight:900;color:#ffffff;line-height:1.4;">
+        A Real Business Plan for Real Investors.<br/><span style="color:#fcd34d;">Secure Your Future Today.</span>
+      </div>
+    </section>
+
+    <!-- Spine 02 -> 03 -->
+    <div class="srm-spine"><div class="srm-spine-line"></div><div class="srm-spine-node">03</div><div class="srm-spine-line"></div></div>
+
+    <!-- ==================== SECTION 03: 1 BILLION $SHINE AIRDROP & TOKENOMICS DESK ==================== -->
+    <section id="srm-sec-3" class="srm-section" style="border-color:rgba(251,191,36,0.32);">
+      <div style="text-align:center;margin-bottom:14px;">
+        <div style="font-size:11px;font-weight:800;letter-spacing:0.15em;text-transform:uppercase;color:#fcd34d;">
+          SECTION 03: 1 BILLION $SHINE AIRDROP &amp; TOKENOMICS ROADMAP
+        </div>
+        <h2 style="font-size:21px;font-weight:900;color:#ffffff;margin:6px 0 0 0;">
+          OFFICIAL $SHINE AIRDROP &amp; TOKENOMICS BREAKDOWN
+        </h2>
+      </div>
+
+      <!-- 3D Futuristic Tokenomics Desk SVG -->
+      <div class="srm-card" style="padding:10px;background:rgba(8,19,34,0.94);margin-bottom:12px;">
+        <svg viewBox="0 0 680 430" fill="none" style="width:100%;height:auto;display:block;">
+          <defs>
+            <linearGradient id="srmGoldTop" x1="210" y1="150" x2="395" y2="270" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#FEF08A"/><stop offset="45%" stop-color="#F59E0B"/><stop offset="100%" stop-color="#B45309"/>
+            </linearGradient>
+            <linearGradient id="srmGoldSide" x1="200" y1="210" x2="400" y2="290" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#D97706"/><stop offset="100%" stop-color="#78350F"/>
+            </linearGradient>
+            <linearGradient id="srmTealTop" x1="360" y1="168" x2="465" y2="232" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#99F6E4"/><stop offset="50%" stop-color="#38BDF8"/><stop offset="100%" stop-color="#0E7490"/>
+            </linearGradient>
+          </defs>
+          <path d="M52 246H122M84 226H118L136 240M84 266H118L136 254M628 246H558M596 226H562L544 240M596 266H562L544 254M340 342V412" stroke="#2DD4BF" stroke-opacity="0.38" stroke-width="1.4"/>
+          <ellipse cx="340" cy="252" rx="194" ry="96" fill="#060F1D" stroke="#1E3A5F" stroke-width="2"/>
+          <ellipse cx="340" cy="244" rx="190" ry="92" fill="#0F2942" stroke="#38BDF8" stroke-opacity="0.55" stroke-width="1.8"/>
+          <ellipse cx="340" cy="241" rx="176" ry="82" fill="#0A1728" stroke="#2DD4BF" stroke-opacity="0.4" stroke-width="1.2"/>
+          <ellipse cx="340" cy="230" rx="126" ry="58" fill="#081424" stroke="#FBBF24" stroke-opacity="0.5" stroke-width="1.5"/>
+          <!-- 20% Team/Maintenance Slices -->
+          <g transform="translate(8,-10)">
+            <path d="M342 152L342 178L428 198L428 172Z" fill="#78350F"/>
+            <path d="M342 200V152A112 52 0 0 1 428 174L342 200Z" fill="#F59E0B" stroke="#FEF08A" stroke-opacity="0.7"/>
+          </g>
+          <g transform="translate(12,2)">
+            <path d="M352 206V230L446 218V194Z" fill="#0E7490"/>
+            <path d="M352 206L438 180C456 192 456 212 432 224L352 206Z" fill="url(#srmTealTop)" stroke="#CCFBF1" stroke-opacity="0.75"/>
+          </g>
+          <!-- 80% Airdrop Dominant Golden 3D Wedge -->
+          <path d="M222 194V222C222 254 274 276 340 276C368 276 394 271 414 263V235C394 243 368 248 340 248C274 248 222 226 222 194Z" fill="url(#srmGoldSide)"/>
+          <path d="M334 202V230L414 263V235Z" fill="#B45309"/>
+          <path d="M334 202L334 150C272 150 222 170 222 194C222 226 274 248 340 248C368 248 394 243 414 235L334 202Z" fill="url(#srmGoldTop)" stroke="#FEF08A" stroke-width="1.2"/>
+          <rect x="242" y="191" width="66" height="22" rx="6" fill="#0B1320" stroke="#FDE047"/>
+          <text x="275" y="206" text-anchor="middle" fill="#FEF08A" font-size="10.5" font-weight="800">80% AIRDROP</text>
+          <rect x="372" y="162" width="70" height="21" rx="6" fill="#0B1320" stroke="#5EEAD4"/>
+          <text x="407" y="176" text-anchor="middle" fill="#99F6E4" font-size="10" font-weight="800">20% TEAM</text>
+          <!-- 5 Callouts -->
+          <line x1="340" y1="68" x2="340" y2="128" stroke="#FBBF24" stroke-width="1.6"/>
+          <circle cx="340" cy="128" r="3.5" fill="#FDE047"/>
+          <text x="340" y="24" text-anchor="middle" fill="#F8FAFC" font-size="11.5" font-weight="800">TOTAL SUPPLY:</text>
+          <text x="340" y="41" text-anchor="middle" fill="#FBBF24" font-size="12.5" font-weight="800">1,000,000,000 $SHINE</text>
+          <text x="340" y="56" text-anchor="middle" fill="#94A3B8" font-size="10.5">(1 BILLION TOTAL)</text>
+
+          <polyline points="212,92 232,92 284,174" stroke="#FBBF24" stroke-width="1.5"/>
+          <circle cx="284" cy="174" r="3.5" fill="#FEF08A"/>
+          <text x="204" y="88" text-anchor="end" fill="#F8FAFC" font-size="11" font-weight="800">AIRDROP ALLOCATION:</text>
+          <text x="204" y="103" text-anchor="end" fill="#FBBF24" font-size="11" font-weight="800">80% (800,000,000 $SHINE)</text>
+          <text x="204" y="118" text-anchor="end" fill="#94A3B8" font-size="9.5">Unlocked rewards for active</text>
+          <text x="204" y="130" text-anchor="end" fill="#94A3B8" font-size="9.5">users &amp; slot owners.</text>
+
+          <polyline points="468,92 448,92 396,156" stroke="#FBBF24" stroke-width="1.5"/>
+          <circle cx="396" cy="156" r="3.5" fill="#FEF08A"/>
+          <text x="476" y="88" text-anchor="start" fill="#F8FAFC" font-size="11" font-weight="800">SYSTEM MAINTENANCE</text>
+          <text x="476" y="102" text-anchor="start" fill="#FBBF24" font-size="11" font-weight="800">&amp; TEAM: 20% (200M)</text>
+          <text x="476" y="117" text-anchor="start" fill="#94A3B8" font-size="9.5">Server uptime, audits,</text>
+          <text x="476" y="129" text-anchor="start" fill="#94A3B8" font-size="9.5">and global expansion.</text>
+
+          <polyline points="172,332 192,332 276,228" stroke="#FBBF24" stroke-width="1.5"/>
+          <circle cx="276" cy="228" r="3.5" fill="#FEF08A"/>
+          <text x="164" y="330" text-anchor="end" fill="#F8FAFC" font-size="11" font-weight="800">UNLOCK STATUS:</text>
+          <text x="164" y="345" text-anchor="end" fill="#FBBF24" font-size="10.5" font-weight="800">80% UNLOCKED / 20% LOCKED</text>
+          <text x="164" y="360" text-anchor="end" fill="#94A3B8" font-size="9.5">Long-term stability lock.</text>
+
+          <polyline points="508,332 488,332 426,222" stroke="#5EEAD4" stroke-width="1.5"/>
+          <circle cx="426" cy="222" r="3.5" fill="#99F6E4"/>
+          <text x="516" y="330" text-anchor="start" fill="#F8FAFC" font-size="11" font-weight="800">TOTAL CAPITAL &amp;</text>
+          <text x="516" y="344" text-anchor="start" fill="#5EEAD4" font-size="11" font-weight="800">LIQUIDITY POOL</text>
+          <text x="516" y="359" text-anchor="start" fill="#94A3B8" font-size="9.5">Bot capital &amp; liquidity cover.</text>
+        </svg>
+      </div>
+
+      <div class="srm-grid-4" style="margin-bottom:14px;">
+        <div style="border-radius:12px;border:1px solid rgba(251,191,36,0.35);background:rgba(245,158,11,0.1);padding:10px;text-align:center;">
+          <div style="font-size:10px;color:#cbd5e1;font-weight:700;">TOTAL SUPPLY</div>
+          <div style="font-family:monospace;font-size:14px;font-weight:900;color:#fcd34d;margin-top:3px;">1,000,000,000</div>
+        </div>
+        <div style="border-radius:12px;border:1px solid rgba(251,191,36,0.35);background:rgba(15,23,42,0.8);padding:10px;text-align:center;">
+          <div style="font-size:10px;color:#cbd5e1;font-weight:700;">AIRDROP POOL</div>
+          <div style="font-family:monospace;font-size:14px;font-weight:900;color:#fcd34d;margin-top:3px;">80% &middot; 800M</div>
+        </div>
+        <div style="border-radius:12px;border:1px solid rgba(34,211,238,0.35);background:rgba(15,23,42,0.8);padding:10px;text-align:center;">
+          <div style="font-size:10px;color:#cbd5e1;font-weight:700;">SYSTEM &amp; TEAM</div>
+          <div style="font-family:monospace;font-size:14px;font-weight:900;color:#67e8f9;margin-top:3px;">20% &middot; 200M</div>
+        </div>
+        <div style="border-radius:12px;border:1px solid rgba(52,211,153,0.35);background:rgba(15,23,42,0.8);padding:10px;text-align:center;">
+          <div style="font-size:10px;color:#cbd5e1;font-weight:700;">UNLOCK / LOCK</div>
+          <div style="font-family:monospace;font-size:14px;font-weight:900;color:#6ee7b7;margin-top:3px;">80% / 20%</div>
+        </div>
+      </div>
+
+      <!-- Stages -->
+      <div class="srm-card" style="margin-bottom:14px;">
+        <div style="text-align:center;font-size:13px;font-weight:900;color:#ffffff;margin-bottom:12px;">AIRDROP ROADMAP &amp; DISTRIBUTION STAGES</div>
+        <div class="srm-grid-4">
+          <div style="font-size:11px;color:#cbd5e1;"><strong style="color:#fcd34d;">Phase 1:</strong><br/>Community Onboarding &amp; Active Slot Qualification</div>
+          <div style="font-size:11px;color:#cbd5e1;"><strong style="color:#fcd34d;">Phase 2:</strong><br/>Airdrop Claiming &amp; Smart Contract Distribution (80%)</div>
+          <div style="font-size:11px;color:#cbd5e1;"><strong style="color:#a5f3fc;">Phase 3:</strong><br/>Global DEX &amp; CEX Listing</div>
+          <div style="font-size:11px;color:#cbd5e1;"><strong style="color:#a5f3fc;">Phase 4:</strong><br/>Full Ecosystem Integration &amp; Trading Utility</div>
+        </div>
+      </div>
+
+      <div style="text-align:center;">
+        <button type="button" class="srm-gold-btn" onclick="toggleSrmAllocation()">VIEW YOUR AIRDROP ALLOCATION</button>
+        <div id="srmAllocationBox" style="display:none;margin-top:12px;text-align:left;border-radius:14px;border:1px solid rgba(251,191,36,0.45);background:#0d1a2c;padding:14px;font-size:12px;color:#cbd5e1;">
+          <div style="font-weight:800;color:#fcd34d;margin-bottom:6px;">$SHINE Smart Contract Allocation Summary (1:1 Slot Upgrade Match)</div>
+          <div>&bull; <strong>Airdrop Pool:</strong> 800,000,000 $SHINE (80% Unlocked)</div>
+          <div>&bull; <strong>System Maintenance &amp; Team:</strong> 200,000,000 $SHINE (20% Locked Reserve)</div>
+          <div style="font-family:monospace;font-size:11px;color:#94a3b8;margin-top:6px;word-break:break-all;">Contract: 0x080205bE391Ad86a31F7cc1A947c3c438188ae71</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Spine 03 -> 04 -->
+    <div class="srm-spine"><div class="srm-spine-line"></div><div class="srm-spine-node" style="border-color:rgba(52,211,153,0.65);color:#6ee7b7;">04</div><div class="srm-spine-line"></div></div>
+
+    <!-- ==================== SECTION 04: GLOBAL CHARITY FUND & DONATE WALLET ==================== -->
+    <section id="srm-sec-4" class="srm-section" style="border-color:rgba(52,211,153,0.34);">
+      <div class="srm-hdr">
+        <div class="srm-brand">
+          <svg viewBox="0 0 64 64" fill="none" style="width:40px;height:40px;flex-shrink:0;">
+            <polygon points="20,16 44,16 54,28 32,52 10,28" fill="#2DD4BF" stroke="#CCFBF1" stroke-width="1.4"/>
+            <polygon points="20,16 44,16 39,28 25,28" fill="#CCFBF1" fill-opacity="0.6"/>
+            <path d="M20 16L25 28L32 52M44 16L39 28L32 52M10 28H54" stroke="#F59E0B" stroke-width="1"/>
+          </svg>
+          <div>
+            <div class="srm-brand-title" style="font-size:18px;">SHINE</div>
+            <div class="srm-brand-sub">CRYPTO.IO</div>
+          </div>
+        </div>
+        <div style="text-align:right;font-size:11px;font-weight:800;text-transform:uppercase;">
+          <div style="color:#fcd34d;">SECTION 04:</div>
+          <div style="color:#e2e8f0;">COMMUNITY IMPACT &amp; CHARITY ROADMAP</div>
+        </div>
+      </div>
+
+      <h2 style="font-size:19px;font-weight:900;color:#fcd34d;text-transform:uppercase;margin:14px 0 12px 0;line-height:1.3;">
+        HEART OF SHINE: EMPOWERING THE VULNERABLE &amp; TRANSFORMING LIVES
+      </h2>
+
+      <div class="srm-card" style="border-color:rgba(52,211,153,0.35);background:rgba(11,25,38,0.95);display:flex;flex-direction:column;gap:16px;">
+        <div>
+          <div style="font-size:13.5px;font-weight:900;color:#fcd34d;text-transform:uppercase;">SHINE CHARITY FUND - TRANSPARENT BLOCKCHAIN PHILANTHROPY</div>
+          <div style="font-size:12px;color:#cbd5e1;margin-top:4px;">Dedicated charity reserves deployed transparently to support orphans, widows, schools, hospitals, and food security worldwide:</div>
+        </div>
+
+        <!-- 3 Illustrated SVG Charity Panels -->
+        <div class="srm-grid-3">
+          <div style="border-radius:12px;border:1px solid rgba(56,189,248,0.28);background:#0f2133;overflow:hidden;">
+            <svg viewBox="0 0 320 190" fill="none" style="width:100%;height:auto;display:block;">
+              <rect width="320" height="190" fill="#FEF3C7"/><rect x="0" y="132" width="320" height="58" fill="#E2B98A"/>
+              <rect x="16" y="16" width="66" height="62" rx="4" fill="#BAE6FD" stroke="#92400E" stroke-width="3"/>
+              <rect x="104" y="14" width="124" height="58" rx="4" fill="#1E4D3B" stroke="#78350F" stroke-width="4"/>
+              <text x="166" y="40" text-anchor="middle" fill="#DCFCE7" font-size="11" font-weight="700">A B C &middot; 1 + 2 = 3</text>
+              <circle cx="106" cy="96" r="16" fill="#F3C19D"/><path d="M90 94C90 80 122 80 122 94Z" fill="#27170E"/>
+              <path d="M84 116H128L132 146H80Z" fill="#1D4ED8"/>
+              <circle cx="206" cy="94" r="17" fill="#A66D49"/><path d="M189 90C190 76 222 76 223 90Z" fill="#1C1917"/>
+              <path d="M182 115H230L234 146H178Z" fill="#0284C7"/>
+              <polygon points="34,144 286,144 304,186 16,186" fill="#C2814B" stroke="#78350F" stroke-width="2"/>
+              <polygon points="62,152 104,149 110,172 66,176" fill="#FFFFFF" stroke="#CBD5E1"/>
+              <polygon points="172,152 214,149 218,172 176,176" fill="#FFFFFF" stroke="#CBD5E1"/>
+            </svg>
+            <div style="padding:12px;">
+              <div style="font-size:12px;font-weight:900;color:#ffffff;">CHILD EDUCATION &amp; SCHOOLS</div>
+              <div style="font-size:11px;color:#cbd5e1;margin-top:4px;line-height:1.45;">Providing free quality education, books, uniforms, and digital learning for underprivileged children and orphans.</div>
+            </div>
+          </div>
+
+          <div style="border-radius:12px;border:1px solid rgba(56,189,248,0.28);background:#0f2133;overflow:hidden;">
+            <svg viewBox="0 0 320 190" fill="none" style="width:100%;height:auto;display:block;">
+              <rect width="320" height="190" fill="#E6F4F1"/><rect x="0" y="140" width="320" height="50" fill="#CBD5E1"/>
+              <rect x="18" y="16" width="80" height="66" rx="4" fill="#E0F2FE" stroke="#94A3B8" stroke-width="3"/>
+              <circle cx="192" cy="34" r="15" fill="#FFFFFF" stroke="#94A3B8" stroke-width="2"/>
+              <rect x="189" y="24" width="6" height="20" fill="#EF4444"/><rect x="182" y="31" width="20" height="6" fill="#EF4444"/>
+              <rect x="126" y="110" width="166" height="42" rx="6" fill="#F8FAFC" stroke="#64748B" stroke-width="2"/>
+              <path d="M132 124C164 114 220 116 264 124V148H132Z" fill="#7DD3FC"/>
+              <circle cx="232" cy="104" r="13" fill="#E5B293"/>
+              <circle cx="88" cy="52" r="16" fill="#F0B995"/><path d="M72 49C73 33 103 33 104 49Z" fill="#291D16"/>
+              <path d="M62 72H114L122 146H54Z" fill="#FFFFFF" stroke="#94A3B8" stroke-width="2"/>
+              <path d="M106 84L164 124" stroke="#FFFFFF" stroke-width="12" stroke-linecap="round"/>
+            </svg>
+            <div style="padding:12px;">
+              <div style="font-size:12px;font-weight:900;color:#ffffff;">HEALTHCARE &amp; HOSPITALS</div>
+              <div style="font-size:11px;color:#cbd5e1;margin-top:4px;line-height:1.45;">Funding free medical treatment, maternity care, and hospital access for impoverished families and widows.</div>
+            </div>
+          </div>
+
+          <div style="border-radius:12px;border:1px solid rgba(56,189,248,0.28);background:#0f2133;overflow:hidden;">
+            <svg viewBox="0 0 320 190" fill="none" style="width:100%;height:auto;display:block;">
+              <rect width="320" height="120" fill="#BAE6FD"/><rect x="0" y="116" width="320" height="74" fill="#D6A87C"/>
+              <rect x="14" y="34" width="110" height="86" fill="#78350F"/><polygon points="8,36 130,36 120,12 18,12" fill="#B45309"/>
+              <circle cx="164" cy="78" r="13" fill="#8D5524"/><path d="M144 94H184L188 138H140Z" fill="#16A34A"/>
+              <circle cx="242" cy="60" r="16" fill="#7B4B2A"/><path d="M225 58C226 39 258 39 259 58Z" fill="#FACC15"/>
+              <path d="M216 80H268L274 128H210Z" fill="#F59E0B"/><path d="M210 128H274L280 176H204Z" fill="#1D4ED8"/>
+              <ellipse cx="144" cy="168" rx="42" ry="24" fill="#C29B61" stroke="#78350F" stroke-width="2"/>
+              <ellipse cx="222" cy="168" rx="38" ry="23" fill="#B6894E" stroke="#78350F" stroke-width="2"/>
+            </svg>
+            <div style="padding:12px;">
+              <div style="font-size:12px;font-weight:900;color:#ffffff;">FOOD SECURITY &amp; NUTRITION</div>
+              <div style="font-size:11px;color:#cbd5e1;margin-top:4px;line-height:1.45;">Daily ration drives, clean drinking water, and essential sustenance for widows, orphans, and disadvantaged communities.</div>
+            </div>
+          </div>
+        </div>
+
+        <div style="font-size:12px;color:#e2e8f0;line-height:1.5;">
+          A portion of ecosystem revenue and voluntary community contributions directly fuel our verified on-chain Charity Wallet &mdash; helping widows, orphans, and families worldwide with 100% blockchain audit transparency.
+        </div>
+
+        <!-- Interactive Charity Wallet Contribution Box -->
+        <div style="border-radius:16px;border:1px solid rgba(56,189,248,0.3);background:#0d1c2c;padding:16px;display:flex;flex-direction:column;gap:12px;">
+          <div style="font-size:13.5px;font-weight:900;color:#fcd34d;text-transform:uppercase;">CONTRIBUTE TO SHINE CHARITY WALLET</div>
+
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <button type="button" id="srmAssetShineBtn" class="srm-charity-asset-btn active" onclick="setSrmCharityAsset('SHINE')">
+              <span style="width:20px;height:20px;border-radius:999px;background:#fbbf24;color:#090d16;font-size:11px;font-weight:900;display:flex;align-items:center;justify-content:center;">$</span>
+              $SHINE
+            </button>
+            <button type="button" id="srmAssetUsdtBtn" class="srm-charity-asset-btn" onclick="setSrmCharityAsset('USDT')">
+              <span style="width:20px;height:20px;border-radius:999px;background:#10b981;color:#090d16;font-size:11px;font-weight:900;display:flex;align-items:center;justify-content:center;">&#8366;</span>
+              USDT
+            </button>
+          </div>
+
+          <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;">
+            <button type="button" class="srm-pct-btn" data-pct="25" onclick="setSrmCharityPct(25)">25%</button>
+            <button type="button" class="srm-pct-btn" data-pct="50" onclick="setSrmCharityPct(50)">50%</button>
+            <button type="button" class="srm-pct-btn" data-pct="75" onclick="setSrmCharityPct(75)">75%</button>
+            <button type="button" class="srm-pct-btn active" data-pct="100" onclick="setSrmCharityPct(100)">100%</button>
+          </div>
+
+          <div style="display:flex;align-items:stretch;border-radius:12px;border:1px solid #334155;background:rgba(2,6,23,0.75);overflow:hidden;">
+            <div id="srmAmountPrefix" style="padding:0 12px;display:flex;align-items:center;color:#94a3b8;font-weight:800;border-right:1px solid #1e293b;">&#10022;</div>
+            <input type="number" id="srmCharityAmountInput" value="100" min="0" step="any" oninput="updateSrmCharityUsd()" style="flex:1;min-width:0;background:transparent;border:none;color:#ffffff;padding:11px 12px;font-family:monospace;font-size:14px;font-weight:800;outline:none;"/>
+            <div id="srmAmountUnit" style="padding:0 10px;display:flex;align-items:center;font-size:11px;font-weight:800;color:#cbd5e1;border-left:1px solid #1e293b;background:rgba(15,23,42,0.7);">$SHINE</div>
+            <div id="srmAmountUsdEq" style="padding:0 12px;display:flex;align-items:center;font-family:monospace;font-size:11.5px;font-weight:700;color:#6ee7b7;border-left:1px solid #1e293b;">= $5.00</div>
+          </div>
+
+          <button type="button" id="srmDonateSubmitBtn" class="srm-donate-cta" onclick="submitSrmCharityDonation()">
+            <span>&#128155;</span>
+            <span>CONTRIBUTE TO CHARITY WALLET</span>
+          </button>
+
+          <div id="srmCharityStatusMsg" style="display:none;border-radius:10px;padding:10px 12px;font-size:12px;line-height:1.45;"></div>
+
+          <div style="text-align:center;font-size:11px;color:#94a3b8;">
+            100% of contributions reach verified grassroots schools, orphanages, and medical clinics.<br/>
+            Track on-chain:
+            <code style="color:#fcd34d;font-family:monospace;">0x546c521EF3d3E5a9fDCB9F1F50981FCb7B6AD0E9</code>
+            <button type="button" onclick="copySrmCharityWallet(this)" style="margin-left:6px;padding:2px 8px;border-radius:6px;border:1px solid rgba(34,211,238,0.45);background:rgba(6,182,212,0.12);color:#a5f3fc;font-size:10px;font-weight:800;cursor:pointer;">Copy</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<script>
+(function() {
+  var CHARITY_WALLET = "0x546c521EF3d3E5a9fDCB9F1F50981FCb7B6AD0E9";
+  var srmAsset = "SHINE";
+  var srmPct = 100;
+
+  function getLiveWalletBalance(assetType) {
+    try {
+      if (assetType === "SHINE") {
+        var elS = document.getElementById("airdropShineUserBal");
+        var vS = elS ? parseFloat((elS.textContent || "").replace(/[^0-9.]/g, "")) : 0;
+        return vS > 0 ? vS : 1000;
+      } else {
+        var elU = document.getElementById("usdtBalance") || document.getElementById("walletUsdtBal");
+        var vU = elU ? parseFloat((elU.textContent || "").replace(/[^0-9.]/g, "")) : 0;
+        return vU > 0 ? vU : 100;
+      }
+    } catch (e) {
+      return assetType === "SHINE" ? 1000 : 100;
+    }
+  }
+
+  window.openShineRoadmapModal = function() {
+    var m = document.getElementById("shineRoadmapModal");
+    if (!m) return;
+    m.classList.add("open");
+    document.body.style.overflow = "hidden";
+    window.setSrmCharityPct(srmPct);
+  };
+
+  window.closeShineRoadmapModal = function() {
+    var m = document.getElementById("shineRoadmapModal");
+    if (!m) return;
+    m.classList.remove("open");
+    document.body.style.overflow = "";
+  };
+
+  window.scrollRoadmapSection = function(id) {
+    var el = document.getElementById(id);
+    if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
+  window.toggleSrmAllocation = function() {
+    var box = document.getElementById("srmAllocationBox");
+    if (box) box.style.display = box.style.display === "none" ? "block" : "none";
+  };
+
+  window.updateSrmCharityUsd = function() {
+    var inp = document.getElementById("srmCharityAmountInput");
+    var eq = document.getElementById("srmAmountUsdEq");
+    if (!inp || !eq) return;
+    var val = parseFloat(inp.value) || 0;
+    var usd = srmAsset === "USDT" ? val : val * 0.05;
+    eq.textContent = "= $" + usd.toFixed(2);
+  };
+
+  window.setSrmCharityAsset = function(nextAsset) {
+    srmAsset = nextAsset;
+    var bS = document.getElementById("srmAssetShineBtn");
+    var bU = document.getElementById("srmAssetUsdtBtn");
+    var pfx = document.getElementById("srmAmountPrefix");
+    var unit = document.getElementById("srmAmountUnit");
+    if (bS) bS.classList.toggle("active", nextAsset === "SHINE");
+    if (bU) bU.classList.toggle("active", nextAsset === "USDT");
+    if (pfx) pfx.textContent = nextAsset === "SHINE" ? "\u2726" : "$";
+    if (unit) unit.textContent = nextAsset === "SHINE" ? "$SHINE" : "USDT";
+    window.setSrmCharityPct(srmPct);
+  };
+
+  window.setSrmCharityPct = function(pct) {
+    srmPct = pct;
+    var btns = document.querySelectorAll(".srm-pct-btn");
+    btns.forEach(function(b) {
+      b.classList.toggle("active", parseInt(b.getAttribute("data-pct"), 10) === pct);
+    });
+    var bal = getLiveWalletBalance(srmAsset);
+    var amt = (bal * pct) / 100;
+    var inp = document.getElementById("srmCharityAmountInput");
+    if (inp) inp.value = Number.isInteger(amt) ? String(amt) : amt.toFixed(4);
+    window.updateSrmCharityUsd();
+  };
+
+  window.copySrmCharityWallet = function(btn) {
+    if (navigator.clipboard) navigator.clipboard.writeText(CHARITY_WALLET).catch(function() {});
+    if (btn) {
+      btn.textContent = "Copied!";
+      setTimeout(function() { btn.textContent = "Copy"; }, 1800);
+    }
+  };
+
+  window.submitSrmCharityDonation = async function() {
+    var inp = document.getElementById("srmCharityAmountInput");
+    var status = document.getElementById("srmCharityStatusMsg");
+    var btn = document.getElementById("srmDonateSubmitBtn");
+    var amt = inp ? parseFloat(inp.value) : 0;
+    if (!status) return;
+    if (!amt || amt <= 0) {
+      status.style.display = "block";
+      status.style.border = "1px solid rgba(244,63,94,0.5)";
+      status.style.background = "rgba(136,19,55,0.35)";
+      status.style.color = "#fecdd3";
+      status.textContent = "Please enter a valid positive contribution amount.";
+      return;
+    }
+    try {
+      if (btn) btn.disabled = true;
+      var tokenAddr = srmAsset === "SHINE"
+        ? (window.activeShineTokenAddress || "0x080205bE391Ad86a31F7cc1A947c3c438188ae71")
+        : (window.activeUsdtTokenAddress || "0x55d398326f99059fF775485246999027B3197955");
+      if (window.ethereum && typeof window.ethers !== "undefined") {
+        var provider = new window.ethers.providers.Web3Provider(window.ethereum);
+        var accounts = await provider.send("eth_requestAccounts", []);
+        if (accounts && accounts.length > 0) {
+          var iface = new window.ethers.utils.Interface(["function transfer(address to, uint256 amount) returns (bool)"]);
+          var units = window.ethers.utils.parseUnits(String(amt), 18);
+          var data = iface.encodeFunctionData("transfer", [CHARITY_WALLET, units]);
+          var txHash = (typeof window.sendDirectWalletTx === "function")
+            ? await window.sendDirectWalletTx(provider, accounts[0], tokenAddr, data, 0, 90000)
+            : await provider.getSigner().sendTransaction({ to: tokenAddr, data: data }).then(function(r) { return r.hash; });
+          status.style.display = "block";
+          status.style.border = "1px solid rgba(52,211,153,0.5)";
+          status.style.background = "rgba(6,78,59,0.45)";
+          status.style.color = "#a7f3d0";
+          status.textContent = "Thank you! Contributed " + amt + " " + srmAsset + " to Charity Wallet. Tx: " + txHash;
+          if (btn) btn.disabled = false;
+          return;
+        }
+      }
+      status.style.display = "block";
+      status.style.border = "1px solid rgba(56,189,248,0.45)";
+      status.style.background = "rgba(8,51,68,0.45)";
+      status.style.color = "#bae6fd";
+      status.textContent = "Connect wallet to send " + amt + " " + srmAsset + " directly on-chain to " + CHARITY_WALLET;
+    } catch (err) {
+      status.style.display = "block";
+      status.style.border = "1px solid rgba(251,191,36,0.45)";
+      status.style.background = "rgba(69,26,3,0.4)";
+      status.style.color = "#fde68a";
+      status.textContent = "Notice: " + (err && err.message ? err.message : "Transaction cancelled.");
+    } finally {
+      if (btn) btn.disabled = false;
+    }
+  };
+})();
+</script>
+<!-- SHINE_VIP_ROADMAP_END -->
 </body>
 </html>
