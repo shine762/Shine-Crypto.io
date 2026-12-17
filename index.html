@@ -1287,12 +1287,12 @@ Root Owner Account
 </div>
 <div id="tabViewHome" class="bot-tab-view active">
 <div class="bot-card" style="padding-bottom: 24px; margin-bottom: 16px;">
-<div style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; margin-bottom: 15px;">
-<div style="display: flex; align-items: center; justify-content: center; gap: 8px; white-space: nowrap;">
-<svg class="notranslate bot-brand-logo" viewBox="0 0 24 24" fill="none" translate="no"><rect x="1.5" y="1.5" width="21" height="21" rx="6" fill="rgba(255,255,255,0.05)" stroke="#00e676" stroke-width="1.4"/><path d="M12 5L18 8.5V15.5L12 19L6 15.5V8.5L12 5Z" stroke="#00e676" stroke-width="1.6" fill="rgba(0,230,118,0.18)"/><circle cx="12" cy="12" r="2.2" fill="#00e676"/></svg><h3 style="margin: 0; font-size: 15px; letter-spacing: 0.7px; color: #fff; font-weight: 900; white-space: nowrap;">SHINE BOT DCA</h3>
+<div style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; margin-bottom: 15px; width: 100%;">
+<div style="width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px; white-space: nowrap;">
+<svg class="notranslate bot-brand-logo" viewBox="0 0 24 24" fill="none" translate="no" style="width: 28px; height: 28px; flex-shrink: 0;"><rect x="1.5" y="1.5" width="21" height="21" rx="6" fill="rgba(255,255,255,0.05)" stroke="#00e676" stroke-width="1.4"/><path d="M12 5L18 8.5V15.5L12 19L6 15.5V8.5L12 5Z" stroke="#00e676" stroke-width="1.6" fill="rgba(0,230,118,0.18)"/><circle cx="12" cy="12" r="2.2" fill="#00e676"/></svg><h3 style="margin: 0; flex: 1; text-align: center; font-size: clamp(19px, 5.5vw, 24px); letter-spacing: clamp(1px, 0.45vw, 2.2px); color: #fff; font-weight: 900; white-space: nowrap; line-height: 1.1;">SHINE DCA ENGINE</h3>
 </div>
 <div style="display: flex; align-items: center; justify-content: center; gap: 8px;">
-<div id="backendLiveIndicator" title="Backend Server Status" style="display: flex; align-items: center; gap: 5px; background: rgba(255,255,255,0.05); padding: 4px 10px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.1);">
+<div id="backendLiveIndicator" title="Backend Server Status" style="display: flex; align-items: center; gap: 5px; background: rgba(255,255,255,0.05); padding: 4px 12px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.1);">
 <span id="backendStatusDot" style="width: 8px; height: 8px; background: #00E676; border-radius: 50%; display: inline-block; box-shadow: 0 0 10px #00E676; animation: livePulseDot 1.2s infinite;"></span>
 <span id="backendStatusText" style="font-size: 10px; font-weight: 800; font-family: monospace; color: #00E676;">LIVE</span>
 </div>
@@ -1315,14 +1315,14 @@ Root Owner Account
 </div>
 </div>
 <div id="luxTurbineCard" style="background:var(--secondary-bg);border:none;border-radius:16px;padding:14px;margin-bottom:16px;overflow:hidden;box-sizing:border-box;width:100%;">
-  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;">
-    <div style="display:flex;align-items:center;gap:8px;">
-      <span style="width:10px;height:10px;border-radius:50%;background:#10b981;display:inline-block;box-shadow:0 0 10px #10b981;"></span>
-      <span style="font-size:12px;font-weight:900;color:#ffffff;letter-spacing:0.4px;">SOL &rarr; USDT ENGINE</span>
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:6px;flex-wrap:nowrap;">
+    <div style="display:flex;align-items:center;gap:6px;min-width:0;white-space:nowrap;overflow:hidden;">
+      <span style="width:9px;height:9px;border-radius:50%;background:#10b981;display:inline-block;flex-shrink:0;box-shadow:0 0 10px #10b981;"></span>
+      <span style="font-size:11.5px;font-weight:900;color:#ffffff;letter-spacing:0.3px;white-space:nowrap;">SOL &rarr; USDT ENGINE</span>
     </div>
-    <div style="display:flex;align-items:center;gap:6px;">
-      <span id="zkStageUsdTop" style="font-size:11px;font-weight:800;color:#10b981;font-family:monospace;">$0.00</span>
-      <span id="luxWinCounterBadge" style="background:#1e293b;color:#cbd5e1;border-radius:999px;padding:2px 8px;font-size:9.5px;font-weight:900;font-family:monospace;white-space:nowrap;">WIN 0/10 &middot; GLOBAL 0</span>
+    <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;white-space:nowrap;">
+      <span id="zkStageUsdTop" style="font-size:11px;font-weight:800;color:#10b981;font-family:monospace;white-space:nowrap;">$0.00</span>
+      <span id="luxWinCounterBadge" style="background:#1e293b;color:#cbd5e1;border-radius:999px;padding:2px 8px;font-size:9.5px;font-weight:900;font-family:monospace;white-space:nowrap;">0/10</span>
     </div>
   </div>
   <svg id="luxTurbineSvg" viewBox="0 0 380 295" style="width:100%;height:auto;display:block;overflow:visible;user-select:none;" class="notranslate" translate="no"></svg>
@@ -1783,8 +1783,8 @@ BRAIN: Analyzing liquidity pools and monitoring price volatility...
 <tr><td class="m-rnd">6</td><td><span class="m-status">PENDING</span></td><td class="m-alloc">15.00%</td><td class="m-price">$125 - $100</td></tr>
 <tr><td class="m-rnd">7</td><td><span class="m-status">PENDING</span></td><td class="m-alloc">20.00%</td><td class="m-price">$100 - $75</td></tr>
 <tr><td class="m-rnd">8</td><td><span class="m-status">PENDING</span></td><td class="m-alloc">25.00%</td><td class="m-price">$75 - $50</td></tr>
-<tr><td class="m-rnd">9</td><td><span class="m-status">AIRDROP</span></td><td class="m-alloc">$0.00</td><td class="m-price">$50 - $25</td></tr>
-<tr><td class="m-rnd">10</td><td><span class="m-status">CHARITY</span></td><td class="m-alloc">$0.00</td><td class="m-price">$25 - $1</td></tr>
+<tr><td class="m-rnd">9</td><td><span class="m-status">AIRDROP</span></td><td class="m-alloc">100.00%</td><td class="m-price">$50 - $25</td></tr>
+<tr><td class="m-rnd">10</td><td><span class="m-status">CHARITY</span></td><td class="m-alloc">100.00%</td><td class="m-price">$25 - $1</td></tr>
 </tbody>
 </table>
 <button id="btn-phase-1" onclick="showNextPhase(1)" style="width: 100%; background: #212121; color: white; border: 1px solid #333; border-radius: 8px; padding: 12px; margin-top: 15px; cursor: pointer; font-weight: bold;">See More (Phase 2)</button>
@@ -1819,7 +1819,7 @@ Connecting to backend live stream...
 <div style="background: rgba(0, 0, 0, 0.3); border: 1px solid rgba(255,255,255,0.05); border-radius: 12px; padding: 12px; margin-bottom: 14px;">
 <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px;">
 <div style="flex: 1;">
-<div style="font-size: 10px; color: #8c8ca1; font-weight: 800; text-transform: uppercase; white-space: nowrap;">IDLE FUND HARVESTED</div>
+<div style="font-size: 10px; color: #8c8ca1; font-weight: 800; text-transform: uppercase; white-space: nowrap;">YOUR IDLE FUND</div>
 <div id="micro-idle-fund" style="font-size: 16px; font-weight: 900; color: #00d2ff; font-family: monospace; margin-top: 2px; white-space: nowrap;">$0.00</div>
 </div>
 <div style="flex: 1; padding-left: 12px;">
@@ -1912,7 +1912,7 @@ Connecting to backend live stream...
 <div style="background: rgba(0, 0, 0, 0.3); border: 1px solid rgba(255,255,255,0.05); border-radius: 12px; padding: 12px; margin-bottom: 14px;">
 <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px;">
 <div style="flex: 1;">
-<div style="font-size: 10px; color: #8c8ca1; font-weight: 800; text-transform: uppercase; white-space: nowrap;">TOP ROUNDS IDLE FUND</div>
+<div style="font-size: 10px; color: #8c8ca1; font-weight: 800; text-transform: uppercase; white-space: nowrap;">YOUR IDLE FUND</div>
 <div id="killer2-idle-fund" style="font-size: 16px; font-weight: 900; color: #FFD700; font-family: monospace; margin-top: 2px; white-space: nowrap;">$0.00</div>
 </div>
 <div style="flex: 1; padding-left: 12px;">
@@ -2005,7 +2005,7 @@ Connecting to backend live stream...
 <div style="background: rgba(0, 0, 0, 0.3); border: 1px solid rgba(255,255,255,0.05); border-radius: 12px; padding: 12px; margin-bottom: 14px;">
 <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px;">
 <div style="flex: 1;">
-<div style="font-size: 10px; color: #8c8ca1; font-weight: 800; text-transform: uppercase; white-space: nowrap;">BUFFER IDLE FUND POOL</div>
+<div style="font-size: 10px; color: #8c8ca1; font-weight: 800; text-transform: uppercase; white-space: nowrap;">YOUR IDLE FUND</div>
 <div id="killer3-idle-fund" style="font-size: 16px; font-weight: 900; color: #00e676; font-family: monospace; margin-top: 2px; white-space: nowrap;">$0.00</div>
 </div>
 <div style="flex: 1; padding-left: 12px;">
