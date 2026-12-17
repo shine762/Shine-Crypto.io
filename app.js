@@ -1081,8 +1081,12 @@ btn.style.background = "#3A47A6";
 btn.style.border = "none";
 btn.innerHTML = `<i class="material-icons" style="font-size:16px;">account_balance_wallet</i><span>Connect Wallet</span>`;
 }
+if (typeof syncExchangeHeaderWalletUI === "function") {
+syncExchangeHeaderWalletUI();
+} else {
 const exWBtnText = document.getElementById("ex-wallet-btn-text");
 if (exWBtnText) exWBtnText.innerText = "CONNECT";
+}
 const dispW = document.getElementById('displayWallet');
 if (dispW) dispW.innerText = "Not Connected";
 userAirdropHoldings = [];
@@ -1242,13 +1246,8 @@ btn.innerHTML = `
 <span style="color: #ffffff; font-weight: 700; font-size: 13px;">${shortAddr}</span>
 `;
 }
-const exWBtnText = document.getElementById("ex-wallet-btn-text");
-if (exWBtnText) exWBtnText.innerText = shortAddr;
-const exWBtn = document.getElementById("ex-wallet-btn");
-if (exWBtn) {
-exWBtn.style.border = "none";
-exWBtn.style.borderLeft = "1px solid rgba(255,255,255,0.05)";
-exWBtn.onclick = openConnectedWalletDrawer;
+if (typeof syncExchangeHeaderWalletUI === "function") {
+syncExchangeHeaderWalletUI();
 }
 const dispW = document.getElementById('displayWallet');
 if (dispW) dispW.innerText = shortAddr;
@@ -6080,6 +6079,7 @@ if (lowEl && livePrice > 0) lowEl.innerText = prefNow + (lVal * qScaleNow).toFix
 const volEl = document.getElementById("ex-vol-24h");
 const realSolVol = (solSt && solSt.vol > 0) ? solSt.vol : 0;
 if (volEl) volEl.innerText = realSolVol > 0 ? ("$" + (realSolVol / 1e6).toFixed(1) + "M") : "--";
+if (typeof fitExchangePriceDisplay === "function") fitExchangePriceDisplay();
 }
 const flowRatio = data.whaleOrderflow !== undefined ? parseFloat(data.whaleOrderflow).toFixed(0) : "50";
 const buyersEl = document.getElementById("ex-buyers-count");
@@ -7387,6 +7387,72 @@ alert("Address copied to clipboard:\n" + userWallet);
 }
 let binanceDirectSocket = null;
 let lastUiRenderTime = 0;
+function getConnectedWalletLogoUrl() {
+const wt = String(connectedWalletType || localStorage.getItem("shine_saved_wallet_type") || "").toUpperCase();
+if (wt === "METAMASK") return "https://upload.wikimedia.org/wikipedia/commons/3/36/MetaMask_Fox.svg";
+if (wt === "COINBASE") return "https://avatars.githubusercontent.com/u/1885080?s=200&v=4";
+if (wt === "BINANCE_OKX") return "https://cryptologos.cc/logos/bnb-bnb-logo.png?v=024";
+return "https://s2.coinmarketcap.com/static/img/coins/64x64/5964.png";
+}
+function syncExchangeHeaderWalletUI() {
+const exWBtn = document.getElementById("ex-wallet-btn");
+const exWBtnText = document.getElementById("ex-wallet-btn-text");
+const exWBtnIcon = document.getElementById("ex-wallet-btn-icon");
+if (!exWBtn || !exWBtnText) return;
+if (isTradeWalletConnected && userWallet) {
+const shortAddr = userWallet.substring(0, 6) + "..." + userWallet.substring(userWallet.length - 4);
+exWBtnText.innerText = shortAddr;
+exWBtnText.style.color = "#ffffff";
+exWBtn.style.color = "#ffffff";
+exWBtn.onclick = openConnectedWalletDrawer;
+if (exWBtnIcon) {
+const logoUrl = getConnectedWalletLogoUrl();
+exWBtnIcon.innerHTML = `<img src="${logoUrl}" style="width:16px;height:16px;border-radius:50%;object-fit:contain;background:transparent;display:block;">`;
+}
+} else {
+exWBtnText.innerText = "CONNECT";
+exWBtnText.style.color = "#00c087";
+exWBtn.style.color = "#00c087";
+exWBtn.onclick = openConnectModal;
+if (exWBtnIcon) {
+exWBtnIcon.innerHTML = '<i class="notranslate material-icons" style="font-size: 15px; color: #00c087;" translate="no">account_balance_wallet</i>';
+}
+}
+}
+function fitExchangePriceDisplay() {
+const midEl = document.getElementById("ex-mid-price");
+if (midEl) {
+const tLen = (midEl.innerText || "").trim().length;
+if (tLen >= 10) {
+midEl.style.fontSize = "13.5px";
+midEl.style.letterSpacing = "-0.5px";
+} else if (tLen === 9) {
+midEl.style.fontSize = "15px";
+midEl.style.letterSpacing = "-0.3px";
+} else if (tLen === 8) {
+midEl.style.fontSize = "17.5px";
+midEl.style.letterSpacing = "0px";
+} else {
+midEl.style.fontSize = "21px";
+midEl.style.letterSpacing = "0.3px";
+}
+}
+["ex-high-24h", "ex-low-24h", "ex-vol-24h"].forEach((id) => {
+const el = document.getElementById(id);
+if (!el) return;
+const len = (el.innerText || "").trim().length;
+if (len >= 9) {
+el.style.fontSize = "9.8px";
+el.style.letterSpacing = "-0.4px";
+} else if (len === 8) {
+el.style.fontSize = "11px";
+el.style.letterSpacing = "-0.2px";
+} else {
+el.style.fontSize = "12px";
+el.style.letterSpacing = "0px";
+}
+});
+}
 function getExchangePairMeta() {
 const raw = String(window.currentExchangePair || (window.currentExchangeSymbol ? (window.currentExchangeSymbol + "/USDT") : "SOL/USDT")).toUpperCase();
 const parts = raw.split("/");
@@ -7406,20 +7472,30 @@ if (n < 1) return n.toFixed(5);
 if (n < 50) return n.toFixed(3);
 return n.toFixed(2);
 };
+const fmtQ = (val) => {
+const q = parseFloat(val) || 0;
+if (q >= 1000) return Math.round(q).toString();
+if (q >= 10) return q.toFixed(2);
+return q.toFixed(3);
+};
+const sampleRow = (Array.isArray(asks) && asks.length > 0) ? asks[0] : ((Array.isArray(bids) && bids.length > 0) ? bids[0] : [0, 0]);
+const longPriceMode = fmtP(parseFloat(sampleRow[0] || 0)).length >= 8;
+const obPriceFs = longPriceMode ? "11px" : "12.5px";
+const obQtyFs = longPriceMode ? "10.5px" : "11.5px";
 if (asksEl && Array.isArray(asks) && asks.length > 0) {
 const topAsks = asks.slice(0, 5).reverse();
 asksEl.innerHTML = topAsks.map(row => {
 const aPrice = fmtP(parseFloat(row[0]));
-const aQty = parseFloat(row[1]).toFixed(3);
-return `<div onclick="fillPriceFromBook(${aPrice})" style="display:flex; justify-content:space-between; font-variant-numeric: tabular-nums; cursor:pointer;"><span style="color:#f6465d; font-weight:800; font-size:13px;">${aPrice}</span><span style="color:#ffffff; font-weight:700; width:70px; text-align:right; font-size:12px;">${aQty}</span></div>`;
+const aQty = fmtQ(row[1]);
+return `<div onclick="fillPriceFromBook(${aPrice})" style="display:flex; justify-content:space-between; align-items:center; gap:4px; width:100%; overflow:hidden; font-variant-numeric: tabular-nums; cursor:pointer;"><span style="color:#f6465d; font-weight:800; font-size:${obPriceFs}; white-space:nowrap;">${aPrice}</span><span style="color:#ffffff; font-weight:700; text-align:right; font-size:${obQtyFs}; white-space:nowrap; flex-shrink:0;">${aQty}</span></div>`;
 }).join("");
 }
 if (bidsEl && Array.isArray(bids) && bids.length > 0) {
 const topBids = bids.slice(0, 5);
 bidsEl.innerHTML = topBids.map(row => {
 const bPrice = fmtP(parseFloat(row[0]));
-const bQty = parseFloat(row[1]).toFixed(3);
-return `<div onclick="fillPriceFromBook(${bPrice})" style="display:flex; justify-content:space-between; font-variant-numeric: tabular-nums; cursor:pointer;"><span style="color:#00c087; font-weight:800; font-size:13px;">${bPrice}</span><span style="color:#ffffff; font-weight:700; width:70px; text-align:right; font-size:12px;">${bQty}</span></div>`;
+const bQty = fmtQ(row[1]);
+return `<div onclick="fillPriceFromBook(${bPrice})" style="display:flex; justify-content:space-between; align-items:center; gap:4px; width:100%; overflow:hidden; font-variant-numeric: tabular-nums; cursor:pointer;"><span style="color:#00c087; font-weight:800; font-size:${obPriceFs}; white-space:nowrap;">${bPrice}</span><span style="color:#ffffff; font-weight:700; text-align:right; font-size:${obQtyFs}; white-space:nowrap; flex-shrink:0;">${bQty}</span></div>`;
 }).join("");
 }
 }
@@ -7486,7 +7562,10 @@ const dp = curMeta.quote === "SHINE" ? 0 : (p < 1 ? 4 : 2);
 const pref = curMeta.quote === "SHINE" ? "" : "$";
 const suf = curMeta.quote === "SHINE" ? " SHINE" : "";
 const midEl = document.getElementById("ex-mid-price");
-if (midEl) midEl.innerText = pref + (p * scale).toFixed(dp) + suf;
+if (midEl) {
+midEl.innerText = pref + (p * scale).toFixed(dp) + suf;
+if (typeof fitExchangePriceDisplay === "function") fitExchangePriceDisplay();
+}
 if (curMeta.base !== "SOL") updateLiveCandle(p * scale, curMeta.base);
 }
 } catch (e) {}
@@ -10252,23 +10331,13 @@ refreshExchangeBalances();
 function fillPriceFromBook(p) {
 const input = document.getElementById("ex-custom-price-input");
 if (input) {
-input.value = parseFloat(p).toFixed(2);
+const np = parseFloat(p);
+if (!isNaN(np)) input.value = np < 1 ? np.toFixed(5) : (np < 50 ? np.toFixed(3) : np.toFixed(2));
 }
 }
 function refreshExchangeBalances() {
-const exWBtn = document.getElementById("ex-wallet-btn");
-const exWBtnText = document.getElementById("ex-wallet-btn-text");
-if (exWBtn && exWBtnText) {
-if (isTradeWalletConnected && userWallet) {
-const shortAddr = userWallet.substring(0, 6) + '...' + userWallet.substring(userWallet.length - 4);
-exWBtnText.innerText = shortAddr;
-exWBtn.style.color = "#00c087";
-exWBtn.onclick = openConnectedWalletDrawer;
-} else {
-exWBtnText.innerText = "CONNECT";
-exWBtn.style.color = "#00c087";
-exWBtn.onclick = openConnectModal;
-}
+if (typeof syncExchangeHeaderWalletUI === "function") {
+syncExchangeHeaderWalletUI();
 }
 let wAvailUsdt = 0.0;
 let wSolVal = 0.0;
@@ -10295,11 +10364,6 @@ wInvestedVal = 0.0;
 }
 const wAvgVal = (latestBackendState && latestBackendState.walletAvgEntry !== undefined && parseFloat(latestBackendState.walletAvgEntry) > 0) ? parseFloat(latestBackendState.walletAvgEntry) : (wSolVal > 0 ? (wInvestedVal / wSolVal) : 0.0);
 let wRealizedVal = latestBackendState && latestBackendState.walletRealizedPnl !== undefined ? parseFloat(latestBackendState.walletRealizedPnl) : 0.0;
-const headerWalletUsdtEl = document.getElementById("ex-header-wallet-usdt");
-if (headerWalletUsdtEl) {
-const headerBalVal = (isTradeWalletConnected && userWallet) ? wAvailUsdt : 0.0;
-headerWalletUsdtEl.innerText = "$" + headerBalVal.toFixed(2) + " USDT";
-}
 const sym = (window.currentExchangeSymbol || "SOL").toUpperCase();
 const liveSymWalletBal = (typeof liveOnChainWallet !== "undefined" && liveOnChainWallet && liveOnChainWallet[sym.toLowerCase()] !== undefined) ? Number(liveOnChainWallet[sym.toLowerCase()] || 0) : 0;
 let wAvailSymPos = 0.0;
@@ -10311,12 +10375,12 @@ wAvailSymPos += parseFloat(p.solAmount || 0);
 });
 }
 const effSellTok = Math.max(liveSymWalletBal, wAvailSymPos);
-const sellDp = (effSellTok > 0 && effSellTok < 0.001) ? 8 : 4;
+const sellDp = sym === "SHINE" ? 2 : ((effSellTok > 0 && effSellTok < 0.001) ? 8 : 4);
 const symLbl = document.getElementById("ex-wallet-sym-label");
 if (symLbl) symLbl.innerText = sym;
 const exMetaBal = (typeof getExchangePairMeta === "function") ? getExchangePairMeta() : { base: sym, quote: "USDT" };
 const quoteBal = exMetaBal.quote === "SHINE" ? Number(liveOnChainWallet.shine > 0 ? liveOnChainWallet.shine : getLocalAirdropBalance()) : wAvailUsdt;
-const effBaseBal = (sym === "BNB") ? Math.max(Number(liveOnChainWallet.gas || 0), wAvailSymPos) : effSellTok;
+const effBaseBal = (sym === "BNB") ? Math.max(Number(liveOnChainWallet.gas || 0), wAvailSymPos) : (sym === "SOL" ? Math.max(effSellTok, wSolVal) : effSellTok);
 const balEl = document.getElementById("ex-avail-bal");
 if (balEl) {
 if (currentExchangeTab === 'BUY') {
@@ -10327,8 +10391,10 @@ balEl.innerText = effBaseBal.toFixed(sellDp) + " " + sym;
 }
 const portUsdtEl = document.getElementById("ex-port-usdt");
 if (portUsdtEl) portUsdtEl.innerText = "$" + wAvailUsdt.toFixed(2);
+const portBaseLblEl = document.getElementById("ex-port-base-lbl");
+if (portBaseLblEl) portBaseLblEl.innerText = sym;
 const portSolEl = document.getElementById("ex-port-sol");
-if (portSolEl) portSolEl.innerText = wSolVal.toFixed(4);
+if (portSolEl) portSolEl.innerText = effBaseBal.toFixed(sellDp);
 let curP = currentChartLivePrice > 0 ? currentChartLivePrice : wAvgVal;
 let calcUnrealized = 0;
 let calcUnrealizedPct = 0;
@@ -10361,13 +10427,14 @@ const botCountBadge = document.getElementById("user-copy-bots-count");
 if (botCountBadge && latestBackendState && latestBackendState.copySubscribers) {
 botCountBadge.innerText = Array.isArray(latestBackendState.copySubscribers) ? latestBackendState.copySubscribers.length.toString() : "0";
 }
-curP = currentChartLivePrice > 0 ? currentChartLivePrice : 0;
+curP = (typeof getSelectedExchangePrice === "function" && getSelectedExchangePrice() > 0) ? getSelectedExchangePrice() : (currentChartLivePrice > 0 ? currentChartLivePrice : 0);
 const sigEntry = document.getElementById("ex-signal-entry-val");
 const sigTarget = document.getElementById("ex-signal-target-val");
 if (curP > 0) {
-const entryLow = (curP * 0.998).toFixed(2);
-const tpVal = (curP * 1.012).toFixed(2);
-if (sigEntry) sigEntry.innerText = `$${entryLow} - $${curP.toFixed(2)}`;
+const sigDp = curP < 1 ? 4 : 2;
+const entryLow = (curP * 0.998).toFixed(sigDp);
+const tpVal = (curP * 1.012).toFixed(sigDp);
+if (sigEntry) sigEntry.innerText = `$${entryLow} - $${curP.toFixed(sigDp)}`;
 if (sigTarget) sigTarget.innerText = `$${tpVal} (+1.2%)`;
 }
 }
@@ -10568,7 +10635,7 @@ return hexStr;
 };
 const quickRec = {
 id: "dex_man_" + Date.now(),
-symbol: String(side || "BUY").toUpperCase() === "BUY" ? "USDT -> SOL" : "SOL -> USDT",
+symbol: String(side || "BUY").toUpperCase() === "BUY" ? (qSym + " -> " + symUpper) : (symUpper + " -> " + qSym),
 amount: String(amountUsdtOrRatio),
 from: signerAddr,
 to: cfg.v3SwapRouter || "0x1b81D678ffb9C0263b24A97847620C99d213eB14",
@@ -10600,7 +10667,7 @@ let v3PoolFeeBps = 25;
 const quoter = new ethers.Contract(cfg.v3QuoterV2 || "0xB048Bbc1Ee6b733FFfCFb9e9CeF7375518e25997", v3QuoterAbi, provider);
 const v2Router = new ethers.Contract(cfg.router, v2RouterAbi, signer);
 const tryV3ForPair = async (tIn, tOut, fullAmtWei) => {
-const singleJobs = [100, 500, 2500].map(async (fTier) => {
+const singleJobs = [100, 500, 2500, 10000].map(async (fTier) => {
 const pFeeBps = Math.round(fTier / 100);
 const ownerBps = takeFee ? 25 : 0;
 const fW = ownerBps > 0 ? fullAmtWei.mul(ownerBps).div(10000) : ethers.BigNumber.from(0);
@@ -10875,7 +10942,7 @@ setTimeout(() => fetchRealWeb3WalletBalances(signerAddr), 1500);
 return {
 txHash: txHash,
 filledOut: filledOutHuman,
-execPrice: currentChartLivePrice > 0 ? currentChartLivePrice : 0,
+execPrice: (typeof getSelectedExchangePrice === "function" && getSelectedExchangePrice(qSym) > 0) ? getSelectedExchangePrice(qSym) : (currentChartLivePrice > 0 ? currentChartLivePrice : 0),
 explorerUrl: rec.explorerUrl,
 routerMode: execMode
 };
@@ -15997,6 +16064,7 @@ if (mEl) mEl.innerText = "$0.0100";
 if (hEl) hEl.innerText = "$0.0103";
 if (lEl) lEl.innerText = "$0.0097";
 if (vEl) vEl.innerText = "$125.0K";
+if (typeof fitExchangePriceDisplay === "function") fitExchangePriceDisplay();
 return;
 }
 try {
@@ -16014,6 +16082,7 @@ if (mEl) mEl.innerText = pref + (lp * scale).toFixed(dp) + suf;
 if (hEl) hEl.innerText = pref + (hp * scale).toFixed(dp) + suf;
 if (lEl) lEl.innerText = pref + (lowP * scale).toFixed(dp) + suf;
 if (vEl) vEl.innerText = qv >= 1e9 ? ("$" + (qv / 1e9).toFixed(2) + "B") : (qv >= 1e6 ? ("$" + (qv / 1e6).toFixed(1) + "M") : ("$" + Math.round(qv / 1e3) + "K"));
+if (typeof fitExchangePriceDisplay === "function") fitExchangePriceDisplay();
 }
 } catch(e) {}
 }
@@ -16025,6 +16094,18 @@ window.currentExchangeQuote = parts[1] || "USDT";
 window.currentExchangePair = window.currentExchangeSymbol + "/" + window.currentExchangeQuote;
 const sel = document.getElementById("ex-pair-select");
 if (sel && sel.value !== window.currentExchangePair) sel.value = window.currentExchangePair;
+const qtyHdr = document.getElementById("ex-book-qty-hdr");
+if (qtyHdr) qtyHdr.innerText = "Qty(" + window.currentExchangeSymbol + ")";
+const portLbl = document.getElementById("ex-port-base-lbl");
+if (portLbl) portLbl.innerText = window.currentExchangeSymbol;
+const chartLbl = document.getElementById("ex-chart-pair-lbl");
+if (chartLbl) chartLbl.innerText = window.currentExchangePair;
+const quickP = (typeof getSelectedExchangePrice === "function") ? getSelectedExchangePrice() : 0;
+const mElQuick = document.getElementById("ex-mid-price");
+if (mElQuick && quickP > 0) {
+mElQuick.innerText = "$" + quickP.toFixed(window.currentExchangeSymbol === "SHINE" ? 4 : 2);
+if (typeof fitExchangePriceDisplay === "function") fitExchangePriceDisplay();
+}
 switchExchangeTab(currentExchangeTab);
 connectBinanceLiveStream(true);
 refreshExchangePair24hStats();
