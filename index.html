@@ -80,13 +80,21 @@ font {
   display: block;
   width: fit-content !important;
   max-width: 100% !important;
-  text-align: center !important;
-  font-family: 'JetBrains Mono', monospace !important;
+  text-align: left;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+  font-variant-numeric: tabular-nums !important;
   font-weight: 700 !important;
-  letter-spacing: 0.1px !important;
+  letter-spacing: -0.2px !important;
   line-height: 1.15 !important;
   white-space: nowrap !important;
   box-sizing: border-box !important;
+}
+.info-modal, .info-modal .modal-body, .info-modal .legend-item {
+  direction: ltr !important;
+}
+.info-modal .modal-title, .info-modal .modal-desc, .info-modal .legend-text, .info-modal p {
+  unicode-bidi: plaintext;
+  text-align: left !important;
 }
 #fiatCurrencyModal .fiat-modal-sheet,
 #globalLanguageModal .fiat-modal-sheet {
@@ -5068,9 +5076,6 @@ Warning: Withdrawing resets all upgraded slots above V1-L0 ($10) to 0 and stops 
         protectNode(root);
       }
       base.querySelectorAll(PROTECT_SELECTOR).forEach(protectNode);
-      if (document.documentElement.getAttribute('dir') === 'rtl') {
-        document.documentElement.setAttribute('dir', 'ltr');
-      }
       if (document.body && document.body.style.top && document.body.style.top !== '0px') {
         document.body.style.top = '0px';
       }
@@ -5091,10 +5096,6 @@ Warning: Withdrawing resets all upgraded slots above V1-L0 ($10) to 0 and stops 
         m.addedNodes.forEach(function(n) {
           if (n.nodeType === 1) pendingProtectRoots.add(n);
         });
-      } else if (m.type === 'attributes' && m.target === document.documentElement) {
-        if (document.documentElement.getAttribute('dir') === 'rtl') {
-          document.documentElement.setAttribute('dir', 'ltr');
-        }
       }
     }
     if (pendingProtectRoots.size > 0 && !protectObsQueued) {
@@ -5106,7 +5107,40 @@ Warning: Withdrawing resets all upgraded slots above V1-L0 ($10) to 0 and stops 
       });
     }
   });
-  gtObserver.observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['dir', 'class'] });
+  gtObserver.observe(document.documentElement, { childList: true, subtree: true });
+
+  function retriggerTranslateForModal(modalEl) {
+    try {
+      let lang = 'en';
+      try { lang = localStorage.getItem('shine_global_lang_v1') || 'en'; } catch (e) {}
+      if (!lang || lang === 'en' || !modalEl) return;
+      protectAllNodes(modalEl);
+      if (modalEl.dataset.gtDoneLang === lang) return;
+      modalEl.dataset.gtDoneLang = lang;
+      const combo = document.querySelector('#google_translate_element select.goog-te-combo');
+      if (!combo) return;
+      combo.value = 'en';
+      combo.dispatchEvent(new Event('change'));
+      setTimeout(function() {
+        protectAllNodes(document);
+        combo.value = lang;
+        combo.dispatchEvent(new Event('change'));
+        setTimeout(function() { protectAllNodes(document); }, 350);
+      }, 60);
+    } catch (e) {}
+  }
+
+  const origToggleModal = window.toggleModal;
+  if (typeof origToggleModal === 'function') {
+    window.toggleModal = function(modalId) {
+      const res = origToggleModal.apply(this, arguments);
+      const modalEl = modalId ? document.getElementById(modalId) : null;
+      if (modalEl && (modalEl.style.display === 'block' || modalEl.classList.contains('active'))) {
+        requestAnimationFrame(function() { retriggerTranslateForModal(modalEl); });
+      }
+      return res;
+    };
+  }
 
   const origRenderFiatList = window.renderFiatCurrencyList;
   if (typeof origRenderFiatList === 'function') {
@@ -5143,7 +5177,7 @@ Warning: Withdrawing resets all upgraded slots above V1-L0 ($10) to 0 and stops 
     setTimeout(function() { protectAllNodes(document); }, 700);
   };
 
-  // === 2. FIAT CURRENCY DISPLAY ALIGNMENT & SMALLER UNIT EVERYWHERE ===
+  // === 2. FIAT CURRENCY DISPLAY ALIGNMENT & BITGET-STYLE READABLE SIZE EVERYWHERE ===
   let measureCtx = null;
   function measureTextPx(text, el) {
     if (!el || !text) return 0;
@@ -5190,7 +5224,7 @@ Warning: Withdrawing resets all upgraded slots above V1-L0 ($10) to 0 and stops 
     return { prefixW: prefixW, digitsW: Math.max(24, fullW - prefixW), fullW: fullW };
   }
 
-  function alignFiatElUnderValue(fiatEl, valEl, alignMode, basePx) {
+  function alignFiatElUnderValue(fiatEl, valEl, alignMode, basePx, minPx) {
     if (!fiatEl || !valEl) return;
     fiatEl.classList.add('fiat-sub-label');
     fiatEl.style.width = 'fit-content';
@@ -5199,29 +5233,31 @@ Warning: Withdrawing resets all upgraded slots above V1-L0 ($10) to 0 and stops 
     fiatEl.style.marginRight = '0px';
     fiatEl.style.transform = 'none';
     const vm = measureValueMetrics(valEl);
-    const targetMaxW = Math.max(24, Math.min(vm.digitsW - 4, vm.digitsW * 0.88));
+    const parentEl = fiatEl.parentElement;
+    const parentW = (parentEl && parentEl.clientWidth > 40) ? (parentEl.clientWidth - 6) : 320;
+    const availW = Math.max(44, alignMode === 'left' ? (parentW - vm.prefixW - 2) : (parentW - 4));
     let fiatW = fiatEl.getClientRects && fiatEl.getClientRects().length > 0
       ? fiatEl.getBoundingClientRect().width
       : measureTextPx((fiatEl.innerText || '').trim(), fiatEl);
-    if (fiatW > targetMaxW && fiatW > 0) {
-      const scaled = Math.max(7.2, Math.floor((basePx * (targetMaxW / fiatW)) * 10) / 10);
+    if (fiatW > availW && fiatW > 0) {
+      const floorPx = Math.min(minPx || 10, basePx);
+      const scaled = Math.max(floorPx, Math.floor((basePx * (availW / fiatW)) * 10) / 10);
       fiatEl.style.fontSize = scaled + 'px';
-      fiatW = fiatEl.getClientRects && fiatEl.getClientRects().length > 0
-        ? fiatEl.getBoundingClientRect().width
-        : measureTextPx((fiatEl.innerText || '').trim(), fiatEl);
     }
-    const inset = Math.max(0, (vm.digitsW - fiatW) / 2);
     if (alignMode === 'right') {
+      fiatEl.style.textAlign = 'right';
       fiatEl.style.marginLeft = 'auto';
-      fiatEl.style.marginRight = Math.round(inset) + 'px';
+      fiatEl.style.marginRight = '0px';
     } else if (alignMode === 'center') {
+      fiatEl.style.textAlign = 'center';
       fiatEl.style.marginLeft = 'auto';
       fiatEl.style.marginRight = 'auto';
       if (vm.prefixW > 0) {
         fiatEl.style.transform = 'translateX(' + Math.round(vm.prefixW / 2) + 'px)';
       }
     } else {
-      fiatEl.style.marginLeft = Math.round(vm.prefixW + inset) + 'px';
+      fiatEl.style.textAlign = 'left';
+      fiatEl.style.marginLeft = Math.round(vm.prefixW) + 'px';
       fiatEl.style.marginRight = 'auto';
     }
   }
@@ -5231,12 +5267,12 @@ Warning: Withdrawing resets all upgraded slots above V1-L0 ($10) to 0 and stops 
     if (typeof origUpdateFiat === 'function') origUpdateFiat.apply(this, arguments);
     try {
       const specs = [
-        ['trust-main-balance-fiat-sub', 'trust-main-balance-val', 'left', 12],
-        ['realProfitFiatSub', 'realProfitValue', 'left', 9.5],
-        ['homeProfitFiatSub', 'homeProfitUsdt', 'right', 9],
-        ['homePassiveFiatSub', 'homePassiveIncomeVal', 'left', 10.5],
-        ['poster-profit-fiat-sub', 'poster-profit-val', 'center', 11],
-        ['posterCardTotalFiat', 'posterCardTotal', 'left', 9]
+        ['trust-main-balance-fiat-sub', 'trust-main-balance-val', 'left', 22, 16],
+        ['realProfitFiatSub', 'realProfitValue', 'left', 14.5, 11.5],
+        ['homeProfitFiatSub', 'homeProfitUsdt', 'right', 12.5, 10.5],
+        ['homePassiveFiatSub', 'homePassiveIncomeVal', 'left', 16.5, 13],
+        ['poster-profit-fiat-sub', 'poster-profit-val', 'center', 18, 13.5],
+        ['posterCardTotalFiat', 'posterCardTotal', 'left', 12.5, 10.5]
       ];
       specs.forEach(function(sp) {
         const fiatEl = document.getElementById(sp[0]);
@@ -5248,20 +5284,23 @@ Warning: Withdrawing resets all upgraded slots above V1-L0 ($10) to 0 and stops 
         if (unitSpan) {
           unitSpan.classList.add('notranslate');
           unitSpan.setAttribute('translate', 'no');
-          unitSpan.style.fontSize = '0.68em';
+          unitSpan.style.fontSize = '0.62em';
           unitSpan.style.fontWeight = '800';
           unitSpan.style.opacity = '0.82';
-          unitSpan.style.marginLeft = '3px';
+          unitSpan.style.marginLeft = '4px';
         }
-        alignFiatElUnderValue(fiatEl, valEl, sp[2], sp[3]);
+        alignFiatElUnderValue(fiatEl, valEl, sp[2], sp[3], sp[4]);
       });
     } catch (e) {}
   };
 
-  ['switchBotNavigation', 'renderWalletTabView', 'openPnlShareModal'].forEach(function(fnName) {
+  ['switchBotNavigation', 'renderWalletTabView', 'openPnlShareModal', 'preparePnlPosterCache'].forEach(function(fnName) {
     const origFn = window[fnName];
     if (typeof origFn === 'function') {
       window[fnName] = function() {
+        if (fnName === 'preparePnlPosterCache' && typeof window.updateAllFiatDisplays === 'function') {
+          window.updateAllFiatDisplays();
+        }
         const res = origFn.apply(this, arguments);
         requestAnimationFrame(function() {
           if (typeof window.updateAllFiatDisplays === 'function') window.updateAllFiatDisplays();
