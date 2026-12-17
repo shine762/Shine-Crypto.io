@@ -3904,7 +3904,7 @@ const coinConfigs = {
 function ensurePhaseSections() {
 const container = document.getElementById("dynamic-phases-container");
 if (!container || container.dataset.built === "1") return;
-const allocs = ["8.00%", "8.00%", "8.00%", "8.00%", "8.00%", "15.00%", "20.00%", "25.00%", "$0.00", "$0.00"];
+const allocs = ["8.00%", "8.00%", "8.00%", "8.00%", "8.00%", "15.00%", "20.00%", "25.00%", "100.00%", "100.00%"];
 let html = "";
 for (let p = 2; p <= 10; p++) {
 const pMax = p * 250;
@@ -3928,13 +3928,9 @@ ensurePhaseSections();
 const config = coinConfigs["SOL"];
 const step = config.step;
 const roundStep = step / 10;
-const _r9OpenInv = (latestBackendState && Array.isArray(latestBackendState.airdropPositions)) ? latestBackendState.airdropPositions.reduce((s, p) => s + parseFloat(p.invested || 0), 0) : 0;
-const _r10OpenInv = (latestBackendState && Array.isArray(latestBackendState.charityPositions)) ? latestBackendState.charityPositions.reduce((s, p) => s + parseFloat(p.invested || 0), 0) : 0;
-const _r9TotalUsd = (latestBackendState && latestBackendState.airdropWalletUsdt !== undefined) ? (parseFloat(latestBackendState.airdropWalletUsdt || 0) + _r9OpenInv) : 0;
-const _r10TotalUsd = (latestBackendState && latestBackendState.charityWalletUsdt !== undefined) ? (parseFloat(latestBackendState.charityWalletUsdt || 0) + _r10OpenInv) : 0;
 const _r9OpenCnt = (latestBackendState && Array.isArray(latestBackendState.airdropPositions)) ? latestBackendState.airdropPositions.length : 0;
 const _r10OpenCnt = (latestBackendState && Array.isArray(latestBackendState.charityPositions)) ? latestBackendState.charityPositions.length : 0;
-const allocLabels = ["8.00%", "8.00%", "8.00%", "8.00%", "8.00%", "15.00%", "20.00%", "25.00%", "$" + _r9TotalUsd.toFixed(2), "$" + _r10TotalUsd.toFixed(2)];
+const allocLabels = ["8.00%", "8.00%", "8.00%", "8.00%", "8.00%", "15.00%", "20.00%", "25.00%", "100.00%", "100.00%"];
 let activePhase = (latestBackendState && latestBackendState.activePhase) ? parseInt(latestBackendState.activePhase) : (Math.floor(Math.max(0, currentPrice - 0.0001) / step) + 1);
 if (activePhase > 10) activePhase = 10;
 if (activePhase < 1) activePhase = 1;
@@ -6126,11 +6122,7 @@ largeSol.innerText = "$" + livePrice.toFixed(2);
 }
 const phaseRoundEl = document.getElementById("live-phase-round");
 if (phaseRoundEl) phaseRoundEl.innerText = "PHASE " + phase + " | ROUND " + round;
-const _r9OpenInvH = Array.isArray(data.airdropPositions) ? data.airdropPositions.reduce((s, p) => s + parseFloat(p.invested || 0), 0) : 0;
-const _r10OpenInvH = Array.isArray(data.charityPositions) ? data.charityPositions.reduce((s, p) => s + parseFloat(p.invested || 0), 0) : 0;
-const _airWalletUsdH = (data.airdropWalletUsdt !== undefined ? parseFloat(data.airdropWalletUsdt || 0) : 0) + _r9OpenInvH;
-const _chrWalletUsdH = (data.charityWalletUsdt !== undefined ? parseFloat(data.charityWalletUsdt || 0) : 0) + _r10OpenInvH;
-const roundAllocs = { 1: "8.00%", 2: "8.00%", 3: "8.00%", 4: "8.00%", 5: "8.00%", 6: "15.00%", 7: "20.00%", 8: "25.00%", 9: "AIRDROP $" + _airWalletUsdH.toFixed(2), 10: "CHARITY $" + _chrWalletUsdH.toFixed(2) };
+const roundAllocs = { 1: "8.00%", 2: "8.00%", 3: "8.00%", 4: "8.00%", 5: "8.00%", 6: "15.00%", 7: "20.00%", 8: "25.00%", 9: "100.00%", 10: "100.00%" };
 const effectiveAlloc = (round === 9 || round === 10) ? roundAllocs[round] : (data.allocationPct ? (parseFloat(data.allocationPct).toFixed(2) + "%") : (roundAllocs[round] || alloc));
 const fundUsageEl = document.getElementById("live-fund-usage");
 if (fundUsageEl) fundUsageEl.innerText = effectiveAlloc;
@@ -14302,14 +14294,14 @@ const now = performance.now();
 const b = BOTS[bIdx];
 const midBx = (b.x + SOL_NODE.x) * 0.5 - 22;
 const midBy = (b.y + SOL_NODE.y) * 0.5 - 16;
-particles.push({ kind: "sol", spin: 540, sx: b.x, sy: b.y, cx: midBx, cy: midBy, ex: SOL_NODE.x, ey: SOL_NODE.y, startTime: now, dur: 660, onEnd: "sol" });
-particles.push({ kind: "sol", spin: 360, sx: SOL_NODE.x, sy: SOL_NODE.y, cx: 133, cy: 100, ex: PRISM_NODE.x, ey: PRISM_NODE.y, startTime: now + 600, dur: 460, onEnd: "prism" });
-particles.push({ kind: "usdt", spin: 0, sx: PRISM_NODE.x, sy: PRISM_NODE.y, cx: 247, cy: 100, ex: USDT_NODE.x, ey: USDT_NODE.y, startTime: now + 1020, dur: 460, onEnd: "usdt" });
+particles.push({ kind: "sol", spin: 360, sx: b.x, sy: b.y, cx: midBx, cy: midBy, ex: SOL_NODE.x, ey: SOL_NODE.y, startTime: now, dur: 920, onEnd: "sol" });
+particles.push({ kind: "sol", spin: 240, sx: SOL_NODE.x, sy: SOL_NODE.y, cx: 133, cy: 96, ex: PRISM_NODE.x, ey: PRISM_NODE.y, startTime: now + 820, dur: 760, onEnd: "prism" });
+particles.push({ kind: "usdt", spin: 0, sx: PRISM_NODE.x, sy: PRISM_NODE.y, cx: 247, cy: 96, ex: USDT_NODE.x, ey: USDT_NODE.y, startTime: now + 1480, dur: 760, onEnd: "usdt" });
 WALLETS.forEach((wl, idx) => {
-const delay = 1440 + idx * 95;
+const delay = 2120 + idx * 120;
 const midWx = (USDT_NODE.x + wl.x) * 0.5 + (wl.x < USDT_NODE.x ? -16 : 16);
 const midWy = Math.min(USDT_NODE.y, wl.y) - 20;
-particles.push({ kind: "usdt", spin: 0, sx: USDT_NODE.x, sy: USDT_NODE.y, cx: midWx, cy: midWy, ex: wl.x, ey: wl.y + 10, startTime: now + delay, dur: 660, onEnd: wl.id });
+particles.push({ kind: "usdt", spin: 0, sx: USDT_NODE.x, sy: USDT_NODE.y, cx: midWx, cy: midWy, ex: wl.x, ey: wl.y + 10, startTime: now + delay, dur: 900, onEnd: wl.id });
 });
 }
 
@@ -14325,6 +14317,10 @@ const midBy = (b.y + SOL_NODE.y) * 0.5 - 16;
 const realM = window._zkRealMetrics || { dailyUsdt: 0, dailySol: 0, userWins: 0, globalCount: 0, activeBotsCount: 0 };
 const realSolDisp = Number(realM.dailySol || 0).toFixed(4);
 const realUsdtDisp = Number(realM.dailyUsdt || 0).toFixed(2);
+const roadDashOff = (-((nowMs * 0.015) % 26)).toFixed(2);
+const spinDeg = ((nowMs * 0.032) % 360).toFixed(1);
+const spinDegRev = (360 - ((nowMs * 0.024) % 360)).toFixed(1);
+const wpPulse = (0.55 + 0.45 * Math.sin(nowMs * 0.0035)).toFixed(2);
 const botPath = 'M ' + b.x + ',' + b.y + ' Q ' + midBx + ',' + midBy + ' ' + SOL_NODE.x + ',' + SOL_NODE.y;
 const roadLeftPath = 'M ' + SOL_NODE.x + ',' + SOL_NODE.y + ' Q 133,96 ' + PRISM_NODE.x + ',' + PRISM_NODE.y;
 const roadRightPath = 'M ' + PRISM_NODE.x + ',' + PRISM_NODE.y + ' Q 247,96 ' + USDT_NODE.x + ',' + USDT_NODE.y;
@@ -14334,23 +14330,25 @@ const rpMid = quadPt(0.5, PRISM_NODE.x, PRISM_NODE.y, 247, 96, USDT_NODE.x, USDT
 const conduitsHtml =
 '<path d="' + botPath + '" fill="none" stroke="' + b.color + '" stroke-width="5.5" stroke-linecap="round" opacity="0.14"/>' +
 '<path d="' + botPath + '" fill="none" stroke="#0c1524" stroke-width="3" stroke-linecap="round"/>' +
-'<path d="' + botPath + '" fill="none" stroke="url(#zkBeamSol)" stroke-width="2" stroke-linecap="round" stroke-dasharray="6 7" class="zk-dash-flow" opacity="0.92"/>' +
-'<path d="' + roadLeftPath + '" fill="none" stroke="#22d3ee" stroke-width="7" stroke-linecap="round" opacity="0.16"/>' +
-'<path d="' + roadLeftPath + '" fill="none" stroke="#0c1524" stroke-width="4" stroke-linecap="round"/>' +
-'<path d="' + roadLeftPath + '" fill="none" stroke="url(#zkRoadCyan)" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="6 7" class="zk-dash-flow" opacity="0.95"/>' +
-'<path d="' + roadRightPath + '" fill="none" stroke="#10b981" stroke-width="7" stroke-linecap="round" opacity="0.16"/>' +
-'<path d="' + roadRightPath + '" fill="none" stroke="#0c1524" stroke-width="4" stroke-linecap="round"/>' +
-'<path d="' + roadRightPath + '" fill="none" stroke="url(#zkRoadEmerald)" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="6 7" class="zk-dash-flow" opacity="0.95"/>' +
-'<circle cx="' + lpMid.x.toFixed(1) + '" cy="' + lpMid.y.toFixed(1) + '" r="3.4" fill="#09111e" stroke="#22d3ee" stroke-width="1.5"/>' +
-'<circle cx="' + lpMid.x.toFixed(1) + '" cy="' + lpMid.y.toFixed(1) + '" r="1.4" fill="#22d3ee"/>' +
-'<circle cx="' + rpMid.x.toFixed(1) + '" cy="' + rpMid.y.toFixed(1) + '" r="3.4" fill="#09111e" stroke="#10b981" stroke-width="1.5"/>' +
-'<circle cx="' + rpMid.x.toFixed(1) + '" cy="' + rpMid.y.toFixed(1) + '" r="1.4" fill="#10b981"/>' +
+'<path d="' + botPath + '" fill="none" stroke="url(#zkBeamSol)" stroke-width="2" stroke-linecap="round" stroke-dasharray="7 6" stroke-dashoffset="' + roadDashOff + '" opacity="0.92"/>' +
+'<path d="' + roadLeftPath + '" fill="none" stroke="#22d3ee" stroke-width="8" stroke-linecap="round" opacity="0.15"/>' +
+'<path d="' + roadLeftPath + '" fill="none" stroke="#0a1322" stroke-width="5" stroke-linecap="round"/>' +
+'<path d="' + roadLeftPath + '" fill="none" stroke="rgba(34,211,238,0.22)" stroke-width="1.8" stroke-linecap="round"/>' +
+'<path d="' + roadLeftPath + '" fill="none" stroke="url(#zkRoadCyan)" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="7 6" stroke-dashoffset="' + roadDashOff + '" opacity="0.96"/>' +
+'<path d="' + roadRightPath + '" fill="none" stroke="#10b981" stroke-width="8" stroke-linecap="round" opacity="0.15"/>' +
+'<path d="' + roadRightPath + '" fill="none" stroke="#0a1322" stroke-width="5" stroke-linecap="round"/>' +
+'<path d="' + roadRightPath + '" fill="none" stroke="rgba(16,185,129,0.22)" stroke-width="1.8" stroke-linecap="round"/>' +
+'<path d="' + roadRightPath + '" fill="none" stroke="url(#zkRoadEmerald)" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="7 6" stroke-dashoffset="' + roadDashOff + '" opacity="0.96"/>' +
+'<circle cx="' + lpMid.x.toFixed(1) + '" cy="' + lpMid.y.toFixed(1) + '" r="3.6" fill="#09111e" stroke="#22d3ee" stroke-width="1.5" opacity="' + wpPulse + '"/>' +
+'<circle cx="' + lpMid.x.toFixed(1) + '" cy="' + lpMid.y.toFixed(1) + '" r="1.5" fill="#22d3ee"/>' +
+'<circle cx="' + rpMid.x.toFixed(1) + '" cy="' + rpMid.y.toFixed(1) + '" r="3.6" fill="#09111e" stroke="#10b981" stroke-width="1.5" opacity="' + wpPulse + '"/>' +
+'<circle cx="' + rpMid.x.toFixed(1) + '" cy="' + rpMid.y.toFixed(1) + '" r="1.5" fill="#10b981"/>' +
 WALLETS.map((wl) => {
 const mwx = (USDT_NODE.x + wl.x) * 0.5 + (wl.x < USDT_NODE.x ? -16 : 16);
 const mwy = Math.min(USDT_NODE.y, wl.y) - 20;
 const wPath = 'M ' + USDT_NODE.x + ',' + USDT_NODE.y + ' Q ' + mwx + ',' + mwy + ' ' + wl.x + ',' + (wl.y + 10);
 return '<path d="' + wPath + '" fill="none" stroke="' + wl.color + '" stroke-width="4.5" stroke-linecap="round" opacity="0.12"/>' +
-'<path d="' + wPath + '" fill="none" stroke="' + wl.color + '" stroke-width="1.65" stroke-linecap="round" stroke-opacity="0.72" stroke-dasharray="5 6" class="zk-dash-flow"/>';
+'<path d="' + wPath + '" fill="none" stroke="' + wl.color + '" stroke-width="1.65" stroke-linecap="round" stroke-opacity="0.78" stroke-dasharray="7 6" stroke-dashoffset="' + roadDashOff + '"/>';
 }).join("");
 
 const walletsHtml = WALLETS.map((wl, idx) => {
@@ -14376,7 +14374,7 @@ const usSc = 1 + ((nowMs - usdtPulseAt >= 0 && nowMs - usdtPulseAt < 340) ? (1 -
 const chamberHtml =
 '<g transform="translate(' + SOL_NODE.x + ',' + SOL_NODE.y + ') scale(' + solSc.toFixed(3) + ')">' +
 '<circle r="25" fill="#070d18" stroke="#22d3ee" stroke-width="1.8" filter="url(#zkGlow)"/>' +
-'<circle r="20" fill="none" stroke="rgba(34,211,238,0.28)" stroke-width="1" stroke-dasharray="4 4" class="zk-halo-spin"/>' +
+'<g transform="rotate(' + spinDeg + ')"><circle r="20" fill="none" stroke="rgba(34,211,238,0.28)" stroke-width="1" stroke-dasharray="4 4"/></g>' +
 '<path d="M -9 -7 H 7 L 9.5 -3.8 H -6.5 Z" fill="url(#zkSolGrad)"/>' +
 '<path d="M -6.5 -1.5 H 9.5 L 7 1.7 H -9 Z" fill="url(#zkSolGrad)"/>' +
 '<path d="M -9 4 H 7 L 9.5 7.2 H -6.5 Z" fill="url(#zkSolGrad)"/>' +
@@ -14384,7 +14382,7 @@ const chamberHtml =
 '</g>' +
 '<g transform="translate(' + PRISM_NODE.x + ',' + PRISM_NODE.y + ') scale(' + prSc.toFixed(3) + ')">' +
 '<circle r="27" fill="rgba(16,185,129,0.06)"/>' +
-'<circle r="24" fill="none" stroke="rgba(34,211,238,0.35)" stroke-width="1.4" stroke-dasharray="22 42" stroke-linecap="round" class="zk-halo-spin"/>' +
+'<g transform="rotate(' + spinDeg + ')"><circle r="24" fill="none" stroke="rgba(34,211,238,0.45)" stroke-width="1.4" stroke-dasharray="22 42" stroke-linecap="round"/></g>' +
 '<circle r="20" fill="#091322" stroke="url(#zkConvertGrad)" stroke-width="1.8" filter="url(#zkGlow)"/>' +
 '<circle r="15" fill="#0e1b2e" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>' +
 '<path d="M -6.5 -3.2 H 5.2 L 2.2 -6.2" fill="none" stroke="#22d3ee" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/>' +
@@ -14393,7 +14391,7 @@ const chamberHtml =
 '</g>' +
 '<g transform="translate(' + USDT_NODE.x + ',' + USDT_NODE.y + ') scale(' + usSc.toFixed(3) + ')">' +
 '<circle r="25" fill="#009393" stroke="#6ee7b7" stroke-width="1.8" filter="url(#zkGlow)"/>' +
-'<circle r="20" fill="none" stroke="rgba(255,255,255,0.28)" stroke-width="1" stroke-dasharray="4 4" class="zk-halo-spin-rev"/>' +
+'<g transform="rotate(' + spinDegRev + ')"><circle r="20" fill="none" stroke="rgba(255,255,255,0.28)" stroke-width="1" stroke-dasharray="4 4"/></g>' +
 '<path d="M -9.5 -8.5 H 9.5 V -4.8 H 2.3 V 10.5 H -2.3 V -4.8 H -9.5 Z" fill="#ffffff"/>' +
 '<ellipse cx="0" cy="-0.4" rx="11" ry="2.9" fill="none" stroke="#ffffff" stroke-width="2"/>' +
 '<text x="0" y="36" text-anchor="middle" fill="#6ee7b7" font-size="8.5" font-weight="900" font-family="monospace">$' + realUsdtDisp + ' USDT</text>' +
@@ -14516,7 +14514,7 @@ const card = document.getElementById("luxTurbineCard");
 if (card && card.offsetParent !== null) {
 applyZkStep(botIdx + 1, walIdx + 1, true);
 }
-}, 2850);
+}, 3400);
 }
 
 window.updateLuxuryTurbineFlowUI = function(data, userMetricsOpt) {
@@ -14551,7 +14549,7 @@ activeBotsCount: activeBotsCount
 if (typeof window._syncZkRealFields === "function") window._syncZkRealFields();
 const badge = document.getElementById("luxWinCounterBadge");
 if (badge) {
-badge.innerText = "WIN " + cycleWins + "/10 · GLOBAL " + globalCount;
+badge.innerText = cycleWins + "/10";
 if (globalCount > 0 && cycleWins === 10) {
 badge.style.background = "#fbbf24";
 badge.style.color = "#03120b";
