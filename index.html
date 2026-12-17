@@ -1332,46 +1332,46 @@ Root Owner Account
   </div>
 </div>
 <div id="exchangeTerminalOverlay" class="login-overlay" style="z-index: 16000; overflow-y: auto; padding: 18px 18px 25% 18px; position: fixed; top: 0; left: 0; width: 100%; min-height: 125%; height: auto; background: #0b0e14; box-sizing: border-box; display: none;">
-<div style="background: #11151e; border: 1px solid #1a202c; border-radius: 12px; padding: 10px 14px; margin: 0 auto 12px auto; width: 100%; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; font-family: monospace; text-align: center; box-sizing: border-box;">
-<div style="display: flex; align-items: center; justify-content: center;">
-<select id="ex-pair-select" onchange="switchExchangeSymbol(this.value)" style="background: transparent; border: none; color: #ffffff; font-size: 12px; font-weight: 900; font-family: monospace; padding: 0; outline: none; cursor: pointer; text-align: center;">
+<div style="background: #11151e; border: 1px solid #1a202c; border-radius: 12px; padding: 10px 12px; margin: 0 auto 12px auto; width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px; font-family: monospace; box-sizing: border-box; overflow: hidden;">
+<div style="display: flex; align-items: center; justify-content: flex-start; flex-shrink: 0;">
+<select id="ex-pair-select" onchange="switchExchangeSymbol(this.value)" style="background: transparent; border: none; color: #ffffff; font-size: clamp(12.5px, 3.6vw, 14px); font-weight: 900; font-family: monospace; padding: 0; outline: none; cursor: pointer; text-align: left;">
 <option value="SOL/USDT" style="background: #11151e; color: #ffffff;">SOL/USDT</option>
 <option value="BNB/USDT" style="background: #11151e; color: #ffffff;">BNB/USDT</option>
 <option value="ETH/USDT" style="background: #11151e; color: #ffffff;">ETH/USDT</option>
 <option value="BTC/USDT" style="background: #11151e; color: #ffffff;">BTC/USDT</option>
+<option value="SHINE/USDT" style="background: #11151e; color: #ffffff;">SHINE/USDT</option>
 </select>
 </div>
-<div style="display: flex; align-items: center; justify-content: center; border-left: 1px solid rgba(255,255,255,0.05);">
-<span style="color: #00c087; font-size: 12px; font-weight: 900; letter-spacing: 0.4px;">SPOT</span>
+<div style="width: 1px; height: 14px; background: rgba(255,255,255,0.08); flex-shrink: 0;"></div>
+<div style="display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+<span style="color: #00c087; font-size: 10.5px; font-weight: 900; letter-spacing: 0.4px; white-space: nowrap;">SPOT</span>
 </div>
-<div style="display: flex; align-items: center; justify-content: center; border-left: 1px solid rgba(255,255,255,0.05);">
-<span id="ex-header-wallet-usdt" style="color: #ffffff; font-size: 12px; font-weight: 900; font-family: monospace; white-space: nowrap;">0.00 USDT</span>
-</div>
-<div id="ex-wallet-btn" onclick="openConnectModal()" style="display: flex; align-items: center; justify-content: center; gap: 4px; border-left: 1px solid rgba(255,255,255,0.05); color: #00c087; font-size: 12px; font-weight: 900; font-family: monospace; cursor: pointer; white-space: nowrap;">
-<i class="notranslate material-icons" style="font-size: 14px; color: #00c087;" translate="no">account_balance_wallet</i>
-<span id="ex-wallet-btn-text">CONNECT</span>
-</div>
-</div>
-<div style="background: #11151e; border: 1px solid #1a202c; border-radius: 12px; padding: 10px 14px; margin: 0 auto 16px auto; width: 100%; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; font-family: monospace; text-align: center; box-sizing: border-box;">
-<div style="display: flex; flex-direction: column; align-items: center;">
-<div style="color: #64748b; font-size: 10px; font-weight: 800; text-transform: uppercase;">24h High</div>
-<div id="ex-high-24h" style="color: #ffffff; font-size: 12px; font-weight: 900; margin-top: 3px;">$0.00</div>
-</div>
-<div style="display: flex; flex-direction: column; align-items: center; border-left: 1px solid rgba(255,255,255,0.05);">
-<div style="color: #64748b; font-size: 10px; font-weight: 800; text-transform: uppercase;">24h Low</div>
-<div id="ex-low-24h" style="color: #ffffff; font-size: 12px; font-weight: 900; margin-top: 3px;">$0.00</div>
-</div>
-<div style="display: flex; flex-direction: column; align-items: center; border-left: 1px solid rgba(255,255,255,0.05);">
-<div style="color: #64748b; font-size: 10px; font-weight: 800; text-transform: uppercase; white-space: nowrap;">24H Vol</div>
-<div id="ex-vol-24h" style="color: #ffffff; font-size: 12px; font-weight: 900; margin-top: 3px;">0</div>
-</div>
-<div style="display: flex; flex-direction: column; align-items: center; border-left: 1px solid rgba(255,255,255,0.05);">
-<div style="color: #64748b; font-size: 10px; font-weight: 800; text-transform: uppercase;">Buyers</div>
-<div id="ex-buyers-count" style="color: #00c087; font-size: 12px; font-weight: 900; margin-top: 3px;">50% BUY</div>
+<div style="width: 1px; height: 14px; background: rgba(255,255,255,0.08); flex-shrink: 0;"></div>
+<div id="ex-wallet-btn" onclick="openConnectModal()" style="display: flex; align-items: center; justify-content: flex-end; gap: 5px; color: #00c087; font-size: clamp(11px, 3.1vw, 12.5px); font-weight: 900; font-family: monospace; cursor: pointer; white-space: nowrap; min-width: 0; flex-shrink: 0;">
+<span id="ex-wallet-btn-icon" style="display: inline-flex; align-items: center; flex-shrink: 0;"><i class="notranslate material-icons" style="font-size: 15px; color: #00c087;" translate="no">account_balance_wallet</i></span>
+<span id="ex-wallet-btn-text" style="white-space: nowrap;">CONNECT</span>
 </div>
 </div>
-<div style="display: grid; grid-template-columns: 1.15fr 1fr; gap: 14px; align-items: start; min-height: auto;">
-<div style="display: flex; flex-direction: column; justify-content: space-between; gap: 12px; height: 100%;">
+<div style="background: #11151e; border: 1px solid #1a202c; border-radius: 12px; padding: 10px 8px; margin: 0 auto 16px auto; width: 100%; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; font-family: monospace; text-align: center; box-sizing: border-box; overflow: hidden;">
+<div style="display: flex; flex-direction: column; align-items: center; min-width: 0;">
+<div style="color: #64748b; font-size: 9.5px; font-weight: 800; text-transform: uppercase;">24h High</div>
+<div id="ex-high-24h" style="color: #ffffff; font-size: 12px; font-weight: 900; margin-top: 3px; white-space: nowrap; max-width: 100%; overflow: hidden;">$0.00</div>
+</div>
+<div style="display: flex; flex-direction: column; align-items: center; border-left: 1px solid rgba(255,255,255,0.05); min-width: 0;">
+<div style="color: #64748b; font-size: 9.5px; font-weight: 800; text-transform: uppercase;">24h Low</div>
+<div id="ex-low-24h" style="color: #ffffff; font-size: 12px; font-weight: 900; margin-top: 3px; white-space: nowrap; max-width: 100%; overflow: hidden;">$0.00</div>
+</div>
+<div style="display: flex; flex-direction: column; align-items: center; border-left: 1px solid rgba(255,255,255,0.05); min-width: 0;">
+<div style="color: #64748b; font-size: 9.5px; font-weight: 800; text-transform: uppercase; white-space: nowrap;">24H Vol</div>
+<div id="ex-vol-24h" style="color: #ffffff; font-size: 12px; font-weight: 900; margin-top: 3px; white-space: nowrap; max-width: 100%; overflow: hidden;">0</div>
+</div>
+<div style="display: flex; flex-direction: column; align-items: center; border-left: 1px solid rgba(255,255,255,0.05); min-width: 0;">
+<div style="color: #64748b; font-size: 9.5px; font-weight: 800; text-transform: uppercase;">Buyers</div>
+<div id="ex-buyers-count" style="color: #00c087; font-size: 11px; font-weight: 900; margin-top: 3px; white-space: nowrap; max-width: 100%; overflow: hidden;">50% BUY</div>
+</div>
+</div>
+<div style="display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); gap: 10px; align-items: start; min-height: auto; width: 100%; box-sizing: border-box;">
+<div style="display: flex; flex-direction: column; justify-content: space-between; gap: 12px; height: 100%; min-width: 0;">
 <div style="display: flex; background: #151a24; border-radius: 8px; padding: 3px;">
 <button id="ex-tab-buy" onclick="switchExchangeTab('BUY')" style="flex: 1; background: #00c087; color: #000; border: none; padding: 9px 0; border-radius: 6px; font-weight: 900; font-size: 12px; cursor: pointer;">Buy</button>
 <button id="ex-tab-sell" onclick="switchExchangeTab('SELL')" style="flex: 1; background: transparent; color: #757575; border: none; padding: 9px 0; border-radius: 6px; font-weight: 900; font-size: 12px; cursor: pointer;">Sell</button>
@@ -1473,33 +1473,33 @@ Buy SOL
 </div>
 <span id="ex-signal-action-badge" style="background: rgba(0, 192, 135, 0.2); color: #00c087; border: 1px solid #00c087; padding: 2px 7px; border-radius: 4px; font-size: 10px; font-weight: 900; font-family: monospace;">STRONG BUY</span>
 </div>
-<div style="display: flex; flex-direction: column; gap: 5px; font-family: monospace; font-size: 11px; padding-top: 4px;">
-<div style="display: flex; justify-content: space-between; align-items: center;">
-<span style="color: #8c8ca1;">ENTRY (BUY HERE):</span>
-<span id="ex-signal-entry-val" style="color: #00c087; font-weight: 900;">$0.00</span>
+<div style="display: flex; flex-direction: column; gap: 5px; font-family: monospace; font-size: 10px; padding-top: 4px; min-width: 0;">
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 4px; flex-wrap: wrap;">
+<span style="color: #8c8ca1; white-space: nowrap;">ENTRY:</span>
+<span id="ex-signal-entry-val" style="color: #00c087; font-weight: 900; white-space: nowrap; font-size: 10px;">$0.00</span>
 </div>
-<div style="display: flex; justify-content: space-between; align-items: center;">
-<span style="color: #8c8ca1;">TARGET (SELL HERE):</span>
-<span id="ex-signal-target-val" style="color: #FFD700; font-weight: 900;">$0.00 (+1.2%)</span>
-</div>
-</div>
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 4px; flex-wrap: wrap;">
+<span style="color: #8c8ca1; white-space: nowrap;">TARGET:</span>
+<span id="ex-signal-target-val" style="color: #FFD700; font-weight: 900; white-space: nowrap; font-size: 10px;">$0.00 (+1.2%)</span>
 </div>
 </div>
-<div style="background: #11151e; border: 1px solid #1a202c; border-radius: 8px; padding: 14px 10px; display: flex; flex-direction: column; justify-content: space-between; gap: 8px; box-sizing: border-box; height: 100%;">
-<div style="display: flex; flex-direction: column; gap: 6px;">
-<div style="display: flex; justify-content: space-between; font-size: 10px; color: #64748b; font-weight: 700; text-transform: uppercase;">
+</div>
+</div>
+<div style="background: #11151e; border: 1px solid #1a202c; border-radius: 8px; padding: 12px 8px; display: flex; flex-direction: column; justify-content: space-between; gap: 8px; box-sizing: border-box; height: 100%; min-width: 0; overflow: hidden;">
+<div style="display: flex; flex-direction: column; gap: 6px; min-width: 0;">
+<div style="display: flex; justify-content: space-between; font-size: 9.5px; color: #64748b; font-weight: 700; text-transform: uppercase; gap: 4px;">
 <span>Price(USDT)</span>
-<span>Qty(SOL)</span>
+<span id="ex-book-qty-hdr">Qty(SOL)</span>
 </div>
-<div id="ex-asks-book" style="display: flex; flex-direction: column; gap: 5px; font-family: monospace; font-size: 13px; font-weight: 700;"></div>
+<div id="ex-asks-book" style="display: flex; flex-direction: column; gap: 5px; font-family: monospace; font-size: 12px; font-weight: 700; min-width: 0;"></div>
 </div>
-<div style="padding: 10px 0; text-align: center; border-top: 1px solid #1a202c; border-bottom: 1px solid #1a202c; margin: 2px 0;">
-<div id="ex-mid-price" style="font-size: 22px; font-weight: 900; color: #00c087; font-family: monospace; letter-spacing: 0.5px;">$0.00</div>
+<div style="padding: 10px 0; text-align: center; border-top: 1px solid #1a202c; border-bottom: 1px solid #1a202c; margin: 2px 0; min-width: 0; overflow: hidden;">
+<div id="ex-mid-price" style="font-size: 21px; font-weight: 900; color: #00c087; font-family: monospace; letter-spacing: 0.3px; white-space: nowrap; max-width: 100%; overflow: hidden; line-height: 1.15;">$0.00</div>
 </div>
-<div style="display: flex; flex-direction: column; gap: 6px;">
-<div id="ex-bids-book" style="display: flex; flex-direction: column; gap: 5px; font-family: monospace; font-size: 13px; font-weight: 700;"></div>
+<div style="display: flex; flex-direction: column; gap: 6px; min-width: 0;">
+<div id="ex-bids-book" style="display: flex; flex-direction: column; gap: 5px; font-family: monospace; font-size: 12px; font-weight: 700; min-width: 0;"></div>
 </div>
-<div style="border-top: 1px solid #1a202c; padding-top: 10px; display: flex; flex-direction: column; gap: 8px; margin-top: auto;">
+<div style="border-top: 1px solid #1a202c; padding-top: 10px; display: flex; flex-direction: column; gap: 8px; margin-top: auto; min-width: 0;">
 <div style="background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.05); border-radius: 6px; padding: 8px;">
 <div style="color: #64748b; font-size: 9px; text-transform: uppercase; font-weight: bold; margin-bottom: 4px;">Portfolio Assets</div>
 <div style="display: flex; justify-content: space-between; font-size: 11px; font-family: monospace;">
@@ -1507,7 +1507,7 @@ Buy SOL
 <span id="ex-port-usdt" style="color: #fff; font-weight: bold;">$0.00</span>
 </div>
 <div style="display: flex; justify-content: space-between; font-size: 11px; font-family: monospace; margin-top: 2px;">
-<span style="color: #8c8ca1;">SOL</span>
+<span id="ex-port-base-lbl" style="color: #8c8ca1;">SOL</span>
 <span id="ex-port-sol" style="color: #00c087; font-weight: bold;">0.0000</span>
 </div>
 </div>
@@ -1570,7 +1570,7 @@ Buy SOL
 <div class="interval-btn" id="tint-1d" onclick="changeTradeInterval('1d')">1D</div>
 </div>
 <div style="display: flex; align-items: center; gap: 8px;">
-<span style="color: #00e5ff; font-size: 11px; font-family: monospace; font-weight: 800;">SOL/USDT</span>
+<span id="ex-chart-pair-lbl" style="color: #00e5ff; font-size: 11px; font-family: monospace; font-weight: 800;">SOL/USDT</span>
 <i class="notranslate material-icons" onclick="toggleTradeChartVisibility()" style="color: #8c8ca1; font-size: 18px; cursor: pointer;" translate="no">close</i>
 </div>
 </div>
@@ -4084,134 +4084,134 @@ Each trade slot requires 10 USDT. Subscribing with 10 USDT opens 1 slot; 20 USDT
 </div>
 <div style="color: #ffffff; font-size: 13px; font-weight: 900; letter-spacing: 0.5px;">CHOOSE MASTER STRATEGY (12 BOTS):</div>
 <div style="display: flex; flex-direction: column; gap: 10px;">
-<div style="background: #11151e; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 8px;">
-<div style="display: flex; justify-content: space-between; align-items: center;">
-<div style="display: flex; align-items: center; gap: 6px;">
-<span style="color: #ffffff; font-weight: 900; font-size: 14px;">1. VELOCITY DCA (HOME BOT)</span>
-<span style="background: rgba(0, 229, 255, 0.12); color: #00e5ff; padding: 2px 6px; border-radius: 4px; font-size: 9px; font-weight: 800;">MASTER DCA</span>
+<div style="background: #11151e; border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 8px;">
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: nowrap;">
+<div style="display: flex; align-items: center; gap: 4px; min-width: 0; flex: 1; flex-wrap: nowrap;">
+<span style="color: #ffffff; font-weight: 900; font-size: clamp(9.2px, 2.55vw, 11.5px); letter-spacing: -0.3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">1. VELOCITY DCA (HOME BOT)</span>
+<span style="background: rgba(0, 229, 255, 0.12); color: #00e5ff; padding: 2px 5px; border-radius: 4px; font-size: 8px; font-weight: 800; white-space: nowrap; flex-shrink: 0;">MASTER DCA</span>
 </div>
-<span style="color: #00c087; font-weight: 900; font-size: 12px; font-family: monospace;">WIN RATE: 99%</span>
+<span style="color: #00c087; font-weight: 900; font-size: clamp(10px, 2.8vw, 11.5px); font-family: monospace; white-space: nowrap; flex-shrink: 0;">WIN RATE: 99%</span>
 </div>
 <div style="color: #718096; font-size: 11px; line-height: 1.4;">Institutional 10-phase DCA grid system with automated trailing stop loss. Highest capital security.</div>
 <button onclick="executeCopySubscription('VELOCITY_DCA')" style="width: 100%; background: #00c087; color: #000; border: none; padding: 11px 0; border-radius: 8px; font-weight: 900; font-size: 12px; cursor: pointer; margin-top: 4px;">COPY VELOCITY DCA</button>
 </div>
-<div style="background: #11151e; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 8px;">
-<div style="display: flex; justify-content: space-between; align-items: center;">
-<div style="display: flex; align-items: center; gap: 6px;">
-<span style="color: #ffffff; font-weight: 900; font-size: 14px;">2. APEX MICRO SCALPER</span>
-<span style="background: rgba(0, 210, 255, 0.12); color: #00d2ff; padding: 2px 6px; border-radius: 4px; font-size: 9px; font-weight: 800;">FAST SCALP</span>
+<div style="background: #11151e; border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 8px;">
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: nowrap;">
+<div style="display: flex; align-items: center; gap: 4px; min-width: 0; flex: 1; flex-wrap: nowrap;">
+<span style="color: #ffffff; font-weight: 900; font-size: clamp(10.5px, 2.9vw, 12.5px); letter-spacing: -0.2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">2. APEX MICRO SCALPER</span>
+<span style="background: rgba(0, 210, 255, 0.12); color: #00d2ff; padding: 2px 5px; border-radius: 4px; font-size: 8px; font-weight: 800; white-space: nowrap; flex-shrink: 0;">FAST SCALP</span>
 </div>
-<span style="color: #00c087; font-weight: 900; font-size: 12px; font-family: monospace;">WIN RATE: 98%</span>
+<span style="color: #00c087; font-weight: 900; font-size: clamp(10px, 2.8vw, 11.5px); font-family: monospace; white-space: nowrap; flex-shrink: 0;">WIN RATE: 98%</span>
 </div>
 <div style="color: #718096; font-size: 11px; line-height: 1.4;">High-frequency scalper executing micro-dip entries every $0.50 with rapid exits. 15-30 daily trades.</div>
 <button onclick="executeCopySubscription('APEX_SCALPER')" style="width: 100%; background: #00d2ff; color: #000; border: none; padding: 11px 0; border-radius: 8px; font-weight: 900; font-size: 12px; cursor: pointer; margin-top: 4px;">COPY APEX SCALPER</button>
 </div>
-<div style="background: #11151e; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 8px;">
-<div style="display: flex; justify-content: space-between; align-items: center;">
-<div style="display: flex; align-items: center; gap: 6px;">
-<span style="color: #ffffff; font-weight: 900; font-size: 14px;">3. QUANTUM PULSE</span>
-<span style="background: rgba(255, 215, 0, 0.12); color: #FFD700; padding: 2px 6px; border-radius: 4px; font-size: 9px; font-weight: 800;">WAVE RUNNER</span>
+<div style="background: #11151e; border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 8px;">
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: nowrap;">
+<div style="display: flex; align-items: center; gap: 4px; min-width: 0; flex: 1; flex-wrap: nowrap;">
+<span style="color: #ffffff; font-weight: 900; font-size: clamp(11.5px, 3.2vw, 13px); letter-spacing: -0.1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">3. QUANTUM PULSE</span>
+<span style="background: rgba(255, 215, 0, 0.12); color: #FFD700; padding: 2px 5px; border-radius: 4px; font-size: 8px; font-weight: 800; white-space: nowrap; flex-shrink: 0;">WAVE RUNNER</span>
 </div>
-<span style="color: #00c087; font-weight: 900; font-size: 12px; font-family: monospace;">WIN RATE: 96%</span>
+<span style="color: #00c087; font-weight: 900; font-size: clamp(10px, 2.8vw, 11.5px); font-family: monospace; white-space: nowrap; flex-shrink: 0;">WIN RATE: 96%</span>
 </div>
 <div style="color: #718096; font-size: 11px; line-height: 1.4;">Mid-wave $2.20+ dip harvester. 50% quick-profit exit and 50% deep recovery runner to pre-dump high.</div>
 <button onclick="executeCopySubscription('QUANTUM_PULSE')" style="width: 100%; background: #FFD700; color: #000; border: none; padding: 11px 0; border-radius: 8px; font-weight: 900; font-size: 12px; cursor: pointer; margin-top: 4px;">COPY QUANTUM PULSE</button>
 </div>
-<div style="background: #11151e; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 8px;">
-<div style="display: flex; justify-content: space-between; align-items: center;">
-<div style="display: flex; align-items: center; gap: 6px;">
-<span style="color: #ffffff; font-weight: 900; font-size: 14px;">4. TITAN ABYSS</span>
-<span style="background: rgba(255, 45, 120, 0.12); color: #ff2d78; padding: 2px 6px; border-radius: 4px; font-size: 9px; font-weight: 800;">DEEP SNIPER</span>
+<div style="background: #11151e; border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 8px;">
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: nowrap;">
+<div style="display: flex; align-items: center; gap: 4px; min-width: 0; flex: 1; flex-wrap: nowrap;">
+<span style="color: #ffffff; font-weight: 900; font-size: clamp(11.5px, 3.2vw, 13px); letter-spacing: -0.1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">4. TITAN ABYSS</span>
+<span style="background: rgba(255, 45, 120, 0.12); color: #ff2d78; padding: 2px 5px; border-radius: 4px; font-size: 8px; font-weight: 800; white-space: nowrap; flex-shrink: 0;">DEEP SNIPER</span>
 </div>
-<span style="color: #00c087; font-weight: 900; font-size: 12px; font-family: monospace;">WIN RATE: 94%</span>
+<span style="color: #00c087; font-weight: 900; font-size: clamp(10px, 2.8vw, 11.5px); font-family: monospace; white-space: nowrap; flex-shrink: 0;">WIN RATE: 94%</span>
 </div>
 <div style="color: #718096; font-size: 11px; line-height: 1.4;">Deep crash $3.20+ liquidity sniper. Enters bottom floor exclusively upon confirmed 70% whale orderflow.</div>
 <button onclick="executeCopySubscription('TITAN_ABYSS')" style="width: 100%; background: #ff2d78; color: #fff; border: none; padding: 11px 0; border-radius: 8px; font-weight: 900; font-size: 12px; cursor: pointer; margin-top: 4px;">COPY TITAN ABYSS</button>
 </div>
-<div style="background: #11151e; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 8px;">
-<div style="display: flex; justify-content: space-between; align-items: center;">
-<div style="display: flex; align-items: center; gap: 6px;">
-<span style="color: #ffffff; font-weight: 900; font-size: 14px;">5. HYPER TITAN</span>
-<span style="background: rgba(0, 229, 255, 0.12); color: #00e5ff; padding: 2px 6px; border-radius: 4px; font-size: 9px; font-weight: 800;">MACRO WAVE</span>
+<div style="background: #11151e; border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 8px;">
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: nowrap;">
+<div style="display: flex; align-items: center; gap: 4px; min-width: 0; flex: 1; flex-wrap: nowrap;">
+<span style="color: #ffffff; font-weight: 900; font-size: clamp(11.5px, 3.2vw, 13px); letter-spacing: -0.1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">5. HYPER TITAN</span>
+<span style="background: rgba(0, 229, 255, 0.12); color: #00e5ff; padding: 2px 5px; border-radius: 4px; font-size: 8px; font-weight: 800; white-space: nowrap; flex-shrink: 0;">MACRO WAVE</span>
 </div>
-<span style="color: #00c087; font-weight: 900; font-size: 12px; font-family: monospace;">WIN RATE: 96%</span>
+<span style="color: #00c087; font-weight: 900; font-size: clamp(10px, 2.8vw, 11.5px); font-family: monospace; white-space: nowrap; flex-shrink: 0;">WIN RATE: 96%</span>
 </div>
 <div style="color: #718096; font-size: 11px; line-height: 1.4;">High-momentum $0.90+ dip hunter with 3-stage dynamic trailing profit capture across major waves.</div>
 <button onclick="executeCopySubscription('HYPER_TITAN')" style="width: 100%; background: #00e5ff; color: #000; border: none; padding: 11px 0; border-radius: 8px; font-weight: 900; font-size: 12px; cursor: pointer; margin-top: 4px;">COPY HYPER TITAN</button>
 </div>
-<div style="background: #11151e; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 8px;">
-<div style="display: flex; justify-content: space-between; align-items: center;">
-<div style="display: flex; align-items: center; gap: 6px;">
-<span style="color: #ffffff; font-weight: 900; font-size: 14px;">6. TITAN SINGULARITY</span>
-<span style="background: rgba(224, 64, 251, 0.15); color: #e040fb; padding: 2px 6px; border-radius: 4px; font-size: 9px; font-weight: 800;">APEX ELITE</span>
+<div style="background: #11151e; border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 8px;">
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: nowrap;">
+<div style="display: flex; align-items: center; gap: 4px; min-width: 0; flex: 1; flex-wrap: nowrap;">
+<span style="color: #ffffff; font-weight: 900; font-size: clamp(10.5px, 2.9vw, 12.5px); letter-spacing: -0.2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">6. TITAN SINGULARITY</span>
+<span style="background: rgba(224, 64, 251, 0.15); color: #e040fb; padding: 2px 5px; border-radius: 4px; font-size: 8px; font-weight: 800; white-space: nowrap; flex-shrink: 0;">APEX ELITE</span>
 </div>
-<span style="color: #00c087; font-weight: 900; font-size: 12px; font-family: monospace;">WIN RATE: 97%</span>
+<span style="color: #00c087; font-weight: 900; font-size: clamp(10px, 2.8vw, 11.5px); font-family: monospace; white-space: nowrap; flex-shrink: 0;">WIN RATE: 97%</span>
 </div>
 <div style="color: #718096; font-size: 11px; line-height: 1.4;">Premier $1.20+ deep swing engine engineered for maximum per-trade yield with strict floor protection.</div>
 <button onclick="executeCopySubscription('SINGULARITY')" style="width: 100%; background: #e040fb; color: #fff; border: none; padding: 11px 0; border-radius: 8px; font-weight: 900; font-size: 12px; cursor: pointer; margin-top: 4px;">COPY TITAN SINGULARITY</button>
 </div>
-<div style="background: #11151e; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 8px;">
-<div style="display: flex; justify-content: space-between; align-items: center;">
-<div style="display: flex; align-items: center; gap: 6px;">
-<span style="color: #ffffff; font-weight: 900; font-size: 14px;">7. SOVEREIGN ALPHA</span>
-<span style="background: rgba(16, 185, 129, 0.14); color: #10b981; padding: 2px 6px; border-radius: 4px; font-size: 9px; font-weight: 800;">VIP ELITE</span>
+<div style="background: #11151e; border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 8px;">
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: nowrap;">
+<div style="display: flex; align-items: center; gap: 4px; min-width: 0; flex: 1; flex-wrap: nowrap;">
+<span style="color: #ffffff; font-weight: 900; font-size: clamp(10.5px, 2.9vw, 12.5px); letter-spacing: -0.2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">7. SOVEREIGN ALPHA</span>
+<span style="background: rgba(16, 185, 129, 0.14); color: #10b981; padding: 2px 5px; border-radius: 4px; font-size: 8px; font-weight: 800; white-space: nowrap; flex-shrink: 0;">VIP ELITE</span>
 </div>
-<span style="color: #00c087; font-weight: 900; font-size: 12px; font-family: monospace;">WIN RATE: 97%</span>
+<span style="color: #00c087; font-weight: 900; font-size: clamp(10px, 2.8vw, 11.5px); font-family: monospace; white-space: nowrap; flex-shrink: 0;">WIN RATE: 97%</span>
 </div>
 <div style="color: #718096; font-size: 11px; line-height: 1.4;">Captures $1.40+ volatility dips with institutional 3-stage trailing protection and clean profit routing.</div>
 <button onclick="executeCopySubscription('SOVEREIGN_ALPHA')" style="width: 100%; background: #10b981; color: #000; border: none; padding: 11px 0; border-radius: 8px; font-weight: 900; font-size: 12px; cursor: pointer; margin-top: 4px;">COPY SOVEREIGN ALPHA</button>
 </div>
-<div style="background: #11151e; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 8px;">
-<div style="display: flex; justify-content: space-between; align-items: center;">
-<div style="display: flex; align-items: center; gap: 6px;">
-<span style="color: #ffffff; font-weight: 900; font-size: 14px;">8. OBSIDIAN ORACLE</span>
-<span style="background: rgba(129, 140, 248, 0.14); color: #818cf8; padding: 2px 6px; border-radius: 4px; font-size: 9px; font-weight: 800;">VIP ORACLE</span>
+<div style="background: #11151e; border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 8px;">
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: nowrap;">
+<div style="display: flex; align-items: center; gap: 4px; min-width: 0; flex: 1; flex-wrap: nowrap;">
+<span style="color: #ffffff; font-weight: 900; font-size: clamp(10.5px, 2.9vw, 12.5px); letter-spacing: -0.2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">8. OBSIDIAN ORACLE</span>
+<span style="background: rgba(129, 140, 248, 0.14); color: #818cf8; padding: 2px 5px; border-radius: 4px; font-size: 8px; font-weight: 800; white-space: nowrap; flex-shrink: 0;">VIP ORACLE</span>
 </div>
-<span style="color: #00c087; font-weight: 900; font-size: 12px; font-family: monospace;">WIN RATE: 97%</span>
+<span style="color: #00c087; font-weight: 900; font-size: clamp(10px, 2.8vw, 11.5px); font-family: monospace; white-space: nowrap; flex-shrink: 0;">WIN RATE: 97%</span>
 </div>
 <div style="color: #718096; font-size: 11px; line-height: 1.4;">Targets $1.80+ deeper pullbacks with precision rebound trigger and adaptive trailing profit lock.</div>
 <button onclick="executeCopySubscription('OBSIDIAN_ORACLE')" style="width: 100%; background: #818cf8; color: #000; border: none; padding: 11px 0; border-radius: 8px; font-weight: 900; font-size: 12px; cursor: pointer; margin-top: 4px;">COPY OBSIDIAN ORACLE</button>
 </div>
-<div style="background: #11151e; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 8px;">
-<div style="display: flex; justify-content: space-between; align-items: center;">
-<div style="display: flex; align-items: center; gap: 6px;">
-<span style="color: #ffffff; font-weight: 900; font-size: 14px;">9. IMPERIAL NEXUS</span>
-<span style="background: rgba(251, 113, 133, 0.14); color: #fb7185; padding: 2px 6px; border-radius: 4px; font-size: 9px; font-weight: 800;">VIP NEXUS</span>
+<div style="background: #11151e; border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 8px;">
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: nowrap;">
+<div style="display: flex; align-items: center; gap: 4px; min-width: 0; flex: 1; flex-wrap: nowrap;">
+<span style="color: #ffffff; font-weight: 900; font-size: clamp(11.5px, 3.2vw, 13px); letter-spacing: -0.1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">9. IMPERIAL NEXUS</span>
+<span style="background: rgba(251, 113, 133, 0.14); color: #fb7185; padding: 2px 5px; border-radius: 4px; font-size: 8px; font-weight: 800; white-space: nowrap; flex-shrink: 0;">VIP NEXUS</span>
 </div>
-<span style="color: #00c087; font-weight: 900; font-size: 12px; font-family: monospace;">WIN RATE: 98%</span>
+<span style="color: #00c087; font-weight: 900; font-size: clamp(10px, 2.8vw, 11.5px); font-family: monospace; white-space: nowrap; flex-shrink: 0;">WIN RATE: 98%</span>
 </div>
 <div style="color: #718096; font-size: 11px; line-height: 1.4;">High-conviction $2.20+ correction sniper optimized for clean bounce recovery capture.</div>
 <button onclick="executeCopySubscription('IMPERIAL_NEXUS')" style="width: 100%; background: #fb7185; color: #000; border: none; padding: 11px 0; border-radius: 8px; font-weight: 900; font-size: 12px; cursor: pointer; margin-top: 4px;">COPY IMPERIAL NEXUS</button>
 </div>
-<div style="background: #11151e; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 8px;">
-<div style="display: flex; justify-content: space-between; align-items: center;">
-<div style="display: flex; align-items: center; gap: 6px;">
-<span style="color: #ffffff; font-weight: 900; font-size: 14px;">10. APEX PHOENIX</span>
-<span style="background: rgba(245, 158, 11, 0.14); color: #f59e0b; padding: 2px 6px; border-radius: 4px; font-size: 9px; font-weight: 800;">VIP PHOENIX</span>
+<div style="background: #11151e; border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 8px;">
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: nowrap;">
+<div style="display: flex; align-items: center; gap: 4px; min-width: 0; flex: 1; flex-wrap: nowrap;">
+<span style="color: #ffffff; font-weight: 900; font-size: clamp(11.5px, 3.2vw, 13px); letter-spacing: -0.1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">10. APEX PHOENIX</span>
+<span style="background: rgba(245, 158, 11, 0.14); color: #f59e0b; padding: 2px 5px; border-radius: 4px; font-size: 8px; font-weight: 800; white-space: nowrap; flex-shrink: 0;">VIP PHOENIX</span>
 </div>
-<span style="color: #00c087; font-weight: 900; font-size: 12px; font-family: monospace;">WIN RATE: 98%</span>
+<span style="color: #00c087; font-weight: 900; font-size: clamp(10px, 2.8vw, 11.5px); font-family: monospace; white-space: nowrap; flex-shrink: 0;">WIN RATE: 98%</span>
 </div>
 <div style="color: #718096; font-size: 11px; line-height: 1.4;">Precision $2.60+ swing accumulation bot built for strong mid-cycle reversals and compounding yields.</div>
 <button onclick="executeCopySubscription('APEX_PHOENIX')" style="width: 100%; background: #f59e0b; color: #000; border: none; padding: 11px 0; border-radius: 8px; font-weight: 900; font-size: 12px; cursor: pointer; margin-top: 4px;">COPY APEX PHOENIX</button>
 </div>
-<div style="background: #11151e; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 8px;">
-<div style="display: flex; justify-content: space-between; align-items: center;">
-<div style="display: flex; align-items: center; gap: 6px;">
-<span style="color: #ffffff; font-weight: 900; font-size: 14px;">11. COSMIC VANGUARD</span>
-<span style="background: rgba(56, 189, 248, 0.14); color: #38bdf8; padding: 2px 6px; border-radius: 4px; font-size: 9px; font-weight: 800;">VIP VANGUARD</span>
+<div style="background: #11151e; border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 8px;">
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: nowrap;">
+<div style="display: flex; align-items: center; gap: 4px; min-width: 0; flex: 1; flex-wrap: nowrap;">
+<span style="color: #ffffff; font-weight: 900; font-size: clamp(10.5px, 2.9vw, 12.5px); letter-spacing: -0.2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">11. COSMIC VANGUARD</span>
+<span style="background: rgba(56, 189, 248, 0.14); color: #38bdf8; padding: 2px 5px; border-radius: 4px; font-size: 8px; font-weight: 800; white-space: nowrap; flex-shrink: 0;">VIP VANGUARD</span>
 </div>
-<span style="color: #00c087; font-weight: 900; font-size: 12px; font-family: monospace;">WIN RATE: 98%</span>
+<span style="color: #00c087; font-weight: 900; font-size: clamp(10px, 2.8vw, 11.5px); font-family: monospace; white-space: nowrap; flex-shrink: 0;">WIN RATE: 98%</span>
 </div>
 <div style="color: #718096; font-size: 11px; line-height: 1.4;">Captures $3.00+ deep flush opportunities with tight pullback exit locking in peak gains.</div>
 <button onclick="executeCopySubscription('COSMIC_VANGUARD')" style="width: 100%; background: #38bdf8; color: #000; border: none; padding: 11px 0; border-radius: 8px; font-weight: 900; font-size: 12px; cursor: pointer; margin-top: 4px;">COPY COSMIC VANGUARD</button>
 </div>
-<div style="background: #11151e; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 8px;">
-<div style="display: flex; justify-content: space-between; align-items: center;">
-<div style="display: flex; align-items: center; gap: 6px;">
-<span style="color: #ffffff; font-weight: 900; font-size: 14px;">12. OMEGA CROWN</span>
-<span style="background: rgba(244, 114, 182, 0.14); color: #f472b6; padding: 2px 6px; border-radius: 4px; font-size: 9px; font-weight: 800;">VIP CROWN</span>
+<div style="background: #11151e; border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 8px;">
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: nowrap;">
+<div style="display: flex; align-items: center; gap: 4px; min-width: 0; flex: 1; flex-wrap: nowrap;">
+<span style="color: #ffffff; font-weight: 900; font-size: clamp(11.5px, 3.2vw, 13px); letter-spacing: -0.1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">12. OMEGA CROWN</span>
+<span style="background: rgba(244, 114, 182, 0.14); color: #f472b6; padding: 2px 5px; border-radius: 4px; font-size: 8px; font-weight: 800; white-space: nowrap; flex-shrink: 0;">VIP CROWN</span>
 </div>
-<span style="color: #00c087; font-weight: 900; font-size: 12px; font-family: monospace;">WIN RATE: 99%</span>
+<span style="color: #00c087; font-weight: 900; font-size: clamp(10px, 2.8vw, 11.5px); font-family: monospace; white-space: nowrap; flex-shrink: 0;">WIN RATE: 99%</span>
 </div>
 <div style="color: #718096; font-size: 11px; line-height: 1.4;">Flagship $3.50+ whale-liquidation harvester with maximum protection and high-margin bounce capture.</div>
 <button onclick="executeCopySubscription('OMEGA_CROWN')" style="width: 100%; background: #f472b6; color: #000; border: none; padding: 11px 0; border-radius: 8px; font-weight: 900; font-size: 12px; cursor: pointer; margin-top: 4px;">COPY OMEGA CROWN</button>
