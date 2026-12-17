@@ -3904,7 +3904,7 @@ const coinConfigs = {
 function ensurePhaseSections() {
 const container = document.getElementById("dynamic-phases-container");
 if (!container || container.dataset.built === "1") return;
-const allocs = ["2.00%", "4.00%", "6.00%", "8.00%", "10.00%", "20.00%", "25.00%", "25.00%", "5% POOL", "5% POOL"];
+const allocs = ["8.00%", "8.00%", "8.00%", "8.00%", "8.00%", "15.00%", "20.00%", "25.00%", "$0.00", "$0.00"];
 let html = "";
 for (let p = 2; p <= 10; p++) {
 const pMax = p * 250;
@@ -3928,7 +3928,13 @@ ensurePhaseSections();
 const config = coinConfigs["SOL"];
 const step = config.step;
 const roundStep = step / 10;
-const allocLabels = ["2.00%", "4.00%", "6.00%", "8.00%", "10.00%", "20.00%", "25.00%", "25.00%", "5% POOL", "5% POOL"];
+const _r9OpenInv = (latestBackendState && Array.isArray(latestBackendState.airdropPositions)) ? latestBackendState.airdropPositions.reduce((s, p) => s + parseFloat(p.invested || 0), 0) : 0;
+const _r10OpenInv = (latestBackendState && Array.isArray(latestBackendState.charityPositions)) ? latestBackendState.charityPositions.reduce((s, p) => s + parseFloat(p.invested || 0), 0) : 0;
+const _r9TotalUsd = (latestBackendState && latestBackendState.airdropWalletUsdt !== undefined) ? (parseFloat(latestBackendState.airdropWalletUsdt || 0) + _r9OpenInv) : 0;
+const _r10TotalUsd = (latestBackendState && latestBackendState.charityWalletUsdt !== undefined) ? (parseFloat(latestBackendState.charityWalletUsdt || 0) + _r10OpenInv) : 0;
+const _r9OpenCnt = (latestBackendState && Array.isArray(latestBackendState.airdropPositions)) ? latestBackendState.airdropPositions.length : 0;
+const _r10OpenCnt = (latestBackendState && Array.isArray(latestBackendState.charityPositions)) ? latestBackendState.charityPositions.length : 0;
+const allocLabels = ["8.00%", "8.00%", "8.00%", "8.00%", "8.00%", "15.00%", "20.00%", "25.00%", "$" + _r9TotalUsd.toFixed(2), "$" + _r10TotalUsd.toFixed(2)];
 let activePhase = (latestBackendState && latestBackendState.activePhase) ? parseInt(latestBackendState.activePhase) : (Math.floor(Math.max(0, currentPrice - 0.0001) / step) + 1);
 if (activePhase > 10) activePhase = 10;
 if (activePhase < 1) activePhase = 1;
@@ -3972,9 +3978,13 @@ color = "#4CAF50";
 status = "COMPLETED";
 color = "#4CAF50";
 }
-if (status === "PENDING") {
-if (r === 9) status = "AIRDROP";
-if (r === 10) status = "CHARITY";
+if (r === 9) {
+status = _r9OpenCnt > 0 ? ("AIRDROP · " + _r9OpenCnt + " LIVE") : (status === "ACTIVE" ? "AIRDROP LIVE" : "AIRDROP");
+if (_r9OpenCnt > 0 || status.includes("LIVE")) color = "#a78bfa";
+}
+if (r === 10) {
+status = _r10OpenCnt > 0 ? ("CHARITY · " + _r10OpenCnt + " LIVE") : (status === "ACTIVE" ? "CHARITY LIVE" : "CHARITY");
+if (_r10OpenCnt > 0 || status.includes("LIVE")) color = "#fb7185";
 }
 const statusSpan = row.querySelector(".m-status");
 if (statusSpan) {
@@ -4405,12 +4415,15 @@ handleBotData(data);
 } catch (e) {}
 }
 let consecutiveOfflineFailures = 0;
+window._backendHttpOnline = true;
 function setBackendStatusUI(isOnline) {
+window._backendHttpOnline = Boolean(isOnline);
 const dot = document.getElementById("backendStatusDot");
 const txt = document.getElementById("backendStatusText");
 if (dot && txt) {
-if (isOnline) {
-consecutiveOfflineFailures = 0;
+const showLive = Boolean(isOnline) && !Boolean(typeof isBotPaused !== "undefined" && isBotPaused);
+if (isOnline) consecutiveOfflineFailures = 0;
+if (showLive) {
 dot.style.background = "#00E676";
 dot.style.boxShadow = "0 0 10px #00E676";
 dot.style.animation = "livePulseDot 1.2s infinite";
@@ -5259,8 +5272,12 @@ const wins = totalHistoryWins;
 const losses = totalHistoryLosses;
 const r9OpenInv = (Array.isArray(safeData.airdropPositions) ? safeData.airdropPositions : []).reduce((acc, p) => acc + parseFloat(p.invested || 0), 0);
 const r10OpenInv = (Array.isArray(safeData.charityPositions) ? safeData.charityPositions : []).reduce((acc, p) => acc + parseFloat(p.invested || 0), 0);
-const charityTradingShare = safeData.charity5pctPool !== undefined ? (parseFloat(safeData.charity5pctPool || 0) + r10OpenInv) : (effectiveMasterRealized * 0.05);
-const airdropTradingShare = safeData.airdrop5pctPool !== undefined ? (parseFloat(safeData.airdrop5pctPool || 0) + r9OpenInv) : (effectiveMasterRealized * 0.05);
+const charityTradingShare = safeData.charityWalletUsdt !== undefined
+? (parseFloat(safeData.charityWalletUsdt || 0) + r10OpenInv)
+: (safeData.charity5pctPool !== undefined ? (parseFloat(safeData.charity5pctPool || 0) + r10OpenInv) : (effectiveMasterRealized * 0.05));
+const airdropTradingShare = safeData.airdropWalletUsdt !== undefined
+? (parseFloat(safeData.airdropWalletUsdt || 0) + r9OpenInv)
+: (safeData.airdrop5pctPool !== undefined ? (parseFloat(safeData.airdrop5pctPool || 0) + r9OpenInv) : (effectiveMasterRealized * 0.05));
 let globalDiv1of10Share = 0;
 if (isDemoOwner) {
 const eligibleV1L4Set = new Set([ROOT_OWNER_ADDRESS.toLowerCase()]);
@@ -5497,6 +5514,7 @@ if (winTag) winTag.innerText = spotWinsCount.toString();
 if (lossTag) lossTag.innerText = spotLossCount.toString();
 const posterIdEl = document.getElementById("posterUserId");
 if (posterIdEl) posterIdEl.innerText = "ID " + (targetId || 1);
+if (typeof updateLuxuryTurbineFlowUI === "function") updateLuxuryTurbineFlowUI(latestBackendState || {}, metrics);
 }
 async function fetchProgramMatrixStates(targetWallet, prog, forceRefresh = false) {
 if (!targetWallet || !ethers.utils.isAddress(targetWallet)) return false;
@@ -6108,11 +6126,15 @@ largeSol.innerText = "$" + livePrice.toFixed(2);
 }
 const phaseRoundEl = document.getElementById("live-phase-round");
 if (phaseRoundEl) phaseRoundEl.innerText = "PHASE " + phase + " | ROUND " + round;
-const roundAllocs = { 1: "8.00%", 2: "8.00%", 3: "8.00%", 4: "8.00%", 5: "8.00%", 6: "15.00%", 7: "20.00%", 8: "25.00%", 9: "AIRDROP 5%", 10: "CHARITY 5%" };
+const _r9OpenInvH = Array.isArray(data.airdropPositions) ? data.airdropPositions.reduce((s, p) => s + parseFloat(p.invested || 0), 0) : 0;
+const _r10OpenInvH = Array.isArray(data.charityPositions) ? data.charityPositions.reduce((s, p) => s + parseFloat(p.invested || 0), 0) : 0;
+const _airWalletUsdH = (data.airdropWalletUsdt !== undefined ? parseFloat(data.airdropWalletUsdt || 0) : 0) + _r9OpenInvH;
+const _chrWalletUsdH = (data.charityWalletUsdt !== undefined ? parseFloat(data.charityWalletUsdt || 0) : 0) + _r10OpenInvH;
+const roundAllocs = { 1: "8.00%", 2: "8.00%", 3: "8.00%", 4: "8.00%", 5: "8.00%", 6: "15.00%", 7: "20.00%", 8: "25.00%", 9: "AIRDROP $" + _airWalletUsdH.toFixed(2), 10: "CHARITY $" + _chrWalletUsdH.toFixed(2) };
 const effectiveAlloc = (round === 9 || round === 10) ? roundAllocs[round] : (data.allocationPct ? (parseFloat(data.allocationPct).toFixed(2) + "%") : (roundAllocs[round] || alloc));
 const fundUsageEl = document.getElementById("live-fund-usage");
 if (fundUsageEl) fundUsageEl.innerText = effectiveAlloc;
-if (typeof updateLuxuryTurbineFlowUI === "function") updateLuxuryTurbineFlowUI(data);
+if (typeof updateLuxuryTurbineFlowUI === "function") updateLuxuryTurbineFlowUI(data, userMetrics);
 const pnlEl = document.getElementById("unrealized-pnl");
 const pnlPctEl = document.getElementById("unrealized-pnl-pct");
 if (pnlEl) {
@@ -9948,6 +9970,10 @@ previewAccountById(val);
 }
 let isBotPaused = false;
 function updatePauseUI(paused) {
+isBotPaused = Boolean(paused);
+if (typeof setBackendStatusUI === "function") {
+setBackendStatusUI(window._backendHttpOnline !== false);
+}
 const btn = document.getElementById("btn-bot-toggle");
 if (!btn) return;
 if (paused) {
@@ -14296,14 +14322,35 @@ const solAmt = (b.amt / solP).toFixed(4);
 const midBx = (b.x + SOL_NODE.x) * 0.5 - 22;
 const midBy = (b.y + SOL_NODE.y) * 0.5 - 16;
 
+const realM = window._zkRealMetrics || { dailyUsdt: 0, dailySol: 0, userWins: 0, globalCount: 0, activeBotsCount: 0 };
+const realSolDisp = Number(realM.dailySol || 0).toFixed(4);
+const realUsdtDisp = Number(realM.dailyUsdt || 0).toFixed(2);
+const botPath = 'M ' + b.x + ',' + b.y + ' Q ' + midBx + ',' + midBy + ' ' + SOL_NODE.x + ',' + SOL_NODE.y;
+const roadLeftPath = 'M ' + SOL_NODE.x + ',' + SOL_NODE.y + ' Q 133,96 ' + PRISM_NODE.x + ',' + PRISM_NODE.y;
+const roadRightPath = 'M ' + PRISM_NODE.x + ',' + PRISM_NODE.y + ' Q 247,96 ' + USDT_NODE.x + ',' + USDT_NODE.y;
+const lpMid = quadPt(0.5, SOL_NODE.x, SOL_NODE.y, 133, 96, PRISM_NODE.x, PRISM_NODE.y);
+const rpMid = quadPt(0.5, PRISM_NODE.x, PRISM_NODE.y, 247, 96, USDT_NODE.x, USDT_NODE.y);
+
 const conduitsHtml =
-'<path d="M ' + b.x + ',' + b.y + ' Q ' + midBx + ',' + midBy + ' ' + SOL_NODE.x + ',' + SOL_NODE.y + '" fill="none" stroke="url(#zkBeamSol)" stroke-width="1.8" class="zk-dash-flow" opacity="0.85"/>' +
-'<path d="M ' + SOL_NODE.x + ',' + SOL_NODE.y + ' Q 133,100 ' + PRISM_NODE.x + ',' + PRISM_NODE.y + '" fill="none" stroke="#22d3ee" stroke-width="1.8" class="zk-dash-flow" opacity="0.78"/>' +
-'<path d="M ' + PRISM_NODE.x + ',' + PRISM_NODE.y + ' Q 247,100 ' + USDT_NODE.x + ',' + USDT_NODE.y + '" fill="none" stroke="#10b981" stroke-width="1.8" class="zk-dash-flow" opacity="0.82"/>' +
+'<path d="' + botPath + '" fill="none" stroke="' + b.color + '" stroke-width="5.5" stroke-linecap="round" opacity="0.14"/>' +
+'<path d="' + botPath + '" fill="none" stroke="#0c1524" stroke-width="3" stroke-linecap="round"/>' +
+'<path d="' + botPath + '" fill="none" stroke="url(#zkBeamSol)" stroke-width="2" stroke-linecap="round" stroke-dasharray="6 7" class="zk-dash-flow" opacity="0.92"/>' +
+'<path d="' + roadLeftPath + '" fill="none" stroke="#22d3ee" stroke-width="7" stroke-linecap="round" opacity="0.16"/>' +
+'<path d="' + roadLeftPath + '" fill="none" stroke="#0c1524" stroke-width="4" stroke-linecap="round"/>' +
+'<path d="' + roadLeftPath + '" fill="none" stroke="url(#zkRoadCyan)" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="6 7" class="zk-dash-flow" opacity="0.95"/>' +
+'<path d="' + roadRightPath + '" fill="none" stroke="#10b981" stroke-width="7" stroke-linecap="round" opacity="0.16"/>' +
+'<path d="' + roadRightPath + '" fill="none" stroke="#0c1524" stroke-width="4" stroke-linecap="round"/>' +
+'<path d="' + roadRightPath + '" fill="none" stroke="url(#zkRoadEmerald)" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="6 7" class="zk-dash-flow" opacity="0.95"/>' +
+'<circle cx="' + lpMid.x.toFixed(1) + '" cy="' + lpMid.y.toFixed(1) + '" r="3.4" fill="#09111e" stroke="#22d3ee" stroke-width="1.5"/>' +
+'<circle cx="' + lpMid.x.toFixed(1) + '" cy="' + lpMid.y.toFixed(1) + '" r="1.4" fill="#22d3ee"/>' +
+'<circle cx="' + rpMid.x.toFixed(1) + '" cy="' + rpMid.y.toFixed(1) + '" r="3.4" fill="#09111e" stroke="#10b981" stroke-width="1.5"/>' +
+'<circle cx="' + rpMid.x.toFixed(1) + '" cy="' + rpMid.y.toFixed(1) + '" r="1.4" fill="#10b981"/>' +
 WALLETS.map((wl) => {
 const mwx = (USDT_NODE.x + wl.x) * 0.5 + (wl.x < USDT_NODE.x ? -16 : 16);
 const mwy = Math.min(USDT_NODE.y, wl.y) - 20;
-return '<path d="M ' + USDT_NODE.x + ',' + USDT_NODE.y + ' Q ' + mwx + ',' + mwy + ' ' + wl.x + ',' + (wl.y + 10) + '" fill="none" stroke="' + wl.color + '" stroke-width="1.5" stroke-opacity="0.65" class="zk-dash-flow"/>';
+const wPath = 'M ' + USDT_NODE.x + ',' + USDT_NODE.y + ' Q ' + mwx + ',' + mwy + ' ' + wl.x + ',' + (wl.y + 10);
+return '<path d="' + wPath + '" fill="none" stroke="' + wl.color + '" stroke-width="4.5" stroke-linecap="round" opacity="0.12"/>' +
+'<path d="' + wPath + '" fill="none" stroke="' + wl.color + '" stroke-width="1.65" stroke-linecap="round" stroke-opacity="0.72" stroke-dasharray="5 6" class="zk-dash-flow"/>';
 }).join("");
 
 const walletsHtml = WALLETS.map((wl, idx) => {
@@ -14323,7 +14370,7 @@ return '<g id="' + wl.id + '" class="zk-wal-box' + (isAct ? ' active' : '') + '"
 }).join("");
 
 const solSc = 1 + ((nowMs - solPulseAt >= 0 && nowMs - solPulseAt < 340) ? (1 - (nowMs - solPulseAt) / 340) * 0.14 : 0);
-const prSc = 1 + ((nowMs - prismPulseAt >= 0 && nowMs - prismPulseAt < 360) ? (1 - (nowMs - prismPulseAt) / 360) * 0.18 : 0);
+const prSc = 1 + ((nowMs - prismPulseAt >= 0 && nowMs - prismPulseAt < 360) ? (1 - (nowMs - prismPulseAt) / 360) * 0.16 : 0);
 const usSc = 1 + ((nowMs - usdtPulseAt >= 0 && nowMs - usdtPulseAt < 340) ? (1 - (nowMs - usdtPulseAt) / 340) * 0.14 : 0);
 
 const chamberHtml =
@@ -14333,21 +14380,23 @@ const chamberHtml =
 '<path d="M -9 -7 H 7 L 9.5 -3.8 H -6.5 Z" fill="url(#zkSolGrad)"/>' +
 '<path d="M -6.5 -1.5 H 9.5 L 7 1.7 H -9 Z" fill="url(#zkSolGrad)"/>' +
 '<path d="M -9 4 H 7 L 9.5 7.2 H -6.5 Z" fill="url(#zkSolGrad)"/>' +
-'<text x="0" y="36" text-anchor="middle" fill="#22d3ee" font-size="8.2" font-weight="800" font-family="monospace">' + solAmt + ' SOL</text>' +
+'<text x="0" y="36" text-anchor="middle" fill="#22d3ee" font-size="8.2" font-weight="800" font-family="monospace">' + realSolDisp + ' SOL</text>' +
 '</g>' +
 '<g transform="translate(' + PRISM_NODE.x + ',' + PRISM_NODE.y + ') scale(' + prSc.toFixed(3) + ')">' +
-'<circle r="22" fill="rgba(16,185,129,0.08)" stroke="#22d3ee" stroke-width="1.2" stroke-dasharray="5 5" class="zk-halo-spin"/>' +
-'<circle r="16" fill="rgba(251,191,36,0.07)" stroke="#fbbf24" stroke-width="1.2" stroke-dasharray="4 4" class="zk-halo-spin-rev"/>' +
-'<polygon points="0,-11.5 11.5,0 0,11.5 -11.5,0" fill="#0d1726" stroke="#10b981" stroke-width="1.6" class="zk-swap-pulse"/>' +
-'<path d="M -4.8 -2 H 3.8 L 2 -4.2 M 4.8 2 H -3.8 L -2 4.2" fill="none" stroke="#ffffff" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>' +
-'<text x="0" y="32" text-anchor="middle" fill="#94a3b8" font-size="7.4" font-weight="800">CONVERT</text>' +
+'<circle r="27" fill="rgba(16,185,129,0.06)"/>' +
+'<circle r="24" fill="none" stroke="rgba(34,211,238,0.35)" stroke-width="1.4" stroke-dasharray="22 42" stroke-linecap="round" class="zk-halo-spin"/>' +
+'<circle r="20" fill="#091322" stroke="url(#zkConvertGrad)" stroke-width="1.8" filter="url(#zkGlow)"/>' +
+'<circle r="15" fill="#0e1b2e" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>' +
+'<path d="M -6.5 -3.2 H 5.2 L 2.2 -6.2" fill="none" stroke="#22d3ee" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/>' +
+'<path d="M 6.5 3.2 H -5.2 L -2.2 6.2" fill="none" stroke="#10b981" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/>' +
+'<text x="0" y="35" text-anchor="middle" fill="#cbd5e1" font-size="7.2" font-weight="800" letter-spacing="0.9">CONVERT</text>' +
 '</g>' +
 '<g transform="translate(' + USDT_NODE.x + ',' + USDT_NODE.y + ') scale(' + usSc.toFixed(3) + ')">' +
 '<circle r="25" fill="#009393" stroke="#6ee7b7" stroke-width="1.8" filter="url(#zkGlow)"/>' +
 '<circle r="20" fill="none" stroke="rgba(255,255,255,0.28)" stroke-width="1" stroke-dasharray="4 4" class="zk-halo-spin-rev"/>' +
 '<path d="M -9.5 -8.5 H 9.5 V -4.8 H 2.3 V 10.5 H -2.3 V -4.8 H -9.5 Z" fill="#ffffff"/>' +
 '<ellipse cx="0" cy="-0.4" rx="11" ry="2.9" fill="none" stroke="#ffffff" stroke-width="2"/>' +
-'<text x="0" y="36" text-anchor="middle" fill="#6ee7b7" font-size="8.5" font-weight="900" font-family="monospace">$' + b.amt + ' USDT</text>' +
+'<text x="0" y="36" text-anchor="middle" fill="#6ee7b7" font-size="8.5" font-weight="900" font-family="monospace">$' + realUsdtDisp + ' USDT</text>' +
 '</g>';
 
 const botsHtml =
@@ -14376,6 +14425,9 @@ svgEl.innerHTML =
 '<defs>' +
 '<linearGradient id="zkSolGrad" x1="0%" y1="100%" x2="100%" y2="0%"><stop offset="0%" stop-color="#9945FF"/><stop offset="50%" stop-color="#14F195"/><stop offset="100%" stop-color="#00C2FF"/></linearGradient>' +
 '<linearGradient id="zkBeamSol" x1="0%" y1="100%" x2="100%" y2="0%"><stop offset="0%" stop-color="' + b.color + '"/><stop offset="100%" stop-color="#22d3ee"/></linearGradient>' +
+'<linearGradient id="zkRoadCyan" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#22d3ee"/><stop offset="100%" stop-color="#10b981"/></linearGradient>' +
+'<linearGradient id="zkRoadEmerald" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#22d3ee"/><stop offset="100%" stop-color="#10b981"/></linearGradient>' +
+'<linearGradient id="zkConvertGrad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#22d3ee"/><stop offset="100%" stop-color="#10b981"/></linearGradient>' +
 '<filter id="zkGlow" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="2.2" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>' +
 '</defs>' +
 conduitsHtml + walletsHtml + chamberHtml + botsHtml + flyHtml;
@@ -14385,19 +14437,9 @@ function applyZkStep(nextB, nextW, vibrate) {
 botIdx = nextB % BOTS.length;
 walIdx = nextW % WALLETS.length;
 const w = WALLETS[walIdx];
-const b = BOTS[botIdx];
-const solP = (typeof currentChartLivePrice === "number" && currentChartLivePrice > 0) ? currentChartLivePrice : 164.85;
-const solAmt = (b.amt / solP).toFixed(4);
-const sEl = document.getElementById("zkStageSolVal");
-const uEl = document.getElementById("zkStageUsdtVal");
 const rEl = document.getElementById("zkRouteTargetLbl");
-const spEl = document.getElementById("zkSplitRatioLbl");
-const balTop = document.getElementById("zkStageUsdTop");
-if (sEl) sEl.innerText = solAmt;
-if (uEl) uEl.innerText = "$" + b.amt;
 if (rEl) { rEl.innerText = w.label; rEl.style.color = w.color; }
-if (spEl) spEl.innerText = "Bot " + (botIdx + 1) + "/12 · 5 Wallets";
-if (balTop) balTop.innerText = "$" + (solP + b.amt * 0.05).toFixed(2);
+if (typeof window._syncZkRealFields === "function") window._syncZkRealFields();
 if (vibrate) {
 spawnBotFlow(botIdx);
 }
@@ -14436,6 +14478,22 @@ wasVisible = false;
 requestAnimationFrame(zkAnimTick);
 }
 
+window._syncZkRealFields = function() {
+const rm = window._zkRealMetrics || { dailyUsdt: 0, dailySol: 0, userWins: 0, globalCount: 0, activeBotsCount: 0 };
+const sEl = document.getElementById("zkStageSolVal");
+const uEl = document.getElementById("zkStageUsdtVal");
+const spEl = document.getElementById("zkSplitRatioLbl");
+const balTop = document.getElementById("zkStageUsdTop");
+if (sEl) sEl.innerText = Number(rm.dailySol || 0).toFixed(4);
+if (uEl) uEl.innerText = "$" + Number(rm.dailyUsdt || 0).toFixed(2);
+if (spEl) spEl.innerText = "Active " + Number(rm.activeBotsCount || 0) + "/12 · 5 Wallets";
+if (balTop) {
+const du = Number(rm.dailyUsdt || 0);
+balTop.innerText = (du > 0 ? "+$" : "$") + du.toFixed(2);
+balTop.style.color = du > 0 ? "#10b981" : "#94a3b8";
+}
+};
+
 if (!window._zkHomeTimerBound) {
 window._zkHomeTimerBound = true;
 document.addEventListener("click", function(e) {
@@ -14461,18 +14519,51 @@ applyZkStep(botIdx + 1, walIdx + 1, true);
 }, 2850);
 }
 
-window.updateLuxuryTurbineFlowUI = function(data) {
-if (!data) return;
-const wc = Number(data.winTradeCounter || 0);
-const mod = wc % 10;
-const isTen = wc > 0 && mod === 0;
+window.updateLuxuryTurbineFlowUI = function(data, userMetricsOpt) {
+const safeData = data || latestBackendState || {};
+let metrics = userMetricsOpt;
+if (!metrics && typeof computeUserBotMetrics === "function") {
+const headerDispTxt = document.getElementById("headerIdDisplay") ? document.getElementById("headerIdDisplay").innerText.trim() : "";
+const isDefaultPreviewId1 = !userWallet && !window.isViewingOtherProfile && (headerDispTxt === "Preview ID 1" || headerDispTxt === "ID 1");
+const tWallet = window.isViewingOtherProfile && window.currentPreviewWallet
+? window.currentPreviewWallet.toLowerCase()
+: (userWallet ? userWallet.toLowerCase() : (isDefaultPreviewId1 ? ROOT_OWNER_ADDRESS.toLowerCase() : ""));
+const tId = window.isViewingOtherProfile
+? Number(window.currentPreviewId || 0)
+: (userWallet ? Number(window.currentLoggedInId || 0) : (isDefaultPreviewId1 ? 1 : 0));
+metrics = computeUserBotMetrics(tWallet, tId, safeData);
+}
+const dailyUsdt = Math.max(0, Number((metrics && metrics.profit24h) || 0));
+const solP = (typeof currentChartLivePrice === "number" && currentChartLivePrice > 0) ? currentChartLivePrice : (Number(safeData.livePrice || 0) || 0);
+const dailySol = solP > 0 ? (dailyUsdt / solP) : 0;
+const userWins = Math.max(0, Number((metrics && metrics.wins) || 0));
+const globalCount = Math.floor(userWins / 10);
+const cycleWins = userWins === 0 ? 0 : (userWins % 10 === 0 ? 10 : userWins % 10);
+const activeBotsCount = (metrics && metrics.userBotPlan && Array.isArray(metrics.userBotPlan.activeBots)) ? metrics.userBotPlan.activeBots.length : 0;
+window._zkRealMetrics = {
+dailyUsdt: dailyUsdt,
+dailySol: dailySol,
+userWins: userWins,
+globalCount: globalCount,
+cycleWins: cycleWins,
+activeBotsCount: activeBotsCount
+};
+if (typeof window._syncZkRealFields === "function") window._syncZkRealFields();
 const badge = document.getElementById("luxWinCounterBadge");
 if (badge) {
-badge.innerText = isTen ? "WIN 10/10 · GLOBAL" : ("WIN " + (mod === 0 ? 0 : mod) + "/10");
-badge.style.color = isTen ? "#03120b" : "#ecfdf5";
-badge.style.background = isTen ? "#fbbf24" : "#10b981";
+badge.innerText = "WIN " + cycleWins + "/10 · GLOBAL " + globalCount;
+if (globalCount > 0 && cycleWins === 10) {
+badge.style.background = "#fbbf24";
+badge.style.color = "#03120b";
+} else if (userWins > 0) {
+badge.style.background = "#10b981";
+badge.style.color = "#03120b";
+} else {
+badge.style.background = "#1e293b";
+badge.style.color = "#cbd5e1";
 }
-if (isTen && walIdx !== 4) applyZkStep(botIdx, 4, true);
+}
+if (globalCount > 0 && cycleWins === 10 && walIdx !== 4) applyZkStep(botIdx, 4, true);
 };
 })();
 function renderWallet5CardTicker() {
