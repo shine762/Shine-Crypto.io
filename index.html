@@ -1435,11 +1435,11 @@ Root Owner Account
 <input type="number" id="ex-callback-input" value="1.0" step="0.1" style="background: transparent; border: none; color: #00c087; font-size: 14px; font-weight: 900; width: 80px; text-align: right; outline: none; font-family: monospace;">
 </div>
 </div>
-<div style="background: #151a24; border: 1px solid #232b3b; border-radius: 8px; padding: 8px 12px; display: flex; justify-content: space-between; align-items: center;">
-<span style="color: #8c8ca1; font-size: 12px;">Amount</span>
-<div style="display: flex; align-items: center; gap: 6px;">
-<input type="number" id="ex-input-amount" placeholder="0.00" style="background: transparent; border: none; color: #fff; font-size: 15px; font-weight: bold; width: 90px; text-align: right; outline: none;">
-<span id="ex-unit-label" style="color: #8c8ca1; font-size: 11px; font-weight: bold;">USDT</span>
+<div style="background: #151a24; border: 1px solid #232b3b; border-radius: 8px; padding: 8px 10px; display: flex; justify-content: space-between; align-items: center; gap: 6px; box-sizing: border-box; width: 100%; overflow: hidden;">
+<span style="color: #8c8ca1; font-size: 11px; white-space: nowrap; flex-shrink: 0;">Amount</span>
+<div style="display: flex; align-items: center; justify-content: flex-end; gap: 4px; flex: 1; min-width: 0;">
+<input type="number" id="ex-input-amount" placeholder="0.00" style="background: transparent; border: none; color: #fff; font-size: 14px; font-weight: bold; width: 100%; min-width: 0; flex: 1; text-align: right; outline: none;">
+<span id="ex-unit-label" style="color: #8c8ca1; font-size: 10.5px; font-weight: bold; white-space: nowrap; flex-shrink: 0;">USDT</span>
 </div>
 </div>
 <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;">
@@ -1455,32 +1455,32 @@ Root Owner Account
 <button id="ex-btn-submit" onclick="executeExchangeAction()" style="width: 100%; background: #00c087; color: #000; border: none; padding: 15px 0; border-radius: 10px; font-weight: 900; font-size: 14px; cursor: pointer; margin-top: 4px; box-shadow: 0 4px 14px rgba(0,192,135,0.3);">
 Buy SOL
 </button>
-<div style="background: rgba(255,255,255,0.02); border: 1px solid #1a202c; border-radius: 8px; padding: 10px; display: flex; flex-direction: column; gap: 4px;">
-<div style="display: flex; justify-content: space-between; align-items: center;">
-<span style="color: #5C6BC0; font-size: 11px; font-weight: 900; letter-spacing: 0.5px;">WALLET AVG ENTRY</span>
-<span id="ex-wallet-avg-entry" style="color: #fff; font-size: 14px; font-weight: 900; font-family: monospace;">$0.00</span>
+<div id="ex-wallet-summary-card" style="background: rgba(255,255,255,0.02); border: 1px solid #1a202c; border-radius: 8px; padding: 9px 10px; display: flex; flex-direction: column; gap: 5px; box-sizing: border-box; width: 100%; overflow: hidden;">
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 6px; min-width: 0; flex-wrap: nowrap;">
+<span style="color: #5C6BC0; font-size: 9px; font-weight: 900; letter-spacing: 0.3px; white-space: nowrap; flex-shrink: 0;">AVG ENTRY</span>
+<span id="ex-wallet-avg-entry" style="color: #fff; font-size: 13px; font-weight: 900; font-family: monospace; white-space: nowrap; min-width: 0; text-align: right;">$0.00</span>
 </div>
-<div style="display: flex; justify-content: space-between; align-items: center; font-size: 11px; font-family: monospace;">
-<span style="color: #64748b;">INVESTED:</span>
-<span style="color: #00c087; font-weight: bold;"><span id="ex-wallet-invested-disp">$0.00</span> (<span id="ex-wallet-sol-disp">0.0000</span> <span id="ex-wallet-sym-label">SOL</span>)</span>
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 6px; min-width: 0; flex-wrap: nowrap; font-family: monospace;">
+<span style="color: #64748b; font-size: 9px; font-weight: 800; white-space: nowrap; flex-shrink: 0; font-family: sans-serif;">INVEST <span id="ex-wallet-sym-label">SOL</span></span>
+<span id="ex-wallet-invest-val-wrap" style="color: #00c087; font-size: 12px; font-weight: 900; white-space: nowrap; min-width: 0; text-align: right;"><span id="ex-wallet-sol-disp">0.0000</span><span style="color: #64748b; font-size: 9px; font-weight: 700;"> (<span id="ex-wallet-invested-disp">$0.00</span>)</span></span>
 </div>
 </div>
-<div style="background: rgba(0, 192, 135, 0.03); border: 1px solid rgba(0, 192, 135, 0.2); border-radius: 10px; padding: 12px; display: flex; flex-direction: column; gap: 8px;">
-<div style="display: flex; justify-content: space-between; align-items: center;">
-<div style="display: flex; align-items: center; gap: 6px;">
-<div id="ex-signal-pulse-dot" style="width: 8px; height: 8px; background: #00c087; border-radius: 50%; box-shadow: 0 0 10px #00c087; animation: livePulseDot 1.2s infinite;"></div>
-<span style="color: #ffffff; font-size: 11px; font-weight: 900; letter-spacing: 0.5px;">SIGNAL</span>
+<div id="ex-signal-summary-card" style="background: rgba(0, 192, 135, 0.03); border: 1px solid rgba(0, 192, 135, 0.2); border-radius: 8px; padding: 9px 10px; display: flex; flex-direction: column; gap: 5px; box-sizing: border-box; width: 100%; overflow: hidden;">
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 4px; flex-wrap: nowrap;">
+<div style="display: flex; align-items: center; gap: 5px; min-width: 0;">
+<div id="ex-signal-pulse-dot" style="width: 7px; height: 7px; background: #00c087; border-radius: 50%; box-shadow: 0 0 10px #00c087; animation: livePulseDot 1.2s infinite; flex-shrink: 0;"></div>
+<span style="color: #ffffff; font-size: 10px; font-weight: 900; letter-spacing: 0.4px; white-space: nowrap;">SIGNAL</span>
 </div>
-<span id="ex-signal-action-badge" style="background: rgba(0, 192, 135, 0.2); color: #00c087; border: 1px solid #00c087; padding: 2px 7px; border-radius: 4px; font-size: 10px; font-weight: 900; font-family: monospace;">STRONG BUY</span>
+<span id="ex-signal-action-badge" style="background: rgba(0, 192, 135, 0.2); color: #00c087; border: none; padding: 2px 6px; border-radius: 4px; font-size: 9.5px; font-weight: 900; font-family: monospace; white-space: nowrap; flex-shrink: 0;">STRONG BUY</span>
 </div>
-<div style="display: flex; flex-direction: column; gap: 5px; font-family: monospace; font-size: 10px; padding-top: 4px; min-width: 0;">
-<div style="display: flex; justify-content: space-between; align-items: center; gap: 4px; flex-wrap: wrap;">
-<span style="color: #8c8ca1; white-space: nowrap;">ENTRY:</span>
-<span id="ex-signal-entry-val" style="color: #00c087; font-weight: 900; white-space: nowrap; font-size: 10px;">$0.00</span>
+<div style="display: flex; flex-direction: column; gap: 4px; font-family: monospace; font-size: 10px; padding-top: 2px; min-width: 0;">
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 4px; flex-wrap: nowrap; min-width: 0;">
+<span style="color: #8c8ca1; white-space: nowrap; font-size: 9px; flex-shrink: 0;">ENTRY:</span>
+<span id="ex-signal-entry-val" style="color: #00c087; font-weight: 900; white-space: nowrap; font-size: 10.5px; min-width: 0; text-align: right;">$0.00</span>
 </div>
-<div style="display: flex; justify-content: space-between; align-items: center; gap: 4px; flex-wrap: wrap;">
-<span style="color: #8c8ca1; white-space: nowrap;">TARGET:</span>
-<span id="ex-signal-target-val" style="color: #FFD700; font-weight: 900; white-space: nowrap; font-size: 10px;">$0.00 (+1.2%)</span>
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 4px; flex-wrap: nowrap; min-width: 0;">
+<span style="color: #8c8ca1; white-space: nowrap; font-size: 9px; flex-shrink: 0;">TARGET:</span>
+<span id="ex-signal-target-val" style="color: #FFD700; font-weight: 900; white-space: nowrap; font-size: 10.5px; min-width: 0; text-align: right;">$0.00 (+1.2%)</span>
 </div>
 </div>
 </div>
@@ -1512,15 +1512,15 @@ Buy SOL
 </div>
 </div>
 <div style="background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.05); border-radius: 6px; padding: 8px;">
-<div style="display: flex; justify-content: space-between; align-items: baseline;">
-<span style="color: #64748b; font-size: 9px; text-transform: uppercase; font-weight: bold;">Unrealized P&L</span>
-<span id="ex-unrealized-pct" style="color: #00c087; font-size: 10px; font-weight: bold;">+0.00%</span>
+<div style="color: #64748b; font-size: 9px; text-transform: uppercase; font-weight: bold; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Unrealized P&L</div>
+<div style="display: flex; justify-content: space-between; align-items: baseline; gap: 4px; margin-top: 2px; flex-wrap: nowrap;">
+<div id="ex-unrealized-pnl" style="color: #00c087; font-size: 14px; font-weight: 900; font-family: monospace; white-space: nowrap;">+$0.00</div>
+<span id="ex-unrealized-pct" style="color: #00c087; font-size: 10px; font-weight: bold; white-space: nowrap;">+0.00%</span>
 </div>
-<div id="ex-unrealized-pnl" style="color: #00c087; font-size: 14px; font-weight: 900; font-family: monospace; margin-top: 2px;">+$0.00</div>
 </div>
 <div style="background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.05); border-radius: 6px; padding: 8px;">
-<div style="color: #64748b; font-size: 9px; text-transform: uppercase; font-weight: bold;">Net Realized Profit</div>
-<div id="ex-realized-pnl" style="color: #4CAF50; font-size: 14px; font-weight: 900; font-family: monospace; margin-top: 2px;">+$0.00</div>
+<div style="color: #64748b; font-size: 9px; text-transform: uppercase; font-weight: bold; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Net Realized Profit</div>
+<div id="ex-realized-pnl" style="color: #4CAF50; font-size: 14px; font-weight: 900; font-family: monospace; margin-top: 2px; white-space: nowrap;">+$0.00</div>
 </div>
 </div>
 </div>
@@ -3117,17 +3117,17 @@ CONNECT
 </div>
 <span style="font-size: 13px; font-weight: 800; color: #ffffff;">SOL/USDT</span>
 </div>
-<span style="background: rgba(0, 229, 255, 0.12); color: #00e5ff; font-size: 9px; font-weight: 900; padding: 2px 6px; border-radius: 6px; font-family: monospace;">STRONG BUY</span>
+<span id="predSolBadge" style="background: rgba(0, 229, 255, 0.12); color: #00e5ff; font-size: 9px; font-weight: 900; padding: 2px 6px; border-radius: 6px; font-family: monospace;">STRONG BUY</span>
 </div>
-<div style="font-size: 11px; color: #a0aec0; line-height: 1.4;">
+<div id="predSolSummary" style="font-size: 11px; color: #a0aec0; line-height: 1.4;">
 Whale orderflow active.<br>
 Support confirmed.<br>
 Dip entry ready.
 </div>
 </div>
 <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 10px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.05); font-size: 10px; font-family: monospace;">
-<div><span style="color:#718096;">BUY: </span><span id="predSolBuyTarget" style="color: #00c087; font-weight: 900;">$105.20</span></div>
-<div><span style="color:#718096;">SELL: </span><span id="predSolSellTarget" style="color: #FFD700; font-weight: 900;">$109.80</span></div>
+<div><span style="color:#718096;">BUY: </span><span id="predSolBuyTarget" style="color: #00c087; font-weight: 900;">$0.00</span></div>
+<div><span style="color:#718096;">SELL: </span><span id="predSolSellTarget" style="color: #FFD700; font-weight: 900;">$0.00</span></div>
 </div>
 </div>
 <div style="width: 220px; min-width: 220px; background: #161b26; border-radius: 16px; padding: 14px; flex-shrink: 0; display: flex; flex-direction: column; justify-content: space-between; box-sizing: border-box;">
@@ -3139,9 +3139,9 @@ Dip entry ready.
 </div>
 <span style="font-size: 13px; font-weight: 800; color: #ffffff;">BNB/USDT</span>
 </div>
-<span style="background: rgba(255, 215, 0, 0.12); color: #FFD700; font-size: 9px; font-weight: 900; padding: 2px 6px; border-radius: 6px; font-family: monospace;">SMART FLOW</span>
+<span id="predBnbBadge" style="background: rgba(255, 215, 0, 0.12); color: #FFD700; font-size: 9px; font-weight: 900; padding: 2px 6px; border-radius: 6px; font-family: monospace;">SMART FLOW</span>
 </div>
-<div style="font-size: 11px; color: #a0aec0; line-height: 1.4;">
+<div id="predBnbSummary" style="font-size: 11px; color: #a0aec0; line-height: 1.4;">
 Wave hunter tracking.<br>
 Trailing floor armed.<br>
 Breakout runner set.
@@ -3161,9 +3161,9 @@ Breakout runner set.
 </div>
 <span style="font-size: 13px; font-weight: 800; color: #ffffff;">BTC/USDT</span>
 </div>
-<span style="background: rgba(0, 230, 118, 0.12); color: #00e676; font-size: 9px; font-weight: 900; padding: 2px 6px; border-radius: 6px; font-family: monospace;">ACCUMULATE</span>
+<span id="predBtcBadge" style="background: rgba(0, 230, 118, 0.12); color: #00e676; font-size: 9px; font-weight: 900; padding: 2px 6px; border-radius: 6px; font-family: monospace;">ACCUMULATE</span>
 </div>
-<div style="font-size: 11px; color: #a0aec0; line-height: 1.4;">
+<div id="predBtcSummary" style="font-size: 11px; color: #a0aec0; line-height: 1.4;">
 Zero liquidation risk.<br>
 Spot accumulation.<br>
 Rebound exit armed.
@@ -3172,6 +3172,28 @@ Rebound exit armed.
 <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 10px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.05); font-size: 10px; font-family: monospace;">
 <div><span style="color:#718096;">BUY: </span><span id="predBtcBuyTarget" style="color: #00c087; font-weight: 900;">$0.00</span></div>
 <div><span style="color:#718096;">SELL: </span><span id="predBtcSellTarget" style="color: #FFD700; font-weight: 900;">$0.00</span></div>
+</div>
+</div>
+<div style="width: 220px; min-width: 220px; background: #161b26; border-radius: 16px; padding: 14px; flex-shrink: 0; display: flex; flex-direction: column; justify-content: space-between; box-sizing: border-box;">
+<div>
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+<div style="display: flex; align-items: center; gap: 6px;">
+<div style="width: 28px; height: 28px; background: rgba(98, 126, 234, 0.16); border-radius: 8px; display: flex; align-items: center; justify-content: center;">
+<i class="notranslate material-icons" style="font-size: 16px; color: #627eea;" translate="no">auto_graph</i>
+</div>
+<span style="font-size: 13px; font-weight: 800; color: #ffffff;">ETH/USDT</span>
+</div>
+<span id="predEthBadge" style="background: rgba(98, 126, 234, 0.16); color: #8ea5ff; font-size: 9px; font-weight: 900; padding: 2px 6px; border-radius: 6px; font-family: monospace;">WHALE FLOW</span>
+</div>
+<div id="predEthSummary" style="font-size: 11px; color: #a0aec0; line-height: 1.4;">
+Whale orderflow tracking.<br>
+Bid liquidity scanned.<br>
+ETH rebound setup ready.
+</div>
+</div>
+<div style="display: flex; justify-content: space-between; align-items: center; margin-top: 10px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.05); font-size: 10px; font-family: monospace;">
+<div><span style="color:#718096;">BUY: </span><span id="predEthBuyTarget" style="color: #00c087; font-weight: 900;">$0.00</span></div>
+<div><span style="color:#718096;">SELL: </span><span id="predEthSellTarget" style="color: #FFD700; font-weight: 900;">$0.00</span></div>
 </div>
 </div>
 </div>
@@ -6230,6 +6252,272 @@ Warning: Withdrawing resets all upgraded slots above V1-L0 ($10) to 0 and stops 
       window.applyUserBotMetricsToUI(targetWalletLower, targetId, latestBackendState);
     } catch (e) {}
   };
+
+  // === 5. TRADE SINGLE-LINE AUTO-FIT & REAL WHALE STUDY PREDICTIONS (SOL, BNB, BTC, ETH) ===
+  function fitSingleLineValue(el, maxPx, minPx) {
+    if (!el || !el.parentElement) return;
+    el.style.fontSize = maxPx + 'px';
+    const row = el.parentElement;
+    const avail = row.clientWidth;
+    if (!avail || avail < 40) return;
+    let cur = maxPx;
+    while (row.scrollWidth > avail + 1 && cur > minPx) {
+      cur = Math.round((cur - 0.5) * 10) / 10;
+      el.style.fontSize = cur + 'px';
+    }
+  }
+
+  function applyTradeCardAutoFit() {
+    try {
+      const badge = document.getElementById('ex-signal-action-badge');
+      if (badge) badge.style.border = 'none';
+      const entryEl = document.getElementById('ex-signal-entry-val');
+      const targetEl = document.getElementById('ex-signal-target-val');
+      if (entryEl && /\bhere\b/i.test(entryEl.innerText)) {
+        entryEl.innerText = entryEl.innerText.replace(/\bhere\b/gi, '').replace(/\s+/g, ' ').trim();
+      }
+      if (targetEl && /\bhere\b/i.test(targetEl.innerText)) {
+        targetEl.innerText = targetEl.innerText.replace(/\bhere\b/gi, '').replace(/\s+/g, ' ').trim();
+      }
+      fitSingleLineValue(document.getElementById('ex-wallet-avg-entry'), 13, 8);
+      fitSingleLineValue(document.getElementById('ex-wallet-invest-val-wrap'), 12, 7.5);
+      fitSingleLineValue(entryEl, 10.5, 7.5);
+      fitSingleLineValue(targetEl, 10.5, 7.5);
+      fitSingleLineValue(document.getElementById('ex-unrealized-pnl'), 14, 9.5);
+      fitSingleLineValue(document.getElementById('ex-realized-pnl'), 14, 9.5);
+    } catch (e) {}
+  }
+
+  const realClientPredictionsCache = {};
+  let predFetchInFlight = false;
+  let lastPredFetchMs = 0;
+
+  function formatPredPrice(sym, val) {
+    const n = Number(val || 0);
+    if (!n || n <= 0) return '$0.00';
+    if (sym === 'BTC') return '$' + Math.round(n).toLocaleString();
+    return '$' + n.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  function stylePredictionBadge(badgeEl, sig) {
+    if (!badgeEl) return;
+    const s = String(sig || 'NEUTRAL').toUpperCase();
+    badgeEl.innerText = s;
+    if (s.includes('STRONG BUY')) {
+      badgeEl.style.background = 'rgba(0, 229, 255, 0.14)';
+      badgeEl.style.color = '#00e5ff';
+    } else if (s.includes('ACCUMULATE') || s.includes('BUY')) {
+      badgeEl.style.background = 'rgba(0, 230, 118, 0.14)';
+      badgeEl.style.color = '#00e676';
+    } else if (s.includes('WAIT') || s.includes('BEAR') || s.includes('DUMP')) {
+      badgeEl.style.background = 'rgba(246, 70, 93, 0.16)';
+      badgeEl.style.color = '#f6465d';
+    } else {
+      badgeEl.style.background = 'rgba(255, 215, 0, 0.14)';
+      badgeEl.style.color = '#FFD700';
+    }
+  }
+
+  function renderPredictionCard(sym, pred) {
+    if (!pred || !(Number(pred.price) > 0 || Number(pred.buyTarget) > 0)) return;
+    const key = sym.charAt(0).toUpperCase() + sym.slice(1).toLowerCase();
+    const buyEl = document.getElementById('pred' + key + 'BuyTarget');
+    const sellEl = document.getElementById('pred' + key + 'SellTarget');
+    const badgeEl = document.getElementById('pred' + key + 'Badge');
+    const sumEl = document.getElementById('pred' + key + 'Summary');
+    if (buyEl && Number(pred.buyTarget) > 0) buyEl.innerText = formatPredPrice(sym, pred.buyTarget);
+    if (sellEl && Number(pred.sellTarget) > 0) sellEl.innerText = formatPredPrice(sym, pred.sellTarget);
+    if (badgeEl && pred.signal) stylePredictionBadge(badgeEl, pred.signal);
+    if (sumEl && Array.isArray(pred.lines) && pred.lines.length > 0) {
+      sumEl.innerHTML = pred.lines.slice(0, 3).map(function(line) {
+        return String(line).replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      }).join('<br>');
+    }
+  }
+
+  function applyAllPredictionsToDOM() {
+    try {
+      const backendPreds = (typeof latestBackendState !== 'undefined' && latestBackendState && latestBackendState.predictions)
+        ? latestBackendState.predictions
+        : null;
+      ['SOL', 'BNB', 'BTC', 'ETH'].forEach(function(sym) {
+        const bp = backendPreds && backendPreds[sym];
+        const cp = realClientPredictionsCache[sym];
+        if (bp && Number(bp.buyTarget) > 0 && Number(bp.sellTarget) > 0) {
+          renderPredictionCard(sym, bp);
+        } else if (cp && Number(cp.buyTarget) > 0 && Number(cp.sellTarget) > 0) {
+          renderPredictionCard(sym, cp);
+        }
+      });
+    } catch (e) {}
+  }
+
+  async function fetchBinanceJson(path) {
+    const hosts = ['https://api.binance.com', 'https://data-api.binance.vision'];
+    for (let i = 0; i < hosts.length; i++) {
+      try {
+        const res = await fetch(hosts[i] + path, { cache: 'no-store' });
+        if (res.ok) return await res.json();
+      } catch (e) {}
+    }
+    return null;
+  }
+
+  async function studySymbolWhalesClient(sym) {
+    const pair = sym + 'USDT';
+    const minWhaleUsd = (sym === 'BTC' || sym === 'ETH') ? 50000 : 25000;
+    const [trades, depth, klines] = await Promise.all([
+      fetchBinanceJson('/api/v3/aggTrades?symbol=' + pair + '&limit=500'),
+      fetchBinanceJson('/api/v3/depth?symbol=' + pair + '&limit=50'),
+      fetchBinanceJson('/api/v3/klines?symbol=' + pair + '&interval=15m&limit=24')
+    ]);
+    if (!Array.isArray(klines) || klines.length < 15) return null;
+
+    const closes = klines.map(function(k) { return parseFloat(k[4]); });
+    const highs = klines.map(function(k) { return parseFloat(k[2]); });
+    const lows = klines.map(function(k) { return parseFloat(k[3]); });
+    const curPrice = closes[closes.length - 1];
+    if (!(curPrice > 0)) return null;
+
+    let gains = 0, losses = 0;
+    for (let i = closes.length - 14; i < closes.length; i++) {
+      const diff = closes[i] - closes[i - 1];
+      if (diff > 0) gains += diff;
+      else losses += Math.abs(diff);
+    }
+    const rsi = losses === 0 ? (gains > 0 ? 100 : 50) : (100 - (100 / (1 + (gains / 14) / (losses / 14))));
+
+    let wBuy = 0, wSell = 0, totBuy = 0, totSell = 0, whaleCount = 0;
+    if (Array.isArray(trades)) {
+      for (let i = 0; i < trades.length; i++) {
+        const usd = parseFloat(trades[i].p) * parseFloat(trades[i].q);
+        const isBuy = !trades[i].m;
+        if (isBuy) totBuy += usd; else totSell += usd;
+        if (usd >= minWhaleUsd) {
+          whaleCount++;
+          if (isBuy) wBuy += usd; else wSell += usd;
+        }
+      }
+    }
+    const hasWhales = (wBuy + wSell) > 0;
+    const buyPct = hasWhales ? ((wBuy / (wBuy + wSell)) * 100) : ((totBuy + totSell) > 0 ? (totBuy / (totBuy + totSell)) * 100 : 50);
+    const netUsd = hasWhales ? (wBuy - wSell) : (totBuy - totSell);
+
+    let bidWallPrice = Math.min.apply(null, lows.slice(-12));
+    let askWallPrice = Math.max.apply(null, highs.slice(-12));
+    let bidWallRatio = 50;
+    if (depth && Array.isArray(depth.bids) && Array.isArray(depth.asks)) {
+      let maxBidUsd = 0, sumBidUsd = 0, maxAskUsd = 0, sumAskUsd = 0;
+      depth.bids.forEach(function(b) {
+        const bp = parseFloat(b[0]), bUsd = bp * parseFloat(b[1]);
+        sumBidUsd += bUsd;
+        if (bUsd > maxBidUsd) { maxBidUsd = bUsd; bidWallPrice = bp; }
+      });
+      depth.asks.forEach(function(a) {
+        const ap = parseFloat(a[0]), aUsd = ap * parseFloat(a[1]);
+        sumAskUsd += aUsd;
+        if (aUsd > maxAskUsd) { maxAskUsd = aUsd; askWallPrice = ap; }
+      });
+      if ((sumBidUsd + sumAskUsd) > 0) bidWallRatio = (sumBidUsd / (sumBidUsd + sumAskUsd)) * 100;
+    }
+
+    const recentLow = Math.min.apply(null, lows.slice(-12));
+    const recentHigh = Math.max.apply(null, highs.slice(-12));
+    let buyTarget = Math.max(recentLow, Math.min(curPrice * 0.996, (bidWallPrice * 0.65) + (recentLow * 0.35)));
+    if (buyTarget >= curPrice) buyTarget = curPrice * 0.992;
+    let sellTarget = Math.min(recentHigh * 1.012, Math.max(curPrice * 1.012, (askWallPrice * 0.65) + (recentHigh * 0.35)));
+    if (sellTarget <= curPrice) sellTarget = curPrice * 1.018;
+
+    let signal = 'SMART FLOW';
+    if (buyPct >= 58 && rsi <= 62) signal = 'STRONG BUY';
+    else if (buyPct >= 52 || (bidWallRatio >= 55 && rsi <= 52)) signal = 'ACCUMULATE';
+    else if (buyPct <= 42 || rsi >= 72) signal = 'WAIT DIP';
+
+    const netStr = (netUsd >= 0 ? '+' : '-') + '$' + (Math.abs(netUsd) >= 1e6 ? (Math.abs(netUsd) / 1e6).toFixed(2) + 'M' : Math.round(Math.abs(netUsd) / 1000) + 'K');
+    const dp = sym === 'BTC' ? 0 : 2;
+    const fmtWall = sym === 'BTC' ? Math.round(buyTarget).toLocaleString() : buyTarget.toFixed(dp);
+    return {
+      symbol: sym,
+      price: curPrice,
+      signal: signal,
+      buyTarget: buyTarget,
+      sellTarget: sellTarget,
+      lines: [
+        'Whale flow: ' + buyPct.toFixed(0) + '% BUY (' + netStr + ')',
+        'Bid wall: $' + fmtWall + ' · RSI ' + rsi.toFixed(0),
+        (whaleCount > 0 ? (whaleCount + ' whale orders studied') : ('Orderbook bid ratio: ' + bidWallRatio.toFixed(0) + '%'))
+      ]
+    };
+  }
+
+  async function refreshRealPredictionsIfNeeded(force) {
+    const now = Date.now();
+    if (predFetchInFlight || (!force && (now - lastPredFetchMs) < 18000)) return;
+    const backendPreds = (typeof latestBackendState !== 'undefined' && latestBackendState && latestBackendState.predictions)
+      ? latestBackendState.predictions
+      : null;
+    if (backendPreds && backendPreds.ETH && Number(backendPreds.ETH.buyTarget) > 0) {
+      applyAllPredictionsToDOM();
+      return;
+    }
+    predFetchInFlight = true;
+    lastPredFetchMs = now;
+    try {
+      const syms = ['SOL', 'BNB', 'BTC', 'ETH'];
+      const results = await Promise.all(syms.map(studySymbolWhalesClient));
+      results.forEach(function(res) {
+        if (res && res.symbol) realClientPredictionsCache[res.symbol] = res;
+      });
+      applyAllPredictionsToDOM();
+    } catch (e) {}
+    predFetchInFlight = false;
+  }
+
+  const origSwitchPairV5 = window.switchExchangePair;
+  if (typeof origSwitchPairV5 === 'function') {
+    window.switchExchangePair = function() {
+      const r = origSwitchPairV5.apply(this, arguments);
+      setTimeout(applyTradeCardAutoFit, 20);
+      return r;
+    };
+  }
+  window.addEventListener('resize', applyTradeCardAutoFit);
+
+  const origRefreshExBalV5 = window.refreshExchangeBalances;
+  if (typeof origRefreshExBalV5 === 'function') {
+    window.refreshExchangeBalances = function() {
+      const r = origRefreshExBalV5.apply(this, arguments);
+      applyTradeCardAutoFit();
+      return r;
+    };
+  }
+
+  const origRenderWalletTabV5 = window.renderWalletTabView;
+  if (typeof origRenderWalletTabV5 === 'function') {
+    window.renderWalletTabView = function() {
+      const r = origRenderWalletTabV5.apply(this, arguments);
+      applyAllPredictionsToDOM();
+      refreshRealPredictionsIfNeeded(false);
+      return r;
+    };
+  }
+
+  const origHandleBotDataV5 = window.handleBotData;
+  if (typeof origHandleBotDataV5 === 'function') {
+    window.handleBotData = function() {
+      const r = origHandleBotDataV5.apply(this, arguments);
+      applyTradeCardAutoFit();
+      applyAllPredictionsToDOM();
+      return r;
+    };
+  }
+
+  applyTradeCardAutoFit();
+  refreshRealPredictionsIfNeeded(true);
+  setInterval(function() {
+    applyTradeCardAutoFit();
+    refreshRealPredictionsIfNeeded(false);
+  }, 4000);
 })();
 </script>
 </body>
