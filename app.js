@@ -445,14 +445,18 @@ allowanceUnits = erc20Iface.decodeFunctionResult("allowance", res2[3].returnData
 } catch (e) {}
 }
 let uplineRewardsUsd = 0;
-const sbClient = getSupabaseClient();
-if (sbClient && uplineAddr) {
-try {
-const { data: upRewRows } = await sbClient.from('shine_referral_rewards').select('reward_amount').eq('recipient_wallet', uplineAddr.toLowerCase());
-if (Array.isArray(upRewRows)) {
-upRewRows.forEach(r => { uplineRewardsUsd += parseFloat(r.reward_amount || 0); });
+if (uplineAddr) {
+const uLow = uplineAddr.toLowerCase();
+const rewSrc = [].concat(window.onChainRewardsCache || []).concat(window.allNetworkRewardsCache || []);
+const seenRew = {};
+rewSrc.forEach(r => {
+if (r && r.reward_key && !seenRew[r.reward_key]) {
+seenRew[r.reward_key] = true;
+if ((r.recipient_wallet || '').toLowerCase() === uLow) {
+uplineRewardsUsd += parseFloat(r.reward_amount || 0);
 }
-} catch (e) {}
+}
+});
 }
 const bundle = {
 fetchedAt: Date.now(),
@@ -800,17 +804,13 @@ if (!window.allNetworkSlotsCache.some(s => s.wallet_address === wLower && s.prog
 window.allNetworkSlotsCache.push(newSlotRow);
 }
 }
-const client = getSupabaseClient();
-if (client && userWallet) {
+if (userWallet) {
 try {
-await client.from('user_activated_slots').upsert({
-wallet_address: userWallet.toLowerCase(),
-program: prog,
-level: lvl,
-cost: cost,
-activated_at: nowIso
-}, { onConflict: 'wallet_address,program,level' });
+try { localStorage.setItem("shine_net_slots_cache_v1", JSON.stringify(window.allNetworkSlotsCache || [])); } catch (e) {}
 await recordSlotAndReferralProfitsToSupabase(userWallet.toLowerCase(), prog, lvl, cost, txHash);
+if (typeof syncOnChainMembersToSupabase === 'function') {
+syncOnChainMembersToSupabase();
+}
 } catch (dbErr) {}
 }
 if (userWallet && window.matrixStateCache) {
@@ -10155,10 +10155,10 @@ let wSolVal = 0.0;
 let wInvestedVal = 0.0;
 let wAvailSol = 0.0;
 if (isTradeWalletConnected && userWallet) {
-const hasSyncedBal = !!(latestBackendState && latestBackendState.manualTestBalance !== undefined && String(latestBackendState.connectedWallet || '').toLowerCase() === String(userWallet || '').toLowerCase());
+const useVaultBalMode = Boolean(window.preferManualVaultMode === true && currentSelectedOrderType !== 'Market');
+const hasSyncedBal = !!(useVaultBalMode && latestBackendState && latestBackendState.manualTestBalance !== undefined && String(latestBackendState.connectedWallet || '').toLowerCase() === String(userWallet || '').toLowerCase());
 const backendUsdt = hasSyncedBal ? parseFloat(latestBackendState.manualTestBalance) : 0.0;
-const lockedFallback = (latestBackendState ? (parseFloat(latestBackendState.walletInvested || 0) + parseFloat(latestBackendState.walletLockedUsdt || 0)) : 0);
-wAvailUsdt = hasSyncedBal ? Math.max(0, backendUsdt) : Math.max(0, Number(liveOnChainWallet.usdt || 0) - lockedFallback);
+wAvailUsdt = hasSyncedBal ? Math.max(0, backendUsdt) : Math.max(0, Number(liveOnChainWallet.usdt || 0));
 wSolVal = latestBackendState && latestBackendState.walletSol !== undefined ? parseFloat(latestBackendState.walletSol) : 0.0;
 wInvestedVal = latestBackendState && latestBackendState.walletInvested !== undefined ? parseFloat(latestBackendState.walletInvested) : 0.0;
 if (latestBackendState && Array.isArray(latestBackendState.walletActivePositions)) {
@@ -10819,21 +10819,18 @@ return;
 const side = currentExchangeTab.toUpperCase();
 let execPrice = curSymPrice > 0 ? curSymPrice : currentChartLivePrice;
 const isAutoLoopMode = (currentSelectedOrderType === 'Shine Auto Trailing' || currentSelectedOrderType === 'Auto Trailing Loop');
-const useVaultFlow = Boolean(window.preferManualVaultMode !== false);
+const isDirectMarketOrder = (currentSelectedOrderType === 'Market' && !isAutoLoopMode);
+const useVaultFlow = !isDirectMarketOrder || Boolean(window.preferManualVaultMode === true);
 const wsReady = Boolean(botSocket && botSocket.readyState === WebSocket.OPEN);
 const subBtn = document.getElementById("ex-btn-submit");
 const origBtnTxt = subBtn ? subBtn.innerText : "";
 
-if (!wsReady && (currentSelectedOrderType !== 'Market' || useVaultFlow)) {
-if (currentSelectedOrderType !== 'Market') {
+if (!wsReady && !isDirectMarketOrder) {
 alert("Bot server offline or suspended. Limit / Auto Trailing / TP-SL orders require live bot server.");
 return;
 }
-const fallbackOk = confirm("Bot server is currently offline/suspended. Swap directly from MetaMask wallet instead? (Direct wallet swap asks MetaMask signature)");
-if (!fallbackOk) return;
-}
 
-if (useVaultFlow && wsReady) {
+if (useVaultFlow && wsReady && (!isDirectMarketOrder || window.preferManualVaultMode === true)) {
 try {
 if (subBtn) { subBtn.disabled = true; subBtn.innerText = "Authorizing..."; }
 const tok = await ensureWalletSession();
@@ -13483,21 +13480,30 @@ return { data: allRows };
 }
 function prefetchNetworkTablesFromSupabase(forceRefresh = false) {
 const client = getSupabaseClient();
-if (!client) return Promise.resolve({ dbMembers: [], dbSlots: [], dbRewards: [] });
 const now = Date.now();
 if (!forceRefresh && window.prefetchedSupabasePromise && window.prefetchedSupabaseAt && (now - window.prefetchedSupabaseAt < 10000)) {
 return window.prefetchedSupabasePromise;
 }
 window.prefetchedSupabaseAt = now;
-window.prefetchedSupabasePromise = Promise.all([
-fetchAllSupabaseTable(client, 'shine_members', '*', 'user_id', true),
-fetchAllSupabaseTable(client, 'user_activated_slots', '*'),
-fetchAllSupabaseTable(client, 'shine_referral_rewards', '*', 'created_at', false),
-fetchAllSupabaseTable(client, 'user_profiles', 'wallet_address, nickname, avatar_url')
-]).then(([membersRes, slotsRes, rewardsRes, profRes]) => {
-const dbMembers = (membersRes && membersRes.data) ? membersRes.data : [];
-const dbSlots = (slotsRes && slotsRes.data) ? slotsRes.data : [];
-const dbRewards = (rewardsRes && rewardsRes.data) ? rewardsRes.data : [];
+const profFetch = client ? fetchAllSupabaseTable(client, 'user_profiles', 'wallet_address, nickname, avatar_url').catch(() => ({ data: [] })) : Promise.resolve({ data: [] });
+const chainReady = Array.isArray(window.onChainMembersCache) && window.onChainMembersCache.length > 0;
+if (!chainReady && typeof syncOnChainMembersToSupabase === 'function') {
+try { syncOnChainMembersToSupabase(); } catch (e) {}
+}
+window.prefetchedSupabasePromise = profFetch.then((profRes) => {
+let localMem = [], localSlots = [], localRew = [];
+try { localMem = JSON.parse(localStorage.getItem("shine_net_members_cache_v1") || "[]"); } catch (e) {}
+try { localSlots = JSON.parse(localStorage.getItem("shine_net_slots_cache_v1") || "[]"); } catch (e) {}
+try { localRew = JSON.parse(localStorage.getItem("shine_net_rewards_cache_v1") || "[]"); } catch (e) {}
+const dbMembers = (Array.isArray(window.onChainMembersCache) && window.onChainMembersCache.length > 0)
+? window.onChainMembersCache
+: ((Array.isArray(window.allNetworkMembersCache) && window.allNetworkMembersCache.length > 0) ? window.allNetworkMembersCache : localMem);
+const dbSlots = (Array.isArray(window.onChainSlotsCache) && window.onChainSlotsCache.length > 0)
+? window.onChainSlotsCache
+: ((Array.isArray(window.allNetworkSlotsCache) && window.allNetworkSlotsCache.length > 0) ? window.allNetworkSlotsCache : localSlots);
+const dbRewards = (Array.isArray(window.onChainRewardsCache) && window.onChainRewardsCache.length > 0)
+? window.onChainRewardsCache
+: ((Array.isArray(window.allNetworkRewardsCache) && window.allNetworkRewardsCache.length > 0) ? window.allNetworkRewardsCache : localRew);
 const normMembers = dbMembers.filter(m => m && m.wallet_address).map(m => Object.assign({}, m, {
 wallet_address: m.wallet_address.toLowerCase(),
 upline_address: m.upline_address ? m.upline_address.toLowerCase() : null
@@ -13509,15 +13515,15 @@ const normRewards = dbRewards.filter(r => r && r.reward_key && isPostCutoffTs(r.
 buyer_wallet: (r.buyer_wallet || "").toLowerCase(),
 recipient_wallet: (r.recipient_wallet || "").toLowerCase()
 }));
-if (normMembers.length > 0 && (!window.allNetworkMembersCache || window.allNetworkMembersCache.length === 0 || normMembers.length >= window.allNetworkMembersCache.length)) {
+if (normMembers.length > 0) {
 window.allNetworkMembersCache = normMembers;
 try { localStorage.setItem("shine_net_members_cache_v1", JSON.stringify(normMembers)); } catch (e) {}
 }
-if (normSlots.length > 0 && (!window.allNetworkSlotsCache || window.allNetworkSlotsCache.length === 0 || normSlots.length >= window.allNetworkSlotsCache.length)) {
+if (normSlots.length > 0) {
 window.allNetworkSlotsCache = normSlots;
 try { localStorage.setItem("shine_net_slots_cache_v1", JSON.stringify(normSlots)); } catch (e) {}
 }
-if (normRewards.length > 0 && (!window.allNetworkRewardsCache || window.allNetworkRewardsCache.length === 0 || normRewards.length >= window.allNetworkRewardsCache.length)) {
+if (normRewards.length > 0) {
 window.allNetworkRewardsCache = normRewards;
 try { localStorage.setItem("shine_net_rewards_cache_v1", JSON.stringify(normRewards)); } catch (e) {}
 }
@@ -13551,9 +13557,9 @@ computeAndApplyInstantNetworkStats(uw, uId);
 }
 }
 return {
-dbMembers: dbMembers,
-dbSlots: dbSlots,
-dbRewards: dbRewards
+dbMembers: normMembers,
+dbSlots: normSlots,
+dbRewards: normRewards
 };
 }).catch(() => ({ dbMembers: [], dbSlots: [], dbRewards: [] }));
 return window.prefetchedSupabasePromise;
@@ -14892,8 +14898,7 @@ applyUserAvatarAndRankUI(targetWallet, targetId, true, latestAv);
 }
 }
 async function recordRegistrationToSupabase(walletAddr, uplineAddr, txHash) {
-const client = getSupabaseClient();
-if (!client || !walletAddr) return;
+if (!walletAddr) return;
 try {
 const wLower = walletAddr.toLowerCase();
 const uLower = (uplineAddr && uplineAddr !== ethers.constants.AddressZero) ? uplineAddr.toLowerCase() : ROOT_OWNER_ADDRESS.toLowerCase();
@@ -14931,20 +14936,28 @@ if (upData.isRegistered && Number(upData.id) > 0) upId = Number(upData.id);
 if (myId > 0) {
 window.currentLoggedInId = myId;
 localStorage.setItem("shine_instant_uid_" + wLower, String(myId));
-await client.from('shine_members').upsert({
+const regRow = {
 wallet_address: wLower,
 user_id: myId,
 upline_address: myId === 1 ? null : resolvedChainUpline,
 upline_id: myId === 1 ? null : upId,
 join_tx_hash: txHash || "",
 joined_at: joinIso
-}, { onConflict: 'wallet_address' });
+};
+if (!Array.isArray(window.onChainMembersCache)) window.onChainMembersCache = [];
+if (!window.onChainMembersCache.some(m => m && m.wallet_address === wLower)) {
+window.onChainMembersCache.push(regRow);
+}
+if (!Array.isArray(window.allNetworkMembersCache)) window.allNetworkMembersCache = [];
+if (!window.allNetworkMembersCache.some(m => m && m.wallet_address === wLower)) {
+window.allNetworkMembersCache.push(regRow);
+}
+try { localStorage.setItem("shine_net_members_cache_v1", JSON.stringify(window.allNetworkMembersCache)); } catch (e) {}
 }
 } catch (e) {}
 }
 async function recordSlotAndReferralProfitsToSupabase(buyerWallet, prog, lvl, cost, txHash) {
-const client = getSupabaseClient();
-if (!client || !buyerWallet) return;
+if (!buyerWallet) return;
 try {
 const bLower = buyerWallet.toLowerCase();
 const shineIface = new ethers.utils.Interface(SHINE_ABI);
@@ -15009,7 +15022,7 @@ cursorAddr = (uData && uData.upline && uData.upline !== ethers.constants.Address
 }
 const rewardAmt = Number((Number(cost) * t.pct).toFixed(4));
 const rewardKey = `${bLower}_${prog}_${lvl}_T${t.tier}`;
-await client.from('shine_referral_rewards').upsert({
+const rewRow = {
 reward_key: rewardKey,
 buyer_wallet: bLower,
 buyer_id: buyerId,
@@ -15020,8 +15033,18 @@ recipient_wallet: finalRecAddr,
 recipient_id: finalRecId,
 reward_tier: t.tier,
 reward_amount: rewardAmt,
-tx_hash: txHash || ""
-}, { onConflict: 'reward_key', ignoreDuplicates: true });
+tx_hash: txHash || "",
+created_at: new Date().toISOString()
+};
+if (!Array.isArray(window.onChainRewardsCache)) window.onChainRewardsCache = [];
+if (!window.onChainRewardsCache.some(r => r && r.reward_key === rewardKey)) {
+window.onChainRewardsCache.push(rewRow);
+}
+if (!Array.isArray(window.allNetworkRewardsCache)) window.allNetworkRewardsCache = [];
+if (!window.allNetworkRewardsCache.some(r => r && r.reward_key === rewardKey)) {
+window.allNetworkRewardsCache.push(rewRow);
+}
+try { localStorage.setItem("shine_net_rewards_cache_v1", JSON.stringify(window.allNetworkRewardsCache)); } catch (e) {}
 }
 } catch (e) {}
 }
@@ -15197,7 +15220,16 @@ detectedSlots.forEach(item => {
 const sKey = item.wallet + '_' + item.prog + '_' + item.lvl;
 if (seenSlotKey.has(sKey)) return;
 seenSlotKey.add(sKey);
-const fallbackTs = (item.prog === 'V1' && Number(item.lvl) === 1 && addressToJoinIso[item.wallet]) ? addressToJoinIso[item.wallet] : new Date().toISOString();
+const knownSlotTime = (function() {
+try {
+const tObj = JSON.parse(localStorage.getItem("shine_slot_times_" + item.wallet) || "{}");
+if (tObj && tObj[item.prog + "_" + item.lvl]) return tObj[item.prog + "_" + item.lvl];
+} catch (e) {}
+const prevHit = (window.allNetworkSlotsCache || []).find(ps => ps && ps.wallet_address === item.wallet && ps.program === item.prog && Number(ps.level) === Number(item.lvl) && ps.activated_at);
+if (prevHit) return prevHit.activated_at;
+return null;
+})();
+const fallbackTs = knownSlotTime || ((item.prog === 'V1' && Number(item.lvl) === 1 && addressToJoinIso[item.wallet]) ? addressToJoinIso[item.wallet] : (addressToJoinIso[item.wallet] || new Date().toISOString()));
 activeSlotRows.push({
 wallet_address: item.wallet,
 program: item.prog,
@@ -15259,35 +15291,17 @@ created_at: fallbackTs
 });
 if (activeSlotRows.length > 0 || window.onChainSlotsCache.length === 0) {
 window.onChainSlotsCache = activeSlotRows;
+window.allNetworkSlotsCache = activeSlotRows;
+try { localStorage.setItem("shine_net_slots_cache_v1", JSON.stringify(activeSlotRows)); } catch (e) {}
 }
 if (rewardRows.length > 0 || window.onChainRewardsCache.length === 0) {
 window.onChainRewardsCache = rewardRows;
+window.allNetworkRewardsCache = rewardRows;
+try { localStorage.setItem("shine_net_rewards_cache_v1", JSON.stringify(rewardRows)); } catch (e) {}
 }
-const client = getSupabaseClient();
-if (client) {
-try {
 if (memberRows.length > 0) {
-await client.from('shine_members').upsert(memberRows, { onConflict: 'wallet_address' });
-}
-if (activeSlotRows.length > 0) {
-await client.from('user_activated_slots').upsert(activeSlotRows, { onConflict: 'wallet_address,program,level', ignoreDuplicates: true });
-}
-if (rewardRows.length > 0) {
-const cleanRewards = rewardRows.map(r => ({
-reward_key: r.reward_key,
-buyer_wallet: r.buyer_wallet,
-buyer_id: r.buyer_id,
-program: r.program,
-level: r.level,
-slot_cost: r.slot_cost,
-recipient_wallet: r.recipient_wallet,
-recipient_id: r.recipient_id,
-reward_tier: r.reward_tier,
-reward_amount: r.reward_amount
-}));
-await client.from('shine_referral_rewards').upsert(cleanRewards, { onConflict: 'reward_key', ignoreDuplicates: true });
-}
-} catch (dbErr) {}
+window.allNetworkMembersCache = memberRows;
+try { localStorage.setItem("shine_net_members_cache_v1", JSON.stringify(memberRows)); } catch (e) {}
 }
 } catch (e) {
 } finally {
@@ -15748,7 +15762,7 @@ return '<div onclick="closeGlobalFundModal(); previewAccountById(' + u.user_id +
 window.currentExchangePair = window.currentExchangePair || "SOL/USDT";
 window.currentExchangeSymbol = window.currentExchangeSymbol || "SOL";
 window.currentExchangeQuote = window.currentExchangeQuote || "USDT";
-window.preferManualVaultMode = true;
+window.preferManualVaultMode = false;
 window.manualVaultModalAction = "DEPOSIT";
 function getSelectedExchangePrice(quoteOverride) {
 const meta = getExchangePairMeta();
