@@ -5882,14 +5882,19 @@ Warning: Withdrawing resets all upgraded slots above V1-L0 ($10) to 0 and stops 
           const sk = item.wallet + '_' + item.prog + '_' + item.lvl;
           if (seenSlotKey.has(sk)) return;
           seenSlotKey.add(sk);
-          const fallbackTs = addressToJoinIso[item.wallet] || new Date().toISOString();
-          activeSlotRows.push({
-            wallet_address: item.wallet,
-            program: item.prog,
-            level: item.lvl,
-            cost: item.cost,
-            activated_at: fallbackTs
-          });
+          const knownSlotTime = (function() {
+            try {
+              const tObj = JSON.parse(localStorage.getItem('shine_slot_times_' + item.wallet) || '{}');
+              if (tObj && tObj[item.prog + '_' + item.lvl]) return tObj[item.prog + '_' + item.lvl];
+            } catch (e) {}
+            const prevHit = (window.allNetworkSlotsCache || []).find(function(ps) {
+              return ps && ps.wallet_address === item.wallet && ps.program === item.prog && Number(ps.level) === Number(item.lvl) && ps.activated_at;
+            });
+            if (prevHit) return prevHit.activated_at;
+            return null;
+          })();
+          const fallbackTs = knownSlotTime || ((item.prog === 'V1' && Number(item.lvl) === 1 && addressToJoinIso[item.wallet]) ? addressToJoinIso[item.wallet] : (addressToJoinIso[item.wallet] || new Date().toISOString()));
+          activeSlotRows.push({ wallet_address: item.wallet, program: item.prog, level: item.lvl, cost: item.cost, activated_at: fallbackTs });
           const up1 = addressToUpline[item.wallet] || rootLower;
           const up2 = up1 === rootLower ? rootLower : (addressToUpline[up1] || rootLower);
           const up3 = up2 === rootLower ? rootLower : (addressToUpline[up2] || rootLower);
