@@ -5907,32 +5907,29 @@ Warning: Withdrawing resets all upgraded slots above V1-L0 ($10) to 0 and stops 
           }
         });
 
-        if (activeSlotRows.length >= (window.onChainSlotsCache || []).length) {
+        if (activeSlotRows.length >= (window.onChainSlotsCache || []).length || isComplete) {
           window.onChainSlotsCache = activeSlotRows;
+          window.allNetworkSlotsCache = activeSlotRows;
+          try { localStorage.setItem('shine_net_slots_cache_v1', JSON.stringify(activeSlotRows)); } catch (e) {}
         }
-        if (rewardRows.length >= (window.onChainRewardsCache || []).length) {
+        if (rewardRows.length >= (window.onChainRewardsCache || []).length || isComplete) {
           window.onChainRewardsCache = rewardRows;
+          window.allNetworkRewardsCache = rewardRows;
+          try { localStorage.setItem('shine_net_rewards_cache_v1', JSON.stringify(rewardRows)); } catch (e) {}
         }
-
-        const client = getSupabaseClient();
-        if (client) {
-          try {
-            if (memberRows.length > 0 && isComplete) {
-              const cleanMembers = memberRows.map(function(m) {
-                return { wallet_address: m.wallet_address, user_id: m.user_id, upline_address: m.upline_address, upline_id: m.upline_id, joined_at: m.joined_at };
-              });
-              await client.from('shine_members').upsert(cleanMembers, { onConflict: 'wallet_address' });
-            }
-            if (activeSlotRows.length > 0) {
-              await client.from('user_activated_slots').upsert(activeSlotRows, { onConflict: 'wallet_address,program,level', ignoreDuplicates: true });
-            }
-            if (rewardRows.length > 0) {
-              const cleanRewards = rewardRows.map(function(r) {
-                return { reward_key: r.reward_key, buyer_wallet: r.buyer_wallet, buyer_id: r.buyer_id, program: r.program, level: r.level, slot_cost: r.slot_cost, recipient_wallet: r.recipient_wallet, recipient_id: r.recipient_id, reward_tier: r.reward_tier, reward_amount: r.reward_amount };
-              });
-              await client.from('shine_referral_rewards').upsert(cleanRewards, { onConflict: 'reward_key', ignoreDuplicates: true });
-            }
-          } catch (dbErr) {}
+        if (memberRows.length > 0 && isComplete) {
+          window.allNetworkMembersCache = memberRows;
+          try { localStorage.setItem('shine_net_members_cache_v1', JSON.stringify(memberRows)); } catch (e) {}
+        }
+        if (typeof window.computeAndApplyInstantNetworkStats === 'function') {
+          if (window.isViewingOtherProfile && window.currentPreviewWallet) {
+            window.computeAndApplyInstantNetworkStats(window.currentPreviewWallet.toLowerCase(), Number(window.currentPreviewId || 1));
+          } else if (typeof userWallet === 'string' && userWallet) {
+            const uw = userWallet.toLowerCase();
+            const hit = memberRows.find(function(m) { return m.wallet_address === uw; });
+            const uId = Number(window.currentLoggedInId || 0) || (uw === ROOT_OWNER_ADDRESS.toLowerCase() ? 1 : (hit ? Number(hit.user_id || 0) : 0));
+            if (uId > 0) window.computeAndApplyInstantNetworkStats(uw, uId);
+          }
         }
       } catch (e) {
       } finally {
