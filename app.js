@@ -277,17 +277,18 @@ throw new Error("Please connect a valid EVM wallet account first.");
 if (!toAddr || !ethers.utils.isAddress(String(toAddr).trim())) {
 throw new Error("Invalid contract address configured.");
 }
+const valBnSafe = ethers.BigNumber.from(valueBn || 0);
 const txParams = {
 from: ethers.utils.getAddress(String(resolvedFrom).trim()),
 to: ethers.utils.getAddress(String(toAddr).trim()),
 data: dataHex,
-value: ethers.utils.hexValue(valueBn || 0),
+value: ethers.utils.hexValue(valBnSafe),
 gas: ethers.utils.hexValue(gasLimitNum)
 };
 try {
 await publicBscRpcCall("eth_call", [{ from: txParams.from, to: txParams.to, data: txParams.data, value: txParams.value }, "latest"]);
 } catch (simErr) {
-if (simErr && (simErr.isRpcRevert || /revert|insufficient|low fee|registered|active|allowance/i.test(String(simErr.message || "")))) {
+if (simErr && (simErr.isRpcRevert || /revert|insufficient|low fee|registered|active|allowance|unlock previous/i.test(String(simErr.message || "")))) {
 throw new Error(String((simErr && (simErr.reason || simErr.message)) || "Transaction pre-check failed").replace(/^execution reverted:\s*/i, ""));
 }
 }
@@ -299,28 +300,29 @@ data: txParams.data,
 value: txParams.value
 }]);
 if (estHex) {
-const estBn = ethers.BigNumber.from(estHex).mul(135).div(100);
-const minBn = ethers.BigNumber.from(gasLimitNum);
-txParams.gas = ethers.utils.hexValue(estBn.gt(minBn) ? estBn : minBn);
+const estBn = ethers.BigNumber.from(estHex).mul(125).div(100);
+const floorBn = ethers.BigNumber.from(gasLimitNum <= 150000 ? 60000 : 220000);
+txParams.gas = ethers.utils.hexValue(estBn.gt(floorBn) ? estBn : floorBn);
 }
-} catch (estErr) {}
+} catch (estErr) {
+if (estErr && (estErr.isRpcRevert || /revert|insufficient|low fee|registered|active|allowance|unlock previous/i.test(String(estErr.message || "")))) {
+throw new Error(String((estErr && (estErr.reason || estErr.message)) || "Gas estimation failed").replace(/^execution reverted:\s*/i, ""));
+}
+}
+const isExplicitLegacyWallet = Boolean(activeProvider && (activeProvider.isTrust || activeProvider.isTrustWallet) && !activeProvider.isMetaMask);
+if (isExplicitLegacyWallet) {
 try {
 if (!cachedBscGasPriceHex || (Date.now() - cachedBscGasPriceAt > 60000)) {
 const gasPriceHex = await publicBscRpcCall("eth_gasPrice", []);
 if (gasPriceHex) {
 const gpBn = ethers.BigNumber.from(gasPriceHex);
-const minGpBn = ethers.BigNumber.from("1000000000");
+const minGpBn = ethers.BigNumber.from("100000000");
 cachedBscGasPriceHex = ethers.utils.hexValue(gpBn.lt(minGpBn) ? minGpBn : gpBn);
 cachedBscGasPriceAt = Date.now();
 }
 }
-if (cachedBscGasPriceHex) {
-txParams.gasPrice = cachedBscGasPriceHex;
-} else {
-txParams.gasPrice = "0x3b9aca00";
-}
-} catch (e) {
-txParams.gasPrice = cachedBscGasPriceHex || "0x3b9aca00";
+if (cachedBscGasPriceHex) txParams.gasPrice = cachedBscGasPriceHex;
+} catch (e) {}
 }
 try {
 return await activeProvider.request({
@@ -328,6 +330,21 @@ method: "eth_sendTransaction",
 params: [txParams]
 });
 } catch (err) {
+if (err && (err.code === 4001 || err.code === "ACTION_REJECTED")) {
+throw err;
+}
+const preMsg = String((err && err.message) || "").toLowerCase();
+if (!txParams.gasPrice && (preMsg.includes("gasprice") || preMsg.includes("gas price") || preMsg.includes("fee"))) {
+try {
+const gpHex = await publicBscRpcCall("eth_gasPrice", []);
+const gpBn = ethers.BigNumber.from(gpHex || "100000000");
+const minGp = ethers.BigNumber.from("100000000");
+txParams.gasPrice = ethers.utils.hexValue(gpBn.lt(minGp) ? minGp : gpBn);
+return await activeProvider.request({ method: "eth_sendTransaction", params: [txParams] });
+} catch (retryErr) {
+err = retryErr;
+}
+}
 if (err && (err.code === 4001 || err.code === "ACTION_REJECTED")) {
 throw err;
 }
@@ -637,6 +654,16 @@ await ensureBscNetwork(activeProvider);
 await openUpgrade(prog, lvl, exactSlotCost);
 return;
 }
+if (confirmBtn && confirmBtn.getAttribute("data-action") === "RETRY_CHECK") {
+await openUpgrade(prog, lvl, exactSlotCost);
+return;
+}
+if (confirmBtn && confirmBtn.getAttribute("data-action") === "OPEN_PREV_SLOT") {
+const pLvl = Number(confirmBtn.getAttribute("data-prev-lvl") || Math.max(1, lvl - 1));
+const pCost = (progPrices[prog] && progPrices[prog][pLvl - 1]) ? progPrices[prog][pLvl - 1] : exactSlotCost;
+await openUpgrade(prog, pLvl, pCost);
+return;
+}
 isUpgradingInProgress = true;
 try {
 const shineIface = new ethers.utils.Interface(SHINE_ABI);
@@ -658,10 +685,12 @@ const appData = erc20Iface.encodeFunctionData("approve", [SHINE_CONTRACT_ADDRESS
 const appHash = await sendDirectWalletTx(activeProvider, userWallet, bundle.usdtAddress, appData, 0, 80000);
 if (confirmBtn) confirmBtn.innerHTML = `<span>VERIFYING APPROVAL...</span>`;
 await waitForTxReceiptPublic(appHash);
-await waitForOnChainAllowanceSync(bundle.usdtAddress, userWallet);
+await waitForOnChainAllowanceSync(bundle.usdtAddress, userWallet, requiredUnits);
 isUpgradingInProgress = false;
 if (confirmBtn) {
 confirmBtn.disabled = false;
+confirmBtn.style.background = "#2563eb";
+confirmBtn.style.color = "#ffffff";
 confirmBtn.style.cursor = "pointer";
 confirmBtn.removeAttribute("data-action");
 confirmBtn.innerText = !bundle.isRegistered ? "CONFIRM & REGISTER (10 USDT)" : "CONFIRM & ACTIVATE LEVEL";
@@ -1571,15 +1600,25 @@ wallet: wLower,
 totalEarned: metrics.grossTradingProfit
 })
 }, 25000, 2);
-if (!voucherRes) {
+const voucher = voucherRes ? await voucherRes.json().catch(() => null) : null;
+if (!voucherRes || !voucher || !voucher.signature || voucher.totalEarnedWei === undefined || voucher.totalTeamEarnedWei === undefined || voucher.totalGlobalDivWei === undefined || !voucher.deadline) {
+if (globalClaimable > 0 && isEligible) {
+const shineIface = new ethers.utils.Interface(SHINE_ABI);
+const gCallData = shineIface.encodeFunctionData("claimGlobalDividend", []);
+showBcLoader("Confirm Global Dividend Claim in Wallet...");
+const gHash = await sendDirectWalletTx(activeProvider, userWallet, SHINE_CONTRACT_ADDRESS, gCallData, 0, 300000);
+showBcLoader("Claiming Global Dividend On-Chain...");
+await waitForTxReceiptPublic(gHash);
+window.userGlobalDividendClaimable = 0;
+window.userClaimedGlobalDivOnChain = Math.max(Number(window.userClaimedGlobalDivOnChain || 0), Number(metrics.globalDiv1of10Share || 0));
+window.userClaimedSyncFloor[wLower] = { gross: Number(window.userClaimedTradingProfitOnChain || 0), team: Number(window.userClaimedTeamProfitOnChain || 0), global: Number(metrics.globalDiv1of10Share || 0) };
+await syncGlobalDividendPoolUI(userWallet);
 closeBcLoaderModal();
-alert("Network slow or backend temporarily unreachable. Please try Claim again.");
+alert("Global Dividend claimed directly on-chain! (Bot Trading Profit voucher server is currently paused). Tx: " + gHash);
 return;
 }
-const voucher = await voucherRes.json();
-if (!voucher || !voucher.signature || voucher.totalEarnedWei === undefined || voucher.totalTeamEarnedWei === undefined || voucher.totalGlobalDivWei === undefined || !voucher.deadline) {
 closeBcLoaderModal();
-alert(voucher && voucher.error ? voucher.error : "Claim voucher not available.");
+alert((voucher && voucher.error) ? voucher.error : "Trading Bot signer server is temporarily offline. Global Dividend, Manual Trade, and Slot Upgrades work directly on-chain.");
 return;
 }
 const vaultIface = new ethers.utils.Interface(SHINE_VAULT_ABI);
@@ -1602,11 +1641,13 @@ window.userClaimedTeamProfitOnChain = Math.max(Number(window.userClaimedTeamProf
 window.userClaimedGlobalDivOnChain = Math.max(Number(window.userClaimedGlobalDivOnChain || 0), vGlobal, Number(metrics.globalDiv1of10Share || 0));
 window.userGlobalDividendClaimable = 0;
 window.userClaimedSyncFloor[wLower] = { gross: window.userClaimedTradingProfitOnChain, team: window.userClaimedTeamProfitOnChain, global: window.userClaimedGlobalDivOnChain };
+try {
 await fetchWithFallback("/api/trading/confirm-claim", {
 method: "POST",
 headers: { "Content-Type": "application/json" },
 body: JSON.stringify({ wallet: wLower, txHash: txHash })
-}, 15000, 1);
+}, 6000, 0);
+} catch (cfErr) {}
 await syncGlobalDividendPoolUI(userWallet);
 setTimeout(() => { syncGlobalDividendPoolUI(userWallet); }, 1800);
 closeBcLoaderModal();
@@ -2565,6 +2606,10 @@ let isRegistered = false;
 let allowanceBal = ethers.BigNumber.from(0);
 let liveFeeWei = ethers.utils.parseEther(((progFees[prog] || 1) * 0.0017).toFixed(4));
 let oneUsdGasWei = ethers.utils.parseEther("0.0017");
+let isCurrSlotActive = false;
+let isPrevSlotActive = Number(lvl) <= 1;
+let mcOk = false;
+const targetContractLvl = Math.max(0, Number(lvl) - 1);
 try {
 const calls = [
 { target: MULTICALL3_ADDRESS, allowFailure: true, callData: mcIface.encodeFunctionData("getEthBalance", [currentAccount]) },
@@ -2573,13 +2618,18 @@ const calls = [
 { target: activeUsdtTokenAddress, allowFailure: true, callData: erc20Iface.encodeFunctionData("allowance", [currentAccount, SHINE_CONTRACT_ADDRESS]) },
 { target: SHINE_CONTRACT_ADDRESS, allowFailure: true, callData: shineIface.encodeFunctionData("getServiceFee", [progNum]) },
 { target: SHINE_CONTRACT_ADDRESS, allowFailure: true, callData: shineIface.encodeFunctionData("getServiceFee", [1]) },
-{ target: activeUsdtTokenAddress, allowFailure: true, callData: erc20Iface.encodeFunctionData("decimals", []) }
+{ target: activeUsdtTokenAddress, allowFailure: true, callData: erc20Iface.encodeFunctionData("decimals", []) },
+{ target: SHINE_CONTRACT_ADDRESS, allowFailure: true, callData: shineIface.encodeFunctionData("isUserLevelActive", [currentAccount, progNum, targetContractLvl]) }
 ];
+if (Number(lvl) > 1) {
+calls.push({ target: SHINE_CONTRACT_ADDRESS, allowFailure: true, callData: shineIface.encodeFunctionData("isUserLevelActive", [currentAccount, progNum, targetContractLvl - 1]) });
+}
 const results = await executeSingleMulticall(calls);
-if (results[0].success) bnbBal = mcIface.decodeFunctionResult("getEthBalance", results[0].returnData)[0];
-if (results[1].success) usdtBal = erc20Iface.decodeFunctionResult("balanceOf", results[1].returnData)[0];
-if (results[2].success) isRegistered = shineIface.decodeFunctionResult("users", results[2].returnData).isRegistered;
-if (results[3].success) allowanceBal = erc20Iface.decodeFunctionResult("allowance", results[3].returnData)[0];
+mcOk = Boolean(results && results.length >= 7 && (results[0].success || results[2].success));
+if (results[0] && results[0].success) bnbBal = mcIface.decodeFunctionResult("getEthBalance", results[0].returnData)[0];
+if (results[1] && results[1].success) usdtBal = erc20Iface.decodeFunctionResult("balanceOf", results[1].returnData)[0];
+if (results[2] && results[2].success) isRegistered = shineIface.decodeFunctionResult("users", results[2].returnData).isRegistered;
+if (results[3] && results[3].success) allowanceBal = erc20Iface.decodeFunctionResult("allowance", results[3].returnData)[0];
 if (results[4] && results[4].success) {
 const decF = shineIface.decodeFunctionResult("getServiceFee", results[4].returnData)[0];
 if (decF.gt(0)) liveFeeWei = decF;
@@ -2591,12 +2641,36 @@ if (decG.gt(0)) oneUsdGasWei = decG;
 if (results[6] && results[6].success) {
 usdtDecimals = Number(erc20Iface.decodeFunctionResult("decimals", results[6].returnData)[0]);
 }
+if (results[7] && results[7].success) {
+isCurrSlotActive = Boolean(shineIface.decodeFunctionResult("isUserLevelActive", results[7].returnData)[0]);
+}
+if (Number(lvl) > 1 && results[8] && results[8].success) {
+isPrevSlotActive = Boolean(shineIface.decodeFunctionResult("isUserLevelActive", results[8].returnData)[0]);
+}
 } catch (e) {}
+if (!mcOk) {
+bnbBox.style.borderColor = "#E8755B";
+bnbIconL.style.color = "#E8755B";
+bnbIconL.innerText = "priority_high";
+bnbText.style.color = "#E8755B";
+bnbText.innerText = "Network check slow - Tap Retry";
+bnbIconR.style.color = "#E8755B";
+bnbIconR.innerText = "refresh";
+confirmBtn.disabled = false;
+confirmBtn.style.background = "#2563eb";
+confirmBtn.style.color = "#ffffff";
+confirmBtn.style.cursor = "pointer";
+confirmBtn.setAttribute("data-action", "RETRY_CHECK");
+confirmBtn.innerText = "RETRY CHECKS";
+return;
+}
 if (!isRegistered && (prog !== 'V1' || Number(lvl) !== 1)) {
 window.currentSelectedProg = 'V1';
 window.currentSelectedLvl = 1;
 exactSlotPrice = 10;
 liveFeeWei = oneUsdGasWei;
+isCurrSlotActive = false;
+isPrevSlotActive = true;
 document.getElementById('upgradeTitle').innerText = 'Register V1 - Slot 1 (Required First)';
 document.getElementById('upgradeLvlNum').innerText = 1;
 document.getElementById('upgradePriceDisplay').innerText = 10;
@@ -2604,9 +2678,29 @@ document.getElementById('totalUpgradePrice').innerText = 10;
 document.getElementById('upgPlaces').innerText = 3;
 document.getElementById('upgReward').innerText = '8.00';
 }
+if (isRegistered && isCurrSlotActive) {
+bnbBox.style.borderColor = "#4CAF50"; bnbIconL.style.color = "#4CAF50"; bnbIconL.innerText = "done"; bnbText.style.color = "#4CAF50"; bnbText.innerText = "Slot already activated on-chain"; bnbIconR.style.color = "#4CAF50"; bnbIconR.innerText = "check_circle";
+balBox.style.borderColor = "#4CAF50"; balIconL.style.color = "#4CAF50"; balIconL.innerText = "done"; balText.style.color = "#4CAF50"; balText.innerText = `${prog} Slot ${lvl} is Active`; balIconR.style.color = "#4CAF50"; balIconR.innerText = "check_circle";
+confirmBtn.disabled = true;
+confirmBtn.innerText = "ALREADY ACTIVATED";
+return;
+}
+if (isRegistered && Number(lvl) > 1 && !isPrevSlotActive) {
+bnbBox.style.borderColor = "#4CAF50"; bnbIconL.style.color = "#4CAF50"; bnbIconL.innerText = "done"; bnbText.style.color = "#4CAF50"; bnbText.innerText = `Gas & Fee ready`; bnbIconR.style.color = "#4CAF50"; bnbIconR.innerText = "check_circle";
+balBox.style.borderColor = "#E8755B"; balIconL.style.color = "#E8755B"; balIconL.innerText = "priority_high"; balText.style.color = "#E8755B"; balText.innerText = `Activate ${prog} Slot ${Number(lvl) - 1} first`; balIconR.style.color = "#E8755B"; balIconR.innerText = "error_outline";
+confirmBtn.disabled = false;
+confirmBtn.style.background = "#2563eb";
+confirmBtn.style.color = "#ffffff";
+confirmBtn.style.cursor = "pointer";
+confirmBtn.setAttribute("data-action", "OPEN_PREV_SLOT");
+confirmBtn.setAttribute("data-prev-lvl", String(Number(lvl) - 1));
+confirmBtn.innerText = `ACTIVATE ${prog} SLOT ${Number(lvl) - 1} FIRST`;
+return;
+}
 const exactFeeBnbStr = parseFloat(ethers.utils.formatEther(liveFeeWei)).toFixed(4);
 document.getElementById('upgBnb').innerText = exactFeeBnbStr;
-const reqBnb = liveFeeWei.add(oneUsdGasWei);
+const gasReserveWei = ethers.utils.parseEther("0.0005");
+const reqBnb = liveFeeWei.add(gasReserveWei);
 const minTotalBnbStr = parseFloat(ethers.utils.formatEther(reqBnb)).toFixed(4);
 if (bnbBal.lt(reqBnb)) {
 bnbBox.style.borderColor = "#E8755B";
@@ -2633,7 +2727,7 @@ balBox.style.borderColor = "#E8755B";
 balIconL.style.color = "#E8755B";
 balIconL.innerText = "priority_high";
 balText.style.color = "#E8755B";
-balText.innerText = `Insufficient USDT (${parseFloat(ethers.utils.formatUnits(usdtBal, 18)).toFixed(2)} Available)`;
+balText.innerText = `Insufficient USDT (${parseFloat(ethers.utils.formatUnits(usdtBal, usdtDecimals)).toFixed(2)} Available)`;
 balIconR.style.color = "#E8755B";
 balIconR.innerText = "error_outline";
 confirmBtn.innerText = "INSUFFICIENT USDT BALANCE";
@@ -2651,6 +2745,7 @@ confirmBtn.disabled = false;
 confirmBtn.style.background = "#2563eb";
 confirmBtn.style.color = "#ffffff";
 confirmBtn.style.cursor = "pointer";
+confirmBtn.removeAttribute("data-action");
 if (allowanceBal.lt(reqUsdt)) {
 confirmBtn.innerText = "APPROVE USDT";
 } else if (!isRegistered) {
@@ -9521,7 +9616,7 @@ try {
 const chainHex = activeProvider.chainId || await activeProvider.request({ method: 'eth_chainId' });
 chainId = parseInt(chainHex, 16);
 } catch(err) {}
-if (chainId !== 97) {
+if (chainId !== SHINE_NET_CONFIG.chainIdDec) {
 isSwitchingNetworkProgrammatically = true;
 try {
 await ensureBscNetwork(activeProvider);
@@ -9530,7 +9625,7 @@ chainId = parseInt(newHex, 16);
 } catch(swErr) {}
 isSwitchingNetworkProgrammatically = false;
 }
-const isBsc = (chainId === 97);
+const isBsc = (chainId === SHINE_NET_CONFIG.chainIdDec);
 const netBox = document.getElementById('chkIconNetBox');
 const netInner = document.getElementById('chkIconNetInner');
 const netRight = document.getElementById('chkNetStatusRight');
@@ -9546,8 +9641,14 @@ if (netSwitch) netSwitch.style.display = "none";
 if (netBox) netBox.style.background = "#E8755B";
 if (netInner) { netInner.innerText = "priority_high"; netInner.style.color = "#fff"; }
 if (netRight) { netRight.innerText = "error_outline"; netRight.style.color = "#E8755B"; }
-if (netText) netText.innerText = "Network: Switch to BSC Testnet";
+if (netText) netText.innerText = "Network: Switch to " + SHINE_NET_CONFIG.chainName;
 if (netSwitch) netSwitch.style.display = "inline";
+if (regBtn) {
+regBtn.innerText = "Switch to " + SHINE_NET_CONFIG.chainName;
+regBtn.disabled = false;
+regBtn.onclick = triggerSmartChainNetworkSwitch;
+}
+return;
 }
 const refInput = document.getElementById('regChecksUplineInput').value.trim();
 const bundle = await fetchForsageUnifiedBundle(userWallet, refInput);
@@ -9581,7 +9682,7 @@ if (regText) regText.innerText = "Registration: available";
 }
 const minUsdt = ethers.utils.parseUnits("10", usdtDecimals);
 const oneUsdBnb = bundle.serviceFee1Wei || ethers.utils.parseEther("0.0017");
-const minBnb = oneUsdBnb.mul(2);
+const minBnb = oneUsdBnb.add(ethers.utils.parseEther("0.0005"));
 const minBnbDisp = parseFloat(ethers.utils.formatEther(minBnb)).toFixed(4);
 const balBox = document.getElementById('chkIconBalBox');
 const balInner = document.getElementById('chkIconBalInner');
@@ -9708,15 +9809,16 @@ alert(e.reason || (e.error && e.error.message) || e.message || 'Approval failed'
 isRegActionLocked = false;
 }
 }
-async function waitForOnChainAllowanceSync(usdtAddr, ownerAddr) {
+async function waitForOnChainAllowanceSync(usdtAddr, ownerAddr, minReqUnits) {
 const erc20Iface = new ethers.utils.Interface(ERC20_ABI);
 const allowData = erc20Iface.encodeFunctionData("allowance", [ownerAddr, SHINE_CONTRACT_ADDRESS]);
-for (let i = 0; i < 12; i++) {
+const floorUnits = minReqUnits ? ethers.BigNumber.from(minReqUnits) : ethers.BigNumber.from(1);
+for (let i = 0; i < 15; i++) {
 try {
 const hexRes = await publicBscRpcCall("eth_call", [{ to: usdtAddr, data: allowData }, "latest"]);
 if (hexRes && hexRes !== "0x") {
 const val = erc20Iface.decodeFunctionResult("allowance", hexRes)[0];
-if (val.gt(0)) return true;
+if (val.gte(floorUnits)) return true;
 }
 } catch (e) {}
 await new Promise(resolve => setTimeout(resolve, 1500));
@@ -9745,11 +9847,11 @@ try {
 const chainHex = activeProvider.chainId || await activeProvider.request({ method: 'eth_chainId' });
 chainId = parseInt(chainHex, 16);
 } catch(e) {}
-if (chainId !== 97) {
+if (chainId !== SHINE_NET_CONFIG.chainIdDec) {
 await triggerSmartChainNetworkSwitch();
 const newHex = activeProvider.chainId || await activeProvider.request({ method: 'eth_chainId' });
-if (parseInt(newHex, 16) !== 97) {
-throw new Error("Please switch network to BSC Testnet (97)");
+if (parseInt(newHex, 16) !== SHINE_NET_CONFIG.chainIdDec) {
+throw new Error("Please switch network to " + SHINE_NET_CONFIG.chainName);
 }
 }
 const shineIface = new ethers.utils.Interface(SHINE_ABI);
@@ -10966,9 +11068,19 @@ txHash: swapRes && swapRes.txHash ? swapRes.txHash : ""
 };
 if (!latestBackendState) latestBackendState = {};
 if (!Array.isArray(latestBackendState.walletActivePositions)) latestBackendState.walletActivePositions = [];
+if (!Array.isArray(latestBackendState.walletTradesHistory)) latestBackendState.walletTradesHistory = [];
 if (side === "BUY") {
 latestBackendState.walletActivePositions.push(newPos);
 }
+latestBackendState.walletTradesHistory.unshift(newPos);
+try {
+if (userWallet) {
+const histKey = "shine_manual_dex_history_" + userWallet.toLowerCase();
+const prevHist = JSON.parse(localStorage.getItem(histKey) || "[]");
+prevHist.unshift(newPos);
+localStorage.setItem(histKey, JSON.stringify(prevHist.slice(0, 50)));
+}
+} catch (lsErr) {}
 renderProfessionalOrderDesk(latestBackendState);
 refreshExchangeBalances();
 if (inEl) inEl.value = "";
