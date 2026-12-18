@@ -127,6 +127,19 @@ font {
   outline: none !important;
   box-shadow: none !important;
 }
+.visual-container .radar-sweep,
+.visual-container .circle-overlay,
+.visual-container .orbit-container,
+.visual-container .orbit-layer-2 {
+  pointer-events: none !important;
+}
+.visual-container .sci-badge,
+.visual-container .main-badge {
+  pointer-events: auto !important;
+  cursor: pointer !important;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
 </style>
 </head>
 <body>
@@ -900,16 +913,6 @@ Root Owner Account
 <div id="homeProfitFiatSub" class="notranslate fiat-sub-label" style="display: none; font-size: 11px; color: #38bdf8;" translate="no"></div>
 </div>
 </div>
-<div class="currency-row">
-<div class="currency-info">
-<svg viewBox="0 0 32 32" class="notranslate icon-md" style="width: 24px; height: 24px; border-radius: 50%; flex-shrink: 0;" translate="no">
-<circle cx="16" cy="16" r="16" fill="#F0B90B"/>
-<path fill="#FFFFFF" d="M12.116 14.404L16 10.519l3.886 3.886 2.26-2.259L16 6 9.856 12.145l2.26 2.259zM6 16l2.26-2.26 2.259 2.26-2.26 2.26L6 16zm6.116 1.596L16 21.481l3.886-3.885 2.26 2.259L16 26l-6.144-6.145 2.26-2.259zm9.768-1.596l2.26-2.26 2.26 2.26-2.26 2.26-2.26-2.26zm-3.623 0L16 13.739l-2.261 2.261 2.261 2.261 2.261-2.261z"/>
-</svg>
-<span>BNB</span>
-</div>
-<span class="notranslate currency-balance" id="homeProfitBnb" style="justify-self:end;" translate="no">0</span>
-</div>
 </div>
 </section>
 <section class="card-section passive-income-section">
@@ -1036,7 +1039,7 @@ Root Owner Account
 </div>
 </div>
 </div>
-<div id="homeVipWalletFlowMount" style="margin-top: 16px; width: 100%; box-sizing: border-box;"></div>
+<div id="homeLuxTurbineMount" style="margin-top: 16px; width: 100%; box-sizing: border-box;"></div>
 </section>
 <div class="visual-container">
 <div class="radar-sweep"></div>
@@ -1044,19 +1047,22 @@ Root Owner Account
 <div class="circle-overlay ring-2"></div>
 <div class="circle-overlay ring-3"></div>
 <div class="orbit-layer-2">
-<div class="sci-badge bg-badge-l2 badge-x6"><div class="counter-rotate-normal">N6</div></div>
-<div class="sci-badge bg-badge-l2 badge-x7"><div class="counter-rotate-normal">A7</div></div>
-<div class="sci-badge bg-badge-l2 badge-x8"><div class="counter-rotate-normal">C8</div></div>
-<div class="sci-badge bg-badge-l2 badge-x9"><div class="counter-rotate-normal">S9</div></div>
-<div class="sci-badge bg-badge-l2 badge-x10"><div class="counter-rotate-normal">K10</div></div>
+<div class="sci-badge bg-badge-l2 badge-x6" onclick="openPreview('N6')" title="N6 Preview"><div class="counter-rotate-normal">N6</div></div>
+<div class="sci-badge bg-badge-l2 badge-x7" onclick="openPreview('A7')" title="A7 Preview"><div class="counter-rotate-normal">A7</div></div>
+<div class="sci-badge bg-badge-l2 badge-x8" onclick="openPreview('C8')" title="C8 Preview"><div class="counter-rotate-normal">C8</div></div>
+<div class="sci-badge bg-badge-l2 badge-x9" onclick="openPreview('S9')" title="S9 Preview"><div class="counter-rotate-normal">S9</div></div>
+<div class="sci-badge bg-badge-l2 badge-x10" onclick="openPreview('K10')" title="K10 Preview"><div class="counter-rotate-normal">K10</div></div>
 </div>
 <div class="orbit-container">
-<div class="sci-badge bg-badge badge-x2"><div class="counter-rotate">Q2</div></div>
-<div class="sci-badge bg-badge badge-x3"><div class="counter-rotate">T3</div></div>
-<div class="sci-badge bg-badge badge-x4"><div class="counter-rotate">S4</div></div>
-<div class="sci-badge bg-badge badge-x5"><div class="counter-rotate">G5</div></div>
+<div class="sci-badge bg-badge badge-x2" onclick="openPreview('Q2')" title="Q2 Preview"><div class="counter-rotate">Q2</div></div>
+<div class="sci-badge bg-badge badge-x3" onclick="openPreview('T3')" title="T3 Preview"><div class="counter-rotate">T3</div></div>
+<div class="sci-badge bg-badge badge-x4" onclick="openPreview('S4')" title="S4 Preview"><div class="counter-rotate">S4</div></div>
+<div class="sci-badge bg-badge badge-x5" onclick="openPreview('G5')" title="G5 Preview"><div class="counter-rotate">G5</div></div>
 </div>
-<div class="main-badge">V1</div>
+<div class="main-badge" onclick="openPreview('V1')" title="V1 Preview">V1</div>
+</div>
+<div style="padding: 0 16px; width: 100%; box-sizing: border-box;">
+<div id="homeVipWalletFlowMount" style="width: 100%; box-sizing: border-box;"></div>
 </div>
 <div style="clear: both; height: 1px;"></div>
 <section class="programs-section">
@@ -1224,11 +1230,6 @@ Root Owner Account
 <div class="notranslate activity-total" id="platformTotalUsdt" translate="no">USDT 0.00</div>
 <div class="notranslate activity-growth" id="platformGrowthUsdt" translate="no">USDT 0.00</div>
 </div>
-<div class="activity-divider"></div>
-<div class="activity-main-row">
-<div class="notranslate activity-total" id="platformTotalBnb" translate="no">BNB 0.00</div>
-<div class="notranslate activity-growth" id="platformGrowthBnb" translate="no">BNB 0.00</div>
-</div>
 </div>
 <div class="contract-selector" onclick="toggleContractsList()" style="cursor:pointer;">
 <span>SHINE USDT Contracts</span>
@@ -1314,6 +1315,7 @@ Root Owner Account
 <div id="large-live-sol" style="font-size: 42px; font-weight: 900; color: #fff; font-family: monospace; text-shadow: 0 0 20px rgba(255,255,255,0.25);">$0.00</div>
 </div>
 </div>
+<div id="botLuxTurbineMount" style="width: 100%; box-sizing: border-box;">
 <div id="luxTurbineCard" style="background:var(--secondary-bg);border:none;border-radius:16px;padding:14px;margin-bottom:16px;overflow:hidden;box-sizing:border-box;width:100%;">
   <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:6px;flex-wrap:nowrap;">
     <div style="display:flex;align-items:center;gap:6px;min-width:0;white-space:nowrap;overflow:hidden;">
@@ -1330,6 +1332,7 @@ Root Owner Account
     <span style="color:#cbd5e1;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">SOL &rarr; <span id="zkRouteTargetLbl" style="color:#fbbf24;font-weight:800;">Global 10</span> <span style="color:#64748b;">|</span> <span id="zkStageSolVal" style="color:#22d3ee;font-family:monospace;">0.0000</span> SOL &rarr; <span id="zkStageUsdtVal" style="color:#10b981;font-family:monospace;">$0.00</span> USDT</span>
     <span id="zkSplitRatioLbl" style="color:#94a3b8;font-weight:700;flex-shrink:0;">Active 0/12 &middot; 5 Wallets</span>
   </div>
+</div>
 </div>
 <div id="exchangeTerminalOverlay" class="login-overlay" style="z-index: 16000; overflow-y: auto; padding: 18px 18px 25% 18px; position: fixed; top: 0; left: 0; width: 100%; min-height: 125%; height: auto; background: #0b0e14; box-sizing: border-box; display: none;">
 <div style="background: #11151e; border: 1px solid #1a202c; border-radius: 12px; padding: 10px 12px; margin: 0 auto 12px auto; width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px; font-family: monospace; box-sizing: border-box; overflow: hidden;">
@@ -5069,8 +5072,8 @@ Warning: Withdrawing resets all upgraded slots above V1-L0 ($10) to 0 and stops 
     '#headerIdDisplay', '#displayWallet', '#userPersonalReferralLink', '.personal-link',
     '#posterUserId', '.currency-balance', '#homePassiveIncomeVal', '#homeClaimValueDisplay',
     '#trust-main-balance-val', '#trust-main-balance-diff', '#dividendTimer',
-    '#platformTotalShine', '#platformTotalUsdt', '#platformTotalBnb',
-    '#platformGrowthShine', '#platformGrowthUsdt', '#platformGrowthBnb',
+    '#platformTotalShine', '#platformTotalUsdt',
+    '#platformGrowthShine', '#platformGrowthUsdt',
     '#poster-profit-val', '#poster-24h-profit', '#posterCardTotal', '#posterCardTeam', '#posterCardUncond',
     '#wl-sol-price', '#wl-sol-pct', '#wl-bnb-price', '#wl-bnb-pct',
     '#wl-btc-price', '#wl-btc-pct', '#wl-eth-price', '#wl-eth-pct'
@@ -6146,8 +6149,6 @@ Warning: Withdrawing resets all upgraded slots above V1-L0 ($10) to 0 and stops 
         else t24PillEl.classList.remove('active');
       }
 
-      const homeBnbEl = document.getElementById('homeProfitBnb');
-      if (homeBnbEl) homeBnbEl.innerText = '0';
       const homeProfitShineEl = document.getElementById('homeProfitShine');
       if (homeProfitShineEl && (parseFloat(homeProfitShineEl.innerText || '0') || 0) <= 0) {
         updateOnChainShineBalance(true);
@@ -6185,14 +6186,10 @@ Warning: Withdrawing resets all upgraded slots above V1-L0 ($10) to 0 and stops 
       const pGroShineEl = document.getElementById('platformGrowthShine');
       const pTotUsdtEl = document.getElementById('platformTotalUsdt');
       const pGroUsdtEl = document.getElementById('platformGrowthUsdt');
-      const pTotBnbEl = document.getElementById('platformTotalBnb');
-      const pGroBnbEl = document.getElementById('platformGrowthBnb');
       if (pTotShineEl) pTotShineEl.innerText = platShineTotal.toFixed(0) + ' SHINE';
       if (pGroShineEl) pGroShineEl.innerText = '+ ' + platShine24h.toFixed(0) + ' SHINE';
       if (pTotUsdtEl) pTotUsdtEl.innerText = platUsdtTotal.toFixed(2) + ' USDT';
       if (pGroUsdtEl) pGroUsdtEl.innerText = '+ ' + platUsdt24h.toFixed(2) + ' USDT';
-      if (pTotBnbEl) pTotBnbEl.innerText = '0.0000 BNB';
-      if (pGroBnbEl) pGroBnbEl.innerText = '+ 0.0000 BNB';
 
       const unifiedEvents = [];
       const memberIdByWallet = {};
@@ -6511,6 +6508,53 @@ Warning: Withdrawing resets all upgraded slots above V1-L0 ($10) to 0 and stops 
       return r;
     };
   }
+
+  // === 6. CONNECT EXISTING SOL->USDT ENGINE CARD TO HOME ABOVE RADAR ===
+  function syncLuxTurbineMount() {
+    const card = document.getElementById('luxTurbineCard');
+    const homeMount = document.getElementById('homeLuxTurbineMount');
+    const botMount = document.getElementById('botLuxTurbineMount');
+    if (!card || !homeMount || !botMount) return;
+    const tradingOverlay = document.getElementById('tradingOverlay');
+    const tabViewHome = document.getElementById('tabViewHome');
+    const inBotHome = Boolean(
+      tradingOverlay &&
+      tradingOverlay.classList.contains('active') &&
+      tabViewHome &&
+      tabViewHome.classList.contains('active') &&
+      tabViewHome.style.display !== 'none'
+    );
+    const target = inBotHome ? botMount : homeMount;
+    if (card.parentElement !== target) {
+      card.style.marginBottom = inBotHome ? '16px' : '0';
+      target.appendChild(card);
+      if (typeof window._syncZkRealFields === 'function') {
+        try { window._syncZkRealFields(); } catch (e) {}
+      }
+    }
+  }
+
+  ['toggleTrading', 'openTradingAtTab', 'switchBotNavigation'].forEach(function(fnName) {
+    const orig = window[fnName];
+    if (typeof orig === 'function' && !orig.__luxMountWrapped) {
+      const wrapped = function() {
+        const res = orig.apply(this, arguments);
+        syncLuxTurbineMount();
+        return res;
+      };
+      wrapped.__luxMountWrapped = true;
+      window[fnName] = wrapped;
+    }
+  });
+
+  const trOv = document.getElementById('tradingOverlay');
+  const tvHm = document.getElementById('tabViewHome');
+  if (typeof MutationObserver === 'function') {
+    const mountObs = new MutationObserver(syncLuxTurbineMount);
+    if (trOv) mountObs.observe(trOv, { attributes: true, attributeFilter: ['class', 'style'] });
+    if (tvHm) mountObs.observe(tvHm, { attributes: true, attributeFilter: ['class', 'style'] });
+  }
+  syncLuxTurbineMount();
 
   applyTradeCardAutoFit();
   refreshRealPredictionsIfNeeded(true);
