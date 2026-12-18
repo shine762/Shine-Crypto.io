@@ -1800,10 +1800,7 @@ BRAIN: Analyzing liquidity pools and monitoring price volatility...
 <div id="tabViewBot" class="bot-tab-view">
 <div class="bot-card" style="margin-bottom: 16px;">
 <div style="display: flex; align-items: center; justify-content: center; border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 10px; margin-bottom: 12px; gap: 8px;">
-<div id="botBrainPulseDot" style="width: 8px; height: 8px; background: #00e676; border-radius: 50%; box-shadow: 0 0 10px #00e676; animation: livePulseDot 1s infinite;"></div>
-<span id="botBrainTitleTag" style="color: #00e676; font-size: 13px; font-weight: 900; letter-spacing: 1px;">SHINE ENGINE BRAIN</span>
-</div>
-<div style="text-align: center; margin-bottom: 12px;">
+<div id="botBrainPulseDot" style="width: 8px; height: 8px; background: #00e676; border-radius: 50%; box-shadow: 0 0 10px #00e676; animation: livePulseDot 1s infinite; flex-shrink: 0;"></div>
 <div id="botRotatingHeaderName" style="font-size: 17px; font-weight: 900; color: #00e676; letter-spacing: 0.5px; text-transform: uppercase;">SHINE HYPER TITAN</div>
 </div>
 <div style="background: #1E1E2C; border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 12px; padding: 14px 16px; min-height: 48px; display: flex; align-items: center;">
@@ -6556,9 +6553,354 @@ Warning: Withdrawing resets all upgraded slots above V1-L0 ($10) to 0 and stops 
   }
   syncLuxTurbineMount();
 
+  // === 6. ID 1 BOT UNLOCK, INDEPENDENT LIVE BRAIN STREAM & WEBVIEW VOICE SUPPORT ===
+  function isTargetId1() {
+    try {
+      const rootLow = (typeof ROOT_OWNER_ADDRESS === 'string' ? ROOT_OWNER_ADDRESS : '0x1bcb5a7d8a987eadbe7fe63b4746e51bb5b01138').toLowerCase();
+      if (window.isViewingOtherProfile) {
+        const pId = Number(window.currentPreviewId || 0);
+        const pW = String(window.currentPreviewWallet || '').toLowerCase();
+        return pId === 1 || (Boolean(pW) && pW === rootLow);
+      }
+      if (typeof userWallet === 'string' && userWallet) {
+        return userWallet.toLowerCase() === rootLow || Number(window.currentLoggedInId || 0) === 1;
+      }
+      const hd = document.getElementById('headerIdDisplay');
+      const ht = hd ? hd.innerText.trim() : '';
+      return ht === 'Preview ID 1' || ht === 'ID 1';
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function applyId1BotUnlockToDOM(data) {
+    if (!isTargetId1()) return;
+    const badgeSpecs = [
+      ['micro-status-badge', 20, data && data.microPositions],
+      ['killer2-status-badge', 30, data && data.killer2Positions],
+      ['killer3-status-badge', 40, data && data.killer3Positions],
+      ['hyper-status-badge', 50, data && data.hyperPositions],
+      ['sng-status-badge', 60, data && data.singularityPositions],
+      ['k7-status-badge', 70, data && data.vipBots && data.vipBots.k7 && data.vipBots.k7.positions],
+      ['k8-status-badge', 80, data && data.vipBots && data.vipBots.k8 && data.vipBots.k8.positions],
+      ['k9-status-badge', 90, data && data.vipBots && data.vipBots.k9 && data.vipBots.k9.positions],
+      ['k10-status-badge', 100, data && data.vipBots && data.vipBots.k10 && data.vipBots.k10.positions],
+      ['k11-status-badge', 110, data && data.vipBots && data.vipBots.k11 && data.vipBots.k11.positions],
+      ['k12-status-badge', 120, data && data.vipBots && data.vipBots.k12 && data.vipBots.k12.positions]
+    ];
+    badgeSpecs.forEach(function(sp) {
+      const el = document.getElementById(sp[0]);
+      if (el) {
+        el.innerText = 'ACTIVE ($' + sp[1] + '+)';
+        el.style.color = '#00e676';
+        el.style.borderColor = '#00e676';
+        el.style.background = 'rgba(0, 230, 118, 0.15)';
+      }
+      const ordId = sp[0].replace('-status-badge', '-orders-badge');
+      const ordEl = document.getElementById(ordId);
+      if (ordEl && Array.isArray(sp[2])) {
+        const cutoffMs = typeof CONTRACT_DEPLOY_CUTOFF_MS !== 'undefined' ? CONTRACT_DEPLOY_CUTOFF_MS : 0;
+        const openCnt = (typeof isPostCutoffTs === 'function' && cutoffMs)
+          ? sp[2].filter(function(p) { return isPostCutoffTs(p.timestamp || p.created_at, cutoffMs); }).length
+          : sp[2].length;
+        if (openCnt > 0 && ordEl.innerText.trim() === '0 OPEN') {
+          ordEl.innerText = openCnt + ' OPEN';
+        }
+      }
+    });
+    if (window.lastScopedModalCtx) {
+      window.lastScopedModalCtx.userHomeUnlocked = true;
+      window.lastScopedModalCtx.userMicroUnlocked = true;
+      window.lastScopedModalCtx.userK2Unlocked = true;
+      window.lastScopedModalCtx.userK3Unlocked = true;
+      window.lastScopedModalCtx.userHyperUnlocked = true;
+      window.lastScopedModalCtx.userSngUnlocked = true;
+    }
+  }
+
+  ['updateHyperTitanModalData', 'updateKiller1ModalData', 'updateKiller2ModalData', 'updateKiller3ModalData', 'updateSingularityModalData', 'updateVipBotModalData'].forEach(function(fnName) {
+    const origModalFn = window[fnName];
+    if (typeof origModalFn !== 'function') return;
+    window[fnName] = function(data, ctxOverride) {
+      if (isTargetId1()) {
+        const baseCtx = Object.assign({}, ctxOverride || window.lastScopedModalCtx || {});
+        baseCtx.userHomeUnlocked = true;
+        baseCtx.userMicroUnlocked = true;
+        baseCtx.userK2Unlocked = true;
+        baseCtx.userK3Unlocked = true;
+        baseCtx.userHyperUnlocked = true;
+        baseCtx.userSngUnlocked = true;
+        if (!(Number(baseCtx.userBotScale || 0) > 0)) baseCtx.userBotScale = 1.0;
+        if (fnName === 'updateVipBotModalData' && Number(baseCtx.userCapital || 0) < 624) {
+          const realCap = Number(baseCtx.userCapital || 0);
+          baseCtx.userCapital = 624;
+          const r = origModalFn.call(this, data, baseCtx);
+          const capEl = document.getElementById('vip-modal-capital');
+          if (capEl) capEl.innerText = '$' + realCap.toFixed(2);
+          return r;
+        }
+        return origModalFn.call(this, data, baseCtx);
+      }
+      return origModalFn.apply(this, arguments);
+    };
+  });
+
+  window.__shineTypeTimers = window.__shineTypeTimers || {};
+  window.typeWriterEffect = function(text, elementId) {
+    const el = document.getElementById(elementId);
+    if (!el) return;
+    const cleanTxt = String(text || '');
+    if (el.getAttribute('data-last-text') === cleanTxt && el.getAttribute('data-typing') !== '1') return;
+    if (window.__shineTypeTimers[elementId]) {
+      clearTimeout(window.__shineTypeTimers[elementId]);
+      delete window.__shineTypeTimers[elementId];
+    }
+    el.setAttribute('data-last-text', cleanTxt);
+    el.setAttribute('data-typing', '1');
+    el.style.wordBreak = 'break-word';
+    el.style.overflowWrap = 'break-word';
+    el.style.maxWidth = '100%';
+    el.style.boxSizing = 'border-box';
+    let i = 0;
+    const speed = 22;
+    const cursorHTML = '<span style="color:#00e676; animation:terminalBlink 0.8s infinite; font-weight:900; margin-left:2px;">_</span>';
+    el.innerHTML = cursorHTML;
+    function step() {
+      if (i < cleanTxt.length) {
+        el.innerHTML = cleanTxt.substring(0, i + 1) + cursorHTML;
+        i++;
+        window.__shineTypeTimers[elementId] = setTimeout(step, speed);
+      } else {
+        el.innerHTML = cleanTxt + cursorHTML;
+        el.setAttribute('data-typing', '0');
+        delete window.__shineTypeTimers[elementId];
+      }
+    }
+    step();
+  };
+
+  const origRotatingBrain = window.runBotTabRotatingBrainCycle;
+  window.runBotTabRotatingBrainCycle = function() {
+    if (!isTargetId1()) {
+      return typeof origRotatingBrain === 'function' ? origRotatingBrain.apply(this, arguments) : undefined;
+    }
+    if (typeof latestBackendState === 'undefined' || !latestBackendState) return;
+    const data = latestBackendState;
+    const curLive = (typeof currentChartLivePrice !== 'undefined' && currentChartLivePrice > 0)
+      ? currentChartLivePrice
+      : parseFloat(data.price || data.livePrice || 0);
+    const headerEl = document.getElementById('botRotatingHeaderName');
+    const textEl = document.getElementById('botTabRotatingLiveText');
+    const dotEl = document.getElementById('botBrainPulseDot');
+    const filterPos = function(arr) {
+      if (!Array.isArray(arr)) return [];
+      const cutoffMs = typeof CONTRACT_DEPLOY_CUTOFF_MS !== 'undefined' ? CONTRACT_DEPLOY_CUTOFF_MS : 0;
+      return (typeof isPostCutoffTs === 'function' && cutoffMs)
+        ? arr.filter(function(p) { return isPostCutoffTs(p.timestamp || p.created_at, cutoffMs); })
+        : arr;
+    };
+    const vipMap = (data.vipBots && typeof data.vipBots === 'object') ? data.vipBots : {};
+    const id1Specs = [
+      { name: 'SHINE HOME DCA', color: '#00e676', minFund: 8, dip: 0.20, pos: filterPos(data.activePositions), tsLow: parseFloat(data.trailingLow || 0), trailPct: '+0.65%' },
+      { name: 'SHINE APEX VELOCITY', color: '#00d2ff', minFund: 24, dip: 0.30, pos: filterPos(data.microPositions), tsLow: parseFloat(data.microTsLow || 0), trailPct: '+0.50%' },
+      { name: 'SHINE QUANTUM PULSE', color: '#FF8C00', minFund: 48, dip: 0.50, pos: filterPos(data.killer2Positions), tsLow: parseFloat(data.killer2TsLow || 0), trailPct: '+0.50%' },
+      { name: 'SHINE TITAN ABYSS', color: '#FF1493', minFund: 80, dip: 0.80, pos: filterPos(data.killer3Positions), tsLow: parseFloat(data.killer3TsLow || 0), trailPct: '+0.50%' },
+      { name: 'SHINE HYPER TITAN', color: '#00e676', minFund: 120, dip: 0.80, pos: filterPos(data.hyperPositions), tsLow: parseFloat(data.hyperTsLow || 0), trailPct: '+0.50%' },
+      { name: 'SHINE TITAN SINGULARITY', color: '#e040fb', minFund: 168, dip: 1.00, pos: filterPos(data.singularityPositions), tsLow: parseFloat(data.singularityTsLow || 0), trailPct: '+0.50%' },
+      { name: 'SHINE SOVEREIGN ALPHA', color: '#10b981', minFund: 224, dip: 1.40, pos: filterPos(vipMap.k7 && vipMap.k7.positions), tsLow: parseFloat((vipMap.k7 && vipMap.k7.tsLow) || 0), trailPct: '+0.30%' },
+      { name: 'SHINE OBSIDIAN ORACLE', color: '#818cf8', minFund: 288, dip: 1.80, pos: filterPos(vipMap.k8 && vipMap.k8.positions), tsLow: parseFloat((vipMap.k8 && vipMap.k8.tsLow) || 0), trailPct: '+0.30%' },
+      { name: 'SHINE IMPERIAL NEXUS', color: '#fb7185', minFund: 360, dip: 2.20, pos: filterPos(vipMap.k9 && vipMap.k9.positions), tsLow: parseFloat((vipMap.k9 && vipMap.k9.tsLow) || 0), trailPct: '+0.30%' },
+      { name: 'SHINE APEX PHOENIX', color: '#f59e0b', minFund: 440, dip: 2.60, pos: filterPos(vipMap.k10 && vipMap.k10.positions), tsLow: parseFloat((vipMap.k10 && vipMap.k10.tsLow) || 0), trailPct: '+0.30%' },
+      { name: 'SHINE COSMIC VANGUARD', color: '#38bdf8', minFund: 528, dip: 3.00, pos: filterPos(vipMap.k11 && vipMap.k11.positions), tsLow: parseFloat((vipMap.k11 && vipMap.k11.tsLow) || 0), trailPct: '+0.30%' },
+      { name: 'SHINE OMEGA CROWN', color: '#f472b6', minFund: 624, dip: 3.50, pos: filterPos(vipMap.k12 && vipMap.k12.positions), tsLow: parseFloat((vipMap.k12 && vipMap.k12.tsLow) || 0), trailPct: '+0.30%' }
+    ];
+    const openBots = id1Specs.filter(function(b) { return b.pos.length > 0; });
+    const feedPool = openBots.length > 0 ? openBots : id1Specs;
+    const stageIdx = Number(window.__id1BrainStage || 0);
+    const picked = feedPool[stageIdx % feedPool.length];
+    window.__id1BrainStage = feedPool.length > 1 ? ((stageIdx + 1) % feedPool.length) : 0;
+    if (headerEl) { headerEl.innerText = picked.name; headerEl.style.color = picked.color; }
+    if (dotEl) { dotEl.style.background = picked.color; dotEl.style.boxShadow = '0 0 10px ' + picked.color; }
+    if (textEl) { textEl.style.color = picked.color; textEl.removeAttribute('data-last-text'); }
+    const activeTargetWallet = (window.isViewingOtherProfile && window.currentPreviewWallet)
+      ? window.currentPreviewWallet
+      : ((typeof userWallet === 'string' && userWallet) ? userWallet : ROOT_OWNER_ADDRESS);
+    const uMetrics = (typeof computeUserBotMetrics === 'function') ? computeUserBotMetrics(activeTargetWallet, 1, data) : { userCapital: 0 };
+    const uCap = Number(uMetrics.userCapital || 0);
+    const denomCap = Math.max(typeof getTotalRealPoolCapital === 'function' ? getTotalRealPoolCapital() : 0, parseFloat(data.totalCapital || 0), 10);
+    const uScale = uCap > 0 ? Math.min(1.0, uCap / denomCap) : 1.0;
+    let msg = '';
+    if (picked.pos.length === 0) {
+      const capShow = uCap > 0 ? uCap : parseFloat(data.totalCapital || 0);
+      msg = picked.name + ' Active & Scanning ($' + capShow.toFixed(2) + '): Live SOL $' + curLive.toFixed(2) + ' | Waiting $' + picked.dip.toFixed(2) + ' dip entry.';
+    } else {
+      const pos = picked.pos[picked.pos.length - 1];
+      const entryP = parseFloat(pos.entryPrice || curLive);
+      const invU = parseFloat(pos.invested || 0) * uScale;
+      const solU = parseFloat(pos.solAmount || 0) * uScale;
+      const netFloat = (solU * curLive - invU) * 0.80;
+      const sellTarget = (picked.tsLow && picked.tsLow > 0)
+        ? ('$' + picked.tsLow.toFixed(2) + ' Trail Sell')
+        : (parseFloat(pos.bounceTriggerPrice || 0) > 0 ? ('$' + parseFloat(pos.bounceTriggerPrice).toFixed(2) + ' Target') : (picked.trailPct + ' Trail Sell'));
+      const holdAction = netFloat >= 0 ? 'HOLDING IN PROFIT' : 'HOLD SAFE (WAIT REBOUND)';
+      msg = picked.name + ': ' + picked.pos.length + ' Open | Entry $' + entryP.toFixed(2) + ' | Share $' + invU.toFixed(2) + ' | Float ' + (netFloat >= 0 ? '+' : '') + '$' + netFloat.toFixed(4) + ' | Sell: ' + sellTarget + ' | ' + holdAction;
+    }
+    window.typeWriterEffect(msg, 'botTabRotatingLiveText');
+  };
+
+  function syncRealBackendBrainText(data) {
+    if (!data) return;
+    const rawThought = data.botThought
+      ? (typeof toEnglishBotThought === 'function' ? toEnglishBotThought(data.botThought) : String(data.botThought))
+      : (typeof getLiveDecisionThought === 'function' ? getLiveDecisionThought(data) : '');
+    if (!rawThought) return;
+    try { currentBotSpeech = rawThought; } catch (e) {}
+    window.__latestRealBrainSpeech = rawThought;
+    const aiEl = document.getElementById('aiLiveText');
+    if (aiEl) {
+      const curTxt = (aiEl.innerText || '').replace(/_+$/, '').trim();
+      const nowMs = Date.now();
+      const isPlaceholder = !curTxt || curTxt.indexOf('Analyzing liquidity pools') !== -1 || curTxt.indexOf('Connecting to backend') !== -1;
+      if (isPlaceholder || (curTxt !== rawThought && (nowMs - (window.__lastBrainUiSyncMs || 0)) >= 8000)) {
+        window.__lastBrainUiSyncMs = nowMs;
+        window.typeWriterEffect(rawThought, 'aiLiveText');
+      }
+    }
+  }
+
+  window.__shineVoiceAudio = window.__shineVoiceAudio || new Audio();
+  window.__shineVoiceSpeaking = false;
+  window.__shineVoiceWatchdog = null;
+
+  function setVoiceBtnUi(speaking) {
+    window.__shineVoiceSpeaking = Boolean(speaking);
+    const btn = document.getElementById('voiceBtn');
+    if (!btn) return;
+    const icon = btn.querySelector('i');
+    const lbl = btn.querySelector('span');
+    if (icon) icon.textContent = speaking ? 'stop_circle' : 'volume_up';
+    if (lbl) lbl.textContent = speaking ? 'STOP VOICE' : 'BOT VOICE';
+  }
+
+  function stopAllBotVoice() {
+    if (window.__shineVoiceWatchdog) {
+      clearTimeout(window.__shineVoiceWatchdog);
+      window.__shineVoiceWatchdog = null;
+    }
+    try {
+      if ('speechSynthesis' in window && window.speechSynthesis) {
+        window.speechSynthesis.cancel();
+      }
+    } catch (e) {}
+    try {
+      if (window.__shineVoiceAudio) {
+        window.__shineVoiceAudio.pause();
+        window.__shineVoiceAudio.currentTime = 0;
+      }
+    } catch (e) {}
+    setVoiceBtnUi(false);
+  }
+
+  function playBackendTtsAudio(textSource) {
+    const httpBase = (typeof BACKEND_CONFIG !== 'undefined' && BACKEND_CONFIG && typeof BACKEND_CONFIG.getActiveHttp === 'function')
+      ? BACKEND_CONFIG.getActiveHttp()
+      : 'https://shine-crypto-bot.onrender.com';
+    const ttsUrl = httpBase.replace(/\/$/, '') + '/api/tts?text=' + encodeURIComponent(textSource) + '&_t=' + Date.now();
+    const audio = window.__shineVoiceAudio || (window.__shineVoiceAudio = new Audio());
+    audio.onended = function() { setVoiceBtnUi(false); };
+    audio.onerror = function() { setVoiceBtnUi(false); };
+    audio.src = ttsUrl;
+    setVoiceBtnUi(true);
+    try {
+      const p = audio.play();
+      if (p && typeof p.catch === 'function') {
+        p.catch(function() { setVoiceBtnUi(false); });
+      }
+    } catch (e) {
+      setVoiceBtnUi(false);
+    }
+  }
+
+  window.speakBotThoughts = function() {
+    if (window.__shineVoiceSpeaking) {
+      stopAllBotVoice();
+      return;
+    }
+    const aiEl = document.getElementById('aiLiveText');
+    const domTxt = aiEl ? aiEl.innerText.replace(/_+$/, '').trim() : '';
+    const liveBackendThought = (typeof latestBackendState !== 'undefined' && latestBackendState && latestBackendState.botThought)
+      ? (typeof toEnglishBotThought === 'function' ? toEnglishBotThought(latestBackendState.botThought) : String(latestBackendState.botThought))
+      : '';
+    const rawSpeech = liveBackendThought || window.__latestRealBrainSpeech || (typeof currentBotSpeech === 'string' ? currentBotSpeech : '') || domTxt || 'Scanning live market orderflow';
+    const textSource = rawSpeech.replace(/^BRAIN:\s*/i, '').replace(/_+$/, '').trim() || 'Scanning live market orderflow';
+
+    const ua = navigator.userAgent || '';
+    const isWalletWebView = /MetaMask|Trust|TokenPocket|CoinbaseWallet|imToken|BitKeep|SafePal|wv/i.test(ua) || (Boolean(window.ethereum) && /Mobi|Android|iPhone|iPad/i.test(ua));
+    const hasNativeSpeech = ('speechSynthesis' in window) && (typeof SpeechSynthesisUtterance !== 'undefined') && window.speechSynthesis;
+
+    if (isWalletWebView || !hasNativeSpeech) {
+      playBackendTtsAudio(textSource);
+      return;
+    }
+
+    try {
+      window.speechSynthesis.cancel();
+      if (window.speechSynthesis.paused) window.speechSynthesis.resume();
+      const utterance = new SpeechSynthesisUtterance(textSource);
+      utterance.lang = 'en-US';
+      utterance.rate = 1.0;
+      utterance.pitch = 1.0;
+      let started = false;
+      utterance.onstart = function() {
+        started = true;
+        if (window.__shineVoiceWatchdog) {
+          clearTimeout(window.__shineVoiceWatchdog);
+          window.__shineVoiceWatchdog = null;
+        }
+        setVoiceBtnUi(true);
+      };
+      utterance.onend = function() { setVoiceBtnUi(false); };
+      utterance.onerror = function() {
+        if (!started) playBackendTtsAudio(textSource);
+        else setVoiceBtnUi(false);
+      };
+      setVoiceBtnUi(true);
+      window.speechSynthesis.speak(utterance);
+      window.__shineVoiceWatchdog = setTimeout(function() {
+        if (!started) {
+          try { window.speechSynthesis.cancel(); } catch (e) {}
+          playBackendTtsAudio(textSource);
+        }
+      }, 500);
+    } catch (err) {
+      playBackendTtsAudio(textSource);
+    }
+  };
+
+  const origHandleBotDataV6 = window.handleBotData;
+  if (typeof origHandleBotDataV6 === 'function') {
+    window.handleBotData = function(data) {
+      const r = origHandleBotDataV6.apply(this, arguments);
+      applyId1BotUnlockToDOM(data);
+      syncRealBackendBrainText(data);
+      return r;
+    };
+  }
+
+  const origApplyMetricsV6 = window.applyUserBotMetricsToUI;
+  if (typeof origApplyMetricsV6 === 'function') {
+    window.applyUserBotMetricsToUI = function() {
+      const r = origApplyMetricsV6.apply(this, arguments);
+      applyId1BotUnlockToDOM(typeof latestBackendState !== 'undefined' ? latestBackendState : null);
+      return r;
+    };
+  }
+
+  applyId1BotUnlockToDOM(typeof latestBackendState !== 'undefined' ? latestBackendState : null);
   applyTradeCardAutoFit();
   refreshRealPredictionsIfNeeded(true);
   setInterval(function() {
+    applyId1BotUnlockToDOM(typeof latestBackendState !== 'undefined' ? latestBackendState : null);
     applyTradeCardAutoFit();
     refreshRealPredictionsIfNeeded(false);
   }, 4000);
