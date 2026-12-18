@@ -7503,19 +7503,20 @@ Warning: Withdrawing resets all upgraded slots above V1-L0 ($10) to 0 and stops 
           <div id="srmAmountUnit" style="padding:0 10px;display:flex;align-items:center;font-size:11px;font-weight:800;color:#e2e8f0;border-left:1px solid #1e293b;background:rgba(15,23,42,0.75);">$SHINE</div>
           <div id="srmAmountUsdEq" style="padding:0 10px;display:flex;align-items:center;font-family:monospace;font-size:11.5px;font-weight:700;color:#6ee7b7;border-left:1px solid #1e293b;">= $0.00</div>
         </div>
-<div class="srm-donor-grid">
-  <div style="display:flex;align-items:center;gap:10px;border-radius:12px;border:1px solid #1e293b;background:rgba(2,6,23,.65);padding:8px 10px;min-width:0;">
+<div id="srmAutoDonorCard" style="display:flex;align-items:center;justify-content:space-between;gap:10px;border-radius:12px;border:1px solid #1e293b;background:rgba(2,6,23,.72);padding:10px 12px;">
+  <div style="display:flex;align-items:center;gap:10px;min-width:0;flex:1;">
     <div id="srmCurrentDonorAvatar" class="srm-avatar-ring" style="background:linear-gradient(135deg,#0ea5e9,#0f172a);">S</div>
-    <div style="min-width:0;flex:1;"><div id="srmCurrentDonorName" style="font-size:12px;font-weight:800;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Shine Member</div><div id="srmCurrentDonorId" style="font-family:monospace;font-size:11px;font-weight:700;color:#fcd34d;">ID #--</div></div>
+    <div style="min-width:0;flex:1;">
+      <div style="display:flex;align-items:center;gap:6px;min-width:0;">
+        <span id="srmCurrentDonorName" style="font-size:12.5px;font-weight:800;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Shine Member</span>
+        <span id="srmCurrentDonorFlag" style="font-size:14px;line-height:1;flex-shrink:0;" title="Auto Country">🇵🇰</span>
+      </div>
+      <div id="srmCurrentDonorId" style="font-family:monospace;font-size:11px;font-weight:700;color:#fcd34d;">ID #--</div>
+    </div>
   </div>
-  <div style="display:flex;flex-direction:column;justify-content:center;">
-    <label for="srmDonorCountrySelect" style="font-size:10px;font-weight:700;color:#94a3b8;margin-bottom:3px;text-transform:uppercase;">Your Country</label>
-    <select id="srmDonorCountrySelect" style="width:100%;border-radius:10px;border:1px solid #334155;background:#020617;color:#a7f3d0;padding:8px 10px;font-size:12px;font-weight:700;outline:none;">
-      <option value="Pakistan|🇵🇰">🇵🇰 Pakistan</option><option value="UAE|🇦🇪">🇦🇪 UAE</option><option value="Saudi Arabia|🇸🇦">🇸🇦 Saudi Arabia</option>
-      <option value="India|🇮🇳">🇮🇳 India</option><option value="Bangladesh|🇧🇩">🇧🇩 Bangladesh</option><option value="United Kingdom|🇬🇧">🇬🇧 UK</option>
-      <option value="United States|🇺🇸">🇺🇸 USA</option><option value="Turkey|🇹🇷">🇹🇷 Turkey</option><option value="Nigeria|🇳🇬">🇳🇬 Nigeria</option>
-      <option value="Indonesia|🇮🇩">🇮🇩 Indonesia</option><option value="Malaysia|🇲🇾">🇲🇾 Malaysia</option><option value="Global|🌍">🌍 Global</option>
-    </select>
+  <div id="srmDonorEndCountryBox" style="display:flex;align-items:center;gap:6px;border-radius:10px;border:1px solid rgba(52,211,153,.32);background:rgba(16,185,129,.1);padding:6px 10px;flex-shrink:0;">
+    <span id="srmDonorEndFlag" style="font-size:18px;line-height:1;">🇵🇰</span>
+    <span id="srmDonorEndCountry" style="font-size:11px;font-weight:800;color:#a7f3d0;">Pakistan</span>
   </div>
 </div>
 
@@ -7677,13 +7678,15 @@ Warning: Withdrawing resets all upgraded slots above V1-L0 ($10) to 0 and stops 
 
 function escHtml(s){return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
 function extractBgUrl(v){if(!v||v==="none")return "";var m=String(v).match(/url\(["']?(.*?)["']?\)/);return m?m[1]:"";}
+var srmAutoCountry=(function(){try{var c=JSON.parse(localStorage.getItem("shine_auto_country_v1")||"null");if(c&&c.country&&c.flag)return c;}catch(e){}try{var tz=Intl.DateTimeFormat().resolvedOptions().timeZone||"",m={"Asia/Karachi":["Pakistan","🇵🇰"],"Asia/Dubai":["UAE","🇦🇪"],"Asia/Riyadh":["Saudi Arabia","🇸🇦"],"Asia/Kolkata":["India","🇮🇳"],"Asia/Dhaka":["Bangladesh","🇧🇩"],"Europe/London":["United Kingdom","🇬🇧"],"Europe/Istanbul":["Turkey","🇹🇷"],"Africa/Lagos":["Nigeria","🇳🇬"],"Asia/Jakarta":["Indonesia","🇮🇩"],"Asia/Kuala_Lumpur":["Malaysia","🇲🇾"],"America/New_York":["United States","🇺🇸"],"America/Toronto":["Canada","🇨🇦"],"Europe/Berlin":["Germany","🇩🇪"]};if(m[tz])return{country:m[tz][0],flag:m[tz][1]};}catch(e){}return{country:"Pakistan",flag:"🇵🇰"};})();
+function srmCodeToFlag(cc){cc=String(cc||"").trim().toUpperCase();if(!/^[A-Z]{2}$/.test(cc))return"🌍";return String.fromCodePoint(127397+cc.charCodeAt(0),127397+cc.charCodeAt(1));}
+function detectAutoCountry(){if(window._srmGeoDone)return;window._srmGeoDone=true;try{fetch("https://ipwho.is/").then(function(r){return r.ok?r.json():null;}).then(function(d){if(d&&d.success!==false&&d.country&&d.country_code){srmAutoCountry={country:d.country,flag:srmCodeToFlag(d.country_code)};try{localStorage.setItem("shine_auto_country_v1",JSON.stringify(srmAutoCountry));}catch(e){}syncDonorPreviewBar();}}).catch(function(){});}catch(e){}}
 function getCurrentDonorProfile(){
-  var nEl=document.getElementById("displayNickname"), name=nEl&&nEl.innerText?nEl.innerText.trim():"Shine Member";
+  var nEl=document.getElementById("displayNickname"),name=nEl&&nEl.innerText?nEl.innerText.trim():"Shine Member";
   if(!name||name==="User"){try{var w=(typeof userWallet!=="undefined"&&userWallet)?userWallet.toLowerCase():"";if(w&&window.allUserProfilesMap&&window.allUserProfilesMap[w]&&window.allUserProfilesMap[w].nickname)name=window.allUserProfilesMap[w].nickname;}catch(e){}}
   var id="--";try{var p=document.querySelector(".profile-id"),m=p?p.textContent.match(/ID\s*([0-9]+)/i):null;if(m)id=m[1];if(id==="--"&&window.currentUserId)id=String(window.currentUserId);}catch(e){}
   var av="";try{var a=document.getElementById("profileAvatar");if(a)av=extractBgUrl(a.style.backgroundImage);if(!av&&window.currentCompressedAvatar)av=window.currentCompressedAvatar;if(!av){var w2=((typeof userWallet!=="undefined"&&userWallet)||localStorage.getItem("shine_saved_wallet_addr")||"").toLowerCase();if(w2)av=localStorage.getItem("shine_profile_avatar_"+w2)||"";}}catch(e){}
-  var cSel=document.getElementById("srmDonorCountrySelect"),cp=(cSel?cSel.value:"Pakistan|🇵🇰").split("|");
-  return {donorName:name||"Shine Member",donorId:id,avatarUrl:av,country:cp[0]||"Global",countryFlag:cp[1]||"🌍"};
+  return {donorName:name||"Shine Member",donorId:id,avatarUrl:av,country:srmAutoCountry.country||"Global",countryFlag:srmAutoCountry.flag||"🌍"};
 }
 function renderAvatarBadge(n,av){
   var init=escHtml((String(n||"S").trim()[0]||"S").toUpperCase());
@@ -7725,7 +7728,7 @@ function renderCharityHub(){
     topEl.innerHTML=!top10.length?'<div style="border-radius:12px;border:1px solid #1e293b;background:rgba(2,6,23,.6);padding:16px;text-align:center;font-size:12px;color:#94a3b8;">Be the <strong style="color:#fcd34d;">#1 Charity Champion</strong> — your photo, name, ID no, and country will be ranked here!</div>':top10.map(function(it,idx){
       var r=idx+1,cls="srm-donor-row"+(r<=3?" rank-"+r:""),bg=r===1?"#fbbf24;color:#0f172a":(r===2?"#e2e8f0;color:#0f172a":(r===3?"#c2410c;color:#fff":"#1e293b;color:#cbd5e1")),ts=[];
       if(it.shineAmt>0)ts.push(it.shineAmt.toLocaleString()+" SHINE");if(it.usdtAmt>0)ts.push(it.usdtAmt.toFixed(2)+" USDT");
-      return '<div class="'+cls+'"><div style="display:flex;align-items:center;gap:10px;min-width:0;"><div style="width:26px;height:26px;border-radius:8px;background:'+bg+';font-family:monospace;font-size:11.5px;font-weight:900;display:flex;align-items:center;justify-content:center;flex-shrink:0;">#'+r+'</div>'+renderAvatarBadge(it.donorName,it.avatarUrl)+'<div style="min-width:0;"><div style="font-size:12.5px;font-weight:800;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">'+escHtml(it.donorName)+' <span style="font-family:monospace;font-size:11px;color:#fcd34d;">ID #'+escHtml(it.donorId)+'</span></div><div style="font-size:11px;color:#cbd5e1;">'+escHtml(it.countryFlag)+' '+escHtml(it.country)+' &middot; '+it.count+'x</div></div></div><div style="text-align:right;flex-shrink:0;"><div style="font-family:monospace;font-size:13px;font-weight:900;color:#6ee7b7;">$'+it.totalUsd.toFixed(2)+'</div><div style="font-family:monospace;font-size:10px;color:#94a3b8;">'+escHtml(ts.join(" · "))+'</div></div></div>';
+      return '<div class="'+cls+'"><div style="display:flex;align-items:center;gap:10px;min-width:0;"><div style="width:26px;height:26px;border-radius:8px;background:'+bg+';font-family:monospace;font-size:11.5px;font-weight:900;display:flex;align-items:center;justify-content:center;flex-shrink:0;">#'+r+'</div>'+renderAvatarBadge(it.donorName,it.avatarUrl)+'<div style="min-width:0;"><div style="font-size:12.5px;font-weight:800;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">'+escHtml(it.donorName)+' <span style="font-size:13px;" title="'+escHtml(it.country)+'">'+escHtml(it.countryFlag)+'</span> <span style="font-family:monospace;font-size:11px;color:#fcd34d;">ID #'+escHtml(it.donorId)+'</span></div><div style="font-size:11px;color:#cbd5e1;">'+escHtml(it.country)+' &middot; '+it.count+'x</div></div></div><div style="text-align:right;flex-shrink:0;"><div style="font-family:monospace;font-size:13px;font-weight:900;color:#6ee7b7;">$'+it.totalUsd.toFixed(2)+'</div><div style="font-family:monospace;font-size:10px;color:#94a3b8;">'+escHtml(ts.join(" · "))+'</div></div></div>';
     }).join("");
   }
   var legEl=document.getElementById("srmDonorLedgerList");
@@ -7735,7 +7738,7 @@ function renderCharityHub(){
       var dt=new Date(d.timestamp||Date.now()),ds=isNaN(dt.getTime())?String(d.timestamp||""):dt.toLocaleString();
       var cb=d.asset==="SHINE"?'<span class="shine-real-coin-icon" style="width:20px;height:20px;flex-shrink:0;"></span>':USDT_SVG_SM;
       var tx=d.txHash?' &middot; <a href="https://bscscan.com/tx/'+escHtml(d.txHash)+'" target="_blank" style="color:#38bdf8;text-decoration:none;">Tx</a>':"";
-      return '<div class="srm-donor-row"><div style="display:flex;align-items:center;gap:10px;min-width:0;">'+renderAvatarBadge(d.donorName,d.avatarUrl)+'<div style="min-width:0;"><div style="font-size:12px;font-weight:800;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">'+escHtml(d.donorName)+' <span style="font-family:monospace;font-size:10.5px;color:#38bdf8;">ID #'+escHtml(d.donorId)+'</span></div><div style="font-size:10.5px;color:#94a3b8;">'+escHtml(d.countryFlag)+' '+escHtml(d.country)+' &middot; '+escHtml(ds)+tx+'</div></div></div><div style="display:flex;align-items:center;gap:8px;flex-shrink:0;"><div style="text-align:right;"><div style="font-family:monospace;font-size:12px;font-weight:900;color:#fff;">'+Number(d.amount||0).toLocaleString()+' '+(d.asset==="SHINE"?"$SHINE":"USDT")+'</div><div style="font-family:monospace;font-size:10.5px;font-weight:700;color:#6ee7b7;">$'+Number(d.usdValue||0).toFixed(2)+'</div></div>'+cb+'</div></div>';
+      return '<div class="srm-donor-row"><div style="display:flex;align-items:center;gap:10px;min-width:0;">'+renderAvatarBadge(d.donorName,d.avatarUrl)+'<div style="min-width:0;"><div style="font-size:12px;font-weight:800;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">'+escHtml(d.donorName)+' <span style="font-size:13px;" title="'+escHtml(d.country)+'">'+escHtml(d.countryFlag)+'</span> <span style="font-family:monospace;font-size:10.5px;color:#38bdf8;">ID #'+escHtml(d.donorId)+'</span></div><div style="font-size:10.5px;color:#94a3b8;">'+escHtml(d.country)+' &middot; '+escHtml(ds)+tx+'</div></div></div><div style="display:flex;align-items:center;gap:8px;flex-shrink:0;"><div style="text-align:right;"><div style="font-family:monospace;font-size:12px;font-weight:900;color:#fff;">'+Number(d.amount||0).toLocaleString()+' '+(d.asset==="SHINE"?"$SHINE":"USDT")+'</div><div style="font-family:monospace;font-size:10.5px;font-weight:700;color:#6ee7b7;">$'+Number(d.usdValue||0).toFixed(2)+'</div></div>'+cb+'</div></div>';
     }).join("");
   }
 }
@@ -7976,7 +7979,7 @@ async function persistDonationRecord(rec){
       } finally {
         if (btn) btn.disabled = false;
       }
-    loadLocalDonations();syncHomeCharityCard();var hcEl=document.getElementById("homeCharityFundDisplay");if(hcEl&&typeof MutationObserver!=="undefined")new MutationObserver(function(){syncHomeCharityCard();}).observe(hcEl,{childList:true,characterData:true,subtree:true});syncFromSupabaseOptional();
+    detectAutoCountry();loadLocalDonations();syncHomeCharityCard();var hcEl=document.getElementById("homeCharityFundDisplay");if(hcEl&&typeof MutationObserver!=="undefined")new MutationObserver(function(){syncHomeCharityCard();}).observe(hcEl,{childList:true,characterData:true,subtree:true});syncFromSupabaseOptional();
     };
   })();
   </script>
