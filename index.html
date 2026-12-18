@@ -6748,6 +6748,17 @@ Warning: Withdrawing resets all upgraded slots above V1-L0 ($10) to 0 and stops 
   min-width: 0;
   flex: 1;
 }
+
+.srm-charity-grid-2{display:grid;grid-template-columns:1fr;gap:12px}
+.srm-donor-grid{display:grid;grid-template-columns:1fr;gap:8px}
+.srm-donor-row{border-radius:12px;border:1px solid #1e293b;background:rgba(15,33,51,.85);padding:10px 12px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.srm-donor-row.rank-1{border-color:rgba(251,191,36,.72);background:linear-gradient(90deg,rgba(245,158,11,.18),rgba(16,32,51,.92))}
+.srm-donor-row.rank-2{border-color:rgba(203,213,225,.45);background:rgba(15,23,42,.88)}
+.srm-donor-row.rank-3{border-color:rgba(251,146,60,.45);background:rgba(67,20,7,.25)}
+.srm-avatar-ring{width:38px;height:38px;border-radius:50%;border:1.5px solid rgba(252,211,77,.6);background-size:cover;background-position:center;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:900;color:#fff;flex-shrink:0;overflow:hidden}
+.srm-filter-btn{padding:5px 11px;border-radius:8px;border:none;background:transparent;color:#94a3b8;font-size:11px;font-weight:800;cursor:pointer}
+.srm-filter-btn.active{background:#2563eb;color:#fff}
+@media(min-width:680px){.srm-charity-grid-2{grid-template-columns:repeat(2,1fr)}.srm-donor-grid{grid-template-columns:1fr 1fr}}
 </style>
 
 <div id="shineRoadmapModal" role="dialog" aria-modal="true" aria-label="Shine Crypto.io Ecosystem">
@@ -7055,6 +7066,12 @@ Warning: Withdrawing resets all upgraded slots above V1-L0 ($10) to 0 and stops 
           Empowering the Vulnerable &amp; Transforming Lives Worldwide
         </div>
       </div>
+<div class="srm-metrics-4" style="margin-top:14px;">
+  <div style="border-radius:12px;border:1px solid rgba(52,211,153,.42);background:rgba(16,185,129,.1);padding:10px;text-align:center;"><div style="font-size:10px;font-weight:800;text-transform:uppercase;color:#a7f3d0;">Combined Pool</div><div id="srmCombinedCharityVal" style="font-family:monospace;font-size:16px;font-weight:900;color:#fff;margin-top:2px;">$0.00</div><div style="font-size:10px;color:#6ee7b7;">Synced with Home Card</div></div>
+  <div style="border-radius:12px;border:1px solid rgba(56,189,248,.3);background:#0d1c2c;padding:10px;text-align:center;"><div style="font-size:10px;font-weight:800;text-transform:uppercase;color:#cbd5e1;">Trading 5% Fund</div><div id="srmSysCharityVal" style="font-family:monospace;font-size:16px;font-weight:900;color:#38bdf8;margin-top:2px;">$0.00</div><div style="font-size:10px;color:#94a3b8;">Auto System Share</div></div>
+  <div style="border-radius:12px;border:1px solid rgba(251,191,36,.35);background:#0d1c2c;padding:10px;text-align:center;"><div style="font-size:10px;font-weight:800;text-transform:uppercase;color:#cbd5e1;">Direct Donations</div><div id="srmCommCharityVal" style="font-family:monospace;font-size:16px;font-weight:900;color:#fcd34d;margin-top:2px;">$0.00</div><div id="srmCommTokenBreak" style="font-size:10px;color:#94a3b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">0 SHINE · 0.00 USDT</div></div>
+  <div style="border-radius:12px;border:1px solid #334155;background:#0d1c2c;padding:10px;text-align:center;"><div style="font-size:10px;font-weight:800;text-transform:uppercase;color:#cbd5e1;">Active Reach</div><div id="srmDonorCountVal" style="font-family:monospace;font-size:16px;font-weight:900;color:#fff;margin-top:2px;">0 Donors</div><div id="srmCountryCountVal" style="font-size:10px;color:#6ee7b7;">0 Countries</div></div>
+</div>
 
       <!-- INTERACTIVE DONATE WALLET BOX ON TOP -->
       <div style="margin-top:16px;border-radius:18px;border:1px solid rgba(56,189,248,0.32);background:#0d1c2c;padding:16px;display:flex;flex-direction:column;gap:12px;">
@@ -7100,6 +7117,21 @@ Warning: Withdrawing resets all upgraded slots above V1-L0 ($10) to 0 and stops 
           <div id="srmAmountUnit" style="padding:0 10px;display:flex;align-items:center;font-size:11px;font-weight:800;color:#e2e8f0;border-left:1px solid #1e293b;background:rgba(15,23,42,0.75);">$SHINE</div>
           <div id="srmAmountUsdEq" style="padding:0 10px;display:flex;align-items:center;font-family:monospace;font-size:11.5px;font-weight:700;color:#6ee7b7;border-left:1px solid #1e293b;">= $0.00</div>
         </div>
+<div class="srm-donor-grid">
+  <div style="display:flex;align-items:center;gap:10px;border-radius:12px;border:1px solid #1e293b;background:rgba(2,6,23,.65);padding:8px 10px;min-width:0;">
+    <div id="srmCurrentDonorAvatar" class="srm-avatar-ring" style="background:linear-gradient(135deg,#0ea5e9,#0f172a);">S</div>
+    <div style="min-width:0;flex:1;"><div id="srmCurrentDonorName" style="font-size:12px;font-weight:800;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Shine Member</div><div id="srmCurrentDonorId" style="font-family:monospace;font-size:11px;font-weight:700;color:#fcd34d;">ID #--</div></div>
+  </div>
+  <div style="display:flex;flex-direction:column;justify-content:center;">
+    <label for="srmDonorCountrySelect" style="font-size:10px;font-weight:700;color:#94a3b8;margin-bottom:3px;text-transform:uppercase;">Your Country</label>
+    <select id="srmDonorCountrySelect" style="width:100%;border-radius:10px;border:1px solid #334155;background:#020617;color:#a7f3d0;padding:8px 10px;font-size:12px;font-weight:700;outline:none;">
+      <option value="Pakistan|🇵🇰">🇵🇰 Pakistan</option><option value="UAE|🇦🇪">🇦🇪 UAE</option><option value="Saudi Arabia|🇸🇦">🇸🇦 Saudi Arabia</option>
+      <option value="India|🇮🇳">🇮🇳 India</option><option value="Bangladesh|🇧🇩">🇧🇩 Bangladesh</option><option value="United Kingdom|🇬🇧">🇬🇧 UK</option>
+      <option value="United States|🇺🇸">🇺🇸 USA</option><option value="Turkey|🇹🇷">🇹🇷 Turkey</option><option value="Nigeria|🇳🇬">🇳🇬 Nigeria</option>
+      <option value="Indonesia|🇮🇩">🇮🇩 Indonesia</option><option value="Malaysia|🇲🇾">🇲🇾 Malaysia</option><option value="Global|🌍">🌍 Global</option>
+    </select>
+  </div>
+</div>
 
         <button type="button" id="srmDonateSubmitBtn" class="srm-donate-cta" onclick="submitSrmCharityDonation()">
           <svg viewBox="0 0 24 24" fill="currentColor" style="width:17px;height:17px;flex-shrink:0;" aria-hidden="true">
@@ -7188,6 +7220,58 @@ Warning: Withdrawing resets all upgraded slots above V1-L0 ($10) to 0 and stops 
             </div>
           </div>
         </div>
+<div class="srm-charity-grid-2">
+  <div style="border-radius:12px;border:1px solid rgba(251,191,36,.34);background:#0f2133;overflow:hidden;">
+    <svg viewBox="0 0 320 190" fill="none" style="width:100%;height:auto;display:block;">
+      <rect width="320" height="128" fill="#E0F2FE"/><rect y="124" width="320" height="66" fill="#E5C097"/>
+      <rect x="52" y="50" width="216" height="80" rx="4" fill="#FFFBEB" stroke="#B45309" stroke-width="2.5"/>
+      <polygon points="38,54 160,12 282,54" fill="#0F766E" stroke="#115E59" stroke-width="2.5"/>
+      <circle cx="160" cy="36" r="10" fill="#FEF3C7" stroke="#F59E0B" stroke-width="1.5"/>
+      <path d="M160 42l-4-3.6c-1.7-1.5-2.6-2.5-2.6-3.8 0-1.2.9-2.1 2.1-2.1.7 0 1.4.4 1.9.9.5-.5 1.2-.9 1.9-.9 1.2 0 2.1.9 2.1 2.1 0 1.3-.9 2.3-2.6 3.8l-1.4 1.3z" fill="#E11D48"/>
+      <rect x="68" y="66" width="36" height="28" rx="3" fill="#BAE6FD" stroke="#92400E" stroke-width="2"/><rect x="216" y="66" width="36" height="28" rx="3" fill="#BAE6FD" stroke="#92400E" stroke-width="2"/>
+      <path d="M138 130V88C138 77 182 77 182 88V130H138Z" fill="#B45309"/>
+      <circle cx="96" cy="112" r="13" fill="#F0B995"/><path d="M78 128H114L118 156H74Z" fill="#0284C7"/>
+      <circle cx="160" cy="102" r="14" fill="#D99B72"/><path d="M138 120H182L186 152H134Z" fill="#0D9488"/>
+      <circle cx="222" cy="110" r="13" fill="#9D6642"/><path d="M204 126H240L244 156H200Z" fill="#F59E0B"/>
+      <polygon points="44,148 276,148 292,188 28,188" fill="#C2814B" stroke="#78350F" stroke-width="2.5"/>
+    </svg>
+    <div style="padding:12px;"><div style="font-size:12px;font-weight:900;color:#fde68a;">ORPHANAGES &amp; SKILLS TRAINING (YATEEM KHANA)</div><div style="font-size:11px;color:#cbd5e1;margin-top:4px;line-height:1.45;">A safe home for orphaned children without parents or shelter—providing daily nutritious food, care, and practical skills to move forward in life.</div></div>
+  </div>
+  <div style="border-radius:12px;border:1px solid rgba(251,191,36,.34);background:#0f2133;overflow:hidden;">
+    <svg viewBox="0 0 320 190" fill="none" style="width:100%;height:auto;display:block;">
+      <rect width="320" height="142" fill="#FDF2F8"/><rect y="140" width="320" height="50" fill="#E9D5FF"/>
+      <rect x="90" y="10" width="140" height="22" rx="5" fill="#9D174D" stroke="#F472B6" stroke-width="1.5"/>
+      <text x="160" y="25" text-anchor="middle" fill="#FFF" font-size="9.5" font-weight="800">SHINE EMPOWERMENT HUB</text>
+      <rect x="14" y="42" width="72" height="58" rx="6" fill="#E0F2FE" stroke="#BE185D" stroke-width="2.5"/><rect x="12" y="118" width="80" height="9" rx="2" fill="#BE185D"/>
+      <circle cx="66" cy="90" r="13" fill="#E5B293"/><path d="M48 106H84L88 148H44Z" fill="#EC4899"/>
+      <circle cx="164" cy="82" r="14" fill="#C6865A"/><path d="M144 98H184L188 146H140Z" fill="#14B8A6"/>
+      <rect x="116" y="138" width="96" height="13" rx="3" fill="#78350F"/><rect x="130" y="129" width="56" height="9" fill="#F8FAFC"/>
+      <path d="M172 129V111H142V119" stroke="#1E293B" stroke-width="5" stroke-linecap="round"/>
+      <rect x="234" y="44" width="72" height="40" rx="4" fill="#1E4D3B" stroke="#78350F" stroke-width="2.5"/>
+      <text x="270" y="67" text-anchor="middle" fill="#DCFCE7" font-size="9" font-weight="700">LEARN &amp; GROW</text>
+      <circle cx="264" cy="102" r="13" fill="#F0B995"/><path d="M246 118H282L286 158H242Z" fill="#6366F1"/>
+    </svg>
+    <div style="padding:12px;"><div style="font-size:12px;font-weight:900;color:#fde68a;">SHINE WOMEN SALON, SEWING &amp; SCHOOL</div><div style="font-size:11px;color:#cbd5e1;margin-top:4px;line-height:1.45;">Funded by Shine Cosmetics—establishing beauty salons, sewing centers, and schools for underprivileged girls so they earn a dignified livelihood and educate needy children.</div></div>
+  </div>
+</div>
+<div style="margin-top:16px;border-radius:18px;border:1px solid rgba(251,191,36,.35);background:#0d1c2c;padding:16px;display:flex;flex-direction:column;gap:12px;">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+    <div><div style="font-size:13.5px;font-weight:900;color:#fcd34d;text-transform:uppercase;">TOP 10 CHARITY CHAMPIONS</div><div style="font-size:11.5px;color:#cbd5e1;margin-top:2px;">Leading community contributors inspiring #1 impact worldwide.</div></div>
+    <span id="srmTop10CombinedBadge" style="font-family:monospace;font-size:11.5px;font-weight:800;color:#6ee7b7;">Combined: $0.00</span>
+  </div>
+  <div id="srmTop10List" style="display:flex;flex-direction:column;gap:8px;"></div>
+</div>
+<div style="margin-top:16px;border-radius:18px;border:1px solid rgba(56,189,248,.3);background:rgba(11,25,38,.95);padding:16px;display:flex;flex-direction:column;gap:12px;">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+    <div><div style="font-size:13.5px;font-weight:900;color:#fff;text-transform:uppercase;">LIVE CHARITY CONTRIBUTIONS RECORD</div><div style="font-size:11.5px;color:#94a3b8;margin-top:2px;">Recorded donor photo, name, ID no, country, token &amp; timestamp.</div></div>
+    <div style="display:flex;gap:4px;background:#0f172a;padding:4px;border-radius:10px;border:1px solid #1e293b;">
+      <button type="button" class="srm-filter-btn active" data-filter="ALL" onclick="setSrmLedgerFilter('ALL')">All</button>
+      <button type="button" class="srm-filter-btn" data-filter="SHINE" onclick="setSrmLedgerFilter('SHINE')">$SHINE</button>
+      <button type="button" class="srm-filter-btn" data-filter="USDT" onclick="setSrmLedgerFilter('USDT')">USDT</button>
+    </div>
+  </div>
+  <div id="srmDonorLedgerList" style="display:flex;flex-direction:column;gap:8px;max-height:360px;overflow-y:auto;"></div>
+</div>
       </div>
     </section>
   </div>
@@ -7196,13 +7280,94 @@ Warning: Withdrawing resets all upgraded slots above V1-L0 ($10) to 0 and stops 
   <script>
   (function() {
     var CHARITY_WALLET = "0x546c521EF3d3E5a9fDCB9F1F50981FCb7B6AD0E9";
-    var srmAsset = "SHINE";
-    var srmPct = 100;
+    var STORAGE_KEY = "shine_charity_donations_v1";
+    var USDT_SVG_SM = '<svg viewBox="0 0 100 100" style="width:20px;height:20px;border-radius:50%;flex-shrink:0;" class="notranslate" translate="no"><circle cx="50" cy="50" r="50" fill="#009393"/><path d="M50 42.5 C34 42.5 22 45.2 22 48.5 C22 51.8 34 54.5 50 54.5 C66 54.5 78 51.8 78 48.5 C78 45.2 66 42.5 50 42.5 Z M50 45.8 C62.5 45.8 71.5 47.7 71.5 48.5 C71.5 49.3 62.5 51.2 50 51.2 C37.5 51.2 28.5 49.3 28.5 48.5 C28.5 47.7 37.5 45.8 50 45.8 Z" fill="#FFF"/><path d="M29 27 H71 V36 H56 V73 H44 V36 H29 Z" fill="#FFF"/></svg>';
+    var srmAsset = "SHINE", srmPct = 100, srmLedgerFilter = "ALL", srmBaseTradingUsd = 0, srmDonations = [], srmSupabaseLoaded = false;
 
     function cleanNum(txt) {
       var v = parseFloat(String(txt || "").replace(/[^0-9.]/g, ""));
       return isFinite(v) ? v : 0;
     }
+
+function escHtml(s){return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
+function extractBgUrl(v){if(!v||v==="none")return "";var m=String(v).match(/url\(["']?(.*?)["']?\)/);return m?m[1]:"";}
+function getCurrentDonorProfile(){
+  var nEl=document.getElementById("displayNickname"), name=nEl&&nEl.innerText?nEl.innerText.trim():"Shine Member";
+  if(!name||name==="User"){try{var w=(typeof userWallet!=="undefined"&&userWallet)?userWallet.toLowerCase():"";if(w&&window.allUserProfilesMap&&window.allUserProfilesMap[w]&&window.allUserProfilesMap[w].nickname)name=window.allUserProfilesMap[w].nickname;}catch(e){}}
+  var id="--";try{var p=document.querySelector(".profile-id"),m=p?p.textContent.match(/ID\s*([0-9]+)/i):null;if(m)id=m[1];if(id==="--"&&window.currentUserId)id=String(window.currentUserId);}catch(e){}
+  var av="";try{var a=document.getElementById("profileAvatar");if(a)av=extractBgUrl(a.style.backgroundImage);if(!av&&window.currentCompressedAvatar)av=window.currentCompressedAvatar;if(!av){var w2=((typeof userWallet!=="undefined"&&userWallet)||localStorage.getItem("shine_saved_wallet_addr")||"").toLowerCase();if(w2)av=localStorage.getItem("shine_profile_avatar_"+w2)||"";}}catch(e){}
+  var cSel=document.getElementById("srmDonorCountrySelect"),cp=(cSel?cSel.value:"Pakistan|🇵🇰").split("|");
+  return {donorName:name||"Shine Member",donorId:id,avatarUrl:av,country:cp[0]||"Global",countryFlag:cp[1]||"🌍"};
+}
+function renderAvatarBadge(n,av){
+  var init=escHtml((String(n||"S").trim()[0]||"S").toUpperCase());
+  return (av&&(av.indexOf("http")===0||av.indexOf("data:image")===0))?'<div class="srm-avatar-ring" style="background-image:url(\''+av.replace(/'/g,"%27")+'\');"></div>':'<div class="srm-avatar-ring" style="background:linear-gradient(135deg,#0ea5e9,#0f172a);">'+init+'</div>';
+}
+function syncDonorPreviewBar(){
+  var p=getCurrentDonorProfile(),av=document.getElementById("srmCurrentDonorAvatar"),n=document.getElementById("srmCurrentDonorName"),i=document.getElementById("srmCurrentDonorId");
+  if(n)n.textContent=p.donorName;if(i)i.textContent="ID #"+p.donorId;
+  if(av){if(p.avatarUrl&&(p.avatarUrl.indexOf("http")===0||p.avatarUrl.indexOf("data:image")===0)){av.style.backgroundImage="url('"+p.avatarUrl.replace(/'/g,"%27")+"')";av.textContent="";}else{av.style.backgroundImage="";av.textContent=(p.donorName[0]||"S").toUpperCase();}}
+}
+function loadLocalDonations(){try{var a=JSON.parse(localStorage.getItem(STORAGE_KEY)||"[]");srmDonations=Array.isArray(a)?a:[];}catch(e){srmDonations=[];}}
+function saveLocalDonations(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(srmDonations.slice(0,200)));}catch(e){}}
+function getCommunityTotals(){var u=0,s=0,t=0;srmDonations.forEach(function(d){u+=Number(d.usdValue||0);if(d.asset==="SHINE")s+=Number(d.amount||0);else t+=Number(d.amount||0);});return{usd:u,shine:s,usdt:t};}
+function syncHomeCharityCard(){
+  var el=document.getElementById("homeCharityFundDisplay");if(!el)return;
+  var comm=getCommunityTotals().usd,cur=(el.textContent||"").trim();
+  if(el.dataset&&el.dataset.srmFormatted!==cur)srmBaseTradingUsd=cleanNum(cur);
+  var target="$"+(srmBaseTradingUsd+comm).toFixed(2);
+  if(cur!==target){el.dataset.srmFormatted=target;el.textContent=target;}
+}
+function renderCharityHub(){
+  syncDonorPreviewBar();syncHomeCharityCard();
+  var comm=getCommunityTotals(),comb=srmBaseTradingUsd+comm.usd,agg={},ctry={};
+  srmDonations.forEach(function(d){
+    var k=String(d.donorId||"--")+"::"+String(d.donorName||"Donor").toLowerCase();
+    if(d.country)ctry[d.country]=true;
+    if(!agg[k])agg[k]={donorName:d.donorName||"Shine Member",donorId:d.donorId||"--",avatarUrl:d.avatarUrl||"",country:d.country||"Global",countryFlag:d.countryFlag||"🌍",totalUsd:0,shineAmt:0,usdtAmt:0,count:0};
+    agg[k].totalUsd+=Number(d.usdValue||0);if(d.asset==="SHINE")agg[k].shineAmt+=Number(d.amount||0);else agg[k].usdtAmt+=Number(d.amount||0);
+    agg[k].count+=1;if(!agg[k].avatarUrl&&d.avatarUrl)agg[k].avatarUrl=d.avatarUrl;
+  });
+  var topList=Object.keys(agg).map(function(k){return agg[k];}).sort(function(a,b){return b.totalUsd-a.totalUsd;}),top10=topList.slice(0,10);
+  var st=function(id,v){var e=document.getElementById(id);if(e)e.textContent=v;};
+  st("srmCombinedCharityVal","$"+comb.toFixed(2));st("srmSysCharityVal","$"+srmBaseTradingUsd.toFixed(2));st("srmCommCharityVal","$"+comm.usd.toFixed(2));
+  st("srmCommTokenBreak",Math.round(comm.shine)+" SHINE · "+comm.usdt.toFixed(2)+" USDT");
+  st("srmDonorCountVal",topList.length+(topList.length===1?" Donor":" Donors"));
+  var cc=Object.keys(ctry).length;st("srmCountryCountVal",cc+(cc===1?" Country":" Countries"));st("srmTop10CombinedBadge","Combined: $"+comb.toFixed(2));
+  var topEl=document.getElementById("srmTop10List");
+  if(topEl){
+    topEl.innerHTML=!top10.length?'<div style="border-radius:12px;border:1px solid #1e293b;background:rgba(2,6,23,.6);padding:16px;text-align:center;font-size:12px;color:#94a3b8;">Be the <strong style="color:#fcd34d;">#1 Charity Champion</strong> — your photo, name, ID no, and country will be ranked here!</div>':top10.map(function(it,idx){
+      var r=idx+1,cls="srm-donor-row"+(r<=3?" rank-"+r:""),bg=r===1?"#fbbf24;color:#0f172a":(r===2?"#e2e8f0;color:#0f172a":(r===3?"#c2410c;color:#fff":"#1e293b;color:#cbd5e1")),ts=[];
+      if(it.shineAmt>0)ts.push(it.shineAmt.toLocaleString()+" SHINE");if(it.usdtAmt>0)ts.push(it.usdtAmt.toFixed(2)+" USDT");
+      return '<div class="'+cls+'"><div style="display:flex;align-items:center;gap:10px;min-width:0;"><div style="width:26px;height:26px;border-radius:8px;background:'+bg+';font-family:monospace;font-size:11.5px;font-weight:900;display:flex;align-items:center;justify-content:center;flex-shrink:0;">#'+r+'</div>'+renderAvatarBadge(it.donorName,it.avatarUrl)+'<div style="min-width:0;"><div style="font-size:12.5px;font-weight:800;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">'+escHtml(it.donorName)+' <span style="font-family:monospace;font-size:11px;color:#fcd34d;">ID #'+escHtml(it.donorId)+'</span></div><div style="font-size:11px;color:#cbd5e1;">'+escHtml(it.countryFlag)+' '+escHtml(it.country)+' &middot; '+it.count+'x</div></div></div><div style="text-align:right;flex-shrink:0;"><div style="font-family:monospace;font-size:13px;font-weight:900;color:#6ee7b7;">$'+it.totalUsd.toFixed(2)+'</div><div style="font-family:monospace;font-size:10px;color:#94a3b8;">'+escHtml(ts.join(" · "))+'</div></div></div>';
+    }).join("");
+  }
+  var legEl=document.getElementById("srmDonorLedgerList");
+  if(legEl){
+    var fl=srmDonations.filter(function(d){return srmLedgerFilter==="ALL"||d.asset===srmLedgerFilter;});
+    legEl.innerHTML=!fl.length?'<div style="border-radius:12px;border:1px solid #1e293b;background:rgba(2,6,23,.5);padding:14px;text-align:center;font-size:12px;color:#94a3b8;">No contributions recorded yet.</div>':fl.slice(0,50).map(function(d){
+      var dt=new Date(d.timestamp||Date.now()),ds=isNaN(dt.getTime())?String(d.timestamp||""):dt.toLocaleString();
+      var cb=d.asset==="SHINE"?'<span class="shine-real-coin-icon" style="width:20px;height:20px;flex-shrink:0;"></span>':USDT_SVG_SM;
+      var tx=d.txHash?' &middot; <a href="https://bscscan.com/tx/'+escHtml(d.txHash)+'" target="_blank" style="color:#38bdf8;text-decoration:none;">Tx</a>':"";
+      return '<div class="srm-donor-row"><div style="display:flex;align-items:center;gap:10px;min-width:0;">'+renderAvatarBadge(d.donorName,d.avatarUrl)+'<div style="min-width:0;"><div style="font-size:12px;font-weight:800;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">'+escHtml(d.donorName)+' <span style="font-family:monospace;font-size:10.5px;color:#38bdf8;">ID #'+escHtml(d.donorId)+'</span></div><div style="font-size:10.5px;color:#94a3b8;">'+escHtml(d.countryFlag)+' '+escHtml(d.country)+' &middot; '+escHtml(ds)+tx+'</div></div></div><div style="display:flex;align-items:center;gap:8px;flex-shrink:0;"><div style="text-align:right;"><div style="font-family:monospace;font-size:12px;font-weight:900;color:#fff;">'+Number(d.amount||0).toLocaleString()+' '+(d.asset==="SHINE"?"$SHINE":"USDT")+'</div><div style="font-family:monospace;font-size:10.5px;font-weight:700;color:#6ee7b7;">$'+Number(d.usdValue||0).toFixed(2)+'</div></div>'+cb+'</div></div>';
+    }).join("");
+  }
+}
+async function syncFromSupabaseOptional(){
+  if(srmSupabaseLoaded)return;srmSupabaseLoaded=true;
+  try{var c=(typeof getSupabaseClient==="function")?getSupabaseClient():window.shineSupabaseClient;if(!c)return;
+    var r=await c.from("charity_donations").select("*").order("created_at",{ascending:false}).limit(100);
+    if(r&&!r.error&&Array.isArray(r.data)&&r.data.length){
+      var seen={};srmDonations.forEach(function(x){if(x.txHash)seen[x.txHash]=true;});
+      r.data.forEach(function(row){if(row.tx_hash&&seen[row.tx_hash])return;srmDonations.push({id:row.id||String(Date.now()),donorName:row.donor_name||"Shine Member",donorId:row.donor_id||"--",avatarUrl:row.avatar_url||"",country:row.country||"Global",countryFlag:row.country_flag||"🌍",asset:row.asset==="USDT"?"USDT":"SHINE",amount:parseFloat(row.amount||0),usdValue:parseFloat(row.usd_value||0),timestamp:row.created_at||new Date().toISOString(),txHash:row.tx_hash||""});});
+      srmDonations.sort(function(a,b){return new Date(b.timestamp).getTime()-new Date(a.timestamp).getTime();});saveLocalDonations();renderCharityHub();
+    }
+  }catch(e){}
+}
+async function persistDonationRecord(rec){
+  srmDonations.unshift(rec);saveLocalDonations();renderCharityHub();
+  try{var c=(typeof getSupabaseClient==="function")?getSupabaseClient():window.shineSupabaseClient;if(c)await c.from("charity_donations").insert({donor_name:rec.donorName,donor_id:rec.donorId,avatar_url:rec.avatarUrl,country:rec.country,country_flag:rec.countryFlag,asset:rec.asset,amount:rec.amount,usd_value:rec.usdValue,tx_hash:rec.txHash||"",created_at:rec.timestamp});}catch(e){}
+}
 
     function getRealBalance(assetType) {
       try {
@@ -7264,6 +7429,7 @@ Warning: Withdrawing resets all upgraded slots above V1-L0 ($10) to 0 and stops 
       }
     }
 
+    window.setSrmLedgerFilter=function(f){srmLedgerFilter=f;document.querySelectorAll(".srm-filter-btn").forEach(function(b){b.classList.toggle("active",b.getAttribute("data-filter")===f);});renderCharityHub();};
     window.openShineRoadmapModal = function(mode) {
       var m = document.getElementById("shineRoadmapModal");
       if (!m) return;
@@ -7287,6 +7453,9 @@ Warning: Withdrawing resets all upgraded slots above V1-L0 ($10) to 0 and stops 
       if (targetMode === "charity") {
         refreshSrmCharityBalances();
         window.setSrmCharityPct(srmPct);
+        loadLocalDonations();
+        renderCharityHub();
+        syncFromSupabaseOptional();
       }
     };
 
@@ -7395,6 +7564,8 @@ Warning: Withdrawing resets all upgraded slots above V1-L0 ($10) to 0 and stops 
             var txHash = (typeof window.sendDirectWalletTx === "function")
               ? await window.sendDirectWalletTx(provider, accounts[0], tokenAddr, data, 0, 90000)
               : await provider.getSigner().sendTransaction({ to: tokenAddr, data: data }).then(function(r) { return r.hash; });
+            var prof=getCurrentDonorProfile(),usdVal=srmAsset==="USDT"?amt:amt*0.05;
+            await persistDonationRecord({id:String(Date.now()),donorName:prof.donorName,donorId:prof.donorId,avatarUrl:prof.avatarUrl,country:prof.country,countryFlag:prof.countryFlag,asset:srmAsset,amount:amt,usdValue:Number(usdVal.toFixed(2)),timestamp:new Date().toISOString(),txHash:txHash});
             status.style.display = "block";
             status.style.border = "1px solid rgba(52,211,153,0.5)";
             status.style.background = "rgba(6,78,59,0.45)";
@@ -7419,6 +7590,7 @@ Warning: Withdrawing resets all upgraded slots above V1-L0 ($10) to 0 and stops 
       } finally {
         if (btn) btn.disabled = false;
       }
+    loadLocalDonations();syncHomeCharityCard();var hcEl=document.getElementById("homeCharityFundDisplay");if(hcEl&&typeof MutationObserver!=="undefined")new MutationObserver(function(){syncHomeCharityCard();}).observe(hcEl,{childList:true,characterData:true,subtree:true});syncFromSupabaseOptional();
     };
   })();
   </script>
