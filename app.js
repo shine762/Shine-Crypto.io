@@ -10,12 +10,13 @@ wbnb: "0xae13d989daC2f0dEbFf460aC112a837C89BAa7cd",
 pancakeV2Router: "0xD99D1c33F9fC3444f8101754aBC46c52416550D1",
 rpcs: [
 "https://bsc-testnet-rpc.publicnode.com",
+"https://bsc-testnet-dataseed.bnbchain.org",
+"https://bsc-testnet.drpc.org",
+"https://bsc-prebsc-dataseed.bnbchain.org",
 "https://data-seed-prebsc-1-s1.bnbchain.org:8545",
 "https://data-seed-prebsc-2-s1.bnbchain.org:8545",
 "https://data-seed-prebsc-1-s2.bnbchain.org:8545",
-"https://data-seed-prebsc-2-s2.bnbchain.org:8545",
-"https://data-seed-prebsc-1-s3.bnbchain.org:8545",
-"https://data-seed-prebsc-2-s3.bnbchain.org:8545"
+"https://data-seed-prebsc-2-s2.bnbchain.org:8545"
 ]
 };
 if (SHINE_NET_CONFIG.IS_MAINNET) {
@@ -347,9 +348,32 @@ err && err.data && err.data.originalError && err.data.originalError.message
 if (msg.includes("circuit breaker") || msg.includes("sentinel")) {
 throw new Error("MetaMask Sentinel circuit breaker open hai. MetaMask app pura close karke 30 sec baad dubara kholein, ya Trust Wallet use karein.");
 }
-const isRateLimit = msg.includes("rate limit") || msg.includes("429") || msg.includes("too many") || msg.includes("request limit") || msg.includes("exceeded");
+const isRateLimit = Number(err && err.code) === -32005 || msg.includes("rate limit") || msg.includes("429") || msg.includes("too many") || msg.includes("request limit") || msg.includes("exceeded");
 if (isRateLimit) {
-throw new Error("MetaMask ka BSC Testnet RPC rate-limited hai. MetaMask Settings -> Networks -> BNB Smart Chain Testnet mein RPC URL https://bsc-testnet-rpc.publicnode.com set karein ya Trust Wallet use karein.");
+try {
+await new Promise(r => setTimeout(r, 1200));
+const retryParams = { ...txParams };
+if (!retryParams.nonce) {
+const nHex = await publicBscRpcCall("eth_getTransactionCount", [txParams.from, "pending"]);
+if (nHex) retryParams.nonce = nHex;
+}
+if (!retryParams.gasPrice) {
+const gpHex = await publicBscRpcCall("eth_gasPrice", []);
+if (gpHex) {
+const gpBn = ethers.BigNumber.from(gpHex);
+const minGp = ethers.BigNumber.from("100000000");
+retryParams.gasPrice = ethers.utils.hexValue(gpBn.lt(minGp) ? minGp : gpBn);
+}
+}
+return await activeProvider.request({ method: "eth_sendTransaction", params: [retryParams] });
+} catch (retryRlErr) {
+if (retryRlErr && (retryRlErr.code === 4001 || retryRlErr.code === "ACTION_REJECTED")) throw retryRlErr;
+const fixNow = confirm("MetaMask ka default BSC Testnet RPC busy/rate-limited hai.\n\nOK dabayein taa ke naya fast RPC automatic add ho sake:\nhttps://bsc-testnet-rpc.publicnode.com");
+if (fixNow && typeof window.applyRecommendedBscTestnetRpc === "function") {
+await window.applyRecommendedBscTestnetRpc(activeProvider);
+}
+throw new Error("Fast RPC add karne ke baad dubara Upgrade dabayein. (Agar MetaMask khud RPC update na kare to Settings -> Networks -> BNB Smart Chain Testnet me ye link paste karein: https://bsc-testnet-rpc.publicnode.com)");
+}
 }
 throw err;
 }
@@ -592,6 +616,25 @@ function closeBcLoaderModal() {
 const overlay = document.getElementById("blockchainLoaderOverlay");
 if (overlay) overlay.style.display = "none";
 }
+window.applyRecommendedBscTestnetRpc = async function(providerOpt) {
+const prov = providerOpt || (typeof getSafeRegistrationProvider === "function" ? getSafeRegistrationProvider() : window.ethereum);
+if (!prov || typeof prov.request !== "function") return false;
+try {
+await prov.request({
+method: "wallet_addEthereumChain",
+params: [{
+chainId: SHINE_NET_CONFIG.chainIdHex,
+chainName: SHINE_NET_CONFIG.chainName,
+nativeCurrency: { name: SHINE_NET_CONFIG.nativeSymbol, symbol: SHINE_NET_CONFIG.nativeSymbol, decimals: 18 },
+rpcUrls: SHINE_NET_CONFIG.rpcs.slice(0, 4),
+blockExplorerUrls: [SHINE_NET_CONFIG.explorer]
+}]
+});
+return true;
+} catch (e) {
+return false;
+}
+};
 async function ensureBscNetwork(activeProvider) {
 try {
 const chainId = activeProvider.chainId || await activeProvider.request({ method: 'eth_chainId' });
@@ -688,8 +731,9 @@ confirmBtn.innerText = !bundle.isRegistered ? "CONFIRM & REGISTER (10 USDT)" : "
 return;
 }
 let bnbFeeValue = (bundle && bundle.serviceFee1Wei && bundle.serviceFee1Wei.gt(0)) ? bundle.serviceFee1Wei : ethers.utils.parseEther("0.0025");
-try {
 const feeTargetProg = !bundle.isRegistered ? 1 : progNum;
+if (!(feeTargetProg === 1 && bundle && bundle.serviceFee1Wei && bundle.serviceFee1Wei.gt(0))) {
+try {
 const feeCallData = shineIface.encodeFunctionData("getServiceFee", [feeTargetProg]);
 const feeHex = await publicBscRpcCall("eth_call", [{ to: SHINE_CONTRACT_ADDRESS, data: feeCallData }, "latest"]);
 if (feeHex && feeHex !== "0x") {
@@ -697,6 +741,7 @@ const contractFee = shineIface.decodeFunctionResult("getServiceFee", feeHex)[0];
 if (contractFee.gt(0)) bnbFeeValue = contractFee;
 }
 } catch (e) {}
+}
 let activatedProgLabel = prog;
 let activatedLvlLabel = lvl;
 if (!bundle.isRegistered) {
@@ -4336,16 +4381,16 @@ calculateRealRadarMetrics(latestBackendState);
 }
 const BACKEND_CONFIG = {
 servers: [
-{ http: "https://shine-crypto-bot.onrender.com", ws: "wss://shine-crypto-bot.onrender.com/ws" }
+{ http: "https://shine-crypto-bot.fastapicloud.dev", ws: "wss://shine-crypto-bot.fastapicloud.dev/ws" }
 ],
 currentIndex: 0,
 primaryFailures: 0,
 backupFailures: 0,
 getActiveHttp() {
-return this.servers[0].http;
+return this.servers[this.currentIndex].http;
 },
 getActiveWs() {
-return this.servers[0].ws;
+return this.servers[this.currentIndex].ws;
 },
 switchToBackup() {
 return false;
@@ -12418,7 +12463,7 @@ return { eth: 0, usdt: 0 };
 }
 async function lookupShineCoreUserIdOnChain(evmAddr) {
 const coreAddr = (typeof SHINE_CONTRACT_ADDRESS !== "undefined" && SHINE_CONTRACT_ADDRESS) ? SHINE_CONTRACT_ADDRESS : "0xE82aEfF60113C3a6D7fD8AF10d02886d549eEd61";
-const rpcs = ["https://bsc-testnet-rpc.publicnode.com", "https://data-seed-prebsc-1-s1.bnbchain.org:8545"];
+const rpcs = ["https://bsc-testnet-rpc.publicnode.com", "https://bsc-testnet-dataseed.bnbchain.org", "https://bsc-testnet.drpc.org", "https://data-seed-prebsc-1-s1.bnbchain.org:8545"];
 const iface = new ethers.utils.Interface(["function users(address) view returns (uint256 id, address upline, uint256 partnersCount, uint256 joinDate, bool isRegistered)"]);
 const callData = iface.encodeFunctionData("users", [evmAddr]);
 for (const url of rpcs) {
