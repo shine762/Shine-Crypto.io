@@ -40,16 +40,8 @@ let shineSessionToken = "";
 let shineSessionWallet = "";
 const SHINE_SESSION_STORAGE_KEY = "shine_session_cache_v1";
 function restoreCachedWalletSession(wLow) {
-try {
-const raw = localStorage.getItem(SHINE_SESSION_STORAGE_KEY);
-if (!raw) return "";
-const parsed = JSON.parse(raw);
-if (parsed && parsed.wallet === wLow && parsed.token && Number(parsed.exp || 0) > (Date.now() + 60000)) {
-shineSessionToken = parsed.token;
-shineSessionWallet = wLow;
-return shineSessionToken;
-}
-} catch (e) {}
+try { localStorage.removeItem(SHINE_SESSION_STORAGE_KEY); } catch (e) {}
+if (shineSessionToken && shineSessionWallet === wLow) return shineSessionToken;
 return "";
 }
 async function ensureWalletSession(forcePrompt) {
@@ -104,9 +96,7 @@ const vData = await vRes.json();
 if (vData && vData.success && vData.sessionToken) {
 shineSessionToken = vData.sessionToken;
 shineSessionWallet = wLow;
-try {
-localStorage.setItem(SHINE_SESSION_STORAGE_KEY, JSON.stringify({ wallet: wLow, token: vData.sessionToken, exp: Date.now() + 82800000 }));
-} catch (e) {}
+try { localStorage.removeItem(SHINE_SESSION_STORAGE_KEY); } catch (e) {}
 if (botSocket && botSocket.readyState === WebSocket.OPEN) {
 botSocket.send(JSON.stringify({ action: "SET_WALLET", walletAddress: userWallet, sessionToken: shineSessionToken }));
 }
@@ -1590,13 +1580,15 @@ alert("Global Dividend claimed directly to your wallet! Tx: " + txHash);
 return;
 }
 const vaultAddr = window.activeTradingVaultAddress || SHINE_VAULT_ADDRESS;
+await ensureWalletSession();
 showBcLoader("Preparing Claim Voucher...");
 const voucherRes = await fetchWithFallback("/api/trading/claim-voucher", {
 method: "POST",
 headers: { "Content-Type": "application/json" },
 body: JSON.stringify({
 wallet: wLower,
-totalEarned: metrics.grossTradingProfit
+totalEarned: metrics.grossTradingProfit,
+sessionToken: shineSessionToken || ""
 })
 }, 25000, 2);
 const voucher = voucherRes ? await voucherRes.json().catch(() => null) : null;
@@ -2831,12 +2823,14 @@ iconName = 'upgrade';
 }
 const rowBg = isUnread ? 'rgba(58, 71, 166, 0.14)' : 'transparent';
 const unreadDot = isUnread ? '<span style="width:7px; height:7px; background:#ff3b30; border-radius:50%; display:inline-block; margin-left:6px;"></span>' : '';
-const clickFn = `handleNotificationClick('${n.type}', ${Number(n.refId || 0)}, '${n.prog || ''}')`;
+const safeNType = shineEscapeHtml(n.type || '');
+const safeNProg = shineEscapeHtml(n.prog || '');
+const clickFn = `handleNotificationClick('${safeNType}', ${Number(n.refId || 0)}, '${safeNProg}')`;
 return `<div class="notif-item" onclick="${clickFn}" style="background:${rowBg}; cursor:pointer;">` +
 `<div class="notif-icon" style="background:${iconBg}; color:${iconColor};"><i class="material-icons">${iconName}</i></div>` +
 `<div class="notif-content" style="flex:1;">` +
-`<div class="notif-title">${n.title}${unreadDot}</div>` +
-`<div class="notif-desc">${n.desc}</div>` +
+`<div class="notif-title">${shineEscapeHtml(n.title || '')}${unreadDot}</div>` +
+`<div class="notif-desc">${shineEscapeHtml(n.desc || '')}</div>` +
 `<div class="notif-time">${formatNotifTimestamp(n.createdAt)}</div>` +
 `</div>` +
 `</div>`;
@@ -10060,12 +10054,13 @@ btn.style.color = "#4CAF50";
 }
 }
 function toggleBotExecution() {
-let adminKey = sessionStorage.getItem("shine_admin_key") || "";
+try { sessionStorage.removeItem("shine_admin_key"); } catch (e) {}
+let adminKey = window.__shineAdminKeyMem || "";
 if (!adminKey) {
 const entered = prompt("Enter Admin Deploy Key to pause/resume global bots:");
 if (!entered || !entered.trim()) return;
 adminKey = entered.trim();
-sessionStorage.setItem("shine_admin_key", adminKey);
+window.__shineAdminKeyMem = adminKey;
 }
 isBotPaused = !isBotPaused;
 updatePauseUI(isBotPaused);
@@ -11426,8 +11421,9 @@ openContainer.innerHTML = '<div style="text-align: center; color: #718096; font-
 openContainer.innerHTML = openOrders.map(ord => {
 const sideText = (ord.side || "BUY").toUpperCase();
 const isBuy = sideText.includes("BUY");
-const typeText = ord.orderType ? (String(ord.orderType).includes('Loop') || String(ord.orderType).includes('ATL') || String(ord.orderType).includes('Auto') ? 'Auto Trailing' : String(ord.orderType).replace('_', ' ')) : "LIMIT";
-const ordSym = String(ord.symbol || "SOL").toUpperCase();
+const typeText = mwEscapeHtml(ord.orderType ? (String(ord.orderType).includes('Loop') || String(ord.orderType).includes('ATL') || String(ord.orderType).includes('Auto') ? 'Auto Trailing' : String(ord.orderType).replace('_', ' ')) : "LIMIT");
+const ordSym = mwEscapeHtml(String(ord.symbol || "SOL").toUpperCase());
+const safeOrdId = mwEscapeHtml(ord.id);
 const rawOrdP = parseFloat(ord.price || ord.entryPrice || ord.limitPrice || 0);
 const pVal = rawOrdP.toFixed(rawOrdP > 0 && rawOrdP < 1 ? 6 : 2);
 let sQty = parseFloat(ord.solAmount || 0);
@@ -11437,7 +11433,7 @@ sQty = parseFloat(totalInvest) / parseFloat(pVal);
 }
 const oQtyDp = (sQty > 0 && sQty < 0.001) ? 8 : 4;
 sQty = sQty.toFixed(oQtyDp);
-const timeStr = ord.timestamp ? String(ord.timestamp).replace("T", " ").substring(0, 19) : new Date().toISOString().replace("T", " ").substring(0, 19);
+const timeStr = mwEscapeHtml(ord.timestamp ? String(ord.timestamp).replace("T", " ").substring(0, 19) : new Date().toISOString().replace("T", " ").substring(0, 19));
 return `
 <div style="background: #11151e; border: 1px solid #1a202c; border-radius: 12px; padding: 16px; margin-bottom: 12px; display: flex; flex-direction: column; gap: 12px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;">
 <div style="display: flex; justify-content: space-between; align-items: center;">
@@ -11470,9 +11466,9 @@ return `
 <div style="color: #ffffff; font-size: 14px; font-weight: 800; font-family: monospace; margin-top: 2px;">0</div>
 </div>
 <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-top: 4px;">
-<button onclick="modifyOrderPrompt('${ord.id}', ${pVal})" style="background: #1c2433; border: 1px solid #2d3748; color: #e2e8f0; border-radius: 8px; padding: 9px 0; font-size: 12px; font-weight: 700; cursor: pointer;">Modify</button>
-<button onclick="tpSlOrderPrompt('${ord.id}', ${pVal})" style="background: #1c2433; border: 1px solid #2d3748; color: #e2e8f0; border-radius: 8px; padding: 9px 0; font-size: 12px; font-weight: 700; cursor: pointer;">TP/SL</button>
-<button onclick="cancelSingleUserOrder('${ord.id}')" style="background: #1c2433; border: 1px solid #2d3748; color: #e2e8f0; border-radius: 8px; padding: 9px 0; font-size: 12px; font-weight: 700; cursor: pointer;">Cancel</button>
+<button onclick="modifyOrderPrompt('${safeOrdId}', ${pVal})" style="background: #1c2433; border: 1px solid #2d3748; color: #e2e8f0; border-radius: 8px; padding: 9px 0; font-size: 12px; font-weight: 700; cursor: pointer;">Modify</button>
+<button onclick="tpSlOrderPrompt('${safeOrdId}', ${pVal})" style="background: #1c2433; border: 1px solid #2d3748; color: #e2e8f0; border-radius: 8px; padding: 9px 0; font-size: 12px; font-weight: 700; cursor: pointer;">TP/SL</button>
+<button onclick="cancelSingleUserOrder('${safeOrdId}')" style="background: #1c2433; border: 1px solid #2d3748; color: #e2e8f0; border-radius: 8px; padding: 9px 0; font-size: 12px; font-weight: 700; cursor: pointer;">Cancel</button>
 </div>
 </div>`;
 }).join("");
@@ -12370,7 +12366,7 @@ const pad = "0x70a08231" + evmAddr.slice(2).toLowerCase().padStart(64, "0");
 const tokens = [
 { id: 2, key: "usdt", addr: "0x55d398326f99059fF775485246999027B3197955", dec: 18 },
 { id: 3, key: "eth",  addr: "0x2170ed0880ac9a755fd29b2688956bd959f933f8", dec: 18 },
-{ id: 4, key: "btc",  addr: "0x7130d2a12b9bcbfae4f2634d864a1f1ce33eac9c", dec: 18 },
+{ id: 4, key: "btc",  addr: "0x7130d2A12B9BCbFAe4f2634d864A1Ee1Ce3Ead9c", dec: 18 },
 { id: 5, key: "sol",  addr: "0x570A5D26f7765Ecb712C0924E4De545B89fD43dF", dec: 18 }
 ];
 const batch = [{ jsonrpc: "2.0", id: 1, method: "eth_getBalance", params: [evmAddr, "latest"] }]
@@ -14158,10 +14154,11 @@ return;
 const confirmOrder = confirm(`Confirm Buy Order:\nProduct: ${p.name}\nAsk Price: ${askPrice.toFixed(2)} SHINE\nOwner Fee (0.1%): ${fee.toFixed(4)} SHINE\nTotal Deducted: ${totalCost.toFixed(4)} SHINE\n\nExecute purchase?`);
 if (!confirmOrder) return;
 try {
+await ensureWalletSession();
 const res = await fetchWithFallback("/api/airdrop/buy", {
 method: "POST",
 headers: { "Content-Type": "application/json" },
-body: JSON.stringify({ wallet: userWallet.toLowerCase(), prodId: p.id, qty: 1 })
+body: JSON.stringify({ wallet: userWallet.toLowerCase(), prodId: p.id, qty: 1, sessionToken: shineSessionToken || "" })
 });
 if (!res) {
 alert("Server unavailable. Please try again.");
@@ -14202,10 +14199,11 @@ const netProfit = netReturn - (item.buyPrice * item.qty);
 const confirmSell = confirm(`Liquidate On Commodity DEX:\nProduct: ${item.name}\nBought Price: ${parseFloat(item.buyPrice).toFixed(2)} SHINE\nCurrent Bid Price: ${bidPrice.toFixed(2)} SHINE\nOwner Exit Fee (0.1%): ${fee.toFixed(4)} SHINE\nNet Payout Received: ${netReturn.toFixed(4)} SHINE\nNet Profit/Loss: ${netProfit >= 0 ? '+' : ''}${netProfit.toFixed(2)} SHINE\n\nConfirm liquidation?`);
 if (!confirmSell) return;
 try {
+await ensureWalletSession();
 const res = await fetchWithFallback("/api/airdrop/sell", {
 method: "POST",
 headers: { "Content-Type": "application/json" },
-body: JSON.stringify({ wallet: userWallet.toLowerCase(), index: index, holdId: item.holdId || "" })
+body: JSON.stringify({ wallet: userWallet.toLowerCase(), index: index, holdId: item.holdId || "", sessionToken: shineSessionToken || "" })
 });
 if (!res) {
 alert("Server unavailable. Please try again.");
@@ -14789,27 +14787,30 @@ const targetW = window.cachedTeamTargetWallet || "";
 mList.innerHTML = list.map(m => {
 const wL = m.wallet_address.toLowerCase();
 const prof = profMap[wL] || {};
-const nick = (prof.nickname && prof.nickname.trim() !== "") ? prof.nickname : "User";
-const avatar = (prof.avatar_url && prof.avatar_url.trim() !== "") ? prof.avatar_url : getShineDefaultAvatarSvg(m.user_id).dataUri;
-const mRank = computeUserVipRank(wL, m.user_id);
+const nick = shineEscapeHtml((prof.nickname && prof.nickname.trim() !== "") ? prof.nickname : "User");
+const rawAv = (prof.avatar_url && prof.avatar_url.trim() !== "") ? prof.avatar_url.trim() : "";
+const safeAv = (/^(https:\/\/|data:image\/(png|jpeg|jpg|webp|gif);base64,)/i.test(rawAv) && !/['"\\()<>]/.test(rawAv)) ? rawAv : "";
+const safeUid = Number(m.user_id || 0);
+const avatar = safeAv || getShineDefaultAvatarSvg(safeUid).dataUri;
+const mRank = computeUserVipRank(wL, safeUid);
 const isDirect = m.upline_address === targetW;
 const jTime = m.joined_at ? new Date(m.joined_at).getTime() : 0;
 const isNew24h = jTime > 0 && (nowMs - jTime) <= oneDayMs;
 const memberSlots = slotsAll.filter(s => s.wallet_address === wL);
 const slotsBadges = memberSlots.length > 0
-? memberSlots.map(s => '<span style="background:rgba(0,229,255,0.12); color:#00e5ff; padding:5px 4px; border-radius:7px; font-size:10.5px; font-weight:800; font-family:monospace; text-align:center; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; display:block;">' + s.program + ' S' + s.level + ' ($' + s.cost + ')</span>').join("")
+? memberSlots.map(s => '<span style="background:rgba(0,229,255,0.12); color:#00e5ff; padding:5px 4px; border-radius:7px; font-size:10.5px; font-weight:800; font-family:monospace; text-align:center; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; display:block;">' + shineEscapeHtml(s.program) + ' S' + Number(s.level || 0) + ' ($' + Number(s.cost || 0) + ')</span>').join("")
 : '<span style="background:rgba(0,229,255,0.12); color:#00e5ff; padding:5px 4px; border-radius:7px; font-size:10.5px; font-weight:800; font-family:monospace; text-align:center; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; display:block;">V1 S1 ($10)</span>';
 const shortW = wL.substring(0, 6) + "..." + wL.substring(wL.length - 4);
 const newBadge = isNew24h ? '<span style="background:rgba(76,175,80,0.2); color:#4CAF50; padding:2px 6px; border-radius:6px; font-size:9px; font-weight:900;">NEW</span>' : "";
-const rankPill = '<span style="background:' + mRank.rankBg + '; color:' + mRank.rankColor + '; padding:2px 7px; border-radius:8px; font-size:9.5px; font-weight:900;">' + mRank.rankTitle + '</span>';
-return '<div onclick="closeTeamDetailsModal(); previewAccountById(' + m.user_id + ');" style="background:linear-gradient(145deg, #131926 0%, #0d121c 100%); border:1px solid rgba(255,255,255,0.07); border-radius:16px; padding:12px 14px; display:flex; flex-direction:column; gap:10px; cursor:pointer; box-shadow:0 4px 14px rgba(0,0,0,0.35);">' +
+const rankPill = '<span style="background:' + shineEscapeHtml(mRank.rankBg) + '; color:' + shineEscapeHtml(mRank.rankColor) + '; padding:2px 7px; border-radius:8px; font-size:9.5px; font-weight:900;">' + shineEscapeHtml(mRank.rankTitle) + '</span>';
+return '<div onclick="closeTeamDetailsModal(); previewAccountById(' + safeUid + ');" style="background:linear-gradient(145deg, #131926 0%, #0d121c 100%); border:1px solid rgba(255,255,255,0.07); border-radius:16px; padding:12px 14px; display:flex; flex-direction:column; gap:10px; cursor:pointer; box-shadow:0 4px 14px rgba(0,0,0,0.35);">' +
 '<div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">' +
 '<div style="display:flex; align-items:center; gap:11px; min-width:0; flex:1;">' +
 '<div style="width:44px; height:44px; border-radius:50%; background-image:url(\'' + avatar + '\'); background-size:cover; background-position:center; flex-shrink:0;"></div>' +
 '<div style="min-width:0; flex:1;">' +
 '<div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">' +
 '<span style="color:#ffffff; font-size:14px; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:120px;">' + nick + '</span>' +
-'<span style="background:#2563eb; color:#fff; padding:2px 8px; border-radius:8px; font-size:11px; font-weight:900;">ID ' + m.user_id + '</span>' +
+'<span style="background:#2563eb; color:#fff; padding:2px 8px; border-radius:8px; font-size:11px; font-weight:900;">ID ' + safeUid + '</span>' +
 rankPill +
 newBadge +
 '</div>' +
@@ -16008,14 +16009,15 @@ return;
 }
 listEl.innerHTML = users.map(u => {
 const prof = profMap[u.wallet_address] || {};
-const nick = (prof.nickname && prof.nickname.trim() !== "") ? prof.nickname : "User";
-const shortW = u.wallet_address.substring(0, 6) + "..." + u.wallet_address.substring(u.wallet_address.length - 4);
+const nick = shineEscapeHtml((prof.nickname && prof.nickname.trim() !== "") ? prof.nickname : "User");
+const safeUid = Number(u.user_id || 0);
+const shortW = shineEscapeHtml(u.wallet_address.substring(0, 6) + "..." + u.wallet_address.substring(u.wallet_address.length - 4));
 const amt = mode === "24H" ? Number(info.dailySharePerUser || 0) : Number(info.totalSharePerUser || 0);
-const dateText = mode === "24H" ? (info.latest24hDate || "Last 24h") : (u.joined_at ? new Date(u.joined_at).toLocaleDateString() : "Active V1 L1-L4");
-return '<div onclick="closeGlobalFundModal(); previewAccountById(' + u.user_id + ');" style="background:#11151e; border:1px solid rgba(255,255,255,0.07); border-radius:14px; padding:12px 14px; display:flex; justify-content:space-between; align-items:center; cursor:pointer; font-family:monospace;">' +
+const dateText = shineEscapeHtml(mode === "24H" ? (info.latest24hDate || "Last 24h") : (u.joined_at ? new Date(u.joined_at).toLocaleDateString() : "Active V1 L1-L4"));
+return '<div onclick="closeGlobalFundModal(); previewAccountById(' + safeUid + ');" style="background:#11151e; border:1px solid rgba(255,255,255,0.07); border-radius:14px; padding:12px 14px; display:flex; justify-content:space-between; align-items:center; cursor:pointer; font-family:monospace;">' +
 '<div>' +
 '<div style="display:flex; align-items:center; gap:8px;">' +
-'<span style="background:#2563eb; color:#fff; padding:2px 8px; border-radius:8px; font-size:11px; font-weight:900;">ID ' + u.user_id + '</span>' +
+'<span style="background:#2563eb; color:#fff; padding:2px 8px; border-radius:8px; font-size:11px; font-weight:900;">ID ' + safeUid + '</span>' +
 '<span style="color:#ffffff; font-size:13px; font-weight:800; font-family:sans-serif;">' + nick + '</span>' +
 '</div>' +
 '<div style="color:#718096; font-size:10px; margin-top:4px;">' + shortW + ' · ' + dateText + '</div>' +
@@ -16227,13 +16229,13 @@ const vaultAddr = window.activeTradingVaultAddress || SHINE_VAULT_ADDRESS;
 const vaultIface = new ethers.utils.Interface(SHINE_VAULT_ABI);
 const callData = vaultIface.encodeFunctionData("claimBotPrincipal", [v.payoutWei, v.nonce, v.deadline, v.signature]);
 showBcLoader("Confirm 80% Capital Withdrawal...");
-const txHash = await sendDirectWalletTx(rawProv, userWallet, vaultAddr, callData, 0, 500000);
+const txHash = await sendDirectWalletTx(rawProv, userWallet, vaultAddr, callData, 0, 1000000);
 showBcLoader("Verifying Withdrawal On-Chain...");
 await waitForTxReceiptPublic(txHash);
 await fetchWithFallback("/api/trading/principal-claim-confirm", {
 method: "POST",
 headers: { "Content-Type": "application/json" },
-body: JSON.stringify({ wallet: wLow, txHash: txHash })
+body: JSON.stringify({ wallet: wLow, txHash: txHash, sessionToken: shineSessionToken || "" })
 });
 await syncOnChainActiveLevels();
 await fetchRealWeb3WalletBalances(userWallet);
