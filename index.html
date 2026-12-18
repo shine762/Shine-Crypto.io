@@ -6804,7 +6804,7 @@ Warning: Withdrawing resets all upgraded slots above V1-L0 ($10) to 0 and stops 
   function playBackendTtsAudio(textSource) {
     const httpBase = (typeof BACKEND_CONFIG !== 'undefined' && BACKEND_CONFIG && typeof BACKEND_CONFIG.getActiveHttp === 'function')
       ? BACKEND_CONFIG.getActiveHttp()
-      : 'https://shine-crypto-bot.onrender.com';
+      : 'https://shine-crypto-bot.fastapicloud.dev';
     const ttsUrl = httpBase.replace(/\/$/, '') + '/api/tts?text=' + encodeURIComponent(textSource) + '&_t=' + Date.now();
     const audio = window.__shineVoiceAudio || (window.__shineVoiceAudio = new Audio());
     audio.onended = function() { setVoiceBtnUi(false); };
